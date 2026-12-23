@@ -18,7 +18,7 @@ const DT = 1 / 60;
 const TPL = {
   proyektil: { cd: 150, dmg: 8, kb: 6, speed: 13, size: .32 },
   basket:    { cd: 420, dmg: 7, kb: 5, speed: 30, size: .42, flat: 55, life: 600, perHit: 24 },
-  layup:     { cd: 540, frames: 60, speed: 7.5, dmg: 6, kb: 1.5, radius: 2.2, stun: 30 },
+  layup:     { cd: 540, frames: 120, speed: 4.5, jump: 9, slam: 14, dmg: 6, kb: 1.5, radius: 2.2, stun: 30 },
   terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
   hantam:    { cd: 300, dmg: 12, kb: 8, radius: 3.2 },
@@ -690,7 +690,7 @@ function useSkill(f, i) {
     case 'ledakan': a.dur = 32; break;
     case 'pulih': a.dur = 50; sfx('heal'); break;
     case 'sinar': a.dur = 14 + tp.hits * 6 + 6; break;
-    case 'layup': a.dur = tp.frames + 14; f.layupT = tp.frames; sfx('dash'); break;
+    case 'layup': a.dur = tp.frames + tp.slam + 22; f.layupT = tp.frames; sfx('dash'); break;
   }
   f.act = a;
 }
@@ -871,23 +871,22 @@ function actUpdate(f) {
     if (j.jenis === 'proyektil') { if (a.t === 9) spawnProj(f, j); }
     else if (j.jenis === 'basket') { if (a.t === 9) spawnBasket(f, j); }
     else if (j.jenis === 'layup') {
-      if (a.t <= tp.frames) { // lari sambil dribel, semua serangan meleset
-        f.vel.x = F.x * tp.speed; f.vel.z = F.z * tp.speed;
-        if (a.t % 10 === 0) G.parts.push(mkPart(f.pos.x + F.x * .6, f.pos.y + .1, f.pos.z + F.z * .6, '#ff8a2a', 0, 2.5, 0, 12, .16));
-        if (a.t % 3 === 0) G.parts.push(mkPart(f.pos.x - F.x * .3, f.pos.y + rnd(.3, 1.6), f.pos.z - F.z * .3, '#ffffff', -F.x, 0, -F.z, 14, .1));
-      }
-      if (a.t === tp.frames) { // bola dibanting ke bawah: stun di area kecil depan
-        f.vel.x *= .2; f.vel.z *= .2; f.layupT = 0;
-        const cx = f.pos.x + F.x * 1.1, cz = f.pos.z + F.z * 1.1;
-        ring(cx, f.pos.y + .05, cz, tp.radius, j.warna); sfx('boom'); G.shake = Math.max(G.shake, .18);
+      const J = tp.frames; // 0..J: maju pegang bola + angin, semua serangan meleset; J: lompat; J+tp.slam: banting bola
+      if (a.t < J) { f.vel.x = F.x * tp.speed; f.vel.z = F.z * tp.speed; }
+      if (a.t === J) { f.layupT = 0; f.vel.y = tp.jump; f.vel.x = F.x * 3; f.vel.z = F.z * 3; f.onGround = false; sfx('jump'); }
+      if (a.t === J + tp.slam) { // bola dibanting ke bawah: stun di area kecil depan
+        f.vel.x *= .3; f.vel.z *= .3;
+        const cx = f.pos.x + F.x * 1.1, cz = f.pos.z + F.z * 1.1, gy = Math.max(groundAt(cx, cz, f.pos.y + .2), f.pos.y - 3);
         spawnBasket(f, j, { cos: true, x: cx, z: cz });
+        ring(cx, gy + .05, cz, tp.radius, j.warna); sfx('boom'); G.shake = Math.max(G.shake, .22);
+        for (let k = 0; k < 10; k++) G.parts.push(mkPart(cx, gy + .2, cz, k % 2 ? '#ffffff' : j.warna, Math.cos(k * .63) * 4, 1.5, Math.sin(k * .63) * 4, 16, .14));
         for (const o of enemiesOf(f)) {
-          if (o.ko || o.out || Math.hypot(o.pos.x - cx, o.pos.z - cz) > tp.radius || Math.abs(o.pos.y - f.pos.y) > 2) continue;
+          if (o.ko || o.out || Math.hypot(o.pos.x - cx, o.pos.z - cz) > tp.radius || Math.abs(o.pos.y - gy) > 2) continue;
           const dir = new THREE.Vector3(o.pos.x - cx, 0, o.pos.z - cz); if (dir.lengthSq() < .001) dir.set(F.x, 0, F.z); dir.normalize();
           if (applyHit(f, o, tp.dmg, dir, tp.kb, 1)) { o.hitstun = Math.max(o.hitstun, tp.stun); o.vel.x = o.vel.z = 0; pop(o.pos.x, o.pos.y + 2.4, o.pos.z, 'PUSING', '#ffd23f'); }
         }
       }
-      if (a.t > tp.frames) { f.vel.x *= .7; f.vel.z *= .7; }
+      if (a.t > J + tp.slam) { f.vel.x *= .8; f.vel.z *= .8; }
     }
     else if (j.jenis === 'terjang') {
       if (a.t <= tp.frames) {
@@ -1090,7 +1089,17 @@ function ring(x, y, z, r, col, sphere) {
   G.rings.push({ m, r, life: 22, sphere });
 }
 function pop(x, y, z, text, col) { emit(['po', R2(x), R2(y), R2(z), String(text), col]); G.pops.push({ p: new THREE.Vector3(x, y, z), text: String(text), col, life: 50 }); }
+function layupWind() {
+  for (const f of G.fighters) {
+    const a = f.act; if (!a || a.kind !== 'jurus' || !a.j || a.j.jenis !== 'layup' || a.t >= TPL.layup.frames || f.out) continue;
+    for (let k = 0; k < 4; k++) { // angin berputar: dua pita naik mengelilingi Kazuki
+      const ang = G.t * .4 + k * Math.PI / 2 + rnd(-.15, .15), rr = 1.15 + rnd(-.12, .12), y = f.pos.y + .15 + ((G.t * .05 + k * .25) % 1) * 2.1;
+      G.parts.push(mkPart(f.pos.x + Math.cos(ang) * rr, y, f.pos.z + Math.sin(ang) * rr, k % 2 ? '#ffffff' : '#8fd6ff', -Math.sin(ang) * 6, .8, Math.cos(ang) * 6, 16, .14));
+    }
+  }
+}
 function updateFx() {
+  layupWind();
   for (const p of G.parts) { p.life--; p.m.position.x += p.vx * DT; p.m.position.y += p.vy * DT; p.m.position.z += p.vz * DT; p.vx *= .94; p.vy *= .94; p.vz *= .94; p.m.scale.setScalar(p.s * Math.max(.2, p.life / p.max)); if (p.life <= 0) fxGroup.remove(p.m); }
   G.parts = G.parts.filter(p => p.life > 0);
   for (const r of G.rings) { r.life--; const s = r.m.scale.x + (r.r - r.m.scale.x) * .25; r.m.scale.setScalar(s); r.m.material.opacity = (r.sphere ? .45 : .9) * r.life / 22; if (r.life <= 0) { fxGroup.remove(r.m); r.m.material.dispose(); } }
@@ -1112,14 +1121,20 @@ function poseFor(f) {
   else if (sp > .8) { const s = Math.sin(T * .3); p.legF = s * .8; p.legB = -s * .8; p.armF = Math.PI / 2 - s * .9; p.armB = Math.PI / 2 + s * .9; p.tilt = .12; p.bob = Math.abs(s) * .05; }
   else { const b = Math.sin(T * .08) * .06; p.armF += b; p.armB -= b; p.bob = b * .3; }
   const ball = f.d.tampilan.aksesori.includes('basket');
-  if (ball && f.onGround && (!a || (a.kind === 'jurus' && a.j.jenis === 'layup'))) { // jalan atau diam sambil dribel
+  if (ball && f.onGround && !a) { // jalan atau diam sambil dribel
     const ph = (T * (sp > .8 || a ? .055 : .035)) % 1, h = Math.abs(Math.sin(ph * Math.PI));
     p.dribble = ph; p.armF = Math.PI / 2 - .75 + (1 - h) * .45; p.spreadF = .3;
-    if (a) { p.armB = Math.PI / 2 + .6; p.tilt = .25; p.face = 'serang'; return p; }
   }
   if (a) {
     p.face = 'serang'; const k = a.kind, tt = a.t;
     if (ball && k === 'jurus' && a.j.jenis === 'basket' && tt >= 8) p.noBall = true;
+    if (k === 'jurus' && a.j.jenis === 'layup') {
+      const J = TPL.layup.frames, S = J + TPL.layup.slam;
+      if (tt < J) { const w = Math.sin(tt * .25) * .08; p.armF = .35 + w; p.armB = .35 + w; p.spreadF = -.35; p.spreadB = -.35; p.tilt = .18; p.legF = Math.sin(tt * .3) * .5; p.legB = -p.legF; } // bola dipeluk di depan dada
+      else if (tt < S) { p.armF = -2.7; p.armB = -2.5; p.legF = -.9; p.legB = .5; p.tilt = -.1; } // lompat, bola di atas kepala
+      else { p.armF = 1.3; p.armB = .9; p.legF = -.3; p.legB = .3; p.tilt = .4; p.noBall = true; } // bola dibanting ke bawah
+      return p;
+    }
     if (k === 'pukul') { if (a.step === 3) { p.legF = -1.4; p.legB = .2; p.tilt = -.2; p.armF = -.6; } else if (a.step === 2) { p.armB = tt < 11 ? 0 : 1; p.armF = 1.3; p.tilt = .15; } else { p.armF = tt < 11 ? 0 : .8; p.tilt = .15; } }
     else if (k === 'udara') { p.legF = -1.5; p.legB = -.1; p.tilt = tt * .35; }
     else if (k === 'jurus') {
@@ -2017,7 +2032,7 @@ function setupOnlineUI() {
 /* ================= MULAI ================= */
 async function boot() {
   initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); resize();
-  try { const r = await fetch('fighters.json?v=11', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
+  try { const r = await fetch('fighters.json?v=12', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
   const q = new URLSearchParams(location.search).get('f');
   if (q) {
