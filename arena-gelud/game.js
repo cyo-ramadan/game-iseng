@@ -1271,11 +1271,21 @@ function spawnMagnet(f, j) {
   f.vel.x = -F.x * 9; f.vel.z = -F.z * 9; f.vel.y = 6; f.onGround = false; // dia terpental ke belakang
   sfx('throw');
 }
+function magnetOn(p, tp) { // medan aktif + rel melingkar di pinggir medan
+  p.field = 'aktif'; p.t = tp.frames; ring(p.pos.x, p.pos.y + .1, p.pos.z, tp.radius, p.col); sfx('block'); pop(p.pos.x, p.pos.y + 1.6, p.pos.z, 'MEDAN MAGNET!', p.col);
+  const f = p.owner, N = Math.max(12, Math.round(Math.PI * 2 * tp.radius / TPL.rel.step / 1.15)), r = { id: ++G.uid, owner: f ? f.slot : -1, t: TPL.rel.life, pts: [], segs: [], closed: false };
+  G.rails.push(r);
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, x = p.pos.x + Math.cos(a) * tp.radius, z = p.pos.z + Math.sin(a) * tp.radius, gy = groundAt(x, z, p.pos.y + 2); railAddPoint(r, [R2(x), R2(gy > -Infinity ? gy : p.pos.y - .2), R2(z)]); }
+  if (!r.closed) { r.closed = true; r.segs.push(railSegMesh(r.pts[r.pts.length - 1], r.pts[0])); }
+}
 function updateMagnet(p) {
   const tp = TPL.magnet, f = p.owner;
   if (p.field === 'terbang') {
     p.life--; p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT); const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .5);
-    if ((gy > -Infinity && p.pos.y <= gy + .2) || p.life < 340) { p.pos.y = (gy > -Infinity ? gy : p.pos.y) + .2; p.field = 'aktif'; p.t = tp.frames; ring(p.pos.x, p.pos.y + .1, p.pos.z, tp.radius, p.col); sfx('block'); pop(p.pos.x, p.pos.y + 1.6, p.pos.z, 'MEDAN MAGNET!', p.col); }
+    let caught = null; // kena lawan di udara: lawan langsung tertarik ke magnet
+    for (const o of G.fighters) { if (o === f || o.ko || o.out || (f && o.team === f.team)) continue; if (hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r + .2)) { caught = o; break; } }
+    if (caught) { const gy2 = groundAt(caught.pos.x, caught.pos.z, caught.pos.y + .5); p.pos.set(caught.pos.x, (gy2 > -Infinity ? gy2 : caught.pos.y) + .2, caught.pos.z); caught.vel.set(0, 0, 0); caught.hitstun = Math.max(caught.hitstun, 30); pop(caught.pos.x, caught.pos.y + 2.6, caught.pos.z, 'KETARIK MAGNET!', p.col); magnetOn(p, tp); }
+    else if ((gy > -Infinity && p.pos.y <= gy + .2) || p.life < 340) { p.pos.y = (gy > -Infinity ? gy : p.pos.y) + .2; magnetOn(p, tp); }
   } else {
     p.life = 400; if (--p.t <= 0) { p.dead = true; return; }
     if (G.t % 10 === 0) ring(p.pos.x, p.pos.y + .1, p.pos.z, tp.radius * (.4 + .6 * ((G.t / 10) % 3) / 2), p.col);
@@ -2813,7 +2823,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 29; // naikkan setiap update, sama dengan version.json
+const BUILD = 30; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
