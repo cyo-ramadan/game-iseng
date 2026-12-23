@@ -222,7 +222,7 @@
       "nama": "Kazuki",
       "julukan": "Si Raja Basket",
       "pembuat": "bos cyo",
-      "cerita": "Pemain basket cilik berponi hitam, selalu pakai jersey putih garis biru dan sepatu perak. Bolanya bisa mantul-mantul di tembok, dan waktu lay up nggak ada serangan yang kena.",
+      "cerita": "Pemain basket cilik berponi hitam. Pakai jersey basket tanpa lengan putih garis biru, celana basket sampai lutut, sepatu perak, dan selalu jalan sambil dribel bola. Bolanya bisa mantul-mantul di tembok, dan waktu lay up nggak ada serangan yang kena.",
       "kataMenang": "Masuk! Tiga angka!",
       "pukulan": "Dorong Bola",
       "tampilan": {
@@ -231,7 +231,7 @@
         "rambut": "poni",
         "warnaRambut": "#121212",
         "baju": "kaos",
-        "lengan": "pendek",
+        "lengan": "tanpa",
         "warnaDalam": "#9caf88",
         "uban": 0,
         "sepatu": "sepatu",
@@ -240,7 +240,10 @@
         "warnaMotif": "#2f6fd0",
         "warnaCelana": "#e9eef6",
         "warnaSepatu": "#c3c9d2",
-        "aksesori": []
+        "aksesori": [
+          "basket"
+        ],
+        "celana": "pendek"
       },
       "status": {
         "cepat": 4,

@@ -175,7 +175,8 @@ input[type=range]{width:100%}
         <div><label>Baju</label><select id="fBaju"><option value="kemeja">Kemeja</option><option value="flanel">Flanel terbuka + kaos</option><option value="kaos">Kaos</option><option value="jaket">Jaket</option></select></div>
         <div><label>Sepatu</label><select id="fSepatu"><option value="sepatu">Sepatu</option><option value="bot">Sepatu bot</option></select></div>
         <div><label>Uban <span id="vUban"></span></label><input type="range" min="0" max="100" step="10" id="fUban"></div>
-        <div><label>Lengan</label><select id="fLengan"><option value="pendek">Pendek</option><option value="panjang">Panjang</option></select></div>
+        <div><label>Lengan</label><select id="fLengan"><option value="pendek">Pendek</option><option value="panjang">Panjang</option><option value="tanpa">Tanpa lengan</option></select></div>
+        <div><label>Celana</label><select id="fCelana"><option value="panjang">Panjang</option><option value="pendek">Pendek sampai lutut</option></select></div>
         <div><label>Motif baju</label><select id="fMotif"><option value="polos">Polos</option><option value="kotak">Kotak-kotak</option><option value="garis">Garis-garis</option><option value="tegak">Garis tegak</option><option value="jersey">Jersey basket</option><option value="bintik">Bintik-bintik</option><option value="bintang">Bintang</option><option value="kardus">Kardus</option></select></div>
         <div class="full row" style="gap:14px">
           <div><label>Kulit</label><input type="color" id="fKulit"></div>
@@ -187,7 +188,7 @@ input[type=range]{width:100%}
           <div><label>Sepatu</label><input type="color" id="fWSepatu"></div>
         </div>
         <div class="full"><label>Aksesori</label><div class="chips" id="fAks">
-          <button class="chip" data-v="kacamata">👓 Kacamata</button><button class="chip" data-v="topi">🧢 Topi</button><button class="chip" data-v="mahkota">👑 Mahkota</button><button class="chip" data-v="ikat">🎽 Ikat kepala</button><button class="chip" data-v="syal">🧣 Syal</button><button class="chip" data-v="jam">⌚ Jam tangan</button><button class="chip" data-v="antena">📡 Antena</button><button class="chip" data-v="pita">🎀 Pita</button>
+          <button class="chip" data-v="kacamata">👓 Kacamata</button><button class="chip" data-v="topi">🧢 Topi</button><button class="chip" data-v="mahkota">👑 Mahkota</button><button class="chip" data-v="ikat">🎽 Ikat kepala</button><button class="chip" data-v="syal">🧣 Syal</button><button class="chip" data-v="jam">⌚ Jam tangan</button><button class="chip" data-v="antena">📡 Antena</button><button class="chip" data-v="pita">🎀 Pita</button><button class="chip" data-v="basket">🏀 Bola basket (dribel)</button>
         </div></div>
       </div>
       <h3>Kekuatan <span class="pts" id="ptsLeft"></span></h3>
@@ -324,6 +325,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=9"></script>
+<script type="module" src="game.js?v=10"></script>
 </body>
 </html>
