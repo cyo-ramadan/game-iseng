@@ -222,28 +222,31 @@
       "nama": "Kazuki",
       "julukan": "Si Raja Basket",
       "pembuat": "bos cyo",
-      "cerita": "Pemain basket cilik berponi hitam. Pakai jersey basket tanpa lengan putih garis biru, celana basket sampai lutut, sepatu perak, dan selalu jalan sambil dribel bola. Bolanya bisa mantul-mantul di tembok, dan waktu lay up nggak ada serangan yang kena.",
+      "cerita": "Pemain basket cilik dengan rambut mangkuk berponi tebal dan senyum lebar. Pakai jersey putih tanpa lengan berkerah V biru, celana basket putih sampai lutut bergaris tiga, kaos kaki hijau bergaris, sneakers perak, dan selalu jalan sambil dribel bola.",
       "kataMenang": "Masuk! Tiga angka!",
       "pukulan": "Dorong Bola",
       "tampilan": {
         "kepala": "bulat",
-        "kulit": "#c8956b",
-        "rambut": "poni",
-        "warnaRambut": "#121212",
+        "kulit": "#b9825a",
+        "rambut": "mangkuk",
+        "warnaRambut": "#141414",
         "baju": "kaos",
         "lengan": "tanpa",
         "warnaDalam": "#9caf88",
         "uban": 0,
-        "sepatu": "sepatu",
-        "warnaBaju": "#f4f6fa",
+        "sepatu": "sneaker",
+        "warnaBaju": "#f7f8fb",
         "motif": "jersey",
-        "warnaMotif": "#2f6fd0",
-        "warnaCelana": "#e9eef6",
-        "warnaSepatu": "#c3c9d2",
+        "warnaMotif": "#2f5fc4",
+        "warnaCelana": "#f4f5f8",
+        "warnaSepatu": "#c9ced6",
         "aksesori": [
           "basket"
         ],
-        "celana": "pendek"
+        "celana": "pendek",
+        "badan": "halus",
+        "senyum": "lebar",
+        "kaosKaki": "#b9d98a"
       },
       "status": {
         "cepat": 4,
@@ -290,11 +293,11 @@
         }
       ],
       "pamungkas": {
-        "nama": "Hujan Bola Basket",
-        "jenis": "hujan",
-        "warna": "#e8742a",
+        "nama": "Lapangan Kazuki",
+        "jenis": "arena",
+        "warna": "#ff8a2a",
         "hujan": "basket",
-        "ket": "Puluhan bola basket jatuh dari langit ke seluruh arena."
+        "ket": "Lapangan basket muncul selama 15 detik. Lawan yang terkurung di dalamnya tidak bisa keluar, dan Bola Basket Mantul memantul di pinggir lapangan dengan kecepatan 2 kali lipat."
       }
     }
   ]
