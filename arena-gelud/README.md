@@ -29,7 +29,7 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 ## Main online (sampai 10 HP)
 
 - Satu orang menekan **Main Online > Bikin ruang baru**, lalu mengirim kode 4 huruf atau link `?room=KODE` ke WA. Yang lain membuka link atau memasukkan kode.
-- Tuan rumah memilih map, mode (Bebas atau 2 tim), dan apakah slot kosong diisi komputer. Pertandingan dihitung di HP tuan rumah, HP lain mengirim tombol dan menerima keadaan permainan.
+- Tuan rumah memilih map, mode (Bebas atau 2 tim), dan menambah komputer satu per satu (pilih timnya, ganti jagoannya, atau hapus), jadi susunan tim bebas, misalnya 2 lawan 4. Satu jagoan hanya bisa dipakai satu pemain. Pertandingan dihitung di HP tuan rumah, HP lain mengirim tombol dan menerima keadaan permainan.
 - Cara sambung sama seperti Expression Puzzle: ruang dan sinyal lewat server MQTT publik (`arenagelud-cyo/v1/KODE`), lalu data game dan suara lewat WebRTC langsung antar-HP (server STUN Google, tanpa TURN).
 - Kalau sambungan langsung tidak tembus dalam 6 detik (biasanya jaringan seluler tertentu), game pindah lewat server MQTT: tetap bisa main, agak lambat, dan suara tidak tersedia.
 - Kalau ada pemain yang keluar, jagoannya diambil alih komputer.

@@ -84,6 +84,8 @@ input[type=range]{width:100%}
 .pslot b{display:block;line-height:1.1}
 .pslot small{opacity:.75}
 .pslot.empty{opacity:.55;justify-content:center}
+.cpubtn{display:flex;gap:6px}.cpubtn button{border:0;border-radius:10px;background:#ffffff26;color:#fff;font-size:18px;padding:6px 9px;cursor:pointer}
+.tcount{display:inline-block;color:#fff;font-weight:800;border-radius:10px;padding:4px 10px;margin-right:6px}
 .pst{position:absolute;right:10px;top:8px}
 .code{font-size:42px;font-weight:800;letter-spacing:6px;color:#ffd84a;line-height:1}
 
@@ -248,7 +250,7 @@ input[type=range]{width:100%}
     <h3>Map</h3>
     <p><b>Lembah Salju</b> luas: kamera ikut jagoanmu, peta kecil di pojok menunjukkan posisi semua pemain. Danau es di tengah licin dan pecah jadi air (bikin lambat) kalau dipukul 6 kali, beku lagi 15 detik kemudian. Pohon cemara tumbang sesudah 3 pukulan dan menimpa yang ada di jalurnya (pusing 2 detik), lalu tumbuh lagi 10 detik kemudian. Boneka salju yang dipukul marah, 2 detik kemudian bangun dan mengejar siapa saja di dekatnya selama 8 detik. <b>Atap Gudang</b> lebih kecil dan cepat.</p>
     <h3>Main online</h3>
-    <p>Menu 🌐 Main Online: satu orang bikin ruang, lalu kirim kode atau link ke WA. Sampai 10 orang bisa gabung dari HP masing-masing di Padang Pasir (map lain maksimal 4), slot kosong bisa diisi komputer. Pilih mode Bebas atau 2 tim (Merah lawan Biru).</p>
+    <p>Menu 🌐 Main Online: satu orang bikin ruang, lalu kirim kode atau link ke WA. Sampai 10 orang bisa gabung dari HP masing-masing di Padang Pasir (map lain maksimal 4), tuan rumah bisa menambah komputer satu per satu ke tim mana saja, jadi jumlah tim boleh beda. Pilih mode Bebas atau 2 tim (Merah lawan Biru).</p>
     <h3>Ngobrol pakai mic</h3>
     <p>Di ruang main atau tombol 🎤 di atas layar, nyalakan mic lalu izinkan di browser. Suara bisa didengar semua pemain, atau timmu saja di mode 2 tim. Pakai earphone supaya suara game tidak ikut masuk ke mic. Kalau jaringan tidak tembus langsung, game tetap jalan lewat server tapi suara tidak bisa dipakai.</p>
     <h3>Tips</h3>
@@ -290,6 +292,7 @@ input[type=range]{width:100%}
       <div class="row"><button class="btn b2 sm" id="rCopy">📋 Salin link</button><button class="btn sm" id="rWA" style="background:#57d98a;box-shadow:0 5px 0 #2f9b55">Kirim ke WA</button></div>
     </div>
     <p id="rSlotNote" class="slotnote"></p>
+    <div id="rTeamCount" class="row"></div>
     <div id="rPlayers"></div>
     <button class="btn b3 sm" id="rTeam">🔁 Pindah tim</button>
   </div>
@@ -310,7 +313,8 @@ input[type=range]{width:100%}
     <h3>Mode</h3>
     <div class="chips" id="rMode"><button class="chip" data-v="bebas">👊 Bebas (semua lawan semua)</button><button class="chip" data-v="tim">👥 2 tim (Merah lawan Biru)</button></div>
     <h3>Komputer</h3>
-    <div class="row"><button class="btn b3 sm" id="rBots">🤖 Slot kosong diisi komputer: ya</button></div>
+    <p style="margin:2px 0 6px">Tambah komputer satu per satu. Jumlah tiap tim boleh beda, misalnya 2 lawan 4.</p>
+    <div class="row"><button class="btn b3 sm" id="rAddCpu">🤖 + Komputer</button><button class="btn sm" id="rAddCpu0" style="background:#ff5a5a;box-shadow:0 5px 0 #b33">🤖 + Komputer Merah</button><button class="btn sm" id="rAddCpu1" style="background:#4aa8ff;box-shadow:0 5px 0 #2a6fb0">🤖 + Komputer Biru</button></div>
     <div class="chips" id="rDiff"><button class="chip" data-v="0">😊 Gampang</button><button class="chip" data-v="1">😐 Sedang</button><button class="chip" data-v="2">😈 Susah</button></div>
     <div class="sticky"><button class="btn" id="rStart" style="width:100%">⚔️ Mulai</button></div>
   </div>
@@ -334,6 +338,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=22"></script>
+<script type="module" src="game.js?v=23"></script>
 </body>
 </html>

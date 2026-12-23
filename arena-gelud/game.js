@@ -2172,7 +2172,7 @@ async function createRoom() {
   let bi = -1; for (let i = 0; i < BROKERS.length; i++) { try { NET.cli = await mqConnect(BROKERS[i]); bi = i; break; } catch (e) { } }
   if (!NET.cli) { netMsg('Tidak bisa tersambung ke server permainan. Cek internet lalu coba lagi.'); return; }
   NET.code = makeCode(bi); NET.base = NET_PREFIX + NET.code; NET.host = true;
-  NET.lobby = { v: 1, host: ME.id, seq: 0, phase: 'lobby', stage: 'gurun', mode: 'bebas', bots: true, diff: 1, players: [{ id: ME.id, name: ME.name, char: myCharData(), team: 0, mic: false, seen: Date.now() }], match: null, result: null };
+  NET.lobby = { v: 1, host: ME.id, seq: 0, phase: 'lobby', stage: 'gurun', mode: 'bebas', cpus: [], diff: 1, players: [{ id: ME.id, name: ME.name, char: myCharData(), team: 0, mic: false, seen: Date.now() }], match: null, result: null };
   wireMq(); subAll(); pubLobby(); setRoomURL();
   NET.timers.push(setInterval(() => pubLobby(true), 8000), setInterval(hostLiveness, 4000));
   netMsg(''); showRoom();
@@ -2244,17 +2244,12 @@ function onHostMsg(m) {
 function hostStart() {
   const L = NET.lobby, list = allChars();
   const maxP = (STAGES[L.stage] || {}).maxP || 4;
-  if (L.players.length > maxP) { toast('Map ini maksimal ' + maxP + ' pemain. Pilih Padang Pasir untuk sampai 10 pemain.'); return; }
-  const slots = L.players.slice(0, maxP).map(p => ({ pid: p.id, name: p.name, team: L.mode === 'tim' ? p.team : null, char: p.char }));
-  if (L.bots) {
-    const want = maxP > 4 ? maxP : L.mode === 'tim' ? 4 : Math.max(2, slots.length === 1 ? 4 : slots.length);
-    while (slots.length < want) {
-      const t0 = slots.filter(s => s.team === 0).length, t1 = slots.filter(s => s.team === 1).length;
-      const unused = list.filter(c => !slots.some(s => s.char && s.char.id === c.id));
-      slots.push({ pid: null, name: '', team: L.mode === 'tim' ? (t0 <= t1 ? 0 : 1) : null, char: unused.length ? pick(unused) : pick(list) });
-    }
-  }
-  if (slots.length < 2) { toast('Butuh minimal 2 jagoan. Ajak teman atau nyalakan "Isi dengan komputer".'); return; }
+  const cpus = L.cpus || [];
+  if (L.players.length + cpus.length > maxP) { toast('Map ini muat ' + maxP + ' jagoan, sekarang ada ' + (L.players.length + cpus.length) + '. Hapus komputer atau pilih Padang Pasir.'); return; }
+  const slots = L.players.map(p => ({ pid: p.id, name: p.name, team: L.mode === 'tim' ? p.team : null, char: p.char }))
+    .concat(cpus.map(c => ({ pid: null, name: '', team: L.mode === 'tim' ? c.team : null, char: c.char })));
+  if (slots.length < 2) { toast('Butuh minimal 2 jagoan. Ajak teman atau tambah komputer.'); return; }
+  if (L.mode === 'tim' && (!slots.some(s => s.team === 0) || !slots.some(s => s.team === 1))) { toast('Tiap tim butuh minimal 1 jagoan. Tambah komputer ke tim yang kosong.'); return; }
   slots.forEach((s, i) => { if (s.team == null) s.team = i; });
   L.match = { n: (L.match ? L.match.n : 0) + 1, stage: L.stage, mode: L.mode === 'tim' ? 'tim' : 'rame', diff: L.diff, slots };
   L.phase = 'main'; L.result = null; pubLobby();
@@ -2484,13 +2479,25 @@ function openOnline(code) {
   netMsg(''); showScreen('sOnline');
 }
 function showRoom() { showScreen('sRoom'); renderRoom(); }
+function cpuCharFor(L, skip) { const used = new Set(L.players.map(p => p.char && p.char.id).concat((L.cpus || []).filter(c => c !== skip).map(c => c.char.id))); const list = allChars(), cur = skip && skip.char.id, free = list.filter(c => !used.has(c.id) && c.id !== cur), other = list.filter(c => c.id !== cur); return free.length ? pick(free) : pick(other.length ? other : list); }
+function addCpu(team) {
+  const L = NET.lobby; if (!NET.host || !L) return; L.cpus = L.cpus || [];
+  const cap = (STAGES[L.stage] || {}).maxP || 4; if (L.players.length + L.cpus.length >= cap) { toast('Map ini sudah penuh (' + cap + ' jagoan).'); return; }
+  L.cpus.push({ id: 'c' + (NET.cpuSeq = (NET.cpuSeq || 0) + 1) + '-' + Date.now() % 1000, team: team ?? 0, char: cpuCharFor(L) }); pubLobby();
+}
+function cpuAct(id, what) {
+  const L = NET.lobby; if (!NET.host || !L) return; const c = (L.cpus || []).find(x => x.id === id); if (!c) return;
+  if (what === 'hapus') L.cpus = L.cpus.filter(x => x !== c); else if (what === 'tim') c.team = c.team ? 0 : 1; else if (what === 'ganti') c.char = cpuCharFor(L, c);
+  pubLobby();
+}
 function chipSet(box, val, on) { $$(box + ' .chip').forEach(b => b.classList.toggle('on', b.dataset.v === String(val))); $$(box + ' .chip').forEach(b => b.disabled = !on); }
 function renderRoom() {
   const L = NET.lobby; if (!L) { $('#rCode').textContent = NET.code || '----'; return; }
   $('#rCode').textContent = NET.code;
   const pl = $('#rPlayers'); pl.textContent = '';
-  const cap = (STAGES[L.stage] || {}).maxP || 4, NS = Math.max(cap, L.players.length);
-  const note = $('#rSlotNote'); if (note) { note.textContent = L.players.length + ' dari ' + cap + ' pemain · ' + (STAGES[L.stage] || {}).nama + (cap < 10 ? ' muat ' + cap + ' pemain. ' + (NET.host ? 'Pilih map Padang Pasir di bawah untuk sampai 10 pemain.' : 'Tuan rumah bisa pilih Padang Pasir untuk sampai 10 pemain.') : ' muat sampai 10 pemain.'); note.classList.toggle('warn', L.players.length > cap); }
+  const cpus = L.cpus || [], cap = (STAGES[L.stage] || {}).maxP || 4, total = L.players.length + cpus.length, NS = Math.max(cap, total);
+  const note = $('#rSlotNote'); if (note) { note.textContent = total + ' dari ' + cap + ' jagoan (' + L.players.length + ' pemain, ' + cpus.length + ' komputer) · ' + (STAGES[L.stage] || {}).nama + (cap < 10 ? ' muat ' + cap + ' pemain. ' + (NET.host ? 'Pilih map Padang Pasir di bawah untuk sampai 10 pemain.' : 'Tuan rumah bisa pilih Padang Pasir untuk sampai 10 pemain.') : ' muat sampai 10 pemain.'); note.classList.toggle('warn', total > cap); }
+  const tc = $('#rTeamCount'); if (tc) { if (L.mode === 'tim') { const n = t => L.players.filter(p => p.team === t).length + cpus.filter(c => c.team === t).length; tc.innerHTML = ''; [0, 1].forEach(t => { const sp = document.createElement('span'); sp.className = 'tcount'; sp.style.background = TEAM_COL[t]; sp.textContent = 'Tim ' + TEAM_NAMA[t] + ': ' + n(t); tc.append(sp); }); tc.style.display = ''; } else tc.style.display = 'none'; }
   for (let i = 0; i < NS; i++) {
     const p = L.players[i], el = document.createElement('div'); el.className = 'pslot';
     if (p) {
@@ -2501,14 +2508,22 @@ function renderRoom() {
       tx.append(nm, sm); el.append(img, tx);
       if (L.mode === 'tim') el.style.borderColor = TEAM_COL[p.team];
       const pr = NET.peers.get(p.id); if (p.id !== ME.id) { const st = document.createElement('span'); st.className = 'pst'; st.textContent = pr && pr.open ? '🟢' : '⏳'; st.title = pr && pr.open ? 'tersambung langsung' : 'menyambung…'; el.append(st); }
-    } else { const sm = document.createElement('small'); sm.textContent = L.bots ? 'kosong · diisi komputer' : 'kosong'; el.append(sm); el.classList.add('empty'); }
+    } else if (cpus[i - L.players.length]) {
+      const c = cpus[i - L.players.length], d = sanitize(c.char), img = document.createElement('canvas'); img.width = img.height = 64; img.getContext('2d').drawImage(cardImg(d, false), 0, 0, 64, 64);
+      const tx = document.createElement('div'), nm = document.createElement('b'), sm = document.createElement('small');
+      nm.textContent = '🤖 Komputer'; sm.textContent = d.nama + (L.mode === 'tim' ? ' · Tim ' + TEAM_NAMA[c.team] : ''); tx.append(nm, sm); tx.style.flex = '1'; el.append(img, tx); el.classList.add('cpu');
+      if (L.mode === 'tim') el.style.borderColor = TEAM_COL[c.team];
+      if (NET.host) { const bx = document.createElement('div'); bx.className = 'cpubtn';
+        const mk = (t, w, ttl) => { const b = document.createElement('button'); b.textContent = t; b.title = ttl; b.onclick = () => cpuAct(c.id, w); bx.append(b); };
+        if (L.mode === 'tim') mk('🔁', 'tim', 'pindah tim'); mk('🎲', 'ganti', 'ganti jagoan'); mk('✕', 'hapus', 'hapus komputer'); el.append(bx); }
+    } else { const sm = document.createElement('small'); sm.textContent = 'kosong'; el.append(sm); el.classList.add('empty'); }
     pl.append(el);
   }
   const host = NET.host;
   $('#rHost').style.display = host ? '' : 'none'; $('#rWait').style.display = host ? 'none' : '';
   $('#rWait').textContent = L.phase === 'main' ? 'Pertandingan sedang jalan. Kamu ikut di ronde berikutnya.' : 'Menunggu tuan rumah menekan Mulai…';
   chipSet('#rStage', L.stage, host); chipSet('#rMode', L.mode, host); chipSet('#rDiff', L.diff, host);
-  $('#rBots').textContent = L.bots ? '🤖 Slot kosong diisi komputer: ya' : '🤖 Slot kosong diisi komputer: tidak';
+  $('#rAddCpu').style.display = L.mode === 'tim' ? 'none' : ''; $('#rAddCpu0').style.display = $('#rAddCpu1').style.display = L.mode === 'tim' ? '' : 'none';
   $('#rTeam').style.display = L.mode === 'tim' ? '' : 'none'; $('#rTeamOnly').style.display = L.mode === 'tim' ? '' : 'none';
   // pilih jagoan
   const meP = L.players.find(p => p.id === ME.id);
@@ -2541,7 +2556,7 @@ function setupOnlineUI() {
   $$('#rStage .chip').forEach(b => b.onclick = () => { if (NET.host) { NET.lobby.stage = b.dataset.v; pubLobby(); } });
   $$('#rMode .chip').forEach(b => b.onclick = () => { if (NET.host) { NET.lobby.mode = b.dataset.v; pubLobby(); } });
   $$('#rDiff .chip').forEach(b => b.onclick = () => { if (NET.host) { NET.lobby.diff = +b.dataset.v; pubLobby(); } });
-  $('#rBots').onclick = () => { if (NET.host) { NET.lobby.bots = !NET.lobby.bots; pubLobby(); } };
+  $('#rAddCpu').onclick = () => addCpu(0); $('#rAddCpu0').onclick = () => addCpu(0); $('#rAddCpu1').onclick = () => addCpu(1);
   $('#rTeam').onclick = () => toHost({ k: 'team', id: ME.id });
   $('#rStart').onclick = () => { unlockAudio(); hostStart(); };
   $('#rMic').onclick = () => toggleMic();
@@ -2552,7 +2567,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 22; // naikkan setiap update, sama dengan version.json
+const BUILD = 23; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
