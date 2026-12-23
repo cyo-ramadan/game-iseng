@@ -243,6 +243,12 @@ input[type=range]{width:100%}
 
 <div id="rot"><div class="ph">📱</div><h2>Miringkan HP-nya ya</h2><p>Arena Gelud paling enak dimainkan menyamping.</p><button class="btn sm" id="bRotOk">Main tegak saja</button></div>
 <div id="toast"></div>
-<script type="module" src="game.js?v=3"></script>
+<script>
+(function(){function show(m){var l=document.getElementById('loading');if(!l)return;l.style.display='flex';var e=document.getElementById('loadErr');if(!e){e=document.createElement('div');e.id='loadErr';e.style.cssText='margin-top:14px;font-size:13px;color:#ffb4b4;max-width:90vw;text-align:center;font-family:monospace';l.appendChild(e);}e.textContent='Gagal memuat: '+m;}
+window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||''));});
+window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
+setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
+</script>
+<script type="module" src="game.js?v=4"></script>
 </body>
 </html>
