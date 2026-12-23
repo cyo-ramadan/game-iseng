@@ -173,8 +173,8 @@
       },
       "jurus": [
         {
-          "nama": "Lempar",
-          "jenis": "tameng",
+          "nama": "Throw",
+          "jenis": "proyektil",
           "bentuk": "bintang",
           "lengkung": false,
           "warna": "#ffd23f",
@@ -182,8 +182,8 @@
           "ket": ""
         },
         {
-          "nama": "Terjang",
-          "jenis": "ledakan",
+          "nama": "Dash",
+          "jenis": "terjang",
           "bentuk": "bola",
           "lengkung": false,
           "warna": "#8fd3ff",
@@ -191,8 +191,8 @@
           "ket": ""
         },
         {
-          "nama": "Roket ke atas",
-          "jenis": "proyektil",
+          "nama": "Uppercut",
+          "jenis": "roket",
           "bentuk": "bola",
           "lengkung": false,
           "warna": "#ff6fb1",
@@ -200,7 +200,7 @@
           "ket": ""
         },
         {
-          "nama": "Tameng",
+          "nama": "Heal",
           "jenis": "pulih",
           "bentuk": "bola",
           "lengkung": false,
@@ -210,7 +210,7 @@
         }
       ],
       "pamungkas": {
-        "nama": "untilted",
+        "nama": "Serious Mode",
         "jenis": "hujan",
         "warna": "#ffcc33",
         "hujan": "bola",
