@@ -11,12 +11,13 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 
 | | HP | Laptop |
 |---|---|---|
-| Jalan | geser bulatan kuning (kiri bawah) | W A S D / panah |
-| Lompat (2x di udara) | ⤴️ | Spasi |
-| Pukul (kombo 3x) | 👊 | J |
-| Jurus 1–4 | 4 tombol jurus | K, L, I, O |
-| Tangkis (tahan) | ✋ | U |
-| Pamungkas (bar bintang penuh) | 🌟 | P |
+| Jalan | geser bulatan kuning (kiri bawah) | tombol panah |
+| Lompat (2x di udara) | ⤴️ | Spasi atau D |
+| Pukul (kombo 3x) | 👊 | A |
+| Jurus 1–4 | 4 tombol jurus | Q, W, E, R |
+| Tangkis (tahan) | ✋ | S |
+| Pamungkas (bar bintang penuh) | 🌟 | T |
+| Mic (main online) | 🎤 di atas layar | F |
 | Jeda | ⏸ | Esc |
 
 ## Map

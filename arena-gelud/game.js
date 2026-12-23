@@ -1570,9 +1570,10 @@ let pgInit = false; function initPGeoOnce() { if (!pgInit) { initPGeo(); pgInit 
 
 /* ================= KENDALI ================= */
 const keys = new Set(), pressed = new Set();
-const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyJ: 'atk', KeyK: 's0', KeyL: 's1', KeyI: 's2', KeyO: 's3', KeyU: 'guard', KeyP: 'ult' };
+const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Space: 'jump', KeyD: 'jump', KeyA: 'atk', KeyS: 'guard', KeyQ: 's0', KeyW: 's1', KeyE: 's2', KeyR: 's3', KeyT: 'ult' }; // jalan pakai panah, jurus Q W E R
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && G && !G.over) { togglePause(); return; }
+  if (e.code === 'KeyF' && G && G.cfg.online && !e.repeat) { toggleMic(); return; }
   const k = KEYMAP[e.code]; if (!k || !G || document.querySelector('.scr.on')) return;
   e.preventDefault(); if (!keys.has('k:' + k)) pressed.add(k); keys.add('k:' + k);
 });
@@ -1637,7 +1638,7 @@ function drawSkillBar() { // laptop: kotak jurus dengan sisa detik cooldown
       hc.font = '800 22px "Baloo 2",system-ui'; hc.lineWidth = 4; hc.strokeStyle = '#000'; hc.fillStyle = '#fff';
       hc.strokeText(Math.ceil(left / 60), x + W / 2, y0 + 38); hc.fillText(Math.ceil(left / 60), x + W / 2, y0 + 38);
     }
-    hc.font = '800 12px "Baloo 2",system-ui'; hc.fillStyle = '#ffd84a'; hc.fillText('KLIO'[i], x + 9, y0 + 14);
+    hc.font = '800 12px "Baloo 2",system-ui'; hc.fillStyle = '#ffd84a'; hc.fillText('QWER'[i], x + 9, y0 + 14);
   });
 }
 function updateTouchState() {
@@ -1731,9 +1732,9 @@ function buildSelect() {
   if (d.cerita) { const p = document.createElement('p'); p.textContent = d.cerita; box.append(p); }
   const ul = document.createElement('ul');
   const li = (ik, nm, kt) => { const l = document.createElement('li'); const b = document.createElement('b'); b.textContent = ik + ' ' + nm; l.append(b, document.createTextNode(' — ' + kt)); ul.append(l); };
-  li('👊', d.pukulan + ' (J)', 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
-  d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + 'KLIO'[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(TPL[j.jenis].cd / 6) / 10).replace('.', ',') + ' detik.'));
-  li('🌟', d.pamungkas.nama + ' (P)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
+  li('👊', d.pukulan + ' (A)', 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
+  d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + 'QWER'[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(TPL[j.jenis].cd / 6) / 10).replace('.', ',') + ' detik.'));
+  li('🌟', d.pamungkas.nama + ' (T)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
   const s = d.status, stat = document.createElement('p'); stat.textContent = `⚡ Cepat ${s.cepat}  💪 Kuat ${s.kuat}  🦘 Lompat ${s.lompat}  🛡️ Tahan ${s.tahan}`;
   box.append(ul, stat);
 }
@@ -1774,7 +1775,7 @@ function buildJurusRows(js) {
   for (let i = 0; i < 4; i++) {
     const j = js[i] || { nama: '', jenis: ['proyektil', 'terjang', 'roket', 'pulih'][i], bentuk: 'bola', warna: '#ffffff' };
     const row = document.createElement('div'); row.className = 'jr';
-    row.innerHTML = `<div><label>Jurus ${i + 1} (${'KLIO'[i]})</label><input type="text" maxlength="22" class="jn" placeholder="nama jurus"></div>
+    row.innerHTML = `<div><label>Jurus ${i + 1} (${'QWER'[i]})</label><input type="text" maxlength="22" class="jn" placeholder="nama jurus"></div>
       <div><label>Jenis</label><select class="jj">${JENIS_OPTS.map(k => `<option value="${k}">${JENIS_IKON[k]} ${JENIS_LABEL[k]}</option>`).join('')}</select></div>
       <div><label>Bentuk lemparan</label><select class="jb">${BENTUK.map(k => `<option value="${k}">${BENTUK_IKON[k]} ${k}</option>`).join('')}</select></div>
       <div><label>Warna</label><input type="color" class="jw"></div>`;
