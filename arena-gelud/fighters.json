@@ -425,7 +425,7 @@
           "lengkung": false,
           "warna": "#c7ced8",
           "ikon": "🛤️",
-          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Lawan yang dia tabrak kena 4 damage tanpa tertahan, dan 15% serangan ke Fatih meleset."
+          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan memegang kunci pas: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Lawan yang dia tabrak kena 4 damage, dan 15% serangan ke Fatih meleset."
         },
         {
           "nama": "Lempar Lokomotif",

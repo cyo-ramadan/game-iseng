@@ -18,7 +18,7 @@ const DT = 1 / 60;
 const TPL = {
   proyektil: { cd: 150, dmg: 8, kb: 6, speed: 13, size: .32 },
   basket:    { cd: 420, dmg: 7, kb: 5, speed: 30, size: .42, flat: 55, life: 600, perHit: 24 },
-  rel:       { cd: 600, frames: 480, step: 1, life: 1800, dmg: 4, miss: .15, hitEvery: 30 },
+  rel:       { cd: 600, frames: 480, step: 1, life: 1800, dmg: 4, miss: .15, hitEvery: 30, speedMul: 1.15, reachMul: 1.75, kbChance: .15 },
   lokomotif: { cd: 600, speed: 5, life: 110, dmg: 8, kb: 7, hitEvery: 45, maxLife: 1800 },
   magnet:    { cd: 300, frames: 150, radius: 7, pull: 7, throwV: 11, selfSpeed: 1.3 },
   pulihtim:  { cd: 360, amount: 15, radius: 6 },
@@ -780,14 +780,16 @@ function hitsCyl(o, px, py, pz, r) {
   return dx * dx + dz * dz < (r + .45 * sc) ** 2 && py > o.pos.y - .3 && py < o.pos.y + 2.1 * sc;
 }
 function meleeHit(f, reach, r, yOff, dmg, kbH, kbV) {
-  const F = fwd(f), sc = scaleOf(f);
+  const F = fwd(f), sc = scaleOf(f), wr = f.railT > 0 && f.act && (f.act.kind === 'pukul' || f.act.kind === 'udara'); // kunci pas saat Rel Jalan: jangkauan pukulan +75%
+  if (wr) { reach *= TPL.rel.reachMul; r *= 1.3; }
   const px = f.pos.x + F.x * reach * sc, pz = f.pos.z + F.z * reach * sc, py = f.pos.y + yOff * sc;
   if (f.act) hitProps(f, px, py, pz, r * sc, f.act, 1);
   for (const o of enemiesOf(f)) {
     if (f.act.hits.has(o) || !hitsCyl(o, px, py, pz, r * sc)) continue;
     f.act.hits.add(o);
     const dir = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize().add(F).normalize();
-    applyHit(f, o, dmg, dir, kbH, kbV);
+    if (wr && Math.random() < TPL.rel.kbChance) { applyHit(f, o, dmg, dir, Math.max(kbH, 6) * 1.6, Math.max(kbV, 4), {}); pop(o.pos.x, o.pos.y + 2.8, o.pos.z, 'TERPENTAL!', '#ffd23f'); }
+    else applyHit(f, o, dmg, dir, kbH, kbV);
   }
 }
 function radialHit(f, cx, cy, cz, radius, dyMax, dmg, kbH, kbV) {
@@ -1658,7 +1660,7 @@ function updateFighter(f) {
   f.guarding = canAct && !busy && !!c.guard && f.onGround && f.guardSt > 0;
   if (f.guarding) { f.guardSt -= .9; f.vel.x *= .7; f.vel.z *= .7; if (f.guardSt <= 0) { f.guardBreak = 70; f.guarding = false; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TANGKISAN PECAH', '#ff8a8a'); sfx('big'); } }
   else f.guardSt = Math.min(100, f.guardSt + .5);
-  const wet = inWater(f), spd = f.run * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (inOwnMagnet(f) ? TPL.magnet.selfSpeed : 1) * (f.slowT > 0 ? .45 : 1) * (wet ? .45 : 1);
+  const wet = inWater(f), spd = f.run * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (inOwnMagnet(f) ? TPL.magnet.selfSpeed : 1) * (f.railT > 0 ? TPL.rel.speedMul : 1) * (f.slowT > 0 ? .45 : 1) * (wet ? .45 : 1);
   if (canAct && !f.guarding) {
     if (!busy) {
       const froz = f.frozenT > 0 || f.rootT > 0; let mx = froz ? 0 : c.mx, mz = froz ? 0 : c.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
@@ -1880,6 +1882,12 @@ function syncVisuals() {
     P.root.visible = vis; setGhost(P, f.invisT > 0 && friendly);
     if (!P.sword && f.swordT > 0) { const sw = new THREE.Group(); const bl = new THREE.Mesh(geo('hBlade', () => new THREE.BoxGeometry(.07, .75, .025)), pm('iBladeM', () => toon('#e6edf5', { emissive: '#334455' }))); bl.position.y = -.42; const gd = new THREE.Mesh(geo('hGuard', () => new THREE.BoxGeometry(.24, .05, .06)), pm('iGuardM', () => toon('#ffcc33'))); gd.position.y = -.05; sw.add(bl, gd); sw.position.set(0, -.68, .1); sw.rotation.x = -Math.PI / 2; P.armR.add(sw); P.sword = sw; }
     if (P.sword) P.sword.visible = f.swordT > 0;
+    if (!P.wrench && f.railT > 0) { const w = new THREE.Group(), wm = pm('wrM', () => toon('#c9d1db', { emissive: '#2a3038' }));
+      const hd = new THREE.Mesh(geo('wrHandle', () => roundBox(.09, .8, .05, .02)), wm); hd.position.y = -.4; w.add(hd);
+      for (const sx of [-1, 1]) { const jaw = new THREE.Mesh(geo('wrJaw', () => new THREE.BoxGeometry(.07, .2, .05)), wm); jaw.position.set(sx * .09, -.88, 0); jaw.rotation.z = sx * -.25; w.add(jaw); }
+      const ring = new THREE.Mesh(geo('wrRing', () => new THREE.TorusGeometry(.08, .03, 6, 12)), wm); ring.position.y = .02; w.add(ring);
+      w.position.set(0, -.66, .08); w.rotation.x = -Math.PI / 2; P.armR.add(w); P.wrench = w; }
+    if (P.wrench) P.wrench.visible = f.railT > 0 && !(f.swordT > 0);
     if (P.fairy) { const on = f.fairyT > 0; P.fairy.wings.visible = on; P.fairy.wand.visible = on; if (on) P.fairy.wings.children.forEach(w => { w.rotation.y = w.userData.sx * (.3 + Math.sin(G.t * .7) * .45); }); }
     if (f.frozenT > 0 && !f.out && !hidden) { if (!f.iceMesh) { f.iceMesh = new THREE.Mesh(geo('iceBlock', () => new THREE.BoxGeometry(1.2, 2.3, 1.2)), pm('iceBlockM', () => new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: .38, depthWrite: false }))); fxGroup.add(f.iceMesh); } f.iceMesh.visible = true; f.iceMesh.position.set(f.pos.x, f.pos.y + 1.1, f.pos.z); } else if (f.iceMesh) f.iceMesh.visible = false;
     if (hidden) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; continue; }
@@ -2823,7 +2831,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 30; // naikkan setiap update, sama dengan version.json
+const BUILD = 31; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
