@@ -139,6 +139,7 @@ input[type=range]{width:100%}
     <div class="chips" id="cStage">
       <button class="chip on" data-v="salju">❄️ Lembah Salju (luas)</button>
       <button class="chip" data-v="gudang">🏭 Atap Gudang (kecil)</button>
+      <button class="chip" data-v="gurun">🏜️ Padang Pasir (super luas, 10 jagoan)</button>
     </div>
   </div>
   <div id="foeBox">
@@ -301,7 +302,7 @@ input[type=range]{width:100%}
   <div class="grid" id="rChars"></div>
   <div id="rHost">
     <h3>Map</h3>
-    <div class="chips" id="rStage"><button class="chip" data-v="salju">❄️ Lembah Salju (luas)</button><button class="chip" data-v="gudang">🏭 Atap Gudang (kecil)</button></div>
+    <div class="chips" id="rStage"><button class="chip" data-v="salju">❄️ Lembah Salju (luas, maks 4)</button><button class="chip" data-v="gudang">🏭 Atap Gudang (kecil, maks 4)</button><button class="chip" data-v="gurun">🏜️ Padang Pasir (sampai 10 pemain)</button></div>
     <h3>Mode</h3>
     <div class="chips" id="rMode"><button class="chip" data-v="bebas">👊 Bebas (semua lawan semua)</button><button class="chip" data-v="tim">👥 2 tim (Merah lawan Biru)</button></div>
     <h3>Komputer</h3>
@@ -329,6 +330,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=15"></script>
+<script type="module" src="game.js?v=16"></script>
 </body>
 </html>

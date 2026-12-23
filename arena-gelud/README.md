@@ -23,6 +23,7 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 ## Map
 
 - **Lembah Salju** (`salju`): luas sekitar 48 x 32, kamera ikut pemain, ada danau es licin, pondok kayu, menara es, bukit salju bertingkat, pohon cemara dan manusia salju. Waktu 150 detik.
+- **Padang Pasir** (`gurun`): super luas sekitar 92 x 60, sampai 10 jagoan, piramida bertingkat, reruntuhan tiang, batu besar, tenda, oasis (jalan di air jadi lambat), kaktus yang menusuk kalau disentuh. Waktu 240 detik.
 - **Atap Gudang** (`gudang`): map kecil awal, waktu 99 detik.
 
 ## Main online (sampai 4 HP)
@@ -92,3 +93,9 @@ Alurnya: ponakan cerita karakternya di grup WA → Hana mengubah cerita itu jadi
 Supaya karakter muncul untuk semua orang tanpa link, tambahkan JSON-nya ke daftar `jagoan` di `fighters.json` lalu commit.
 
 Catatan: repo ini publik, jadi jangan masukkan nama lengkap, sekolah, atau foto anak ke data karakter. Nama panggilan saja.
+
+## Ruang besar (lebih dari 4 pemain)
+
+- Data game tiap HP hanya tersambung langsung ke tuan rumah dan ke teman setim, supaya HP tidak berat.
+- Obrolan suara di ruang besar hanya jalan di mode 2 tim, antar teman setim. Di mode bebas dengan lebih dari 4 pemain, suara tidak diputar.
+- Tuan rumah mengirim keadaan permainan 15 kali per detik (ruang kecil 20 kali).
