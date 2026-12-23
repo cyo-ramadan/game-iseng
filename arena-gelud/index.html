@@ -112,10 +112,10 @@ input[type=range]{width:100%}
 <section class="scr on" id="sMenu"><div class="in menu-box">
   <canvas id="menuHero" width="840" height="400"></canvas>
   <h1>ARENA GELUD</h1>
-  <p>Gelut 3D rame-rame di atap gudang dan lembah salju, sendiri atau online sampai 4 HP. Jagoannya bisa dibikin sendiri!</p>
+  <p>Gelut 3D rame-rame di atap gudang, lembah salju, dan padang pasir, sendiri atau online sampai 10 HP. Jagoannya bisa dibikin sendiri!</p>
   <div style="margin-top:12px;display:flex;flex-direction:column;align-items:center">
     <button class="btn" id="bPlay">▶ Main</button>
-    <button class="btn" id="bOnline" style="background:#7dff9b;box-shadow:0 5px 0 #2f9b55">🌐 Main Online (sampai 4 HP)</button>
+    <button class="btn" id="bOnline" style="background:#7dff9b;box-shadow:0 5px 0 #2f9b55">🌐 Main Online (sampai 10 HP)</button>
     <button class="btn b2" id="bMake">✏️ Bikin Karakter</button>
     <button class="btn b3" id="bHelp">❓ Cara Main</button>
     <button class="btn b3 sm" id="bMute">🔊 Suara: nyala</button>
@@ -130,7 +130,7 @@ input[type=range]{width:100%}
   <h3>Mode</h3>
   <div class="chips" id="cMode">
     <button class="chip on" data-v="duel">🥊 1 lawan 1</button>
-    <button class="chip" data-v="rame">👊 Rame-rame (4 jagoan)</button>
+    <button class="chip" data-v="rame">👊 Rame-rame (4 jagoan, 10 di Padang Pasir)</button>
     <button class="chip" data-v="tim">👥 2 lawan 2</button>
     <button class="chip" data-v="latihan">🎯 Latihan</button>
   </div>
@@ -245,7 +245,7 @@ input[type=range]{width:100%}
     <h3>Map</h3>
     <p><b>Lembah Salju</b> luas: kamera ikut jagoanmu, peta kecil di pojok menunjukkan posisi semua pemain. Danau es di tengah licin dan pecah jadi air (bikin lambat) kalau dipukul 6 kali, beku lagi 15 detik kemudian. Pohon cemara tumbang sesudah 3 pukulan dan menimpa yang ada di jalurnya (pusing 2 detik), lalu tumbuh lagi 10 detik kemudian. Boneka salju yang dipukul marah, 2 detik kemudian bangun dan mengejar siapa saja di dekatnya selama 8 detik. <b>Atap Gudang</b> lebih kecil dan cepat.</p>
     <h3>Main online</h3>
-    <p>Menu 🌐 Main Online: satu orang bikin ruang, lalu kirim kode atau link ke WA. Sampai 4 orang bisa gabung dari HP masing-masing, slot kosong bisa diisi komputer. Pilih mode Bebas atau 2 tim (Merah lawan Biru).</p>
+    <p>Menu 🌐 Main Online: satu orang bikin ruang, lalu kirim kode atau link ke WA. Sampai 10 orang bisa gabung dari HP masing-masing di Padang Pasir (map lain maksimal 4), slot kosong bisa diisi komputer. Pilih mode Bebas atau 2 tim (Merah lawan Biru).</p>
     <h3>Ngobrol pakai mic</h3>
     <p>Di ruang main atau tombol 🎤 di atas layar, nyalakan mic lalu izinkan di browser. Suara bisa didengar semua pemain, atau timmu saja di mode 2 tim. Pakai earphone supaya suara game tidak ikut masuk ke mic. Kalau jaringan tidak tembus langsung, game tetap jalan lewat server tapi suara tidak bisa dipakai.</p>
     <h3>Tips</h3>
@@ -269,7 +269,7 @@ input[type=range]{width:100%}
 <section class="scr" id="sOnline"><div class="in">
   <div class="row" style="justify-content:space-between"><h2>Main online</h2><button class="btn b3 sm" data-go="sMenu">← Kembali</button></div>
   <div class="info">
-    <p>Main bareng sampai 4 orang dari HP masing-masing, bisa sambil ngobrol pakai mic. Satu orang bikin ruang, yang lain gabung pakai kode atau link.</p>
+    <p>Main bareng sampai 10 orang dari HP masing-masing di Padang Pasir (map lain maksimal 4), bisa sambil ngobrol pakai mic. Satu orang bikin ruang, yang lain gabung pakai kode atau link.</p>
     <label>Nama kamu (nama panggilan saja)</label>
     <input type="text" id="onName" maxlength="16" placeholder="misal Cyo" autocomplete="nickname">
     <div class="row" style="margin-top:12px"><button class="btn" id="onCreate">🏠 Bikin ruang baru</button></div>
@@ -330,6 +330,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=16"></script>
+<script type="module" src="game.js?v=17"></script>
 </body>
 </html>

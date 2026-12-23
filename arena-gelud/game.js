@@ -1949,7 +1949,7 @@ function drawPreview() {
   $('#pvName').textContent = d.nama + (d.julukan ? ' — ' + d.julukan : '');
 }
 
-/* ================= MAIN ONLINE (4 HP) =================
+/* ================= MAIN ONLINE (sampai 10 HP) =================
    Ruang & sambungan awal lewat server MQTT umum (sama seperti Expression Puzzle).
    Data game dan suara mic lewat WebRTC langsung antar-HP. Tuan rumah menjalankan pertandingan,
    HP lain mengirim tombol dan menampilkan keadaan dari tuan rumah. Kalau sambungan langsung gagal,
@@ -2360,9 +2360,19 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
+const BUILD = 17; // naikkan setiap update, sama dengan version.json
+async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
+  try {
+    const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    if (j && j.v > BUILD && sessionStorage.getItem('ag_reload') !== String(j.v)) {
+      sessionStorage.setItem('ag_reload', String(j.v)); const u = new URL(location.href); u.searchParams.set('u', j.v); location.replace(u.toString());
+    }
+  } catch (e) { }
+}
 async function boot() {
+  checkUpdate();
   initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); resize();
-  try { const r = await fetch('fighters.json?v=14', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
+  try { const r = await fetch('fighters.json?v=' + BUILD, { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
   const q = new URLSearchParams(location.search).get('f');
   if (q) {

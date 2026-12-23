@@ -1,6 +1,6 @@
 # Arena Gelud 3D
 
-Game gelut arena 3D rame-rame (1 lawan 1, 4 jagoan, atau latihan) yang jalan di browser HP dan laptop.
+Game gelut arena 3D rame-rame (1 lawan 1, rame-rame sampai 10 jagoan, 2 tim, atau latihan) yang jalan di browser HP dan laptop.
 Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 
 - Mesin 3D: [Three.js](https://threejs.org) r160 (open-source, lisensi MIT), dimuat dari CDN jsDelivr (cadangan: unpkg).
@@ -26,7 +26,7 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 - **Padang Pasir** (`gurun`): super luas sekitar 92 x 60, sampai 10 jagoan, piramida bertingkat, reruntuhan tiang, batu besar, tenda, oasis (jalan di air jadi lambat), kaktus yang menusuk kalau disentuh. Waktu 240 detik.
 - **Atap Gudang** (`gudang`): map kecil awal, waktu 99 detik.
 
-## Main online (sampai 4 HP)
+## Main online (sampai 10 HP)
 
 - Satu orang menekan **Main Online > Bikin ruang baru**, lalu mengirim kode 4 huruf atau link `?room=KODE` ke WA. Yang lain membuka link atau memasukkan kode.
 - Tuan rumah memilih map, mode (Bebas atau 2 tim), dan apakah slot kosong diisi komputer. Pertandingan dihitung di HP tuan rumah, HP lain mengirim tombol dan menerima keadaan permainan.
