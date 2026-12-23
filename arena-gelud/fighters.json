@@ -381,6 +381,81 @@
         "hujan": "bintang",
         "ket": "Jadi peri bersayap, terbang dan lari 40% lebih cepat selama 15 detik. 25% serangan ke Ruciken meleset. Pukulannya jadi tembakan bintang yang damage-nya kecil tapi menahan lawan. Bar pamungkasnya terisi lebih lambat, jadi ambil kristal ungu di arena."
       }
+    },
+    {
+      "id": "optimus-prime",
+      "nama": "Optimus Prime",
+      "julukan": "Pemimpin Autobot",
+      "pembuat": "Bos Cyo",
+      "cerita": "Robot raksasa pemimpin Autobot: helm biru, wajah perak, dada merah, kaki biru. Tenang, kuat, dan pantang mundur.",
+      "tampilan": {
+        "kepala": "kotak",
+        "kulit": "#b9c4d2",
+        "rambut": "pendek",
+        "warnaRambut": "#1f4fb8",
+        "baju": "jaket",
+        "lengan": "panjang",
+        "warnaDalam": "#1f4fb8",
+        "uban": 0,
+        "sepatu": "bot",
+        "warnaBaju": "#c8202a",
+        "motif": "garis",
+        "warnaMotif": "#1f4fb8",
+        "warnaCelana": "#1f3f9a",
+        "warnaSepatu": "#8a919c",
+        "aksesori": [
+          "antena"
+        ],
+        "celana": "panjang",
+        "badan": "kotak",
+        "senyum": "biasa"
+      },
+      "status": {
+        "cepat": 2,
+        "kuat": 4,
+        "lompat": 2,
+        "tahan": 4
+      },
+      "pukulan": "Tinju Baja",
+      "jurus": [
+        {
+          "nama": "Ion Blaster",
+          "jenis": "proyektil",
+          "bentuk": "energi",
+          "warna": "#4fc3ff",
+          "ikon": "🔫",
+          "ket": "Menembakkan bola energi biru lurus ke depan."
+        },
+        {
+          "nama": "Roll Out",
+          "jenis": "terjang",
+          "warna": "#e53935",
+          "ikon": "🚛",
+          "ket": "Melesat ke depan seperti truk dan menabrak lawan di jalurnya. Sebentar kebal di awal."
+        },
+        {
+          "nama": "Hantam Baja",
+          "jenis": "hantam",
+          "warna": "#9aa3ad",
+          "ikon": "💥",
+          "ket": "Lompat lalu menghantam tanah, getarannya kena lawan di kiri dan kanan."
+        },
+        {
+          "nama": "Perisai Energon",
+          "jenis": "tameng",
+          "warna": "#4fc3ff",
+          "ikon": "🛡️",
+          "ket": "Tameng sebentar yang menolak semua serangan dan memantulkan lemparan."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Matrix Kepemimpinan",
+        "jenis": "mode_super",
+        "warna": "#4fc3ff",
+        "hujan": "energi",
+        "ket": "Cahaya Matrix menyala: badan lebih besar, lari lebih cepat, pukulan 1,5 kali lebih sakit, tahan dorongan pukulan kecil, dan hujan bola energi turun ke arena selama hampir 3 detik."
+      },
+      "kataMenang": "Freedom is the right of all sentient beings."
     }
   ]
 }
