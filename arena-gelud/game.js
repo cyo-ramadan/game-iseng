@@ -800,7 +800,8 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.layupT > 0 && att !== o) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffffff'); o.missT = 12; } return false; }
   if (o.inv > 0 && !o.dummy) return false;
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
-  dmg *= att ? att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) : 1;
+  dmg *= att ? att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) * (att.swordT > 0 && !opt.proj ? ITEM_T.pedangDmg : 1) : 1;
+  if (att && att.swordT > 0 && !opt.proj) { kbH = Math.max(kbH, 4) * ITEM_T.pedangKb; kbV = Math.max(kbV, 3) * 1.3; }
   const F = fwd(o);
   const facingAtt = att ? (F.x * (att.pos.x - o.pos.x) + F.z * (att.pos.z - o.pos.z)) > 0 : false;
   const facingDir = -(F.x * dir.x + F.z * dir.z) > .2;
@@ -841,7 +842,7 @@ function autoAim(f, maxD, maxAng) {
   let best = null, bd = 1e9; const F = fwd(f);
   for (const o of enemiesOf(f)) {
     const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz);
-    if (d > maxD || Math.abs(o.pos.y - f.pos.y) > 3 || o.invisT > 0) continue;
+    if (d > maxD || Math.abs(o.pos.y - f.pos.y) > 3 || (o.invisT > 0 && !(f.eyeT > 0))) continue;
     const ang = Math.acos(clamp((dx * F.x + dz * F.z) / (d || 1), -1, 1));
     if (ang > maxAng) continue;
     if (d < bd) { bd = d; best = o; }
@@ -1062,6 +1063,14 @@ function initPGeo() {
 }
 const projMatCache = new Map();
 function pm(key, make) { if (!projMatCache.has(key)) projMatCache.set(key, make()); return projMatCache.get(key); }
+function misilMesh() { // roket kecil: badan merah, ujung putih, sirip
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(geo('mBody', () => new THREE.CylinderGeometry(.09, .09, .42, 10).rotateX(Math.PI / 2)), pm('mBodyM', () => toon('#e63946')));
+  const n = new THREE.Mesh(geo('mNose', () => new THREE.ConeGeometry(.09, .18, 10).rotateX(Math.PI / 2)), pm('mNoseM', () => toon('#f4f4f4'))); n.position.z = .3;
+  for (const r of [0, Math.PI / 2]) { const fin = new THREE.Mesh(geo('mFin', () => new THREE.BoxGeometry(.3, .02, .12)), pm('mFinM', () => toon('#333333'))); fin.rotation.z = r; fin.position.z = -.17; g.add(fin); }
+  const fl = new THREE.Mesh(geo('mFlame', () => new THREE.ConeGeometry(.07, .22, 8).rotateX(-Math.PI / 2)), pm('mFlameM', () => new THREE.MeshBasicMaterial({ color: '#ffb02e', transparent: true, opacity: .9, blending: THREE.AdditiveBlending }))); fl.position.z = -.32;
+  g.add(b, n, fl); return g;
+}
 function projMesh(shape, col, r) {
   let m;
   if (shape === 'energi') {
@@ -1073,6 +1082,7 @@ function projMesh(shape, col, r) {
     m.add(core, glow, glow2);
   } else if (shape === 'kardus') m = new THREE.Mesh(PGEO.kardus, pm('kardus', () => toon('#ffffff', { map: texCache.get('kardus') })));
   else if (shape === 'basket') m = new THREE.Mesh(PGEO.basket, basketMat());
+  else if (shape === 'misil') { const g0 = new THREE.Group(); g0.add(misilMesh()); fxGroup.add(g0); return g0; }
   else if (shape === 'kait') { m = new THREE.Mesh(PGEO.kait, pm('kaitM', () => toon('#cfd8e3', { emissive: '#223344' }))); m.rotation.x = Math.PI / 2; }
   else if (shape === 'basket0') m = new THREE.Mesh(PGEO.basket, pm('basket', () => toon('#ffffff', { map: canvasTex('basket', 128, 64, (c, w, h) => { c.fillStyle = '#ee7a24'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1c120c'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); for (const x of [w / 4, w * 3 / 4]) { c.moveTo(x, 0); c.lineTo(x, h); } c.stroke(); c.beginPath(); c.ellipse(w / 2, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); c.beginPath(); c.ellipse(0, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); c.beginPath(); c.ellipse(w, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); }) })));
   else if (shape === 'api') m = new THREE.Mesh(PGEO.api, pm('api' + col, () => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, blending: THREE.AdditiveBlending })));
@@ -1089,6 +1099,42 @@ function spawnProj(f, j) {
   sfx(j.bentuk === 'energi' ? 'energi' : 'throw');
 }
 function basketMat() { return pm('basket', () => toon('#ffffff', { map: canvasTex('basket', 128, 64, (c, w, h) => { c.fillStyle = '#ee7a24'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1c120c'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); for (const x of [w / 4, w * 3 / 4]) { c.moveTo(x, 0); c.lineTo(x, h); } c.stroke(); for (const cx of [0, w / 2, w]) { c.beginPath(); c.ellipse(cx, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); } }) })); }
+function spawnMissiles(f) {
+  const foes = enemiesOf(f).filter(o => !o.ko && !o.out && (!(o.invisT > 0) || f.eyeT > 0)).sort((a, b) => a.pos.distanceTo(f.pos) - b.pos.distanceTo(f.pos));
+  for (let i = 0; i < ITEM_T.roket; i++) {
+    const tg = foes.length ? foes[i % foes.length] : false, a = f.yaw + (i - 1) * .35;
+    const p = { pos: new THREE.Vector3(f.pos.x + Math.sin(a) * .6, f.pos.y + 1.3, f.pos.z + Math.cos(a) * .6), vel: new THREE.Vector3(Math.sin(a) * 9, .6, Math.cos(a) * 9), g: 0, r: .3, dmg: ITEM_T.roketDmg, kb: 6, shape: 'misil', col: '#e63946', owner: f, life: ITEM_T.roketLife, spin: 0, homing: tg, delay: 12 + i * 6 };
+    p.id = ++G.uid; p.mesh = projMesh('misil', p.col, .3); p.mesh.position.copy(p.pos); G.proj.push(p);
+  }
+  sfx('throw');
+}
+function lineClear(a, x, y, z) { // tidak ada bangunan di antara dua titik
+  for (let i = 1; i < 10; i++) { const t = i / 10, px = a.x + (x - a.x) * t, py = a.y + (y - a.y) * t, pz = a.z + (z - a.z) * t; if (SOLIDS.some(b => !b.off && b !== SOLIDS[0] && px > b.x1 && px < b.x2 && pz > b.z1 && pz < b.z2 && py < b.top)) return false; }
+  return true;
+}
+function missileBoom(p) { p.dead = true; spark(p.pos.x, p.pos.y, p.pos.z, '#ff9a3d', 12); ring(p.pos.x, p.pos.y, p.pos.z, 1.2, '#ff7a3d', true); sfx('boom'); fxGroup.remove(p.mesh); }
+function updateMissile(p) {
+  const f = p.owner; let tg = p.homing;
+  if (tg && (tg.ko || tg.out || (tg.invisT > 0 && !(f && f.eyeT > 0)))) tg = p.homing = null;
+  if (p.homing === null && f) { const c = enemiesOf(f).filter(o => !o.ko && !o.out && !(o.invisT > 0 && !(f.eyeT > 0))); tg = p.homing = c.sort((a, b) => a.pos.distanceTo(p.pos) - b.pos.distanceTo(p.pos))[0] || false; }
+  if (p.delay > 0) { p.delay--; p.vel.y *= .9; }
+  else if (tg && G.t % 4 === 0 && !lineClear(p.pos, tg.pos.x, tg.pos.y + 1, tg.pos.z)) { tg = p.homing = false; } // lawan sembunyi di balik bangunan: roket kehilangan sasaran dan terbang lurus
+  if (p.delay <= 0 && tg) { const want = new THREE.Vector3(tg.pos.x - p.pos.x, 0, tg.pos.z - p.pos.z).normalize().multiplyScalar(ITEM_T.roketSpd); p.vel.lerp(want, .08); p.vel.y = clamp((tg.pos.y + 1 - p.pos.y) * 2, -3, 3); const hv = Math.hypot(p.vel.x, p.vel.z) || 1; p.vel.x *= ITEM_T.roketSpd / hv; p.vel.z *= ITEM_T.roketSpd / hv; } // terbang rendah, tidak melompati bangunan
+  const prev = p.pos.clone(); p.pos.addScaledVector(p.vel, DT);
+  p.mesh.position.copy(p.pos); p.mesh.lookAt(p.pos.x + p.vel.x, p.pos.y + p.vel.y, p.pos.z + p.vel.z);
+  if (G.t % 2) G.parts.push(mkPart(prev.x, prev.y, prev.z, '#cfcfcf', rnd(-.3, .3), rnd(0, .5), rnd(-.3, .3), 18, .1));
+  // kena bangunan atau tanah: meledak, lawan di baliknya aman
+  const hitWall = SOLIDS.some(b => !b.off && b !== SOLIDS[0] && p.pos.x > b.x1 && p.pos.x < b.x2 && p.pos.z > b.z1 && p.pos.z < b.z2 && p.pos.y < b.top) || groundAt(p.pos.x, p.pos.z, p.pos.y + .3) > p.pos.y - .05 || p.pos.y < -8;
+  if (hitWall) { hitProps(f, p.pos.x, p.pos.y, p.pos.z, .8, p, 1); missileBoom(p); return; }
+  for (const o of G.fighters) {
+    if (o === f || o.ko || o.out || (f && o.team === f.team)) continue;
+    if (hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r + .1)) {
+      if (o.shieldT > 0) { spark(p.pos.x, p.pos.y, p.pos.z, '#9be7ff', 8); sfx('block'); missileBoom(p); return; }
+      applyHit(f && !f.out ? f : null, o, p.dmg, p.vel.clone().setY(0).normalize(), p.kb, 5, { proj: true }); missileBoom(p); return;
+    }
+  }
+  if (p.life <= 0) missileBoom(p);
+}
 function spawnHook(f, j) {
   const tp = TPL.kait, F = fwd(f), sc = scaleOf(f);
   const p = { pos: new THREE.Vector3(f.pos.x + F.x * .7, f.pos.y + 1.15 * sc, f.pos.z + F.z * .7), vel: new THREE.Vector3(F.x * tp.speed, 0, F.z * tp.speed), g: 0, r: .3, dmg: tp.dmg, kb: 0, shape: 'kait', col: j.warna, owner: f, life: 200, spin: 0, hook: 'out', dist: 0 };
@@ -1197,6 +1243,7 @@ function updateProj() {
       if (p.dead || p.life <= 0) fxGroup.remove(p.mesh);
       continue;
     }
+    if (p.shape === 'misil') { p.life--; updateMissile(p); continue; }
     if (p.hook) { p.life--; updateHook(p); if (p.dead || p.life <= 0) { fxGroup.remove(p.mesh); if (p.chain) fxGroup.remove(p.chain); } continue; }
     p.life--; p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT);
     p.mesh.position.copy(p.pos);
@@ -1356,9 +1403,9 @@ function actUpdate(f) {
 function aiThink(f) {
   const c = f.ctrl; Object.assign(c, blankCtrl()); if (f.ai === 'diam') return;
   const D = [{ react: .3, aggr: .45, skill: .015, guard: .08 }, { react: .6, aggr: .7, skill: .03, guard: .22 }, { react: .9, aggr: .9, skill: .055, guard: .45 }][f.diff];
-  const foes = enemiesOf(f).filter(o => !(o.invisT > 0)); if (!foes.length) return;
+  const foes = enemiesOf(f).filter(o => !(o.invisT > 0) || f.eyeT > 0); if (!foes.length) return;
   let tg = f.aiPlan.tg;
-  if (!tg || tg.ko || tg.out || tg.invisT > 0 || Math.random() < .01) { tg = foes.reduce((a, b) => b.pos.distanceTo(f.pos) < a.pos.distanceTo(f.pos) ? b : a); f.aiPlan.tg = tg; }
+  if (!tg || tg.ko || tg.out || (tg.invisT > 0 && !(f.eyeT > 0)) || Math.random() < .01) { tg = foes.reduce((a, b) => b.pos.distanceTo(f.pos) < a.pos.distanceTo(f.pos) ? b : a); f.aiPlan.tg = tg; }
   const dx = tg.pos.x - f.pos.x, dz = tg.pos.z - f.pos.z, dy = tg.pos.y - f.pos.y, dist = Math.hypot(dx, dz) || .001;
   const under = groundAt(f.pos.x, f.pos.z, f.pos.y + .1);
   if (under === -Infinity) { // jatuh: balik ke tengah
@@ -1404,7 +1451,7 @@ function updateFighter(f) {
   if (f.missT > 0) f.missT--;
   if (f.invisT > 0) f.invisT--; if (f.frozenT > 0) f.frozenT--; if (f.rootT > 0) f.rootT--; if (f.slowT > 0) { f.slowT--; if (f.anim % 6 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.4, .4), f.pos.y + rnd(.2, 1.8), f.pos.z + rnd(-.4, .4), '#ffb6e6', 0, .5, 0, 20, .1)); }
   if (f.fairyT > 0) { f.fairyT--; if (f.anim % 4 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.6, .6), f.pos.y + rnd(.3, 2), f.pos.z + rnd(-.6, .6), f.d.pamungkas.warna, 0, -.6, 0, 24, .1)); }
-  if (f.inv > 0) f.inv--; if (f.shieldT > 0) f.shieldT--; if (f.comboT > 0) f.comboT--; if (f.dropT > 0) f.dropT--;
+  if (f.inv > 0) f.inv--; if (f.shieldT > 0) { f.shieldT--; if (!f.shieldT) f.shieldItem = false; } if (f.swordT > 0) f.swordT--; if (f.eyeT > 0) f.eyeT--; if (f.comboT > 0) f.comboT--; if (f.dropT > 0) f.dropT--;
   if (f.flash > 0) f.flash--; if (f.speedT > 0) f.speedT--; if (f.dmgShowT > 0) f.dmgShowT--;
   if (f.superT > 0) { f.superT--; if (f.anim % 3 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.6, .6), f.pos.y + rnd(0, 2.4), f.pos.z + rnd(-.6, .6), f.d.pamungkas.warna, 0, 1.8, 0, 22, .1)); }
   if (f.rainT > 0) {
@@ -1475,11 +1522,16 @@ function ringOut(f) {
 }
 
 /* ---- barang ---- */
-const ITEMS = ['esteh', 'bintang', 'kristal', 'sepatu', 'petasan', 'kristal'];
+const ITEMS = ['esteh', 'bintang', 'kristal', 'sepatu', 'petasan', 'kristal', 'pedang', 'tameng', 'mata', 'roket'];
+const ITEM_T = { pedang: 600, pedangDmg: 1.4, pedangKb: 1.8, tameng: 360, mata: 1200, roket: 3, roketDmg: 9, roketSpd: 13, roketLife: 300 };
 function itemMesh(k) {
   const g = new THREE.Group();
   if (k === 'esteh') { const c = new THREE.Mesh(geo('iCup', () => new THREE.CylinderGeometry(.22, .17, .5, 14)), pm('iTea', () => toon('#c97a2b'))); const s = new THREE.Mesh(geo('iStraw', () => new THREE.CylinderGeometry(.03, .03, .4, 6)), pm('iStrawM', () => toon('#ff5a5a'))); s.position.set(.06, .35, 0); g.add(c, s); }
   else if (k === 'bintang') { const m = new THREE.Mesh(PGEO.bintang, pm('iStar', () => toon('#ffcc33', { emissive: '#664400' }))); m.scale.setScalar(.38); g.add(m); }
+  else if (k === 'pedang') { const bl = new THREE.Mesh(geo('iBlade', () => new THREE.BoxGeometry(.09, .7, .03)), pm('iBladeM', () => toon('#e6edf5', { emissive: '#334455' }))); bl.position.y = .2; const gd = new THREE.Mesh(geo('iGuard', () => new THREE.BoxGeometry(.32, .06, .08)), pm('iGuardM', () => toon('#ffcc33'))); gd.position.y = -.16; const hd = new THREE.Mesh(geo('iHilt', () => new THREE.CylinderGeometry(.04, .04, .2, 8)), pm('iHiltM', () => toon('#6b3d1f'))); hd.position.y = -.28; g.add(bl, gd, hd); g.rotation.z = .5; }
+  else if (k === 'tameng') { const sh = new THREE.Mesh(geo('iShield', () => new THREE.CylinderGeometry(.3, .3, .07, 20)), pm('iShieldM', () => toon('#4aa8ff', { emissive: '#103050' }))); sh.rotation.x = Math.PI / 2; const bs = new THREE.Mesh(geo('iBoss', () => new THREE.SphereGeometry(.09, 10, 8)), pm('iBossM', () => toon('#ffcc33'))); bs.position.z = .05; g.add(sh, bs); }
+  else if (k === 'mata') { const w = new THREE.Mesh(geo('iEye', () => new THREE.SphereGeometry(.26, 16, 12)), pm('iEyeM', () => toon('#ffffff', { emissive: '#333333' }))); const ir = new THREE.Mesh(geo('iIris', () => new THREE.SphereGeometry(.13, 12, 10)), pm('iIrisM', () => toon('#7a3cff', { emissive: '#2a0f66' }))); ir.position.z = .22; ir.scale.z = .45; const pu = new THREE.Mesh(geo('iPupil', () => new THREE.SphereGeometry(.06, 10, 8)), pm('iPupilM', () => toon('#111111'))); pu.position.z = .27; pu.scale.z = .4; g.add(w, ir, pu); }
+  else if (k === 'roket') { const rg = misilMesh(); rg.rotation.x = -Math.PI / 2; rg.scale.setScalar(1.6); g.add(rg); }
   else if (k === 'kristal') { const m = new THREE.Mesh(geo('iCrys', () => new THREE.OctahedronGeometry(.3)), pm('iCrysM', () => toon('#b98cff', { emissive: '#3a1f66' }))); m.scale.set(1, 1.5, 1); g.add(m); }
   else if (k === 'sepatu') { const m = new THREE.Mesh(geo('iShoe', () => new THREE.BoxGeometry(.5, .25, .3)), pm('iShoeM', () => toon('#3aa0ff'))); const s = new THREE.Mesh(geo('iSole', () => new THREE.BoxGeometry(.52, .08, .32)), pm('iSoleM', () => toon('#ffffff'))); s.position.y = -.12; g.add(m, s); }
   else { const m = new THREE.Mesh(geo('iBomb', () => new THREE.CylinderGeometry(.14, .14, .5, 10)), pm('iBombM', () => toon('#e63946'))); const fz = new THREE.Mesh(geo('iFuse', () => new THREE.CylinderGeometry(.02, .02, .2, 4)), pm('iFuseM', () => toon('#333333'))); fz.position.y = .33; g.add(m, fz); }
@@ -1490,7 +1542,7 @@ function itemMesh(k) {
 function updateItems() {
   if (G.cfg.mode !== 'latihan' && --G.itemT <= 0) {
     if (STAGE.follow) G.itemT -= 200;
-    G.itemT = rnd(600, 900) | 0; const k = pick(ITEMS);
+    G.itemT = rnd(480, 780) | 0; const k = pick(ITEMS);
     const bb = STAGE.bounds, it = { id: ++G.uid, k, pos: new THREE.Vector3(rnd(bb.x1 + 1, bb.x2 - 1), 14, rnd(bb.z1 + 1, bb.z2 - 1)), vy: 0, life: 900, ground: false };
     it.mesh = itemMesh(k); G.items.push(it);
   }
@@ -1507,6 +1559,10 @@ function updateItems() {
         if (it.k === 'esteh') { f.hp = Math.min(f.maxHp, f.hp + 20); pop(...P, '+20 darah', '#7dff9b'); }
         else if (it.k === 'bintang') { f.energy = Math.min(100, f.energy + 50); pop(...P, '+50 bintang', '#ffcc33'); }
         else if (it.k === 'kristal') { f.energy = Math.min(100, f.energy + 35); pop(...P, '+35 pamungkas', '#c9a8ff'); for (let i = 0; i < 10; i++) G.parts.push(mkPart(f.pos.x, f.pos.y + 1, f.pos.z, '#c9a8ff', rnd(-2, 2), rnd(1, 3), rnd(-2, 2), 26, .12)); }
+        else if (it.k === 'pedang') { f.swordT = ITEM_T.pedang; pop(...P, 'PEDANG! LEBIH KUAT', '#e6edf5'); }
+        else if (it.k === 'tameng') { f.shieldT = Math.max(f.shieldT, ITEM_T.tameng); f.shieldItem = true; pop(...P, 'TAMENG!', '#4aa8ff'); }
+        else if (it.k === 'mata') { f.eyeT = ITEM_T.mata; pop(...P, 'MATA! SEMUA LAWAN KELIHATAN', '#b98cff'); }
+        else if (it.k === 'roket') { spawnMissiles(f); pop(...P, 'ROKET x3!', '#ff7a3d'); }
         else if (it.k === 'sepatu') { f.speedT = 480; pop(...P, 'LARI KENCANG!', '#8fd3ff'); }
         else { ring(f.pos.x, f.pos.y + .8, f.pos.z, 3.4, '#ff7a3d', true); sfx('boom'); G.shake = .35; for (const o of enemiesOf(f)) if (o.pos.distanceTo(f.pos) < 3.4) { const dir = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize(); applyHit(f, o, 12, dir, 9, 8); } }
       }
@@ -1632,9 +1688,11 @@ function step() {
 const camState = { init: false, pos: new THREE.Vector3(), look: new THREE.Vector3() };
 function syncVisuals() {
   for (const f of G.fighters) {
-    const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = f.invisT > 0 && !friendly;
+    const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0);
     const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
     P.root.visible = vis; setGhost(P, f.invisT > 0 && friendly);
+    if (!P.sword && f.swordT > 0) { const sw = new THREE.Group(); const bl = new THREE.Mesh(geo('hBlade', () => new THREE.BoxGeometry(.07, .75, .025)), pm('iBladeM', () => toon('#e6edf5', { emissive: '#334455' }))); bl.position.y = -.42; const gd = new THREE.Mesh(geo('hGuard', () => new THREE.BoxGeometry(.24, .05, .06)), pm('iGuardM', () => toon('#ffcc33'))); gd.position.y = -.05; sw.add(bl, gd); sw.position.set(0, -.68, .1); sw.rotation.x = -Math.PI / 2; P.armR.add(sw); P.sword = sw; }
+    if (P.sword) P.sword.visible = f.swordT > 0;
     if (P.fairy) { const on = f.fairyT > 0; P.fairy.wings.visible = on; P.fairy.wand.visible = on; if (on) P.fairy.wings.children.forEach(w => { w.rotation.y = w.userData.sx * (.3 + Math.sin(G.t * .7) * .45); }); }
     if (f.frozenT > 0 && !f.out && !hidden) { if (!f.iceMesh) { f.iceMesh = new THREE.Mesh(geo('iceBlock', () => new THREE.BoxGeometry(1.2, 2.3, 1.2)), pm('iceBlockM', () => new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: .38, depthWrite: false }))); fxGroup.add(f.iceMesh); } f.iceMesh.visible = true; f.iceMesh.position.set(f.pos.x, f.pos.y + 1.1, f.pos.z); } else if (f.iceMesh) f.iceMesh.visible = false;
     if (hidden) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; continue; }
@@ -1710,8 +1768,9 @@ function drawHUD() {
   const dpr = hud.width / innerWidth; hc.setTransform(HS * dpr, 0, 0, HS * dpr, 0, 0);
   hc.textAlign = 'center';
   for (const f of G.fighters) {
-    if (f.out || f.ko || (f.invisT > 0 && f.team !== G.fighters[G.me].team)) continue;
+    const vw = G.fighters[G.me]; if (f.out || f.ko || (f.invisT > 0 && f.team !== vw.team && !(vw.eyeT > 0))) continue;
     const s = toScreen(f.pos.x, f.pos.y + 2.55 * scaleOf(f), f.pos.z); if (!s.ok) continue;
+    if (vw.eyeT > 0 && f.team !== vw.team) { const bw = 46, fr = Math.max(0, f.hp) / f.maxHp; hc.fillStyle = 'rgba(20,10,40,.8)'; hc.fillRect(s.x - bw / 2, s.y - 24, bw, 7); hc.fillStyle = fr > .5 ? '#7dff9b' : fr > .25 ? '#ffd23f' : '#ff6b6b'; hc.fillRect(s.x - bw / 2 + 1, s.y - 23, (bw - 2) * fr, 5); if (f.invisT > 0) { hc.font = '800 12px "Baloo 2",system-ui'; hc.fillStyle = '#c9a8ff'; hc.fillText('👁 menghilang', s.x, s.y - 28); } }
     hc.fillStyle = colOf(f); hc.font = '800 14px "Baloo 2",system-ui';
     hc.fillText(f.slot === G.me ? 'KAMU' : f.dummy ? 'LATIHAN' : f.isPlayer ? (f.pname || f.d.nama).slice(0, 12) + (f.mic ? ' 🎤' : '') : 'KOM', s.x, s.y);
     hc.beginPath(); hc.moveTo(s.x - 5, s.y + 3); hc.lineTo(s.x + 5, s.y + 3); hc.lineTo(s.x, s.y + 9); hc.fill();
@@ -1757,7 +1816,7 @@ function drawHUD() {
     hc.globalAlpha = .85; hc.fillStyle = 'rgba(20,30,60,.55)'; rr2(hc, mx0 - 3, my0 - 3, mw + 6, mh + 6, 8); hc.fill();
     hc.fillStyle = 'rgba(255,255,255,.35)'; for (const s2 of SOLIDS.slice(1)) hc.fillRect(X(s2.x1), Z(s2.z1), Math.max(2, X(s2.x2) - X(s2.x1)), Math.max(2, Z(s2.z2) - Z(s2.z1)));
     hc.fillStyle = ENV && ENV.lake && ENV.lake.state === 'air' ? 'rgba(40,120,220,.6)' : 'rgba(140,210,255,.45)'; for (const r of STAGE.ice) hc.fillRect(X(r.x1), Z(r.z1), X(r.x2) - X(r.x1), Z(r.z2) - Z(r.z1));
-    for (const f of G.fighters) { if (f.out || f.ko || (f.invisT > 0 && f.team !== G.fighters[G.me].team)) continue; hc.fillStyle = colOf(f); hc.beginPath(); hc.arc(X(f.pos.x), Z(f.pos.z), f.slot === G.me ? 5 : 4, 0, 7); hc.fill(); if (f.slot === G.me) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.stroke(); } }
+    for (const f of G.fighters) { if (f.out || f.ko || (f.invisT > 0 && f.team !== G.fighters[G.me].team && !(G.fighters[G.me].eyeT > 0))) continue; hc.fillStyle = colOf(f); hc.beginPath(); hc.arc(X(f.pos.x), Z(f.pos.z), f.slot === G.me ? 5 : 4, 0, 7); hc.fill(); if (f.slot === G.me) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.stroke(); } }
     hc.globalAlpha = 1;
   }
   if (G.cutin) {
@@ -2378,7 +2437,7 @@ const R2 = v => Math.round(v * 100) / 100;
 const ACTK = ['', 'pukul', 'udara', 'jurus', 'ledakanBesar', 'tongkat'];
 function makeSnap() {
   const f = G.fighters.map(o => {
-    const a = o.act, fl = (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
+    const a = o.act, fl = (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
     return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives];
   });
   const D = G.domain;
@@ -2427,7 +2486,7 @@ function clientStep() {
         f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
         if (!f.seen || f.tgt.distanceTo(f.pos) > 4) { f.pos.copy(f.tgt); f.yaw = a[3]; f.seen = true; }
         f.vel.set(a[4], 0, a[5]); const fl = a[6];
-        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
+        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
         f.hp = a[7]; f.energy = a[8];
         const aj = a[12] >= 0 ? f.d.jurus[a[12]] : null;
         f.act = a[9] && !(ACTK[a[9]] === 'jurus' && !aj) ? { kind: ACTK[a[9]], t: a[10], step: a[11], j: aj, slam: !!(fl & 1024), beam: !!(fl & 2048), hits: new Set() } : null;
@@ -2451,7 +2510,8 @@ function syncClientMeshes(s) {
   for (const a of s.p) {
     seen.add(a[0]); let m = G.pmap.get(a[0]);
     if (!m) { m = projMesh(a[4], a[5], a[6]); G.pmap.set(a[0], m); m.userData.shape = a[4]; }
-    m.position.set(a[1], a[2], a[3]); m.rotation.y += .25;
+    m.position.set(a[1], a[2], a[3]); if (a[4] !== 'misil') m.rotation.y += .25;
+    if (a[4] === 'misil') { const lp = m.userData.lp; if (lp) m.lookAt(a[1] + (a[1] - lp[0]) * 5, a[2] + (a[2] - lp[1]) * 5, a[3] + (a[3] - lp[2]) * 5); m.userData.lp = [a[1], a[2], a[3]]; if (G.t % 2) G.parts.push(mkPart(a[1], a[2], a[3], '#cfcfcf', rnd(-.3, .3), rnd(0, .5), rnd(-.3, .3), 18, .1)); }
     if (a[4] === 'kait' && G.fighters[a[7]]) { const ow = G.fighters[a[7]]; m.userData.chainH = m.userData.chainH || {}; drawChain(m.userData.chainH, new THREE.Vector3(ow.pos.x, ow.pos.y + 1.15, ow.pos.z), m.position); }
     if (a[4] === 'energi' && G.t % 2) G.parts.push(mkPart(a[1], a[2], a[3], a[5], rnd(-.6, .6), rnd(-.6, .6), rnd(-.6, .6), 14, .08));
   }
@@ -2567,7 +2627,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 23; // naikkan setiap update, sama dengan version.json
+const BUILD = 24; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

@@ -26,6 +26,14 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 - **Padang Pasir** (`gurun`): super luas sekitar 92 x 60, sampai 10 jagoan, piramida bertingkat, reruntuhan tiang, batu besar, tenda, oasis (jalan di air jadi lambat), kaktus yang menusuk kalau disentuh. Waktu 240 detik.
 - **Atap Gudang** (`gudang`): map kecil awal, waktu 99 detik.
 
+## Item acak
+Item jatuh acak di semua map (kecuali latihan):
+- 🧋 **Es teh**: +20 darah. ⭐ **Bintang**: +50 pamungkas. 💜 **Kristal**: +35 pamungkas. 👟 **Sepatu**: lari kencang 8 detik. 🧨 **Petasan**: ledakan di sekitar.
+- ⚔️ **Pedang** (10 detik): pukulan dan jurus jarak dekat 1,4x lebih sakit dan lawan terpental jauh.
+- 🛡️ **Tameng** (6 detik): menolak semua serangan dan memantulkan lemparan.
+- 👁️ **Mata** (20 detik): semua lawan kelihatan, termasuk yang sedang menghilang, dan darah lawan tampil di atas kepala.
+- 🚀 **Roket**: 3 roket pengejar terbang rendah ke lawan terdekat. Roket meledak kalau kena bangunan, dan kehilangan sasaran kalau lawan sembunyi di balik bangunan.
+
 ## Main online (sampai 10 HP)
 
 - Satu orang menekan **Main Online > Bikin ruang baru**, lalu mengirim kode 4 huruf atau link `?room=KODE` ke WA. Yang lain membuka link atau memasukkan kode.
