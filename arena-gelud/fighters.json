@@ -332,9 +332,9 @@
       },
       "status": {
         "cepat": 3,
-        "kuat": 2,
+        "kuat": 1,
         "lompat": 3,
-        "tahan": 3
+        "tahan": 4
       },
       "jurus": [
         {
@@ -344,7 +344,7 @@
           "lengkung": false,
           "warna": "#7dff9b",
           "ikon": "💚",
-          "ket": "Lingkaran hijau menyembuhkan Ruciken dan semua teman di dekatnya, masing-masing sampai 22 darah."
+          "ket": "Lingkaran hijau menyembuhkan Ruciken dan teman di dekatnya, masing-masing sampai 15 darah. Menyembuhkan teman juga mengisi bar pamungkas sedikit."
         },
         {
           "nama": "Menghilang",
@@ -353,7 +353,7 @@
           "lengkung": false,
           "warna": "#d9ccff",
           "ikon": "👻",
-          "ket": "Tidak kelihatan lawan selama 5 detik. Kalau Ruciken menyerang, dia langsung kelihatan lagi."
+          "ket": "Tidak kelihatan lawan selama 3 detik. Kalau Ruciken menyerang, dia langsung kelihatan lagi."
         },
         {
           "nama": "Kait Pita",
@@ -362,7 +362,7 @@
           "lengkung": false,
           "warna": "#ff8fb8",
           "ikon": "🪝",
-          "ket": "Lempar kait lurus ke depan. Lawan pertama yang kena ditarik sampai tepat di depan Ruciken."
+          "ket": "Lempar kait lurus ke depan. Kalau kena lawan, lawan ditarik ke depan Ruciken. Kalau kena bangunan atau pohon, Ruciken yang ketarik ke sana."
         },
         {
           "nama": "Napas Salju",
@@ -371,7 +371,7 @@
           "lengkung": false,
           "warna": "#8fe3ff",
           "ikon": "🧊",
-          "ket": "Embusan es setengah lingkaran ke depan. Lawan yang kena beku 3 detik: tidak bisa jalan dan memukul, tapi masih bisa pakai jurus."
+          "ket": "Embusan es setengah lingkaran ke depan. Lawan yang kena beku 3 detik: tidak bisa jalan dan memukul, tapi masih bisa pakai jurus. Damage-nya kecil."
         }
       ],
       "pamungkas": {
@@ -379,7 +379,7 @@
         "jenis": "peri",
         "warna": "#ffb6e6",
         "hujan": "bintang",
-        "ket": "Jadi peri bersayap dan terbang selama 15 detik. 75% serangan ke Ruciken meleset, dan pukulannya jadi tembakan bintang dari tongkat peri."
+        "ket": "Jadi peri bersayap, terbang dan lari 40% lebih cepat selama 15 detik. 25% serangan ke Ruciken meleset. Pukulannya jadi tembakan bintang yang damage-nya kecil tapi menahan lawan. Bar pamungkasnya terisi lebih lambat, jadi ambil kristal ungu di arena."
       }
     }
   ]
