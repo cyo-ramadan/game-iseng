@@ -433,7 +433,7 @@ const STAGES = {
   }
 };
 let STAGE = STAGES.gudang, SOLIDS = STAGE.solids, ONEWAY = STAGE.oneway;
-let stageGroup = null, skyMesh = null, sunMesh = null, snowPts = null, TREES = [];
+let stageGroup = null, skyMesh = null, sunMesh = null, snowPts = null, TREES = [], ENV = null;
 function buildSky() {
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false }));
   scene.add(skyMesh);
@@ -442,9 +442,9 @@ function buildSky() {
 function setStage(id) {
   STAGE = STAGES[id] || STAGES.gudang; SOLIDS = STAGE.solids; ONEWAY = STAGE.oneway;
   if (stageGroup) { scene.remove(stageGroup); stageGroup.traverse(o => { if (o.geometry && !Object.values(GEO).includes(o.geometry)) o.geometry.dispose(); }); }
-  stageGroup = new THREE.Group(); scene.add(stageGroup); TREES = [];
+  stageGroup = new THREE.Group(); scene.add(stageGroup); TREES = []; ENV = null; for (const s0 of STAGE.solids) s0.off = false;
   if (STAGE === STAGES.salju) setLights('#eef4ff', '#8ea6c6', 1.35, '#ffffff', 1.5); else setLights('#fff0d8', '#5a3a6a', 1.4, '#ffe2b8', 1.8);
-  if (STAGE === STAGES.salju) buildSalju(stageGroup); else buildGudang(stageGroup);
+  if (STAGE === STAGES.salju) { ENV = { trees: TREES, snow: [], lake: null }; buildSalju(stageGroup); } else buildGudang(stageGroup);
 }
 function buildGudang(G0) {
   const add = o => G0.add(o);
@@ -504,6 +504,13 @@ function buildSalju(G0) {
     const iceT = canvasTex('ice', 128, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#bfe6ff'); g.addColorStop(1, '#8fcdf2'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(Math.random() * w, Math.random() * h); c.lineTo(Math.random() * w, Math.random() * h); c.stroke(); } });
     const lake = new THREE.Mesh(new THREE.CircleGeometry(1, 32), toon('#ffffff', { map: iceT, emissive: '#1d3a52' })); lake.rotation.x = -Math.PI / 2;
     lake.scale.set((r.x2 - r.x1) / 2 + .4, (r.z2 - r.z1) / 2 + .4, 1); lake.position.set((r.x1 + r.x2) / 2, .02, (r.z1 + r.z2) / 2); add(lake);
+    const crackT = canvasTex('crack', 256, 256, (c, w, h) => { c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.lineCap = 'round'; const rr2 = (a, b) => a + Math.random() * (b - a);
+      for (let i = 0; i < 7; i++) { let x = w / 2, y = h / 2, a = i * .9 + rr2(-.3, .3); c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 6; k++) { a += rr2(-.5, .5); x += Math.cos(a) * 20; y += Math.sin(a) * 20; c.lineTo(x, y); } c.stroke(); } });
+    const crack = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ map: crackT, transparent: true, opacity: 0, depthWrite: false })); crack.rotation.x = -Math.PI / 2; crack.scale.copy(lake.scale); crack.position.set(lake.position.x, .035, lake.position.z); add(crack);
+    const waterT = canvasTex('water', 128, 128, (c, w, h) => { c.fillStyle = '#3f8fc9'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; for (let y = 8; y < h; y += 16) { c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, y + Math.sin(x / 10) * 3); c.stroke(); } });
+    waterT.wrapS = waterT.wrapT = THREE.RepeatWrapping; waterT.repeat.set(3, 3);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ map: waterT, transparent: true, opacity: .88 })); water.rotation.x = -Math.PI / 2; water.scale.copy(lake.scale); water.position.set(lake.position.x, .03, lake.position.z); water.visible = false; add(water);
+    ENV.lake = { r, hits: 0, state: 'es', t: 0, ice: lake, crack, water, waterT };
   }
   const snowM = toon('#f4f8fd'), iceM = toon('#a9dcf7', { transparent: true, opacity: .92, emissive: '#16324a' }), woodM = toon('#7a4a2b'), roofM = toon('#9b3a2c'), trunkM = toon('#5b3a24'), pineM = toon('#2f6b46');
   for (const s of SOLIDS.slice(1)) {
@@ -516,12 +523,13 @@ function buildSalju(G0) {
       for (const wx of [cx - 2.5, cx + 3.6]) { const wnd = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1), new THREE.MeshBasicMaterial({ color: '#ffd97a' })); wnd.position.set(wx, 2.2, s.z2 + .01); add(wnd); }
       const ch = withOutline(new THREE.Mesh(new THREE.BoxGeometry(.9, 1.6, .9), toon('#8c8c8c')), 1.03); ch.position.set(s.x1 + 1.4, s.top + .8, s.z1 + 1.4); add(ch);
     } else if (s.kind === 'pohon') {
-      const tM = trunkM.clone(), pM = pineM.clone(), sM = snowM.clone(), T0 = { x: cx, z: cz, op: 1, mats: [tM, pM, sM], outl: [] };
+      const tM = trunkM.clone(), pM = pineM.clone(), sM = snowM.clone(), tg = new THREE.Group(); tg.position.set(cx, 0, cz); tg.rotation.order = 'YXZ'; add(tg);
+      const T0 = { x: cx, z: cz, op: 1, mats: [tM, pM, sM], outl: [], g: tg, solid: s, hp: 3, state: 'up', t: 0, dir: 0 };
       T0.mats.forEach(m => { m.transparent = true; }); TREES.push(T0);
-      const tr = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(.25, .3, 1.6, 8), tM)); tr.position.set(cx, .8, cz); add(tr); T0.outl.push(tr.children[0]);
+      const tr = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(.25, .3, 1.6, 8), tM)); tr.position.set(0, .8, 0); tg.add(tr); T0.outl.push(tr.children[0]);
       for (let k = 0; k < 3; k++) {
-        const cone = withOutline(new THREE.Mesh(new THREE.ConeGeometry(1.8 - k * .45, 2.2, 10), pM), 1.03); cone.position.set(cx, 2.2 + k * 1.3, cz); add(cone); T0.outl.push(cone.children[0]);
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.15 - k * .32, .9, 10), sM); cap.position.set(cx, 2.85 + k * 1.3, cz); add(cap);
+        const cone = withOutline(new THREE.Mesh(new THREE.ConeGeometry(1.8 - k * .45, 2.2, 10), pM), 1.03); cone.position.set(0, 2.2 + k * 1.3, 0); tg.add(cone); T0.outl.push(cone.children[0]);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.15 - k * .32, .9, 10), sM); cap.position.set(0, 2.85 + k * 1.3, 0); tg.add(cap);
       }
     } else if (s.kind === 'bukit') {
       const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon('#e9f0f8')); b.position.set(cx, by + h / 2, cz); add(withOutline(b, 1.005));
@@ -538,11 +546,18 @@ function buildSalju(G0) {
   }
   // manusia salju (hiasan, tidak menghalangi)
   for (const [x, z] of [[-17, 11], [6, 13.5], [20, 5.5], [-2, -13.5]]) {
-    const b1 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(.7, 14, 10), snowM)); b1.position.set(x, .6, z); add(b1);
-    const b2 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(.5, 14, 10), snowM)); b2.position.set(x, 1.55, z); add(b2);
-    const b3 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(.36, 14, 10), snowM)); b3.position.set(x, 2.25, z); add(b3);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(.07, .35, 6), toon('#ff8a2a')); nose.rotation.x = Math.PI / 2; nose.position.set(x, 2.25, z + .45); add(nose);
-    const hat = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .35, 12), toon('#222222')); hat.position.set(x, 2.6, z); add(hat);
+    const sg = new THREE.Group(), body = new THREE.Group(); sg.position.set(x, 0, z); sg.add(body); add(sg);
+    const sm = snowM.clone(); sm.emissive = new THREE.Color('#000000');
+    const b1 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(.7, 14, 10), sm)); b1.position.set(0, .6, 0); body.add(b1);
+    const b2 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(.5, 14, 10), sm)); b2.position.set(0, 1.55, 0); body.add(b2);
+    const b3 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(.36, 14, 10), sm)); b3.position.set(0, 2.25, 0); body.add(b3);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.07, .35, 6), toon('#ff8a2a')); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.25, .45); body.add(nose);
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .35, 12), toon('#222222')); hat.position.set(0, 2.6, 0); body.add(hat);
+    const eyeM = new THREE.MeshBasicMaterial({ color: '#111111' });
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), eyeM); e.position.set(sx * .13, 2.36, .32); body.add(e); }
+    const brow = new THREE.Group(); for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.16, .035, .03), eyeM); b.position.set(sx * .13, 2.46, .33); b.rotation.z = -sx * .5; brow.add(b); } brow.visible = false; body.add(brow);
+    const arms = []; for (const sx of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(sx * .45, 1.6, 0); const st = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .8, 5), toon('#5b3a24')); st.position.y = .35; piv.add(st); piv.rotation.z = -sx * 1.1; body.add(piv); arms.push(piv); }
+    ENV.snow.push({ g: sg, body, mat: sm, eyeM, brow, arms, home: [x, z], x, z, y: 0, yaw: 0, state: 'diam', t: 0, atkT: 0 });
   }
   // gunung jauh
   for (let i = 0; i < 26; i++) {
@@ -568,7 +583,8 @@ function animateStage() {
   for (let i = 0; i < a.count; i++) { let y = a.getY(i) - .045; if (y < 0) y = 22; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t + i) * .006); }
   a.needsUpdate = true;
 }
-function onIce(f) { if (!f.onGround || f.pos.y > .05) return false; for (const r of STAGE.ice) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true; return false; }
+function inWater(f) { const L = ENV && ENV.lake; if (!L || L.state !== 'air' || !f.onGround || f.pos.y > .1) return false; const r = L.r; return f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2; }
+function onIce(f) { if (ENV && ENV.lake && ENV.lake.state !== 'es') return false; if (!f.onGround || f.pos.y > .05) return false; for (const r of STAGE.ice) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true; return false; }
 
 /* ================= KEADAAN PERTANDINGAN ================= */
 let G = null, paused = false;
@@ -637,6 +653,7 @@ function hitsCyl(o, px, py, pz, r) {
 function meleeHit(f, reach, r, yOff, dmg, kbH, kbV) {
   const F = fwd(f), sc = scaleOf(f);
   const px = f.pos.x + F.x * reach * sc, pz = f.pos.z + F.z * reach * sc, py = f.pos.y + yOff * sc;
+  if (f.act) hitProps(f, px, py, pz, r * sc, f.act, 1);
   for (const o of enemiesOf(f)) {
     if (f.act.hits.has(o) || !hitsCyl(o, px, py, pz, r * sc)) continue;
     f.act.hits.add(o);
@@ -645,6 +662,7 @@ function meleeHit(f, reach, r, yOff, dmg, kbH, kbV) {
   }
 }
 function radialHit(f, cx, cy, cz, radius, dyMax, dmg, kbH, kbV) {
+  hitProps(f, cx, cy, cz, radius, null, 2);
   for (const o of enemiesOf(f)) {
     const dx = o.pos.x - cx, dz = o.pos.z - cz;
     if (dx * dx + dz * dz > radius * radius || Math.abs(o.pos.y - cy) > dyMax) continue;
@@ -737,6 +755,97 @@ function useUlt(f) {
   else if (u.jenis === 'hujan') { f.rainT = ULT_TPL.hujan.frames; f.rainShape = u.hujan || 'bintang'; }
   else if (u.jenis === 'arena') startDomain(f);
   else f.act = { kind: 'ledakanBesar', t: 0, dur: 44, hits: new Set() };
+}
+
+/* ---- lingkungan Lembah Salju: boneka salju, pohon, danau es ---- */
+const ENV_T = { marah: 120, bangun: 480, snowSpd: 4.2, snowDmg: 9, treeHp: 3, treeDmg: 12, treeStun: 120, treeBack: 600, lakeHits: 6, lakeWater: 900 };
+function hitProps(att, x, y, z, r, dd, w) { // serangan mengenai benda lingkungan; kembali true kalau kena pohon atau boneka salju
+  if (!ENV || !G || G.net === 'client') return false;
+  let solid = false;
+  const once = key => { if (!dd) return true; const m = dd.propAt || (dd.propAt = new Map()), last = m.get(key); if (last != null && (!dd.bounce || G.t - last < 24)) return false; m.set(key, G.t); return true; };
+  for (const T of ENV.trees) {
+    if (T.state !== 'up' || y > 6.6 || Math.hypot(x - T.x, z - T.z) > r + .45) continue;
+    solid = true; if (!once(T)) continue;
+    T.hp--; spark(T.x, Math.min(y, 2), T.z, '#7a4a2b', 6); sfx('hit');
+    if (T.hp <= 0) { const ox = att ? att.pos.x : x, oz = att ? att.pos.z : z; T.state = 'jatuh'; T.t = 0; T.dir = Math.atan2(T.x - ox, T.z - oz); T.solid.off = true; pop(T.x, 4, T.z, 'TIMBER!', '#ffd23f'); }
+    else pop(T.x, 3.2, T.z, 'krak ' + (ENV_T.treeHp - T.hp) + '/' + ENV_T.treeHp, '#e8d2b0');
+  }
+  for (const S of ENV.snow) {
+    if (y > S.y + 2.9 || Math.hypot(x - S.x, z - S.z) > r + .7) continue;
+    solid = true; if (!once(S)) continue;
+    if (S.state === 'diam' || S.state === 'pulang') { S.state = 'marah'; S.t = ENV_T.marah; pop(S.x, S.y + 3.2, S.z, 'GRRR!', '#ff5a5a'); sfx('big'); }
+    spark(S.x, S.y + 1.4, S.z, '#ffffff', 6);
+  }
+  const L = ENV.lake;
+  if (L && L.state === 'es' && y < 1.6 && x > L.r.x1 - r && x < L.r.x2 + r && z > L.r.z1 - r && z < L.r.z2 + r && once(L)) {
+    L.hits += w || 1; spark(x, .1, z, '#d6f1ff', 5);
+    if (L.hits >= ENV_T.lakeHits) { L.state = 'air'; L.t = ENV_T.lakeWater; pop((L.r.x1 + L.r.x2) / 2, 2, (L.r.z1 + L.r.z2) / 2, 'ES PECAH!', '#8fd6ff'); sfx('boom'); G.shake = Math.max(G.shake, .3); }
+    else pop(x, 1.4, z, 'krek', '#d6f1ff');
+  }
+  return solid;
+}
+function envStep() { // jalan di HP tuan rumah atau main sendiri
+  if (!ENV) return;
+  for (const T of ENV.trees) {
+    if (T.state === 'up') continue; T.t++;
+    if (T.state === 'jatuh' && T.t === 28) { // pohon menimpa tanah: damage + pusing 2 detik
+      const dx = Math.sin(T.dir), dz = Math.cos(T.dir); G.shake = Math.max(G.shake, .45); sfx('boom');
+      for (let k = 1; k <= 6; k++) for (let q = 0; q < 3; q++) G.parts.push(mkPart(T.x + dx * k, .3, T.z + dz * k, '#ffffff', rnd(-2, 2), rnd(1, 3), rnd(-2, 2), 24, .16));
+      for (const o of G.fighters) {
+        if (o.ko || o.out || o.pos.y > 2.5) continue;
+        const rx = o.pos.x - T.x, rz = o.pos.z - T.z, along = rx * dx + rz * dz, side = Math.abs(rx * dz - rz * dx);
+        if (along < -.3 || along > 6.6 || side > 1.5) continue;
+        const sd = rx * dz - rz * dx >= 0 ? 1 : -1, dir = new THREE.Vector3(dz * sd, 0, -dx * sd);
+        if (applyHit(null, o, ENV_T.treeDmg, dir, 3, 2)) { o.hitstun = Math.max(o.hitstun, ENV_T.treeStun); o.vel.x = o.vel.z = 0; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KETIMPA POHON!', '#ffd23f'); }
+      }
+      T.state = 'tumbang';
+    }
+    if (T.state === 'tumbang' && T.t >= ENV_T.treeBack) { T.state = 'tumbuh'; T.t = 0; }
+    if (T.state === 'tumbuh' && T.t >= 60) { T.state = 'up'; T.hp = ENV_T.treeHp; T.solid.off = false; }
+  }
+  for (const S of ENV.snow) {
+    if (S.atkT > 0) S.atkT--;
+    if (S.state === 'marah' && --S.t <= 0) { S.state = 'bangun'; S.t = ENV_T.bangun; pop(S.x, S.y + 3.2, S.z, 'BANGUN!', '#ff5a5a'); }
+    else if (S.state === 'bangun') {
+      let tgt = null, td = 14; for (const o of G.fighters) { if (o.ko || o.out) continue; const d = Math.hypot(o.pos.x - S.x, o.pos.z - S.z); if (d < td) { td = d; tgt = o; } }
+      if (tgt) {
+        S.yaw = Math.atan2(tgt.pos.x - S.x, tgt.pos.z - S.z);
+        if (td > 1.2) snowMove(S, Math.sin(S.yaw) * ENV_T.snowSpd * DT, Math.cos(S.yaw) * ENV_T.snowSpd * DT);
+        if (td < 1.6 && S.atkT <= 0 && Math.abs(tgt.pos.y - S.y) < 2) { S.atkT = 55; const dir = new THREE.Vector3(tgt.pos.x - S.x, 0, tgt.pos.z - S.z).normalize(); applyHit(null, tgt, ENV_T.snowDmg, dir, 7, 5); sfx('hit'); }
+      }
+      if (--S.t <= 0) S.state = 'pulang';
+    } else if (S.state === 'pulang') {
+      const dx = S.home[0] - S.x, dz = S.home[1] - S.z, d = Math.hypot(dx, dz);
+      if (d < .2) { S.state = 'diam'; S.yaw = 0; } else { S.yaw = Math.atan2(dx, dz); snowMove(S, dx / d * Math.min(d, 3 * DT), dz / d * Math.min(d, 3 * DT)); }
+    }
+  }
+  const L = ENV.lake; if (L && L.state === 'air' && --L.t <= 0) { L.state = 'es'; L.hits = 0; pop((L.r.x1 + L.r.x2) / 2, 2, (L.r.z1 + L.r.z2) / 2, 'BEKU LAGI', '#d6f1ff'); }
+}
+function snowMove(S, mx, mz) { // jangan menembus bangunan yang lebih tinggi
+  const blocked = (x, z) => SOLIDS.some((b, i) => i > 0 && !b.off && x > b.x1 - .6 && x < b.x2 + .6 && z > b.z1 - .6 && z < b.z2 + .6 && b.top > S.y + .6);
+  if (!blocked(S.x + mx, S.z)) S.x += mx; if (!blocked(S.x, S.z + mz)) S.z += mz;
+  const bb = STAGE.bounds; S.x = clamp(S.x, bb.x1 + .5, bb.x2 - .5); S.z = clamp(S.z, bb.z1 + .5, bb.z2 - .5);
+  S.y = Math.max(0, groundAt(S.x, S.z, S.y + .6));
+}
+function envVisual() { // tampilan, jalan di semua HP
+  if (!ENV) return;
+  for (const T of ENV.trees) {
+    const g = T.g; g.rotation.y = T.dir;
+    if (T.state === 'up') { g.rotation.x = 0; g.scale.setScalar(1); }
+    else if (T.state === 'jatuh') { const k = Math.min(1, T.t / 28); g.rotation.x = k * k * Math.PI / 2; }
+    else if (T.state === 'tumbang') { g.rotation.x = Math.PI / 2; g.scale.setScalar(T.t > ENV_T.treeBack - 40 ? Math.max(.05, (ENV_T.treeBack - T.t) / 40) : 1); }
+    else if (T.state === 'tumbuh') { g.rotation.x = 0; g.scale.setScalar(Math.max(.05, T.t / 60)); }
+  }
+  for (const S of ENV.snow) {
+    const angry = S.state === 'marah' || S.state === 'bangun';
+    S.g.position.set(S.x + (S.state === 'marah' ? Math.sin(G.t * 1.7) * .06 : 0), S.y + (S.state === 'bangun' ? Math.abs(Math.sin(G.t * .3)) * .3 : 0), S.z);
+    S.g.rotation.y = S.yaw; S.brow.visible = angry;
+    S.mat.emissive.set(S.state === 'marah' ? ((G.t >> 3) % 2 ? '#4a0000' : '#000000') : S.state === 'bangun' ? '#2a0000' : '#000000'); S.eyeM.color.set(angry ? '#ff2a2a' : '#111111');
+    S.arms.forEach((a, i) => { const sx = i ? 1 : -1; a.rotation.z = S.state === 'bangun' ? -sx * (.4 + Math.sin(G.t * .4 + i * 3) * .6) : -sx * 1.1; a.rotation.x = S.state === 'bangun' && S.atkT > 40 ? -1.2 : 0; });
+    if (S.state === 'marah' && G.t % 6 === 0) G.parts.push(mkPart(S.x + rnd(-.2, .2), S.y + 2.8, S.z + rnd(-.2, .2), '#ff8a8a', 0, 1.5, 0, 18, .1));
+  }
+  const L = ENV.lake;
+  if (L) { L.ice.visible = L.state === 'es'; L.crack.visible = L.state === 'es'; L.crack.material.opacity = Math.min(1, L.hits / ENV_T.lakeHits) * .95; L.water.visible = L.state === 'air'; if (L.state === 'air') { L.waterT.offset.x = (G.t * .002) % 1; L.waterT.offset.y = (G.t * .0013) % 1; } }
 }
 
 /* ---- pamungkas arena (lapangan basket yang mengurung lawan) ---- */
@@ -846,7 +955,7 @@ function bounceProj(p, prev) {
   // bola lempar terbang lurus dan mantul di setiap bangunan; tiap kali mantul, waktunya disambung lagi (batas total 10 detik)
   const r = p.r, LIST = G.domain && !p.cos ? SOLIDS.concat(G.domain.walls) : SOLIDS;
   for (let si = 0; si < LIST.length; si++) {
-    const b = LIST[si];
+    const b = LIST[si]; if (b.off) continue;
     if (p.pos.x < b.x1 - r || p.pos.x > b.x2 + r || p.pos.z < b.z1 - r || p.pos.z > b.z2 + r || p.pos.y < b.bottom - r || p.pos.y > b.top + r) continue;
     if (p.cos) { if (prev.y >= b.top + r - .05) { p.pos.y = b.top + r; p.vel.y = Math.abs(p.vel.y) * .6; } return; }
     if (prev.y >= b.top + r - .02 && p.vel.y <= 0) { p.pos.y = b.top + r; p.vel.y = Math.abs(p.vel.y); continue; } // menyentuh atap bangunan: lewat di atasnya
@@ -872,6 +981,7 @@ function updateProj() {
       for (let k = 0; k < N && !p.dead; k++) {
         const prev = p.pos.clone(); p.vel.y -= p.g * DT / N; p.pos.addScaledVector(p.vel, DT / N);
         bounceProj(p, prev);
+        if (!p.cos) hitProps(p.owner, p.pos.x, p.pos.y, p.pos.z, p.r, p, 1);
         if (!p.cos) for (const o of G.fighters) {
           if (o === p.owner || o.ko || o.out || (p.owner && o.team === p.owner.team)) continue;
           if ((p.hitAt.get(o) || -999) > G.t - TPL.basket.perHit) continue;
@@ -906,7 +1016,8 @@ function updateProj() {
         p.dead = true; break;
       }
     }
-    if (!p.dead && groundAt(p.pos.x, p.pos.z, p.pos.y + .6) > p.pos.y) p.dead = true;
+    if (!p.dead && hitProps(p.owner, p.pos.x, p.pos.y, p.pos.z, p.r, p, 1)) p.dead = true;
+    if (!p.dead && groundAt(p.pos.x, p.pos.z, p.pos.y + .6) > p.pos.y) { hitProps(p.owner, p.pos.x, Math.min(p.pos.y, .5), p.pos.z, p.r + .3, p, 1); p.dead = true; }
     if (p.pos.y < -15) p.dead = true;
     if (p.dead) spark(p.pos.x, p.pos.y, p.pos.z, p.col, 6);
     if (p.dead || p.life <= 0) fxGroup.remove(p.mesh);
@@ -917,13 +1028,14 @@ function updateProj() {
 /* ---- tanah & tabrakan ---- */
 function groundAt(x, z, fromY) { // permukaan tertinggi di bawah fromY
   let best = -Infinity;
-  for (const s of SOLIDS) if (x > s.x1 && x < s.x2 && z > s.z1 && z < s.z2 && s.top <= fromY + .05 && s.top > best) best = s.top;
+  for (const s of SOLIDS) if (!s.off && x > s.x1 && x < s.x2 && z > s.z1 && z < s.z2 && s.top <= fromY + .05 && s.top > best) best = s.top;
   for (const s of ONEWAY) if (x > s.x1 && x < s.x2 && z > s.z1 && z < s.z2 && s.top <= fromY + .05 && s.top > best) best = s.top;
   return best;
 }
 function collide(f, prevY) {
   f.onGround = false; const R = .42, E = .18;
   for (const s of SOLIDS) {
+    if (s.off) continue;
     if (f.pos.x < s.x1 - R || f.pos.x > s.x2 + R || f.pos.z < s.z1 - R || f.pos.z > s.z2 + R) continue;
     const onTopArea = f.pos.x > s.x1 - E && f.pos.x < s.x2 + E && f.pos.z > s.z1 - E && f.pos.z < s.z2 + E;
     if (onTopArea && f.vel.y <= 0 && prevY >= s.top - .05 && f.pos.y <= s.top) { f.pos.y = s.top; f.vel.y = 0; f.onGround = true; f.jumps = 0; continue; }
@@ -970,7 +1082,7 @@ function actUpdate(f) {
         f.vel.x *= .3; f.vel.z *= .3;
         const cx = f.pos.x + F.x * 1.1, cz = f.pos.z + F.z * 1.1, gy = Math.max(groundAt(cx, cz, f.pos.y + .2), f.pos.y - 3);
         spawnBasket(f, j, { cos: true, x: cx, z: cz });
-        ring(cx, gy + .05, cz, tp.radius, j.warna); sfx('boom'); G.shake = Math.max(G.shake, .22);
+        ring(cx, gy + .05, cz, tp.radius, j.warna); sfx('boom'); hitProps(f, cx, gy, cz, tp.radius, null, 2); G.shake = Math.max(G.shake, .22);
         for (let k = 0; k < 10; k++) G.parts.push(mkPart(cx, gy + .2, cz, k % 2 ? '#ffffff' : j.warna, Math.cos(k * .63) * 4, 1.5, Math.sin(k * .63) * 4, 16, .14));
         for (const o of enemiesOf(f)) {
           if (o.ko || o.out || Math.hypot(o.pos.x - cx, o.pos.z - cz) > tp.radius || Math.abs(o.pos.y - gy) > 2) continue;
@@ -1013,7 +1125,7 @@ function actUpdate(f) {
       f.vel.x *= .6; f.vel.z *= .6; if (!f.onGround) f.vel.y = Math.max(f.vel.y, -1);
       if (a.t >= 14 && a.t < 14 + tp.hits * 6) {
         a.beam = true; if ((a.t - 14) % 6 === 0) a.hits.clear();
-        for (let k = 1; k <= 8; k++) { const dd = k / 8 * tp.length; const px = f.pos.x + F.x * dd, pz = f.pos.z + F.z * dd, py = f.pos.y + 1.2 * sc; for (const o of enemiesOf(f)) if (!a.hits.has(o) && hitsCyl(o, px, py, pz, .4 * sc)) { a.hits.add(o); applyHit(f, o, tp.dmg, F.clone(), tp.kb * .5, 1.5); } }
+        for (let k = 1; k <= 8; k++) { const dd = k / 8 * tp.length; const px = f.pos.x + F.x * dd, pz = f.pos.z + F.z * dd, py = f.pos.y + 1.2 * sc; hitProps(f, px, py, pz, .4 * sc, a, 1); for (const o of enemiesOf(f)) if (!a.hits.has(o) && hitsCyl(o, px, py, pz, .4 * sc)) { a.hits.add(o); applyHit(f, o, tp.dmg, F.clone(), tp.kb * .5, 1.5); } }
       } else a.beam = false;
     }
   } else if (a.kind === 'ledakanBesar') {
@@ -1094,7 +1206,7 @@ function updateFighter(f) {
   f.guarding = canAct && !busy && !!c.guard && f.onGround && f.guardSt > 0;
   if (f.guarding) { f.guardSt -= .9; f.vel.x *= .7; f.vel.z *= .7; if (f.guardSt <= 0) { f.guardBreak = 70; f.guarding = false; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TANGKISAN PECAH', '#ff8a8a'); sfx('big'); } }
   else f.guardSt = Math.min(100, f.guardSt + .5);
-  const spd = f.run * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1);
+  const wet = inWater(f), spd = f.run * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (wet ? .45 : 1);
   if (canAct && !f.guarding) {
     if (!busy) {
       let mx = c.mx, mz = c.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
@@ -1112,6 +1224,7 @@ function updateFighter(f) {
   } else if (f.onGround) { const fr = onIce(f) ? .985 : .82; f.vel.x *= fr; f.vel.z *= fr; }
   if (f.onGround && busy && f.act && f.act.kind !== 'jurus') { const fr = onIce(f) ? .97 : .85; f.vel.x *= fr; f.vel.z *= fr; }
   actUpdate(f);
+  if (wet) { f.vel.x *= .9; f.vel.z *= .9; if (G.t % 7 === 0 && Math.hypot(f.vel.x, f.vel.z) > 1) G.parts.push(mkPart(f.pos.x, .15, f.pos.z, '#bfe6ff', rnd(-1, 1), 2.2, rnd(-1, 1), 16, .12)); }
   f.vel.y -= GRAV * DT; if (f.vel.y < -22) f.vel.y = -22;
   f.pos.addScaledVector(f.vel, DT);
   collide(f, prevY);
@@ -1198,7 +1311,7 @@ function layupWind() {
   }
 }
 function updateFx() {
-  layupWind();
+  layupWind(); envVisual();
   for (const p of G.parts) { p.life--; p.m.position.x += p.vx * DT; p.m.position.y += p.vy * DT; p.m.position.z += p.vz * DT; p.vx *= .94; p.vy *= .94; p.vz *= .94; p.m.scale.setScalar(p.s * Math.max(.2, p.life / p.max)); if (p.life <= 0) fxGroup.remove(p.m); }
   G.parts = G.parts.filter(p => p.life > 0);
   for (const r of G.rings) { r.life--; const s = r.m.scale.x + (r.r - r.m.scale.x) * .25; r.m.scale.setScalar(s); r.m.material.opacity = (r.sphere ? .45 : .9) * r.life / 22; if (r.life <= 0) { fxGroup.remove(r.m); r.m.material.dispose(); } }
@@ -1262,7 +1375,7 @@ function step() {
   for (const f of G.fighters) if (f.remote && !f.ko && !f.out) f.ctrl = remoteCtrl(f);
   for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; } }
   for (const f of G.fighters) if (!f.out) updateFighter(f);
-  separate(); updateProj(); updateItems(); updateDomain(); updateFx();
+  separate(); updateProj(); updateItems(); updateDomain(); envStep(); updateFx();
   if (G.shake > 0) G.shake *= .88;
   if (G.timer > 0 && !G.over) G.timer--;
   if (!G.over) {
@@ -1390,7 +1503,7 @@ function drawHUD() {
     const X = x => mx0 + (x - bb.x1) / (bb.x2 - bb.x1) * mw, Z = z => my0 + (z - bb.z1) / (bb.z2 - bb.z1) * mh;
     hc.globalAlpha = .85; hc.fillStyle = 'rgba(20,30,60,.55)'; rr2(hc, mx0 - 3, my0 - 3, mw + 6, mh + 6, 8); hc.fill();
     hc.fillStyle = 'rgba(255,255,255,.35)'; for (const s2 of SOLIDS.slice(1)) hc.fillRect(X(s2.x1), Z(s2.z1), Math.max(2, X(s2.x2) - X(s2.x1)), Math.max(2, Z(s2.z2) - Z(s2.z1)));
-    hc.fillStyle = 'rgba(140,210,255,.45)'; for (const r of STAGE.ice) hc.fillRect(X(r.x1), Z(r.z1), X(r.x2) - X(r.x1), Z(r.z2) - Z(r.z1));
+    hc.fillStyle = ENV && ENV.lake && ENV.lake.state === 'air' ? 'rgba(40,120,220,.6)' : 'rgba(140,210,255,.45)'; for (const r of STAGE.ice) hc.fillRect(X(r.x1), Z(r.z1), X(r.x2) - X(r.x1), Z(r.z2) - Z(r.z1));
     for (const f of G.fighters) { if (f.out || f.ko) continue; hc.fillStyle = colOf(f); hc.beginPath(); hc.arc(X(f.pos.x), Z(f.pos.z), f.slot === G.me ? 5 : 4, 0, 7); hc.fill(); if (f.slot === G.me) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.stroke(); } }
     hc.globalAlpha = 1;
   }
@@ -1991,7 +2104,8 @@ function makeSnap() {
     return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives];
   });
   const D = G.domain;
-  return { k: 's', n: G.t, t: G.timer, dm: D ? [R2(D.x1), R2(D.x2), R2(D.z1), R2(D.z2), R2(D.y), D.t, D.owner.slot] : 0, b: G.banner && G.banner.t > 0 ? [G.banner.text, G.banner.t] : 0, c: G.cutin ? [G.cutin.f.slot, G.cutin.t] : 0, o: G.over && G.winner ? G.winner.slot : -1,
+  const ENVS = ENV ? { s: ENV.snow.map(S => [R2(S.x), R2(S.z), R2(S.y), ['diam', 'marah', 'bangun', 'pulang'].indexOf(S.state), R2(S.yaw), S.atkT]), t: ENV.trees.map(T => [['up', 'jatuh', 'tumbang', 'tumbuh'].indexOf(T.state), T.t, R2(T.dir)]), l: ENV.lake ? [ENV.lake.hits, ENV.lake.state === 'air' ? 1 : 0, ENV.lake.t] : 0 } : 0;
+  return { k: 's', n: G.t, t: G.timer, env: ENVS, dm: D ? [R2(D.x1), R2(D.x2), R2(D.z1), R2(D.z2), R2(D.y), D.t, D.owner.slot] : 0, b: G.banner && G.banner.t > 0 ? [G.banner.text, G.banner.t] : 0, c: G.cutin ? [G.cutin.f.slot, G.cutin.t] : 0, o: G.over && G.winner ? G.winner.slot : -1,
     f, p: G.proj.map(p => [p.id, R2(p.pos.x), R2(p.pos.y), R2(p.pos.z), p.shape, p.col, R2(p.r)]), i: G.items.map(it => [it.id, it.k, R2(it.pos.x), R2(it.pos.y), R2(it.pos.z), it.mesh.visible ? 1 : 0]), e: G.evq.splice(0) };
 }
 function netTickHost() {
@@ -2023,6 +2137,11 @@ function clientStep() {
       G.timer = s.t; G.banner = s.b ? { text: s.b[0], t: s.b[1] } : null;
       if (s.c) { const cf = G.fighters[s.c[0]]; if (!G.cutin || G.cutin.f !== cf) G.cutin = { f: cf, t: s.c[1], name: cf.d.pamungkas.nama, col: cf.d.pamungkas.warna, img: cf.heroImg || (cf.heroImg = snapshotChar(cf.d, cf.alt, 'hero')) }; else G.cutin.t = s.c[1]; } else G.cutin = null;
       if (s.o >= 0) { G.over = true; G.winner = G.fighters[s.o]; }
+      if (s.env && ENV) {
+        s.env.s.forEach((a, i) => { const S = ENV.snow[i]; if (!S) return; S.x = a[0]; S.z = a[1]; S.y = a[2]; S.state = ['diam', 'marah', 'bangun', 'pulang'][a[3]]; S.yaw = a[4]; S.atkT = a[5]; });
+        s.env.t.forEach((a, i) => { const T = ENV.trees[i]; if (!T) return; T.state = ['up', 'jatuh', 'tumbang', 'tumbuh'][a[0]]; T.t = a[1]; T.dir = a[2]; T.solid.off = T.state !== 'up'; });
+        if (s.env.l && ENV.lake) { ENV.lake.hits = s.env.l[0]; ENV.lake.state = s.env.l[1] ? 'air' : 'es'; ENV.lake.t = s.env.l[2]; }
+      }
       if (s.dm) { const m = s.dm; if (!G.domain || G.domain.x1 !== m[0] || G.domain.z1 !== m[2]) { const ow = G.fighters[m[6]]; G.domain = { x1: m[0], x2: m[1], z1: m[2], z2: m[3], y: m[4], t: m[5], owner: ow, trapped: [], walls: [] }; buildDomainMesh(G.domain, ow ? ow.d.pamungkas.warna : '#ff8a2a'); } else G.domain.t = m[5]; }
       else if (G.domain) endDomain();
       s.f.forEach((a, i) => {
@@ -2136,7 +2255,7 @@ function setupOnlineUI() {
 /* ================= MULAI ================= */
 async function boot() {
   initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); resize();
-  try { const r = await fetch('fighters.json?v=13', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
+  try { const r = await fetch('fighters.json?v=14', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
   const q = new URLSearchParams(location.search).get('f');
   if (q) {
