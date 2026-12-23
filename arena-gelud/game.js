@@ -17,7 +17,7 @@ const DT = 1 / 60;
 /* ================= DATA & ATURAN JURUS ================= */
 const TPL = {
   proyektil: { cd: 150, dmg: 8, kb: 6, speed: 13, size: .32 },
-  basket:    { cd: 420, dmg: 7, kb: 5, speed: 14, size: .42, flat: 90, life: 600, perHit: 40 },
+  basket:    { cd: 420, dmg: 7, kb: 5, speed: 30, size: .42, flat: 55, life: 600, perHit: 24 },
   layup:     { cd: 540, frames: 60, speed: 7.5, dmg: 6, kb: 1.5, radius: 2.2, stun: 30 },
   terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
@@ -750,52 +750,52 @@ function basketMat() { return pm('basket', () => toon('#ffffff', { map: canvasTe
 function spawnBasket(f, j, opt = {}) {
   const tp = TPL.basket, sc = scaleOf(f), F = fwd(f), r = tp.size * sc;
   const p = opt.cos
-    ? { pos: new THREE.Vector3(opt.x, f.pos.y + 1.3, opt.z), vel: new THREE.Vector3(0, -9, 0), g: 22, r, dmg: 0, kb: 0, shape: 'basket', col: '#ff8a2a', owner: f, life: 40, spin: 6, bounce: true, live: true, cos: true }
-    : { pos: new THREE.Vector3(f.pos.x + F.x * .7, f.pos.y + 1.25 * sc, f.pos.z + F.z * .7), vel: new THREE.Vector3(F.x * tp.speed, 1.5, F.z * tp.speed), g: 0, r, dmg: tp.dmg, kb: tp.kb, shape: 'basket', col: '#ff8a2a', owner: f, life: tp.flat, spin: 7, bounce: true, live: false, hitAt: new Map() };
+    ? { pos: new THREE.Vector3(opt.x, f.pos.y + 1.3, opt.z), vel: new THREE.Vector3(0, -9, 0), g: 22, r, dmg: 0, kb: 0, shape: 'basket', col: '#ff8a2a', owner: f, life: 40, spin: 6, bounce: true, cos: true }
+    : { pos: new THREE.Vector3(f.pos.x + F.x * .7, f.pos.y + 1.0 * sc, f.pos.z + F.z * .7), vel: new THREE.Vector3(F.x * tp.speed, 0, F.z * tp.speed), g: 0, r, dmg: tp.dmg, kb: tp.kb, shape: 'basket', col: '#ff8a2a', owner: f, life: tp.flat, total: tp.life, spin: 14, bounce: true, walls: 0, hitAt: new Map() };
   p.id = ++G.uid; p.mesh = projMesh('basket', p.col, r); p.mesh.position.copy(p.pos); G.proj.push(p);
   if (!opt.cos) sfx('throw');
 }
-function bounceProj(p, prev) { // mantul di bangunan; lantai arena hanya memantulkan bola yang sudah pernah kena bangunan
+function bounceProj(p, prev) {
+  // bola lempar terbang lurus dan mantul di setiap bangunan; tiap kali mantul, waktunya disambung lagi (batas total 10 detik)
   const r = p.r;
   for (let si = 0; si < SOLIDS.length; si++) {
     const b = SOLIDS[si];
     if (p.pos.x < b.x1 - r || p.pos.x > b.x2 + r || p.pos.z < b.z1 - r || p.pos.z > b.z2 + r || p.pos.y < b.bottom - r || p.pos.y > b.top + r) continue;
-    const floor = si === 0;
-    if (floor && !p.live) { p.dead = true; return; }
-    if (!p.live) { p.live = true; p.g = 16; p.life = TPL.basket.life; }
-    if (prev.y >= b.top + r - .02) { p.pos.y = b.top + r; p.vel.y = Math.abs(p.vel.y) * .82; if (p.vel.y < 3.5) p.vel.y = 6.5; }
-    else if (prev.y <= b.bottom - r + .02) { p.pos.y = b.bottom - r; p.vel.y = -Math.abs(p.vel.y) * .8; }
-    else if (prev.x <= b.x1 - r + .02 || prev.x >= b.x2 + r - .02) { p.vel.x = -p.vel.x * .92; p.pos.x = prev.x; }
-    else { p.vel.z = -p.vel.z * .92; p.pos.z = prev.z; }
-    if (!p.cos) { sfx('hit'); spark(p.pos.x, p.pos.y, p.pos.z, '#ffb36b', 4); }
-    return;
-  }
-  for (const b of ONEWAY) if (p.vel.y < 0 && prev.y >= b.top + r - .02 && p.pos.y < b.top + r && p.pos.x > b.x1 && p.pos.x < b.x2 && p.pos.z > b.z1 && p.pos.z < b.z2) {
-    if (!p.live) { p.live = true; p.g = 16; p.life = TPL.basket.life; }
-    p.pos.y = b.top + r; p.vel.y = Math.max(6.5, Math.abs(p.vel.y) * .82); return;
+    if (p.cos) { if (prev.y >= b.top + r - .05) { p.pos.y = b.top + r; p.vel.y = Math.abs(p.vel.y) * .6; } return; }
+    if (prev.y >= b.top + r - .02 && p.vel.y <= 0) { p.pos.y = b.top + r; p.vel.y = Math.abs(p.vel.y); continue; } // menyentuh atap bangunan: lewat di atasnya
+    const outX = prev.x <= b.x1 - r + .001 || prev.x >= b.x2 + r - .001, outZ = prev.z <= b.z1 - r + .001 || prev.z >= b.z2 + r - .001;
+    if (!outX && !outZ) continue; // sudah di dalam (misal dilempar sambil nempel tembok): biarkan keluar dulu
+    if (outX) { p.vel.x = -p.vel.x; p.pos.x = prev.x; }
+    if (outZ) { p.vel.z = -p.vel.z; p.pos.z = prev.z; }
+    p.walls++; p.life = Math.min(p.total, TPL.basket.flat); p.hitAt.clear();
+    sfx('hit'); spark(p.pos.x, p.pos.y, p.pos.z, '#ffb36b', 6); G.shake = Math.max(G.shake, .06); emit(['sh', .06]);
+    return true;
   }
 }
 function updateProj() {
   for (const p of G.proj) {
     if (p.bounce) {
-      p.life--; const prev = p.pos.clone(); p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT);
-      bounceProj(p, prev);
-      const hv = Math.hypot(p.vel.x, p.vel.z); if (p.live && !p.cos && hv < 6) { p.vel.x *= 6 / Math.max(hv, .01); p.vel.z *= 6 / Math.max(hv, .01); }
-      p.mesh.position.copy(p.pos); p.mesh.rotation.x += p.spin * DT; p.mesh.rotation.z += p.spin * .4 * DT;
-      if (!p.cos && !p.dead) for (const o of G.fighters) {
-        if (o === p.owner || o.ko || o.out || (p.owner && o.team === p.owner.team)) continue;
-        if ((p.hitAt.get(o) || -999) > G.t - TPL.basket.perHit) continue;
-        if (hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r)) {
-          p.hitAt.set(o, G.t);
-          if (o.shieldT > 0) { p.vel.x *= -1; p.vel.z *= -1; p.owner = o; p.hitAt.clear(); sfx('block'); break; }
-          const dir = new THREE.Vector3(p.vel.x, 0, p.vel.z); if (dir.lengthSq() < .01) dir.set(o.pos.x - p.pos.x, 0, o.pos.z - p.pos.z); if (dir.lengthSq() < .0001) dir.set(1, 0, 0); dir.normalize();
-          applyHit(p.owner && !p.owner.out ? p.owner : null, o, p.dmg, dir, p.kb, 4, { proj: true });
-          p.vel.x *= -.7; p.vel.z *= -.7; if (p.live) p.vel.y = Math.max(p.vel.y, 5);
-          break;
+      p.life--; if (p.total != null && --p.total <= 0) p.dead = true;
+      const N = p.cos ? 1 : 4; // dipecah 4 langkah supaya bola cepat tidak menembus tembok tipis
+      for (let k = 0; k < N && !p.dead; k++) {
+        const prev = p.pos.clone(); p.vel.y -= p.g * DT / N; p.pos.addScaledVector(p.vel, DT / N);
+        bounceProj(p, prev);
+        if (!p.cos) for (const o of G.fighters) {
+          if (o === p.owner || o.ko || o.out || (p.owner && o.team === p.owner.team)) continue;
+          if ((p.hitAt.get(o) || -999) > G.t - TPL.basket.perHit) continue;
+          if (hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r)) {
+            p.hitAt.set(o, G.t);
+            if (o.shieldT > 0) { p.vel.x *= -1; p.vel.z *= -1; p.owner = o; p.hitAt.clear(); sfx('block'); break; }
+            const dir = new THREE.Vector3(p.vel.x, 0, p.vel.z); if (dir.lengthSq() < .01) dir.set(o.pos.x - p.pos.x, 0, o.pos.z - p.pos.z); if (dir.lengthSq() < .0001) dir.set(1, 0, 0); dir.normalize();
+            applyHit(p.owner && !p.owner.out ? p.owner : null, o, p.dmg, dir, p.kb, 4, { proj: true });
+            break;
+          }
         }
       }
+      p.mesh.position.copy(p.pos); p.mesh.rotation.x += p.spin * DT; p.mesh.rotation.z += p.spin * .4 * DT;
+      if (!p.cos && G.t % 2) G.parts.push(mkPart(p.pos.x, p.pos.y, p.pos.z, '#ffb36b', 0, 0, 0, 10, .1));
       if (p.pos.y < -15) p.dead = true;
-      if (p.dead && !p.cos) spark(p.pos.x, p.pos.y, p.pos.z, p.col, 6);
+      if ((p.dead || p.life <= 0) && !p.cos) spark(p.pos.x, p.pos.y, p.pos.z, p.col, 6);
       if (p.dead || p.life <= 0) fxGroup.remove(p.mesh);
       continue;
     }
@@ -2017,7 +2017,7 @@ function setupOnlineUI() {
 /* ================= MULAI ================= */
 async function boot() {
   initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); resize();
-  try { const r = await fetch('fighters.json?v=10', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
+  try { const r = await fetch('fighters.json?v=11', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
   const q = new URLSearchParams(location.search).get('f');
   if (q) {
