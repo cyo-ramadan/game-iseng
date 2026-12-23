@@ -31,7 +31,7 @@ Item jatuh acak di semua map (kecuali latihan):
 - 🧋 **Es teh**: +20 darah. ⭐ **Bintang**: +50 pamungkas. 💜 **Kristal**: +35 pamungkas. 👟 **Sepatu**: lari kencang 8 detik. 🧨 **Petasan**: ledakan di sekitar.
 - ⚔️ **Pedang** (10 detik): pukulan dan jurus jarak dekat 1,4x lebih sakit dan lawan terpental jauh.
 - 🛡️ **Tameng** (6 detik): menolak semua serangan dan memantulkan lemparan.
-- 👁️ **Mata** (20 detik): semua lawan kelihatan, termasuk yang sedang menghilang, dan darah lawan tampil di atas kepala.
+- 👁️ **Mata** (20 detik): +25 darah untuk yang mengambil, semua lawan kelihatan termasuk yang sedang menghilang, darah lawan tampil di atas kepala, dan benda tersembunyi (mis. ranjau, lewat `G.hiddenObjs`) ikut kelihatan.
 - 🚀 **Roket**: 3 roket pengejar terbang rendah ke lawan terdekat. Roket meledak kalau kena bangunan, dan kehilangan sasaran kalau lawan sembunyi di balik bangunan.
 
 ## Main online (sampai 10 HP)

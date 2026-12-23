@@ -751,7 +751,7 @@ function buildList(cfg) {
 function startMatch(cfg, asClient) {
   clearWorld();
   setStage(cfg.stage || 'gudang');
-  G = { cfg, net: asClient ? 'client' : (cfg.online ? 'host' : null), fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], evq: [], uid: 0,
+  G = { cfg, net: asClient ? 'client' : (cfg.online ? 'host' : null), fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], hiddenObjs: [], evq: [], uid: 0,
     timer: cfg.mode === 'latihan' ? -1 : STAGE.timer * 60, hitstop: 0, shake: 0, cutin: null, itemT: 600, endT: 0, over: false, t: 0, banner: { text: 'GELUD!', t: 80 }, me: cfg.meIndex || 0, teams: cfg.mode === 'tim' };
   const L = buildList(cfg);
   L.forEach((e, i) => {
@@ -1523,7 +1523,7 @@ function ringOut(f) {
 
 /* ---- barang ---- */
 const ITEMS = ['esteh', 'bintang', 'kristal', 'sepatu', 'petasan', 'kristal', 'pedang', 'tameng', 'mata', 'roket'];
-const ITEM_T = { pedang: 600, pedangDmg: 1.4, pedangKb: 1.8, tameng: 360, mata: 1200, roket: 3, roketDmg: 9, roketSpd: 13, roketLife: 300 };
+const ITEM_T = { pedang: 600, pedangDmg: 1.4, pedangKb: 1.8, tameng: 360, mata: 1200, mataHeal: 25, roket: 3, roketDmg: 9, roketSpd: 13, roketLife: 300 };
 function itemMesh(k) {
   const g = new THREE.Group();
   if (k === 'esteh') { const c = new THREE.Mesh(geo('iCup', () => new THREE.CylinderGeometry(.22, .17, .5, 14)), pm('iTea', () => toon('#c97a2b'))); const s = new THREE.Mesh(geo('iStraw', () => new THREE.CylinderGeometry(.03, .03, .4, 6)), pm('iStrawM', () => toon('#ff5a5a'))); s.position.set(.06, .35, 0); g.add(c, s); }
@@ -1561,7 +1561,7 @@ function updateItems() {
         else if (it.k === 'kristal') { f.energy = Math.min(100, f.energy + 35); pop(...P, '+35 pamungkas', '#c9a8ff'); for (let i = 0; i < 10; i++) G.parts.push(mkPart(f.pos.x, f.pos.y + 1, f.pos.z, '#c9a8ff', rnd(-2, 2), rnd(1, 3), rnd(-2, 2), 26, .12)); }
         else if (it.k === 'pedang') { f.swordT = ITEM_T.pedang; pop(...P, 'PEDANG! LEBIH KUAT', '#e6edf5'); }
         else if (it.k === 'tameng') { f.shieldT = Math.max(f.shieldT, ITEM_T.tameng); f.shieldItem = true; pop(...P, 'TAMENG!', '#4aa8ff'); }
-        else if (it.k === 'mata') { f.eyeT = ITEM_T.mata; pop(...P, 'MATA! SEMUA LAWAN KELIHATAN', '#b98cff'); }
+        else if (it.k === 'mata') { f.eyeT = ITEM_T.mata; const add = Math.min(ITEM_T.mataHeal, f.maxHp - f.hp); f.hp += add; pop(...P, 'MATA! +' + Math.round(add) + ' darah, semua kelihatan', '#b98cff'); }
         else if (it.k === 'roket') { spawnMissiles(f); pop(...P, 'ROKET x3!', '#ff7a3d'); }
         else if (it.k === 'sepatu') { f.speedT = 480; pop(...P, 'LARI KENCANG!', '#8fd3ff'); }
         else { ring(f.pos.x, f.pos.y + .8, f.pos.z, 3.4, '#ff7a3d', true); sfx('boom'); G.shake = .35; for (const o of enemiesOf(f)) if (o.pos.distanceTo(f.pos) < 3.4) { const dir = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize(); applyHit(f, o, 12, dir, 9, 8); } }
@@ -1686,7 +1686,12 @@ function step() {
 
 /* ================= GAMBAR ================= */
 const camState = { init: false, pos: new THREE.Vector3(), look: new THREE.Vector3() };
+/* Benda tersembunyi, misalnya ranjau untuk jagoan penanam ranjau nanti: masukkan { mesh, team } ke G.hiddenObjs.
+   Benda itu hanya kelihatan untuk tim pemiliknya dan untuk pemain yang sedang memegang item Mata. */
+function canSeeHidden(viewer, team) { return !!viewer && (viewer.team === team || viewer.eyeT > 0); }
+function syncHidden() { const vw = G.fighters[G.me]; for (const o of G.hiddenObjs) if (o.mesh) o.mesh.visible = canSeeHidden(vw, o.team); }
 function syncVisuals() {
+  syncHidden();
   for (const f of G.fighters) {
     const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0);
     const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
@@ -2627,7 +2632,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 24; // naikkan setiap update, sama dengan version.json
+const BUILD = 25; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
