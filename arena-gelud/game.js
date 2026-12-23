@@ -18,9 +18,9 @@ const DT = 1 / 60;
 const TPL = {
   proyektil: { cd: 150, dmg: 8, kb: 6, speed: 13, size: .32 },
   basket:    { cd: 420, dmg: 7, kb: 5, speed: 30, size: .42, flat: 55, life: 600, perHit: 24 },
-  rel:       { cd: 720, frames: 480, step: 1, life: 1800, dmg: 4, miss: .15, hitEvery: 30 },
+  rel:       { cd: 600, frames: 480, step: 1, life: 1800, dmg: 4, miss: .15, hitEvery: 30 },
   lokomotif: { cd: 600, speed: 5, life: 110, dmg: 8, kb: 7, hitEvery: 45, maxLife: 1800 },
-  magnet:    { cd: 660, frames: 150, radius: 4.5, pull: 7, throwV: 11 },
+  magnet:    { cd: 300, frames: 150, radius: 7, pull: 7, throwV: 11, selfSpeed: 1.3 },
   pulihtim:  { cd: 360, amount: 15, radius: 6 },
   hilang:    { cd: 600, frames: 180 },
   kait:      { cd: 600, speed: 26, range: 11, dmg: 2, pull: 20 },
@@ -1263,6 +1263,7 @@ function updateTrain(p) {
     applyHit(f && !f.out ? f : null, o, p.dmg, new THREE.Vector3(p.head.x, 0, p.head.z), p.kb, sink ? 6 : 4, { proj: true });
   }
 }
+function inOwnMagnet(f) { for (const p of G.proj) if (p.field === 'aktif' && p.owner === f && Math.hypot(f.pos.x - p.pos.x, f.pos.z - p.pos.z) < TPL.magnet.radius) return true; return false; }
 function spawnMagnet(f, j) {
   const tp = TPL.magnet, F = fwd(f);
   const p = { pos: new THREE.Vector3(f.pos.x + F.x * .8, f.pos.y + 1.2, f.pos.z + F.z * .8), vel: new THREE.Vector3(F.x * tp.throwV, 6, F.z * tp.throwV), g: 18, r: .4, dmg: 0, kb: 0, shape: 'magnet', col: j.warna, owner: f, life: 400, spin: 0, field: 'terbang' };
@@ -1647,7 +1648,7 @@ function updateFighter(f) {
   f.guarding = canAct && !busy && !!c.guard && f.onGround && f.guardSt > 0;
   if (f.guarding) { f.guardSt -= .9; f.vel.x *= .7; f.vel.z *= .7; if (f.guardSt <= 0) { f.guardBreak = 70; f.guarding = false; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TANGKISAN PECAH', '#ff8a8a'); sfx('big'); } }
   else f.guardSt = Math.min(100, f.guardSt + .5);
-  const wet = inWater(f), spd = f.run * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (f.slowT > 0 ? .45 : 1) * (wet ? .45 : 1);
+  const wet = inWater(f), spd = f.run * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (inOwnMagnet(f) ? TPL.magnet.selfSpeed : 1) * (f.slowT > 0 ? .45 : 1) * (wet ? .45 : 1);
   if (canAct && !f.guarding) {
     if (!busy) {
       const froz = f.frozenT > 0 || f.rootT > 0; let mx = froz ? 0 : c.mx, mz = froz ? 0 : c.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
@@ -2812,7 +2813,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 28; // naikkan setiap update, sama dengan version.json
+const BUILD = 29; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

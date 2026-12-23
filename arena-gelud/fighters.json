@@ -443,16 +443,7 @@
           "lengkung": false,
           "warna": "#ff5a6a",
           "ikon": "🧲",
-          "ket": "Lempar magnet ke depan sementara Fatih terpental ke belakang. Selama 2,5 detik lawan di sekitar magnet tertarik ke tengah."
-        },
-        {
-          "nama": "Hantam Baja",
-          "jenis": "hantam",
-          "bentuk": "bola",
-          "lengkung": false,
-          "warna": "#9aa3ad",
-          "ikon": "💥",
-          "ket": "Lompat lalu menghantam tanah, getarannya kena lawan di kiri dan kanan."
+          "ket": "Lempar magnet ke depan sementara Fatih terpental ke belakang. Selama 2,5 detik lawan di sekitar magnet tertarik ke tengah, dan Fatih lari 30% lebih cepat selama dia ada di dalam medan magnetnya."
         }
       ],
       "pamungkas": {
