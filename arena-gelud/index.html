@@ -150,8 +150,10 @@ input[type=range]{width:100%}
       <div class="form">
         <div><label>Bentuk kepala</label><select id="fKepala"><option value="bulat">Bulat</option><option value="kotak">Kotak (robot)</option></select></div>
         <div><label>Rambut</label><select id="fRambut">
-          <option value="pendek">Pendek</option><option value="jabrik">Jabrik</option><option value="poni">Berponi</option><option value="panjang">Panjang</option><option value="kuncir">Dikuncir</option><option value="keriting">Keriting</option><option value="hijab">Kerudung</option><option value="botak">Botak</option></select></div>
-        <div><label>Baju</label><select id="fBaju"><option value="kemeja">Kemeja</option><option value="kaos">Kaos</option><option value="jaket">Jaket</option></select></div>
+          <option value="pendek">Pendek</option><option value="gondrong">Gondrong acak</option><option value="jabrik">Jabrik</option><option value="poni">Berponi</option><option value="panjang">Panjang</option><option value="kuncir">Dikuncir</option><option value="keriting">Keriting</option><option value="hijab">Kerudung</option><option value="botak">Botak</option></select></div>
+        <div><label>Baju</label><select id="fBaju"><option value="kemeja">Kemeja</option><option value="flanel">Flanel terbuka + kaos</option><option value="kaos">Kaos</option><option value="jaket">Jaket</option></select></div>
+        <div><label>Sepatu</label><select id="fSepatu"><option value="sepatu">Sepatu</option><option value="bot">Sepatu bot</option></select></div>
+        <div><label>Uban <span id="vUban"></span></label><input type="range" min="0" max="100" step="10" id="fUban"></div>
         <div><label>Lengan</label><select id="fLengan"><option value="pendek">Pendek</option><option value="panjang">Panjang</option></select></div>
         <div><label>Motif baju</label><select id="fMotif"><option value="polos">Polos</option><option value="kotak">Kotak-kotak</option><option value="garis">Garis-garis</option><option value="bintik">Bintik-bintik</option><option value="bintang">Bintang</option><option value="kardus">Kardus</option></select></div>
         <div class="full row" style="gap:14px">
@@ -159,6 +161,7 @@ input[type=range]{width:100%}
           <div><label>Rambut</label><input type="color" id="fWRambut"></div>
           <div><label>Baju</label><input type="color" id="fWBaju"></div>
           <div><label>Motif</label><input type="color" id="fWMotif"></div>
+          <div><label>Kaos dalam</label><input type="color" id="fWDalam"></div>
           <div><label>Celana</label><input type="color" id="fWCelana"></div>
           <div><label>Sepatu</label><input type="color" id="fWSepatu"></div>
         </div>
@@ -240,6 +243,6 @@ input[type=range]{width:100%}
 
 <div id="rot"><div class="ph">📱</div><h2>Miringkan HP-nya ya</h2><p>Arena Gelud paling enak dimainkan menyamping.</p><button class="btn sm" id="bRotOk">Main tegak saja</button></div>
 <div id="toast"></div>
-<script type="module" src="game.js?v=2"></script>
+<script type="module" src="game.js?v=3"></script>
 </body>
 </html>

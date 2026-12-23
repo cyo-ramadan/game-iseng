@@ -4,24 +4,27 @@
     {
       "id": "cyo",
       "nama": "Cyo",
-      "julukan": "Si Kemeja Kotak Hijau",
+      "julukan": "Si Flanel Kotak Hijau",
       "pembuat": "Bos Cyo",
-      "cerita": "Juragan gudang berkemeja kotak-kotak hijau tua lengan panjang, rambut hitam. Dari game lompat-lompat di desa banjir dulu, jurus andalannya bola energi biru.",
+      "cerita": "Juragan gudang yang selalu pakai flanel kotak-kotak hijau dibuka, kaos hijau sage, sepatu bot army, dan rambut gondrong yang 40 persen sudah putih. Jurus andalannya bola energi biru.",
       "tampilan": {
         "kepala": "bulat",
         "kulit": "#c98c5f",
-        "rambut": "jabrik",
-        "warnaRambut": "#1c1410",
-        "baju": "kemeja",
+        "rambut": "gondrong",
+        "warnaRambut": "#2b211b",
+        "baju": "flanel",
         "warnaBaju": "#1f5a35",
         "motif": "kotak",
         "warnaMotif": "#0b2414",
-        "warnaCelana": "#23262f",
-        "warnaSepatu": "#2b211a",
+        "warnaCelana": "#2a2d36",
+        "warnaSepatu": "#4b5320",
         "aksesori": [
           "jam"
         ],
-        "lengan": "panjang"
+        "lengan": "panjang",
+        "uban": 40,
+        "warnaDalam": "#9caf88",
+        "sepatu": "bot"
       },
       "status": {
         "cepat": 3,
