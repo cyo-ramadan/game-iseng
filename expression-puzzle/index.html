@@ -194,7 +194,7 @@ const EYES=[0,1,2],MOUTHS=[3,4,5];
 const MAXP=8,PREFIX='exprpuzzle-cyo/v1/';
 const Q=new URLSearchParams(location.search);
 const ov=Q.get('broker');
-const BROKERS=(ov&&/^wss?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/.*)?$/.test(ov))?[ov]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=(ov&&/^wss?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/.*)?$/.test(ov))?[{u:ov}]:[{u:'wss://mqtt.eclipseprojects.io:443/mqtt'},{u:'wss://public.cloud.shiftr.io:443',user:'public',pass:'public'},{u:'wss://broker.emqx.io:8084/mqtt'},{u:'wss://broker.hivemq.com:8884/mqtt'}];
 const MODES={mudah:'Mata selalu di atas, mulut di bawah, kiri-kanan sama. Kubus yang sudah benar menyala hijau.',normal:'Mata di atas, mulut di bawah, tapi tiap kubus bisa beda. Kadang ada satu yang diputar aneh.',sulit:'Sisi dan putaran apa saja, di posisi mana saja. Tanpa bantuan.'};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
@@ -236,7 +236,7 @@ function demo(){const d=DEMO[demoT++%DEMO.length];$('#demo').innerHTML=d.map((c,
 demo();const demoI=setInterval(()=>{if($('#home').classList.contains('on'))demo()},1800);
 
 /* ---------- jaringan ---------- */
-function connect(url){return new Promise((res,rej)=>{let done=false;const c=mqtt.connect(url,{clientId:'ep_'+rid(12),keepalive:30,reconnectPeriod:2500,connectTimeout:7000,clean:true});const to=setTimeout(()=>{if(!done){done=true;c.end(true);rej(new Error('timeout'))}},9000);c.once('connect',()=>{if(done)return;done=true;clearTimeout(to);res(c)});c.on('error',()=>{});})}
+function connect(b){return new Promise((res,rej)=>{let done=false;const o={clientId:'ep_'+rid(12),keepalive:30,reconnectPeriod:2500,connectTimeout:7000,clean:true};if(b.user){o.username=b.user;o.password=b.pass}const c=mqtt.connect(b.u,o);const to=setTimeout(()=>{if(!done){done=true;c.end(true);rej(new Error('timeout'))}},9000);c.once('connect',()=>{if(done)return;done=true;clearTimeout(to);res(c)});c.on('error',()=>{});})}
 function wire(){
   cli.on('message',(t,buf)=>{const s=buf.toString();if(t===base+'/s'){if(!s){if(!isHost)roomGone();return}let m;try{m=JSON.parse(s)}catch{return}onState(m)}else if(isHost&&t===base+'/c'){let m;try{m=JSON.parse(s)}catch{return}onMsg(m)}});
   cli.on('offline',()=>net('Koneksi putus, mencoba menyambung lagi…'));
