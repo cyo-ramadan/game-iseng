@@ -883,7 +883,7 @@ function useSkill(f, i) {
 function useUlt(f) {
   if (f.energy < 100) return;
   f.energy = 0; f.invisT = 0; const u = f.d.pamungkas;
-  G.cutin = { f, t: 70, name: u.nama, col: u.warna, img: snapshotChar(f.d, f.alt, 'hero') };
+  G.cutin = { f, t: 120, name: u.nama, col: u.warna, img: f.heroImg || (f.heroImg = snapshotChar(f.d, f.alt, 'hero')) };
   sfx('ult'); f.inv = Math.max(f.inv, 30);
   if (u.jenis === 'mode_super') { f.superT = ULT_TPL.mode_super.frames; if (u.hujan) { f.rainT = 170; f.rainShape = u.hujan; } }
   else if (u.jenis === 'hujan') { f.rainT = ULT_TPL.hujan.frames; f.rainShape = u.hujan || 'bintang'; }
@@ -1604,7 +1604,7 @@ function step() {
   if (!G || paused) return;
   G.t++;
   if (G.banner && G.banner.t > 0) G.banner.t--;
-  if (G.cutin) { G.cutin.t--; if (G.cutin.t <= 0) G.cutin = null; updateFx(); pressed.clear(); return; }
+  if (G.cutin) { G.cutin.t--; if (G.cutin.t <= 0) G.cutin = null; } // pemberitahuan saja, permainan tetap jalan
   if (G.hitstop > 0) { G.hitstop--; return; }
   const me = G.fighters[G.me];
   me.ctrl = readHuman();
@@ -1761,15 +1761,14 @@ function drawHUD() {
     hc.globalAlpha = 1;
   }
   if (G.cutin) {
-    const c = G.cutin, k = Math.min(1, (70 - c.t) / 10);
-    hc.fillStyle = 'rgba(0,0,0,.5)'; hc.fillRect(0, 0, HW, HH);
-    hc.save(); hc.translate(0, HH / 2 - 75);
-    hc.fillStyle = c.col; hc.globalAlpha = .92; hc.fillRect(HW * (1 - k), 0, HW, 150); hc.globalAlpha = 1;
-    for (let i = 0; i < 12; i++) { hc.fillStyle = 'rgba(255,255,255,.35)'; hc.fillRect(((i * 97 + G.t * 22) % (HW + 200)) - 100, 10 + i * 11, 80, 3); }
-    if (c.img) hc.drawImage(c.img, HW * .04 + (1 - k) * 300, -70, 280, 280);
-    hc.font = '800 50px "Baloo 2",system-ui'; hc.textAlign = 'left'; hc.lineWidth = 8; hc.strokeStyle = '#2a1640';
-    const tx = Math.min(HW * .04 + 290, HW * .4); hc.strokeText(c.name.toUpperCase(), tx, 85); hc.fillStyle = '#fff'; hc.fillText(c.name.toUpperCase(), tx, 85);
-    hc.font = '800 20px "Baloo 2",system-ui'; hc.fillStyle = '#2a1640'; hc.fillText(c.f.d.nama + ' — jurus pamungkas!', tx + 4, 118);
+    const c = G.cutin, inK = Math.min(1, (120 - c.t) / 10), outK = Math.min(1, c.t / 12), bw = Math.min(520, HW * .86), bh = 64;
+    const bx = (HW - bw) / 2 + (1 - inK) * (HW - (HW - bw) / 2), by = 70; // spanduk kecil di atas, permainan tetap jalan
+    hc.save(); hc.globalAlpha = outK;
+    hc.fillStyle = c.col; rr2(hc, bx, by, bw, bh, 16); hc.fill(); hc.lineWidth = 4; hc.strokeStyle = '#2a1640'; hc.stroke();
+    if (c.img) { hc.save(); rr2(hc, bx + 6, by + 4, bh - 8, bh - 8, 12); hc.clip(); hc.drawImage(c.img, bx - 6, by - 10, bh + 20, bh + 20); hc.restore(); }
+    hc.textAlign = 'left'; hc.font = '800 27px "Baloo 2",system-ui'; hc.lineWidth = 6; hc.strokeStyle = '#2a1640';
+    const tx = bx + bh + 6; hc.strokeText(c.name.toUpperCase(), tx, by + 32); hc.fillStyle = '#fff'; hc.fillText(c.name.toUpperCase(), tx, by + 32);
+    hc.font = '800 15px "Baloo 2",system-ui'; hc.fillStyle = '#2a1640'; hc.fillText(c.f.d.nama + ' pakai jurus pamungkas!', tx + 2, by + 52);
     hc.restore();
   }
   if (G.banner && G.banner.t > 0) {
@@ -2013,7 +2012,7 @@ $('#bFight').onclick = () => {
   const pool = others.length ? others : [mine]; let foes;
   if (SEL.mode === 'latihan') foes = [list.find(c => c.id === 'robo-kardus') || pool[0]];
   else if (SEL.mode === 'duel') foes = [SEL.foe === 'acak' ? pick(pool) : list.find(c => c.id === SEL.foe)];
-  else foes = [...Array(SEL.stage === 'gurun' ? 9 : 3)].map((_, i) => i === 0 ? pick(pool) : pick([...pool, mine]));
+  else { const bag = []; foes = [...Array(SEL.stage === 'gurun' ? 9 : 3)].map(() => { if (!bag.length) bag.push(...pool.slice().sort(() => Math.random() - .5)); return bag.pop(); }); }
   tryFullscreen(); startMatch({ mine, foes, mode: SEL.mode, diff: SEL.diff, stage: SEL.mode === 'latihan' ? 'gudang' : SEL.stage });
 };
 
@@ -2142,7 +2141,15 @@ function makeCode(bi) { for (; ;) { const c = Array.from({ length: 4 }, () => AL
 const mqPub = (topic, obj, opt = { qos: 0 }) => NET.cli && NET.cli.connected && NET.cli.publish(NET.base + topic, typeof obj === 'string' ? obj : JSON.stringify(obj), opt);
 const toHost = o => { if (NET.host) onHostMsg(o); else mqPub('/c', o, { qos: 1 }); };
 function netMsg(m) { const b = $('#netMsg'); if (b) { b.textContent = m || ''; b.style.display = m ? '' : 'none'; } }
-function myCharData() { const list = allChars(); return NET.myChar && list.find(c => c.id === NET.myChar) || list.find(c => c.id === SEL.mine) || list[0]; }
+function myCharData() { const list = allChars(); if (NET.myCharObj && NET.myCharObj.id === NET.myChar) return NET.myCharObj; return NET.myChar && list.find(c => c.id === NET.myChar) || list.find(c => c.id === SEL.mine) || list[0]; }
+function takenBy(L, id, exceptId) { return L.players.find(p => p.id !== exceptId && p.char && p.char.id === id); }
+function variantChar(base, owner, pid) { // jagoan dengan warna baru kalau semua jagoan sudah dipakai
+  const d = JSON.parse(JSON.stringify(base)), hue = () => '#' + [0, 0, 0].map(() => (60 + Math.random() * 170 | 0).toString(16).padStart(2, '0')).join('');
+  d.id = 'acak-' + pid.slice(0, 10); d.nama = ('Jagoan ' + owner).slice(0, 22); d.julukan = 'Kembaran ' + base.nama;
+  d.tampilan.warnaBaju = hue(); d.tampilan.warnaMotif = hue(); d.tampilan.warnaCelana = hue(); d.tampilan.warnaRambut = hue();
+  return sanitize(d);
+}
+function freeCharFor(L, pid, owner) { const free = allChars().filter(c => !takenBy(L, c.id, pid)); return free.length ? free[0] : variantChar(pick(allChars()), owner, pid); }
 
 function wireMq() {
   const c = NET.cli;
@@ -2218,10 +2225,13 @@ function onHostMsg(m) {
     const name = String(m.name || 'Pemain').slice(0, 16);
     if (!p) {
       if (L.players.length >= 10) return;
+      if (takenBy(L, d.id, m.id)) d = freeCharFor(L, m.id, name); // jagoan sudah dipakai: kasih yang masih kosong
       const t0 = L.players.filter(x => x.team === 0).length, t1 = L.players.length - t0;
       p = { id: m.id, name, char: d, team: t0 <= t1 ? 0 : 1, mic: !!m.mic, seen: Date.now() }; L.players.push(p); pubLobby();
     } else {
-      p.seen = Date.now(); const changed = p.name !== name || JSON.stringify(p.char) !== JSON.stringify(d) || p.mic !== !!m.mic;
+      p.seen = Date.now();
+      if (takenBy(L, d.id, m.id)) d = p.char; // tolak ganti ke jagoan milik orang lain
+      const changed = p.name !== name || JSON.stringify(p.char) !== JSON.stringify(d) || p.mic !== !!m.mic;
       p.name = name; p.char = d; p.mic = !!m.mic; if (changed) pubLobby();
     }
   } else if (!p) return;
@@ -2240,7 +2250,8 @@ function hostStart() {
     const want = maxP > 4 ? maxP : L.mode === 'tim' ? 4 : Math.max(2, slots.length === 1 ? 4 : slots.length);
     while (slots.length < want) {
       const t0 = slots.filter(s => s.team === 0).length, t1 = slots.filter(s => s.team === 1).length;
-      slots.push({ pid: null, name: '', team: L.mode === 'tim' ? (t0 <= t1 ? 0 : 1) : null, char: pick(list) });
+      const unused = list.filter(c => !slots.some(s => s.char && s.char.id === c.id));
+      slots.push({ pid: null, name: '', team: L.mode === 'tim' ? (t0 <= t1 ? 0 : 1) : null, char: unused.length ? pick(unused) : pick(list) });
     }
   }
   if (slots.length < 2) { toast('Butuh minimal 2 jagoan. Ajak teman atau nyalakan "Isi dengan komputer".'); return; }
@@ -2500,10 +2511,23 @@ function renderRoom() {
   $('#rBots').textContent = L.bots ? '🤖 Slot kosong diisi komputer: ya' : '🤖 Slot kosong diisi komputer: tidak';
   $('#rTeam').style.display = L.mode === 'tim' ? '' : 'none'; $('#rTeamOnly').style.display = L.mode === 'tim' ? '' : 'none';
   // pilih jagoan
-  const g = $('#rChars'); if (!g.dataset.built || g.dataset.key !== allChars().map(c => c.id).join(',') + '|' + (NET.myChar || SEL.mine)) {
+  const meP = L.players.find(p => p.id === ME.id);
+  if (meP && meP.char && meP.char.id !== myCharData().id && Date.now() - (NET.pickAt || 0) > 2500) { // tuan rumah memberi jagoan lain
+    NET.myChar = meP.char.id; NET.myCharObj = meP.char; toast('Jagoan itu sudah dipakai orang lain. Kamu pakai ' + meP.char.nama + '.');
+  }
+  const takenKey = L.players.map(p => p.id + ':' + (p.char && p.char.id)).join(',');
+  const key = allChars().map(c => c.id).join(',') + '|' + myCharData().id + '|' + takenKey;
+  const g = $('#rChars'); if (!g.dataset.built || g.dataset.key !== key) {
     g.textContent = ''; const cur = myCharData();
-    for (const d of allChars()) { const el = cardFor(d, false); if (d.id === cur.id) el.classList.add('sel'); el.onclick = () => { NET.myChar = d.id; hello(); renderRoom(); }; g.append(el); }
-    g.dataset.built = '1'; g.dataset.key = allChars().map(c => c.id).join(',') + '|' + (NET.myChar || SEL.mine);
+    const shown = allChars(); if (!shown.some(c => c.id === cur.id)) shown.unshift(cur);
+    for (const d of shown) {
+      const el = cardFor(d, false), who = takenBy(L, d.id, ME.id);
+      if (d.id === cur.id) el.classList.add('sel');
+      if (who) { el.classList.add('taken'); const t = document.createElement('small'); t.className = 'takenby'; t.textContent = 'dipakai ' + who.name; el.append(t); }
+      el.onclick = () => { if (takenBy(NET.lobby, d.id, ME.id)) { toast('Jagoan ini sudah dipakai ' + takenBy(NET.lobby, d.id, ME.id).name + '. Pilih yang lain atau bikin jagoan sendiri.'); return; } NET.myChar = d.id; NET.myCharObj = d; NET.pickAt = Date.now(); hello(); renderRoom(); };
+      g.append(el);
+    }
+    g.dataset.built = '1'; g.dataset.key = key;
   }
   updateMicBtn();
 }
@@ -2528,7 +2552,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 21; // naikkan setiap update, sama dengan version.json
+const BUILD = 22; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
