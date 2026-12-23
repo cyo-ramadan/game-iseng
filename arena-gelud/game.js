@@ -32,7 +32,7 @@ const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', bintang: '⭐
 const ULT_TPL = { mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket'];
-const MOTIF = ['polos', 'kotak', 'garis', 'bintik', 'bintang', 'kardus'];
+const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'bintik', 'bintang', 'kardus'];
 const AKS = ['kacamata', 'topi', 'mahkota', 'ikat', 'syal', 'jam', 'antena', 'pita'];
 const MAX_POIN = 12;
 const ALT_WARNA = ['#c0392b', '#2e6fd8', '#8e44ad', '#e67e22', '#16a085', '#d6336c'];
@@ -124,6 +124,10 @@ function fillMotif(c, motif, base, line, w, h, k) {
     c.globalAlpha = .5; for (let j = -1 * k; j < h; j += 10 * k) c.fillRect(0, j, w, 4 * k);
     c.globalAlpha = .3; c.fillStyle = '#ffffff'; for (let i = 4 * k; i < w; i += 10 * k) c.fillRect(i, 0, k * .7, h); for (let j = 6 * k; j < h; j += 10 * k) c.fillRect(0, j, w, k * .7);
   } else if (motif === 'garis') { c.fillStyle = line; for (let j = 0; j < h; j += 8 * k) c.fillRect(0, j, w, 3.5 * k); }
+  else if (motif === 'tegak') { // garis tegak dua warna, mirip kemeja salur
+    c.fillStyle = line; for (let i = 0; i < w; i += 10 * k) c.fillRect(i, 0, 2.5 * k, h);
+    c.globalAlpha = .85; c.fillStyle = '#ffffff'; for (let i = 5 * k; i < w; i += 10 * k) c.fillRect(i, 0, 2 * k, h);
+  }
   else if (motif === 'bintik') { c.fillStyle = line; for (let j = 3 * k; j < h; j += 8 * k) for (let i = ((j / (8 * k) | 0) % 2 ? 2 : 6) * k; i < w; i += 8 * k) { c.beginPath(); c.arc(i, j, 1.8 * k, 0, 7); c.fill(); } }
   else if (motif === 'bintang') { c.fillStyle = line; for (let j = 6 * k; j < h; j += 13 * k) for (let i = ((j / (13 * k) | 0) % 2 ? 4 : 10) * k; i < w; i += 13 * k) { star2d(c, i, j, 4 * k, 1.8 * k, 5); c.fill(); } }
   else if (motif === 'kardus') { c.globalAlpha = .25; c.fillStyle = line; for (let i = 0; i < w; i += 3 * k) c.fillRect(i, 0, k * .8, h); c.globalAlpha = .9; c.fillStyle = '#e8d9a8'; c.fillRect(0, h * .42, w, 5 * k); }
