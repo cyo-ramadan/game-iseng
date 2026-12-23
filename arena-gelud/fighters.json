@@ -222,7 +222,7 @@
       "nama": "Kazuki",
       "julukan": "Si Raja Basket",
       "pembuat": "bos cyo",
-      "cerita": "Pemain basket cilik berponi hitam, selalu pakai jersey putih garis biru dan sepatu perak. Bolanya nggak pernah lepas dari tangan: dribel, tembak tiga angka, lalu slam dunk.",
+      "cerita": "Pemain basket cilik berponi hitam, selalu pakai jersey putih garis biru dan sepatu perak. Bolanya bisa mantul-mantul di tembok, dan waktu lay up nggak ada serangan yang kena.",
       "kataMenang": "Masuk! Tiga angka!",
       "pukulan": "Dorong Bola",
       "tampilan": {
@@ -250,13 +250,22 @@
       },
       "jurus": [
         {
-          "nama": "Tembakan Tiga Angka",
-          "jenis": "proyektil",
-          "bentuk": "bola",
-          "lengkung": true,
+          "nama": "Bola Basket Mantul",
+          "jenis": "basket",
+          "bentuk": "basket",
+          "lengkung": false,
           "warna": "#e8742a",
           "ikon": "🏀",
-          "ket": "Bola basket dilempar melengkung ke arah lawan, kayak tembakan tiga angka."
+          "ket": "Lempar satu bola basket. Kalau nabrak bangunan, bolanya mantul-mantul sampai 10 detik. Kalau nggak nabrak apa-apa, bolanya hilang."
+        },
+        {
+          "nama": "Lay Up",
+          "jenis": "layup",
+          "bentuk": "basket",
+          "lengkung": false,
+          "warna": "#e8742a",
+          "ikon": "⛹️",
+          "ket": "Lari dribel 1 detik, semua serangan ke Kazuki meleset. Di akhir, bola dibanting ke bawah: lawan di dekatnya pusing 0,5 detik."
         },
         {
           "nama": "Dribel Kilat",
@@ -268,29 +277,20 @@
           "ket": "Lari kencang sambil dribel, menabrak lawan di depannya."
         },
         {
-          "nama": "Lompat Rebound",
-          "jenis": "roket",
-          "bentuk": "bola",
-          "lengkung": false,
-          "warna": "#e8742a",
-          "ikon": "🚀",
-          "ket": "Lompat tinggi merebut bola, lawan di atas ikut terpental."
-        },
-        {
           "nama": "Slam Dunk",
           "jenis": "hantam",
           "bentuk": "bola",
           "lengkung": false,
           "warna": "#e8742a",
           "ikon": "💥",
-          "ket": "Bola dibanting ke lantai sekuat tenaga, lawan di sekitar ikut terlempar."
+          "ket": "Lompat lalu bola dibanting ke lantai, lawan di sekitar ikut terlempar."
         }
       ],
       "pamungkas": {
         "nama": "Hujan Bola Basket",
         "jenis": "hujan",
         "warna": "#e8742a",
-        "hujan": "bola",
+        "hujan": "basket",
         "ket": "Puluhan bola basket jatuh dari langit ke seluruh arena."
       }
     }

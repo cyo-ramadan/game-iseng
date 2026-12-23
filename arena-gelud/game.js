@@ -16,19 +16,21 @@ const DT = 1 / 60;
 
 /* ================= DATA & ATURAN JURUS ================= */
 const TPL = {
-  proyektil: { cd: 42, dmg: 8, kb: 6, speed: 13, size: .32 },
-  terjang:   { cd: 85, dmg: 10, kb: 8, frames: 16, speed: 16 },
-  roket:     { cd: 75, dmg: 11, kb: 9, power: 12 },
-  hantam:    { cd: 100, dmg: 12, kb: 8, radius: 3.2 },
-  tameng:    { cd: 260, frames: 100 },
-  ledakan:   { cd: 150, dmg: 13, kb: 10, radius: 2.8 },
-  pulih:     { cd: 600, amount: 18 },
-  sinar:     { cd: 160, dmg: 3, hits: 5, kb: 6, length: 8 }
+  proyektil: { cd: 150, dmg: 8, kb: 6, speed: 13, size: .32 },
+  basket:    { cd: 420, dmg: 7, kb: 5, speed: 14, size: .42, flat: 90, life: 600, perHit: 40 },
+  layup:     { cd: 540, frames: 60, speed: 7.5, dmg: 6, kb: 1.5, radius: 2.2, stun: 30 },
+  terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
+  roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
+  hantam:    { cd: 300, dmg: 12, kb: 8, radius: 3.2 },
+  tameng:    { cd: 540, frames: 100 },
+  ledakan:   { cd: 360, dmg: 13, kb: 10, radius: 2.8 },
+  pulih:     { cd: 900, amount: 18 },
+  sinar:     { cd: 420, dmg: 3, hits: 5, kb: 6, length: 8 }
 };
-const JENIS_LABEL = { proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar' };
-const JENIS_IKON = { proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆' };
-const BENTUK = ['energi', 'kardus', 'bola', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
-const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
+const JENIS_LABEL = { basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar' };
+const JENIS_IKON = { basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆' };
+const BENTUK = ['energi', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
+const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
 const ULT_TPL = { mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket'];
@@ -603,6 +605,7 @@ function radialHit(f, cx, cy, cz, radius, dyMax, dmg, kbH, kbV) {
   }
 }
 function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
+  if (o.layupT > 0 && att !== o) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffffff'); o.missT = 12; } return false; }
   if (o.inv > 0 && !o.dummy) return false;
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
   dmg *= att ? att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) : 1;
@@ -661,7 +664,8 @@ function startAttack(f) {
 function useSkill(f, i) {
   const j = f.d.jurus[i]; if (!j || f.cd[i] > 0) return;
   const tp = TPL[j.jenis]; f.cd[i] = tp.cd;
-  if (['proyektil', 'terjang', 'sinar'].includes(j.jenis)) autoAim(f, 16, 1.0);
+  if (['proyektil', 'terjang', 'sinar', 'basket'].includes(j.jenis)) autoAim(f, 16, 1.0);
+  else if (j.jenis === 'layup') autoAim(f, 8, 1.0);
   else if (j.jenis === 'roket') autoAim(f, 3, 1.4);
   const a = { kind: 'jurus', j, tp, t: 0, hits: new Set(), dur: 20 };
   switch (j.jenis) {
@@ -672,6 +676,7 @@ function useSkill(f, i) {
     case 'ledakan': a.dur = 32; break;
     case 'pulih': a.dur = 50; sfx('heal'); break;
     case 'sinar': a.dur = 14 + tp.hits * 6 + 6; break;
+    case 'layup': a.dur = tp.frames + 14; f.layupT = tp.frames; sfx('dash'); break;
   }
   f.act = a;
 }
@@ -692,6 +697,7 @@ function initPGeo() {
   PGEO.energi = new THREE.SphereGeometry(1, 16, 12);
   PGEO.kardus = new THREE.BoxGeometry(1.6, 1.2, 1.2);
   PGEO.bola = new THREE.SphereGeometry(.8, 14, 10);
+  PGEO.basket = new THREE.SphereGeometry(1, 18, 12);
   PGEO.bintang = ext([...Array(10)].map((_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? .45 : 1; return [Math.cos(a) * rr, -Math.sin(a) * rr]; }));
   PGEO.daun = new THREE.SphereGeometry(1, 12, 8);
   PGEO.api = new THREE.ConeGeometry(.8, 1.8, 10);
@@ -711,6 +717,7 @@ function projMesh(shape, col, r) {
     const glow2 = new THREE.Mesh(PGEO.energi, pm('g2' + col, () => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .25, blending: THREE.AdditiveBlending, depthWrite: false }))); glow2.scale.setScalar(1.55);
     m.add(core, glow, glow2);
   } else if (shape === 'kardus') m = new THREE.Mesh(PGEO.kardus, pm('kardus', () => toon('#ffffff', { map: texCache.get('kardus') })));
+  else if (shape === 'basket') m = new THREE.Mesh(PGEO.basket, pm('basket', () => toon('#ffffff', { map: canvasTex('basket', 128, 64, (c, w, h) => { c.fillStyle = '#ee7a24'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1c120c'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); for (const x of [w / 4, w * 3 / 4]) { c.moveTo(x, 0); c.lineTo(x, h); } c.stroke(); c.beginPath(); c.ellipse(w / 2, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); c.beginPath(); c.ellipse(0, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); c.beginPath(); c.ellipse(w, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); }) })));
   else if (shape === 'api') m = new THREE.Mesh(PGEO.api, pm('api' + col, () => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, blending: THREE.AdditiveBlending })));
   else { m = new THREE.Mesh(PGEO[shape] || PGEO.bola, pm('t' + col, () => toon(col, { emissive: shade(col, -.6) }))); }
   const g = new THREE.Group(); g.add(m); if (shape === 'daun') m.scale.set(1, .4, .6);
@@ -724,8 +731,58 @@ function spawnProj(f, j) {
   p.id = ++G.uid; p.mesh = projMesh(j.bentuk, j.warna, r); p.mesh.position.copy(p.pos); G.proj.push(p);
   sfx(j.bentuk === 'energi' ? 'energi' : 'throw');
 }
+function spawnBasket(f, j, opt = {}) {
+  const tp = TPL.basket, sc = scaleOf(f), F = fwd(f), r = tp.size * sc;
+  const p = opt.cos
+    ? { pos: new THREE.Vector3(opt.x, f.pos.y + 1.3, opt.z), vel: new THREE.Vector3(0, -9, 0), g: 22, r, dmg: 0, kb: 0, shape: 'basket', col: '#ff8a2a', owner: f, life: 40, spin: 6, bounce: true, live: true, cos: true }
+    : { pos: new THREE.Vector3(f.pos.x + F.x * .7, f.pos.y + 1.25 * sc, f.pos.z + F.z * .7), vel: new THREE.Vector3(F.x * tp.speed, 1.5, F.z * tp.speed), g: 0, r, dmg: tp.dmg, kb: tp.kb, shape: 'basket', col: '#ff8a2a', owner: f, life: tp.flat, spin: 7, bounce: true, live: false, hitAt: new Map() };
+  p.id = ++G.uid; p.mesh = projMesh('basket', p.col, r); p.mesh.position.copy(p.pos); G.proj.push(p);
+  if (!opt.cos) sfx('throw');
+}
+function bounceProj(p, prev) { // mantul di bangunan; lantai arena hanya memantulkan bola yang sudah pernah kena bangunan
+  const r = p.r;
+  for (let si = 0; si < SOLIDS.length; si++) {
+    const b = SOLIDS[si];
+    if (p.pos.x < b.x1 - r || p.pos.x > b.x2 + r || p.pos.z < b.z1 - r || p.pos.z > b.z2 + r || p.pos.y < b.bottom - r || p.pos.y > b.top + r) continue;
+    const floor = si === 0;
+    if (floor && !p.live) { p.dead = true; return; }
+    if (!p.live) { p.live = true; p.g = 16; p.life = TPL.basket.life; }
+    if (prev.y >= b.top + r - .02) { p.pos.y = b.top + r; p.vel.y = Math.abs(p.vel.y) * .82; if (p.vel.y < 3.5) p.vel.y = 6.5; }
+    else if (prev.y <= b.bottom - r + .02) { p.pos.y = b.bottom - r; p.vel.y = -Math.abs(p.vel.y) * .8; }
+    else if (prev.x <= b.x1 - r + .02 || prev.x >= b.x2 + r - .02) { p.vel.x = -p.vel.x * .92; p.pos.x = prev.x; }
+    else { p.vel.z = -p.vel.z * .92; p.pos.z = prev.z; }
+    if (!p.cos) { sfx('hit'); spark(p.pos.x, p.pos.y, p.pos.z, '#ffb36b', 4); }
+    return;
+  }
+  for (const b of ONEWAY) if (p.vel.y < 0 && prev.y >= b.top + r - .02 && p.pos.y < b.top + r && p.pos.x > b.x1 && p.pos.x < b.x2 && p.pos.z > b.z1 && p.pos.z < b.z2) {
+    if (!p.live) { p.live = true; p.g = 16; p.life = TPL.basket.life; }
+    p.pos.y = b.top + r; p.vel.y = Math.max(6.5, Math.abs(p.vel.y) * .82); return;
+  }
+}
 function updateProj() {
   for (const p of G.proj) {
+    if (p.bounce) {
+      p.life--; const prev = p.pos.clone(); p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT);
+      bounceProj(p, prev);
+      const hv = Math.hypot(p.vel.x, p.vel.z); if (p.live && !p.cos && hv < 6) { p.vel.x *= 6 / Math.max(hv, .01); p.vel.z *= 6 / Math.max(hv, .01); }
+      p.mesh.position.copy(p.pos); p.mesh.rotation.x += p.spin * DT; p.mesh.rotation.z += p.spin * .4 * DT;
+      if (!p.cos && !p.dead) for (const o of G.fighters) {
+        if (o === p.owner || o.ko || o.out || (p.owner && o.team === p.owner.team)) continue;
+        if ((p.hitAt.get(o) || -999) > G.t - TPL.basket.perHit) continue;
+        if (hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r)) {
+          p.hitAt.set(o, G.t);
+          if (o.shieldT > 0) { p.vel.x *= -1; p.vel.z *= -1; p.owner = o; p.hitAt.clear(); sfx('block'); break; }
+          const dir = new THREE.Vector3(p.vel.x, 0, p.vel.z); if (dir.lengthSq() < .01) dir.set(o.pos.x - p.pos.x, 0, o.pos.z - p.pos.z); if (dir.lengthSq() < .0001) dir.set(1, 0, 0); dir.normalize();
+          applyHit(p.owner && !p.owner.out ? p.owner : null, o, p.dmg, dir, p.kb, 4, { proj: true });
+          p.vel.x *= -.7; p.vel.z *= -.7; if (p.live) p.vel.y = Math.max(p.vel.y, 5);
+          break;
+        }
+      }
+      if (p.pos.y < -15) p.dead = true;
+      if (p.dead && !p.cos) spark(p.pos.x, p.pos.y, p.pos.z, p.col, 6);
+      if (p.dead || p.life <= 0) fxGroup.remove(p.mesh);
+      continue;
+    }
     p.life--; p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT);
     p.mesh.position.copy(p.pos);
     if (p.shape === 'api') p.mesh.rotation.set(0, Math.atan2(p.vel.x, p.vel.z), 0), p.mesh.children[0].rotation.x = Math.PI / 2;
@@ -796,6 +853,26 @@ function actUpdate(f) {
   } else if (a.kind === 'jurus') {
     const j = a.j, tp = a.tp;
     if (j.jenis === 'proyektil') { if (a.t === 9) spawnProj(f, j); }
+    else if (j.jenis === 'basket') { if (a.t === 9) spawnBasket(f, j); }
+    else if (j.jenis === 'layup') {
+      if (a.t <= tp.frames) { // lari sambil dribel, semua serangan meleset
+        f.vel.x = F.x * tp.speed; f.vel.z = F.z * tp.speed;
+        if (a.t % 10 === 0) G.parts.push(mkPart(f.pos.x + F.x * .6, f.pos.y + .1, f.pos.z + F.z * .6, '#ff8a2a', 0, 2.5, 0, 12, .16));
+        if (a.t % 3 === 0) G.parts.push(mkPart(f.pos.x - F.x * .3, f.pos.y + rnd(.3, 1.6), f.pos.z - F.z * .3, '#ffffff', -F.x, 0, -F.z, 14, .1));
+      }
+      if (a.t === tp.frames) { // bola dibanting ke bawah: stun di area kecil depan
+        f.vel.x *= .2; f.vel.z *= .2; f.layupT = 0;
+        const cx = f.pos.x + F.x * 1.1, cz = f.pos.z + F.z * 1.1;
+        ring(cx, f.pos.y + .05, cz, tp.radius, j.warna); sfx('boom'); G.shake = Math.max(G.shake, .18);
+        spawnBasket(f, j, { cos: true, x: cx, z: cz });
+        for (const o of enemiesOf(f)) {
+          if (o.ko || o.out || Math.hypot(o.pos.x - cx, o.pos.z - cz) > tp.radius || Math.abs(o.pos.y - f.pos.y) > 2) continue;
+          const dir = new THREE.Vector3(o.pos.x - cx, 0, o.pos.z - cz); if (dir.lengthSq() < .001) dir.set(F.x, 0, F.z); dir.normalize();
+          if (applyHit(f, o, tp.dmg, dir, tp.kb, 1)) { o.hitstun = Math.max(o.hitstun, tp.stun); o.vel.x = o.vel.z = 0; pop(o.pos.x, o.pos.y + 2.4, o.pos.z, 'PUSING', '#ffd23f'); }
+        }
+      }
+      if (a.t > tp.frames) { f.vel.x *= .7; f.vel.z *= .7; }
+    }
     else if (j.jenis === 'terjang') {
       if (a.t <= tp.frames) {
         const sp = tp.speed * (f.superT > 0 ? 1.2 : 1); f.vel.x = F.x * sp; f.vel.z = F.z * sp; f.vel.y = Math.max(f.vel.y, 0); if (a.t < 8) f.inv = Math.max(f.inv, 2);
@@ -869,6 +946,8 @@ function aiThink(f) {
     if (j.jenis === 'sinar' && dist > 2 && dist < 8 && level) c.s[i] = 1;
     if (j.jenis === 'terjang' && dist > 2.5 && dist < 7 && level) c.s[i] = 1;
     if (j.jenis === 'roket' && dist < 1.4 && dy > .3 && dy < 3) c.s[i] = 1;
+    if (j.jenis === 'basket' && dist > 3 && dist < 13 && level) c.s[i] = 1;
+    if (j.jenis === 'layup' && dist > 1.5 && dist < 7 && level) c.s[i] = 1;
     if ((j.jenis === 'hantam' || j.jenis === 'ledakan') && dist < 2.4 && Math.abs(dy) < 1.5) c.s[i] = 1;
     if (j.jenis === 'tameng' && tg.act && dist < 2.5) c.s[i] = 1;
     if (j.jenis === 'pulih' && f.hp < f.maxHp * .45 && dist > 6) c.s[i] = 1;
@@ -881,6 +960,8 @@ function aiThink(f) {
 function updateFighter(f) {
   f.anim++;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
+  if (f.layupT > 0 && !(f.act && f.act.j && f.act.j.jenis === 'layup')) f.layupT = 0; else if (f.layupT > 0) f.layupT--;
+  if (f.missT > 0) f.missT--;
   if (f.inv > 0) f.inv--; if (f.shieldT > 0) f.shieldT--; if (f.comboT > 0) f.comboT--; if (f.dropT > 0) f.dropT--;
   if (f.flash > 0) f.flash--; if (f.speedT > 0) f.speedT--; if (f.dmgShowT > 0) f.dmgShowT--;
   if (f.superT > 0) { f.superT--; if (f.anim % 3 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.6, .6), f.pos.y + rnd(0, 2.4), f.pos.z + rnd(-.6, .6), f.d.pamungkas.warna, 0, 1.8, 0, 22, .1)); }
@@ -1290,9 +1371,30 @@ function layoutTouch() {
   set('#tS2', rx - S * 2.2, ry - S * .85, sm); set('#tS3', rx - S * 2.65, ry + S * .2, sm);
   set('#tG', rx - S * 3.55, ry + S * .25, sm * .85); set('#tX', rx - S * .6, ry - S * 2.35, sm);
 }
+function drawSkillBar() { // laptop: kotak jurus dengan sisa detik cooldown
+  if (!G || isTouch || document.querySelector('.scr.on')) return;
+  const f = G.fighters[G.me]; if (!f || f.out) return;
+  const n = f.d.jurus.length, W = 58, gap = 8, x0 = HW / 2 - (n * (W + gap) - gap) / 2, y0 = HH - W - 12;
+  f.d.jurus.forEach((j, i) => {
+    const x = x0 + i * (W + gap), tot = (TPL[j.jenis] || {}).cd || 1, left = f.cd[i];
+    hc.fillStyle = 'rgba(0,0,0,.45)'; hc.beginPath(); hc.roundRect ? hc.roundRect(x, y0, W, W, 12) : hc.rect(x, y0, W, W); hc.fill();
+    hc.textAlign = 'center'; hc.font = '26px system-ui'; hc.globalAlpha = left > 0 ? .4 : 1;
+    hc.fillText(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), x + W / 2, y0 + 34); hc.globalAlpha = 1;
+    if (left > 0) {
+      hc.fillStyle = 'rgba(0,0,0,.5)'; hc.beginPath(); hc.moveTo(x + W / 2, y0 + W / 2); hc.arc(x + W / 2, y0 + W / 2, W * .48, -Math.PI / 2, -Math.PI / 2 + left / tot * Math.PI * 2); hc.closePath(); hc.fill();
+      hc.font = '800 22px "Baloo 2",system-ui'; hc.lineWidth = 4; hc.strokeStyle = '#000'; hc.fillStyle = '#fff';
+      hc.strokeText(Math.ceil(left / 60), x + W / 2, y0 + 38); hc.fillText(Math.ceil(left / 60), x + W / 2, y0 + 38);
+    }
+    hc.font = '800 12px "Baloo 2",system-ui'; hc.fillStyle = '#ffd84a'; hc.fillText('KLIO'[i], x + 9, y0 + 14);
+  });
+}
 function updateTouchState() {
   if (!G) return; const f = G.fighters[G.me];
-  for (let i = 0; i < 4; i++) $('#tS' + i).classList.toggle('cd', f.cd[i] > 0);
+  for (let i = 0; i < 4; i++) {
+    const el = $('#tS' + i), j = f.d.jurus[i], on = f.cd[i] > 0; el.classList.toggle('cd', on);
+    if (!j) continue; const tot = (TPL[j.jenis] || {}).cd || 1;
+    el.style.setProperty('--cdp', on ? (f.cd[i] / tot * 360).toFixed(0) + 'deg' : '0deg'); el.dataset.s = on ? Math.ceil(f.cd[i] / 60) : '';
+  }
   $('#tX').classList.toggle('rdy', f.energy >= 100); $('#tX').classList.toggle('cd', f.energy < 100);
 }
 let isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -1378,7 +1480,7 @@ function buildSelect() {
   const ul = document.createElement('ul');
   const li = (ik, nm, kt) => { const l = document.createElement('li'); const b = document.createElement('b'); b.textContent = ik + ' ' + nm; l.append(b, document.createTextNode(' — ' + kt)); ul.append(l); };
   li('👊', d.pukulan + ' (J)', 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
-  d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + 'KLIO'[i] + ')', j.ket || JENIS_LABEL[j.jenis]));
+  d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + 'KLIO'[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(TPL[j.jenis].cd / 6) / 10).replace('.', ',') + ' detik.'));
   li('🌟', d.pamungkas.nama + ' (P)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
   const s = d.status, stat = document.createElement('p'); stat.textContent = `⚡ Cepat ${s.cepat}  💪 Kuat ${s.kuat}  🦘 Lompat ${s.lompat}  🛡️ Tahan ${s.tahan}`;
   box.append(ul, stat);
@@ -1892,7 +1994,7 @@ function setupOnlineUI() {
 /* ================= MULAI ================= */
 async function boot() {
   initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); resize();
-  try { const r = await fetch('fighters.json?v=6', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
+  try { const r = await fetch('fighters.json?v=9', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
   const q = new URLSearchParams(location.search).get('f');
   if (q) {
@@ -1905,7 +2007,7 @@ async function boot() {
   const loop = now => {
     acc += Math.min(100, now - last); last = now;
     while (acc >= 1000 / 60) { if (G && G.net === 'client') clientStep(); else { step(); netTickHost(); } acc -= 1000 / 60; }
-    renderWorld(); drawHUD(); updateTouchState();
+    renderWorld(); drawHUD(); drawSkillBar(); updateTouchState();
     if ($('#sMenu').classList.contains('on')) drawMenuHero();
     drawPreview();
     requestAnimationFrame(loop);

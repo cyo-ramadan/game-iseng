@@ -72,7 +72,9 @@ input[type=range]{width:100%}
 .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:#fff;font:800 13px 'Baloo 2',system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center;text-shadow:0 1px 3px #000}
 .tb .e{font-size:22px;line-height:1.05}
 .tb.dn{background:rgba(255,204,51,.45)}
-.tb.cd{opacity:.45}
+.tb.cd{opacity:.75;background:conic-gradient(rgba(0,0,0,.6) var(--cdp,0deg),rgba(255,255,255,.12) 0)}
+.tb.cd .e,.tb.cd span{opacity:.45}
+.tb[data-s]:not([data-s=""])::after{content:attr(data-s);position:absolute;font:800 22px 'Baloo 2',system-ui;color:#fff;text-shadow:0 2px 3px #000}
 .tb.rdy{background:rgba(255,204,51,.55);border-color:#ffcc33;animation:pul .8s infinite alternate}
 @keyframes pul{from{box-shadow:0 0 0 0 #ffcc3388}to{box-shadow:0 0 0 10px #ffcc3300}}
 #micBtn{position:fixed;top:max(6px,env(safe-area-inset-top));left:calc(50% + 62px);z-index:12;display:none;background:#0007;color:#fff;border:0;border-radius:12px;font:800 15px 'Baloo 2',sans-serif;padding:2px 10px;cursor:pointer}
@@ -322,6 +324,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=8"></script>
+<script type="module" src="game.js?v=9"></script>
 </body>
 </html>
