@@ -216,6 +216,83 @@
         "hujan": "bola",
         "ket": ""
       }
+    },
+    {
+      "id": "kazuki",
+      "nama": "Kazuki",
+      "julukan": "Si Raja Basket",
+      "pembuat": "bos cyo",
+      "cerita": "Pemain basket cilik berponi hitam, selalu pakai jersey putih garis biru dan sepatu perak. Bolanya nggak pernah lepas dari tangan: dribel, tembak tiga angka, lalu slam dunk.",
+      "kataMenang": "Masuk! Tiga angka!",
+      "pukulan": "Dorong Bola",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#c8956b",
+        "rambut": "poni",
+        "warnaRambut": "#121212",
+        "baju": "kaos",
+        "lengan": "pendek",
+        "warnaDalam": "#9caf88",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#f4f6fa",
+        "motif": "jersey",
+        "warnaMotif": "#2f6fd0",
+        "warnaCelana": "#e9eef6",
+        "warnaSepatu": "#c3c9d2",
+        "aksesori": []
+      },
+      "status": {
+        "cepat": 4,
+        "kuat": 2,
+        "lompat": 4,
+        "tahan": 2
+      },
+      "jurus": [
+        {
+          "nama": "Tembakan Tiga Angka",
+          "jenis": "proyektil",
+          "bentuk": "bola",
+          "lengkung": true,
+          "warna": "#e8742a",
+          "ikon": "🏀",
+          "ket": "Bola basket dilempar melengkung ke arah lawan, kayak tembakan tiga angka."
+        },
+        {
+          "nama": "Dribel Kilat",
+          "jenis": "terjang",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#e8742a",
+          "ikon": "💨",
+          "ket": "Lari kencang sambil dribel, menabrak lawan di depannya."
+        },
+        {
+          "nama": "Lompat Rebound",
+          "jenis": "roket",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#e8742a",
+          "ikon": "🚀",
+          "ket": "Lompat tinggi merebut bola, lawan di atas ikut terpental."
+        },
+        {
+          "nama": "Slam Dunk",
+          "jenis": "hantam",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#e8742a",
+          "ikon": "💥",
+          "ket": "Bola dibanting ke lantai sekuat tenaga, lawan di sekitar ikut terlempar."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Hujan Bola Basket",
+        "jenis": "hujan",
+        "warna": "#e8742a",
+        "hujan": "bola",
+        "ket": "Puluhan bola basket jatuh dari langit ke seluruh arena."
+      }
     }
   ]
 }

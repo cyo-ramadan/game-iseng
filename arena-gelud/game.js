@@ -32,7 +32,7 @@ const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', bintang: '⭐
 const ULT_TPL = { mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket'];
-const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'bintik', 'bintang', 'kardus'];
+const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
 const AKS = ['kacamata', 'topi', 'mahkota', 'ikat', 'syal', 'jam', 'antena', 'pita'];
 const MAX_POIN = 12;
 const ALT_WARNA = ['#c0392b', '#2e6fd8', '#8e44ad', '#e67e22', '#16a085', '#d6336c'];
@@ -127,6 +127,10 @@ function fillMotif(c, motif, base, line, w, h, k) {
   else if (motif === 'tegak') { // garis tegak dua warna, mirip kemeja salur
     c.fillStyle = line; for (let i = 0; i < w; i += 10 * k) c.fillRect(i, 0, 2.5 * k, h);
     c.globalAlpha = .85; c.fillStyle = '#ffffff'; for (let i = 5 * k; i < w; i += 10 * k) c.fillRect(i, 0, 2 * k, h);
+  }
+  else if (motif === 'jersey') { // jersey basket: list leher + dua garis samping
+    c.fillStyle = line; c.fillRect(0, 0, w, 4 * k); c.fillRect(3 * k, 0, 2 * k, h); c.fillRect(w - 5 * k, 0, 2 * k, h);
+    c.fillRect(6.5 * k, 0, k, h); c.fillRect(w - 7.5 * k, 0, k, h);
   }
   else if (motif === 'bintik') { c.fillStyle = line; for (let j = 3 * k; j < h; j += 8 * k) for (let i = ((j / (8 * k) | 0) % 2 ? 2 : 6) * k; i < w; i += 8 * k) { c.beginPath(); c.arc(i, j, 1.8 * k, 0, 7); c.fill(); } }
   else if (motif === 'bintang') { c.fillStyle = line; for (let j = 6 * k; j < h; j += 13 * k) for (let i = ((j / (13 * k) | 0) % 2 ? 4 : 10) * k; i < w; i += 13 * k) { star2d(c, i, j, 4 * k, 1.8 * k, 5); c.fill(); } }

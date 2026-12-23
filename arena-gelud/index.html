@@ -174,7 +174,7 @@ input[type=range]{width:100%}
         <div><label>Sepatu</label><select id="fSepatu"><option value="sepatu">Sepatu</option><option value="bot">Sepatu bot</option></select></div>
         <div><label>Uban <span id="vUban"></span></label><input type="range" min="0" max="100" step="10" id="fUban"></div>
         <div><label>Lengan</label><select id="fLengan"><option value="pendek">Pendek</option><option value="panjang">Panjang</option></select></div>
-        <div><label>Motif baju</label><select id="fMotif"><option value="polos">Polos</option><option value="kotak">Kotak-kotak</option><option value="garis">Garis-garis</option><option value="tegak">Garis tegak</option><option value="bintik">Bintik-bintik</option><option value="bintang">Bintang</option><option value="kardus">Kardus</option></select></div>
+        <div><label>Motif baju</label><select id="fMotif"><option value="polos">Polos</option><option value="kotak">Kotak-kotak</option><option value="garis">Garis-garis</option><option value="tegak">Garis tegak</option><option value="jersey">Jersey basket</option><option value="bintik">Bintik-bintik</option><option value="bintang">Bintang</option><option value="kardus">Kardus</option></select></div>
         <div class="full row" style="gap:14px">
           <div><label>Kulit</label><input type="color" id="fKulit"></div>
           <div><label>Rambut</label><input type="color" id="fWRambut"></div>
@@ -322,6 +322,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=7"></script>
+<script type="module" src="game.js?v=8"></script>
 </body>
 </html>
