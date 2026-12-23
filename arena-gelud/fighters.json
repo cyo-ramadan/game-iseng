@@ -383,26 +383,26 @@
       }
     },
     {
-      "id": "optimus-prime",
-      "nama": "Optimus Prime",
-      "julukan": "Pemimpin Autobot",
+      "id": "fatih",
+      "nama": "Fatih",
+      "julukan": "Robot Truk Penguasa Rel",
       "pembuat": "Bos Cyo",
-      "cerita": "Robot raksasa pemimpin Autobot: helm biru, wajah perak, dada merah, kaki biru. Tenang, kuat, dan pantang mundur.",
+      "cerita": "Robot truk oranye berhelm abu-abu yang suka kereta. Dia memasang rel sambil berjalan, melempar lokomotif yang bisa dia naiki, dan memanggil sinkansen lima gerbong.",
       "tampilan": {
         "kepala": "kotak",
-        "kulit": "#3a68c9",
-        "rambut": "pendek",
-        "warnaRambut": "#1f4fb8",
+        "kulit": "#c9ced6",
+        "rambut": "botak",
+        "warnaRambut": "#3a3f47",
         "baju": "jaket",
         "lengan": "panjang",
-        "warnaDalam": "#1f4fb8",
+        "warnaDalam": "#ffd23f",
         "uban": 0,
         "sepatu": "bot",
-        "warnaBaju": "#cc1f2a",
+        "warnaBaju": "#f07a1a",
         "motif": "polos",
-        "warnaMotif": "#1f4fb8",
-        "warnaCelana": "#1f3f9a",
-        "warnaSepatu": "#8a919c",
+        "warnaMotif": "#ffd23f",
+        "warnaCelana": "#3a3f47",
+        "warnaSepatu": "#22262c",
         "aksesori": [
           "antena"
         ],
@@ -416,46 +416,53 @@
         "lompat": 2,
         "tahan": 4
       },
-      "pukulan": "Tinju Baja",
+      "pukulan": "Tinju Baut",
       "jurus": [
         {
-          "nama": "Ion Blaster",
-          "jenis": "proyektil",
-          "bentuk": "energi",
-          "warna": "#4fc3ff",
-          "ikon": "🔫",
-          "ket": "Menembakkan bola energi biru lurus ke depan."
+          "nama": "Rel Jalan",
+          "jenis": "rel",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#c7ced8",
+          "ikon": "🛤️",
+          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Lawan yang dia tabrak kena 4 damage tanpa tertahan, dan 15% serangan ke Fatih meleset."
         },
         {
-          "nama": "Roll Out",
-          "jenis": "terjang",
-          "warna": "#e53935",
-          "ikon": "🚛",
-          "ket": "Melesat ke depan seperti truk dan menabrak lawan di jalurnya. Sebentar kebal di awal."
+          "nama": "Lempar Lokomotif",
+          "jenis": "lokomotif",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#2f7d4f",
+          "ikon": "🚂",
+          "ket": "Lokomotif pelan meluncur lurus tidak jauh. Kalau menyentuh rel, dia ikut jalur rel, dan di rel yang melingkar dia jalan terus. Lompat ke atasnya untuk naik."
+        },
+        {
+          "nama": "Medan Magnet",
+          "jenis": "magnet",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#ff5a6a",
+          "ikon": "🧲",
+          "ket": "Lempar magnet ke depan sementara Fatih terpental ke belakang. Selama 2,5 detik lawan di sekitar magnet tertarik ke tengah."
         },
         {
           "nama": "Hantam Baja",
           "jenis": "hantam",
+          "bentuk": "bola",
+          "lengkung": false,
           "warna": "#9aa3ad",
           "ikon": "💥",
           "ket": "Lompat lalu menghantam tanah, getarannya kena lawan di kiri dan kanan."
-        },
-        {
-          "nama": "Perisai Energon",
-          "jenis": "tameng",
-          "warna": "#4fc3ff",
-          "ikon": "🛡️",
-          "ket": "Tameng sebentar yang menolak semua serangan dan memantulkan lemparan."
         }
       ],
       "pamungkas": {
-        "nama": "Matrix Kepemimpinan",
-        "jenis": "mode_super",
-        "warna": "#4fc3ff",
-        "hujan": "energi",
-        "ket": "Cahaya Matrix menyala: badan lebih besar, lari lebih cepat, pukulan 1,5 kali lebih sakit, tahan dorongan pukulan kecil, dan hujan bola energi turun ke arena selama hampir 3 detik."
+        "nama": "Sinkansen Kilat",
+        "jenis": "sinkansen",
+        "warna": "#2f6fd6",
+        "hujan": "bola",
+        "ket": "Sinkansen 5 gerbong meluncur lurus sangat jauh. Setiap gerbong bisa menabrak lawan (7 damage per gerbong, paling banyak 35). Kalau menyentuh rel, sinkansen ikut jalur rel."
       },
-      "kataMenang": "Freedom is the right of all sentient beings."
+      "kataMenang": "Kereta Fatih tiba tepat waktu!"
     }
   ]
 }

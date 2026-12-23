@@ -18,6 +18,9 @@ const DT = 1 / 60;
 const TPL = {
   proyektil: { cd: 150, dmg: 8, kb: 6, speed: 13, size: .32 },
   basket:    { cd: 420, dmg: 7, kb: 5, speed: 30, size: .42, flat: 55, life: 600, perHit: 24 },
+  rel:       { cd: 720, frames: 480, step: 1, life: 1800, dmg: 4, miss: .15, hitEvery: 30 },
+  lokomotif: { cd: 600, speed: 5, life: 110, dmg: 8, kb: 7, hitEvery: 45, maxLife: 1800 },
+  magnet:    { cd: 660, frames: 150, radius: 4.5, pull: 7, throwV: 11 },
   pulihtim:  { cd: 360, amount: 15, radius: 6 },
   hilang:    { cd: 600, frames: 180 },
   kait:      { cd: 600, speed: 26, range: 11, dmg: 2, pull: 20 },
@@ -31,11 +34,11 @@ const TPL = {
   pulih:     { cd: 900, amount: 18 },
   sinar:     { cd: 420, dmg: 3, hits: 5, kb: 6, length: 8 }
 };
-const JENIS_LABEL = { pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar' };
-const JENIS_IKON = { pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆' };
+const JENIS_LABEL = { rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar' };
+const JENIS_IKON = { rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆' };
 const BENTUK = ['energi', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
-const ULT_TPL = { peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 900, w: 15, d: 10, ballMul: 2 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { sinkansen: { speed: 20, life: 130, cars: 5, dmg: 7, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 900, w: 15, d: 10, ballMul: 2 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus'];
 const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
@@ -751,7 +754,8 @@ function buildList(cfg) {
 function startMatch(cfg, asClient) {
   clearWorld();
   setStage(cfg.stage || 'gudang');
-  G = { cfg, net: asClient ? 'client' : (cfg.online ? 'host' : null), fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], hiddenObjs: [], evq: [], uid: 0,
+  if (G && G.rails) G.rails.forEach(railRemove);
+  G = { cfg, net: asClient ? 'client' : (cfg.online ? 'host' : null), fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], hiddenObjs: [], rails: [], railVer: 0, railSent: -1, evq: [], uid: 0,
     timer: cfg.mode === 'latihan' ? -1 : STAGE.timer * 60, hitstop: 0, shake: 0, cutin: null, itemT: 600, endT: 0, over: false, t: 0, banner: { text: 'GELUD!', t: 80 }, me: cfg.meIndex || 0, teams: cfg.mode === 'tim' };
   const L = buildList(cfg);
   L.forEach((e, i) => {
@@ -797,10 +801,11 @@ function radialHit(f, cx, cy, cz, radius, dyMax, dmg, kbH, kbV) {
 }
 function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.fairyT > 0 && att !== o && Math.random() < ULT_TPL.peri.miss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffd1f0'); o.missT = 12; } return false; }
+  if (o.railT > 0 && att !== o && Math.random() < TPL.rel.miss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#cfd8e3'); o.missT = 12; } return false; }
   if (o.layupT > 0 && att !== o) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffffff'); o.missT = 12; } return false; }
   if (o.inv > 0 && !o.dummy) return false;
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
-  dmg *= att ? att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) * (att.swordT > 0 && !opt.proj ? ITEM_T.pedangDmg : 1) : 1;
+  if (!opt.fixed) dmg *= att ? att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) * (att.swordT > 0 && !opt.proj ? ITEM_T.pedangDmg : 1) : 1;
   if (att && att.swordT > 0 && !opt.proj) { kbH = Math.max(kbH, 4) * ITEM_T.pedangKb; kbV = Math.max(kbV, 3) * 1.3; }
   const F = fwd(o);
   const facingAtt = att ? (F.x * (att.pos.x - o.pos.x) + F.z * (att.pos.z - o.pos.z)) > 0 : false;
@@ -813,7 +818,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (att) { att.energy = Math.min(100, att.energy + dmg * 1.3 * chargeOf(att)); o.lastHitBy = att; }
   o.energy = Math.min(100, o.energy + dmg * .7 * chargeOf(o));
   const low = 1 + .7 * (1 - Math.max(0, o.hp) / o.maxHp);
-  const armor = o.superT > 0 && dmg < 14;
+  const armor = (o.superT > 0 && dmg < 14) || opt.soft;
   if (!armor) {
     o.vel.x = dir.x * kbH * low / o.weight; o.vel.z = dir.z * kbH * low / o.weight; o.vel.y = kbV * low / o.weight;
     if (kbV > 2) o.onGround = false;
@@ -823,7 +828,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   o.dmgShow = (o.dmgShowT > 0 ? o.dmgShow : 0) + dmg; o.dmgShowT = 70;
   pop(o.pos.x, o.pos.y + 2.4, o.pos.z, Math.round(dmg), dmg >= 12 ? '#ffcc33' : '#ffffff');
   spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#fff3b0', dmg >= 12 ? 14 : 8);
-  G.hitstop = Math.min(8, 3 + Math.round(dmg / 4)); if (dmg >= 12) { G.shake = .35; emit(['sh', .35]); }
+  if (!opt.soft) G.hitstop = Math.min(8, 3 + Math.round(dmg / 4)); if (dmg >= 12) { G.shake = .35; emit(['sh', .35]); }
   sfx(dmg >= 12 ? 'big' : 'hit');
   checkKO(o, att);
   return true;
@@ -860,7 +865,7 @@ function useSkill(f, i) {
   const j = f.d.jurus[i]; if (!j || f.cd[i] > 0) return;
   const tp = TPL[j.jenis]; f.cd[i] = tp.cd;
   if (j.jenis !== 'hilang') f.invisT = 0;
-  if (['proyektil', 'terjang', 'sinar', 'basket', 'kait'].includes(j.jenis)) autoAim(f, 16, 1.0);
+  if (['proyektil', 'terjang', 'sinar', 'basket', 'kait', 'lokomotif', 'magnet'].includes(j.jenis)) autoAim(f, 16, 1.0);
   else if (j.jenis === 'beku') autoAim(f, 5, 1.4);
   else if (j.jenis === 'layup') autoAim(f, 8, 1.0);
   else if (j.jenis === 'roket') autoAim(f, 3, 1.4);
@@ -869,6 +874,9 @@ function useSkill(f, i) {
     case 'terjang': a.dur = tp.frames + 8; sfx('dash'); break;
     case 'roket': a.dur = 28; break;
     case 'hantam': a.dur = 70; break;
+    case 'rel': a.dur = 6; f.railT = tp.frames; f.curRail = null; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'JALUR REL!', j.warna); sfx('dash'); break;
+    case 'lokomotif': a.dur = 18; break;
+    case 'magnet': a.dur = 16; break;
     case 'tameng': a.dur = 10; f.shieldT = tp.frames; sfx('block'); break;
     case 'ledakan': a.dur = 32; break;
     case 'pulih': a.dur = 50; sfx('heal'); break;
@@ -889,6 +897,7 @@ function useUlt(f) {
   if (u.jenis === 'mode_super') { f.superT = ULT_TPL.mode_super.frames; if (u.hujan) { f.rainT = 170; f.rainShape = u.hujan; } }
   else if (u.jenis === 'hujan') { f.rainT = ULT_TPL.hujan.frames; f.rainShape = u.hujan || 'bintang'; }
   else if (u.jenis === 'arena') startDomain(f);
+  else if (u.jenis === 'sinkansen') { autoAim(f, 30, 1.2); spawnTrain(f, 'sinkansen', u.warna); }
   else if (u.jenis === 'peri') { f.fairyT = ULT_TPL.peri.frames; f.fairyUp = 0; f.vel.y = 7; f.onGround = false; f.act = null; pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'JADI PERI!', u.warna); }
   else f.act = { kind: 'ledakanBesar', t: 0, dur: 44, hits: new Set() };
 }
@@ -1063,6 +1072,24 @@ function initPGeo() {
 }
 const projMatCache = new Map();
 function pm(key, make) { if (!projMatCache.has(key)) projMatCache.set(key, make()); return projMatCache.get(key); }
+function trainMesh(shape, col) { // lokomotif uap kecil dan sinkansen (kepala lancip + gerbong), menghadap +z
+  const g = new THREE.Group();
+  if (shape === 'loko') {
+    const body = withOutline(new THREE.Mesh(geo('lkBody', () => new THREE.CylinderGeometry(.42, .42, 1.3, 14).rotateX(Math.PI / 2)), pm('lkBodyM' + col, () => toon(col))), 1.04); body.position.set(0, .55, .15); g.add(body);
+    const cab = withOutline(new THREE.Mesh(geo('lkCab', () => new THREE.BoxGeometry(.95, .95, .6)), pm('lkCabM', () => toon('#2b2f36'))), 1.04); cab.position.set(0, .75, -.7); g.add(cab);
+    const chim = new THREE.Mesh(geo('lkChim', () => new THREE.CylinderGeometry(.13, .1, .4, 10)), pm('lkCabM', () => toon('#2b2f36'))); chim.position.set(0, 1.1, .5); g.add(chim);
+    const front = new THREE.Mesh(geo('lkFront', () => new THREE.CylinderGeometry(.3, .3, .05, 14).rotateX(Math.PI / 2)), pm('lkGold', () => toon('#ffcc33'))); front.position.set(0, .55, .82); g.add(front);
+    for (const z of [-.6, 0, .55]) for (const sx of [-.42, .42]) { const w = new THREE.Mesh(geo('lkWheel', () => new THREE.CylinderGeometry(.2, .2, .08, 12).rotateZ(Math.PI / 2)), pm('lkWheelM', () => toon('#1b1b1b'))); w.position.set(sx, .2, z); g.add(w); }
+  } else {
+    const white = pm('skWhite', () => toon('#f4f6f8')), blue = pm('skBlue' + col, () => toon(col)), win = pm('skWin', () => toon('#26324a', { emissive: '#0d1626' }));
+    const body = withOutline(new THREE.Mesh(geo('skBody', () => roundBox(.9, .85, 1.5, .25)), white), 1.03); body.position.set(0, .6, 0); g.add(body);
+    const stripe = new THREE.Mesh(geo('skStripe', () => new THREE.BoxGeometry(.94, .12, 1.45)), blue); stripe.position.set(0, .42, 0); g.add(stripe);
+    for (const sx of [-.46, .46]) { const w = new THREE.Mesh(geo('skWins', () => new THREE.BoxGeometry(.02, .22, 1.1)), win); w.position.set(sx, .78, 0); g.add(w); }
+    if (shape === 'sinkHead') { const nose = withOutline(new THREE.Mesh(geo('skNose', () => { const c = new THREE.SphereGeometry(.45, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2); c.rotateX(Math.PI / 2); c.scale(1, .9, 2.2); return c; }), white), 1.03); nose.position.set(0, .6, .75); g.add(nose);
+      const wsh = new THREE.Mesh(geo('skWsh', () => new THREE.BoxGeometry(.6, .2, .3)), win); wsh.position.set(0, .9, .85); wsh.rotation.x = -.5; g.add(wsh); }
+  }
+  return g;
+}
 function misilMesh() { // roket kecil: badan merah, ujung putih, sirip
   const g = new THREE.Group();
   const b = new THREE.Mesh(geo('mBody', () => new THREE.CylinderGeometry(.09, .09, .42, 10).rotateX(Math.PI / 2)), pm('mBodyM', () => toon('#e63946')));
@@ -1082,6 +1109,12 @@ function projMesh(shape, col, r) {
     m.add(core, glow, glow2);
   } else if (shape === 'kardus') m = new THREE.Mesh(PGEO.kardus, pm('kardus', () => toon('#ffffff', { map: texCache.get('kardus') })));
   else if (shape === 'basket') m = new THREE.Mesh(PGEO.basket, basketMat());
+  else if (shape === 'loko' || shape === 'sinkHead' || shape === 'sinkCar') { const g0 = new THREE.Group(); g0.add(trainMesh(shape, col)); fxGroup.add(g0); return g0; }
+  else if (shape === 'magnet') { const g0 = new THREE.Group(); const mm = pm('magM', () => toon('#e63946')), tipM = pm('magTip', () => toon('#d7dde4'));
+    const arc = new THREE.Mesh(geo('magArc', () => new THREE.TorusGeometry(.35, .12, 8, 16, Math.PI)), mm); arc.rotation.x = Math.PI / 2; arc.rotation.z = Math.PI; arc.position.y = .4; g0.add(arc);
+    for (const sx of [-.35, .35]) { const t = new THREE.Mesh(geo('magTipG', () => new THREE.BoxGeometry(.24, .24, .2)), tipM); t.position.set(sx, .4, .12); g0.add(t); }
+    const disc = new THREE.Mesh(geo('magDisc', () => new THREE.RingGeometry(.2, .3, 24)), pm('magDisc' + col, () => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false }))); disc.rotation.x = -Math.PI / 2; disc.scale.setScalar(TPL.magnet.radius * 3.2); disc.position.y = .03; g0.add(disc);
+    fxGroup.add(g0); return g0; }
   else if (shape === 'misil') { const g0 = new THREE.Group(); g0.add(misilMesh()); fxGroup.add(g0); return g0; }
   else if (shape === 'kait') { m = new THREE.Mesh(PGEO.kait, pm('kaitM', () => toon('#cfd8e3', { emissive: '#223344' }))); m.rotation.x = Math.PI / 2; }
   else if (shape === 'basket0') m = new THREE.Mesh(PGEO.basket, pm('basket', () => toon('#ffffff', { map: canvasTex('basket', 128, 64, (c, w, h) => { c.fillStyle = '#ee7a24'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1c120c'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); for (const x of [w / 4, w * 3 / 4]) { c.moveTo(x, 0); c.lineTo(x, h); } c.stroke(); c.beginPath(); c.ellipse(w / 2, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); c.beginPath(); c.ellipse(0, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); c.beginPath(); c.ellipse(w, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); }) })));
@@ -1134,6 +1167,135 @@ function updateMissile(p) {
     }
   }
   if (p.life <= 0) missileBoom(p);
+}
+/* ---- Rel: dipasang langkah demi langkah oleh jurus Rel Jalan, dipakai lokomotif dan sinkansen ---- */
+const railM = () => pm('railM', () => toon('#c7ced8', { emissive: '#2a2f36' })), sleeperM = () => pm('sleepM', () => toon('#7a4a2a'));
+function railSegMesh(a, b) {
+  const g = new THREE.Group(), dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz) || .01;
+  g.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + .06, (a[2] + b[2]) / 2); g.rotation.y = Math.atan2(dx, dz);
+  for (const sx of [-.32, .32]) { const r = new THREE.Mesh(geo('railBar', () => new THREE.BoxGeometry(.07, .08, 1)), railM()); r.scale.z = L + .05; r.position.set(sx, .05, 0); g.add(r); }
+  const sl = new THREE.Mesh(geo('sleeper', () => new THREE.BoxGeometry(.95, .06, .22)), sleeperM()); g.add(sl);
+  fxGroup.add(g); return g;
+}
+function railAddPoint(r, pt) { const n = r.pts.length; r.pts.push(pt); if (n) r.segs.push(railSegMesh(r.pts[n - 1], pt)); if (!r.closed && r.pts.length >= 8) { const a = r.pts[0], d = Math.hypot(pt[0] - a[0], pt[2] - a[2]); if (d < 1.6) { r.closed = true; r.segs.push(railSegMesh(pt, a)); } } G.railVer = (G.railVer || 0) + 1; }
+function railRemove(r) { r.segs.forEach(m => fxGroup.remove(m)); r.segs = []; }
+function updateRails() {
+  G.rails = G.rails || [];
+  for (const f of G.fighters) {
+    if (!(f.railT > 0) || f.ko || f.out) { f.curRail = null; continue; }
+    f.railT--;
+    if (f.onGround) {
+      const pt = [R2(f.pos.x), R2(f.pos.y), R2(f.pos.z)], r = f.curRail;
+      if (!r || r.closed || r.dead) { const nr = { id: ++G.uid, owner: f.slot, t: TPL.rel.life, pts: [], segs: [], closed: false }; G.rails.push(nr); f.curRail = nr; railAddPoint(nr, pt); }
+      else { const l = r.pts[r.pts.length - 1], d = Math.hypot(pt[0] - l[0], pt[2] - l[2]); if (d > 2.6 || Math.abs(pt[1] - l[1]) > 1.2) { f.curRail = null; } else if (d >= TPL.rel.step) railAddPoint(r, pt); }
+    }
+    for (const o of enemiesOf(f)) { // tabrakan saat Rel Jalan: 4 damage, tidak menahan lawan
+      if (o.ko || o.out || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > 1.15 || Math.abs(o.pos.y - f.pos.y) > 1.4) continue;
+      o.railHit = o.railHit || {}; if ((o.railHit[f.slot] ?? -999) > G.t - TPL.rel.hitEvery) continue; o.railHit[f.slot] = G.t;
+      applyHit(f, o, TPL.rel.dmg, new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize(), 0, 0, { soft: true, fixed: true });
+    }
+  }
+  for (const r of G.rails) { if (--r.t <= 0) { r.dead = true; railRemove(r); G.railVer = (G.railVer || 0) + 1; } }
+  G.rails = G.rails.filter(r => !r.dead);
+}
+function railSegCount(r) { return r.closed ? r.pts.length : r.pts.length - 1; }
+function railSeg(r, i) { const n = r.pts.length; return [r.pts[i], r.pts[(i + 1) % n]]; }
+function railFind(pos, heading) { // rel terdekat yang tersentuh, dengan arah yang paling searah
+  let best = null, bd = .75;
+  for (const r of G.rails || []) for (let i = 0; i < railSegCount(r); i++) {
+    const [a, b] = railSeg(r, i), sx = b[0] - a[0], sz = b[2] - a[2], L2 = sx * sx + sz * sz || .0001;
+    const u = clamp(((pos.x - a[0]) * sx + (pos.z - a[2]) * sz) / L2, 0, 1), px = a[0] + sx * u, pz = a[2] + sz * u, py = a[1] + (b[1] - a[1]) * u, d = Math.hypot(pos.x - px, pos.z - pz);
+    if (d < bd && Math.abs(pos.y - py) < 1.6) { bd = d; const dir = (sx * heading.x + sz * heading.z) >= 0 ? 1 : -1; best = { r, i, u, dir }; }
+  }
+  return best;
+}
+function railMove(p, dist) { // geser p sepanjang rel; kembali false kalau ujung rel terbuka tercapai
+  const R = p.onRail, r = R.r;
+  while (dist > 0) {
+    const [a, b] = railSeg(r, R.i), L = Math.hypot(b[0] - a[0], b[2] - a[2]) || .01, left = R.dir > 0 ? (1 - R.u) * L : R.u * L;
+    if (dist < left) { R.u += R.dir * dist / L; dist = 0; }
+    else {
+      dist -= left; R.i += R.dir; const n = railSegCount(r);
+      if (R.i < 0 || R.i >= n) { if (!r.closed) { R.u = R.dir > 0 ? 1 : 0; R.i = clamp(R.i, 0, n - 1); return false; } R.i = (R.i + n) % n; }
+      R.u = R.dir > 0 ? 0 : 1;
+    }
+  }
+  const [a, b] = railSeg(r, R.i); p.pos.set(a[0] + (b[0] - a[0]) * R.u, a[1] + (b[1] - a[1]) * R.u + p.railY, a[2] + (b[2] - a[2]) * R.u);
+  const hx = (b[0] - a[0]) * R.dir, hz = (b[2] - a[2]) * R.dir, hl = Math.hypot(hx, hz) || 1; p.head = { x: hx / hl, z: hz / hl };
+  return true;
+}
+function spawnTrain(f, kind, col) { // lokomotif (1 kendaraan) atau sinkansen (kepala + gerbong)
+  const sink = kind === 'sinkansen', tp = sink ? ULT_TPL.sinkansen : TPL.lokomotif, F = fwd(f), n = sink ? tp.cars : 1;
+  let lead = null;
+  for (let k = 0; k < n; k++) {
+    const p = { pos: new THREE.Vector3(f.pos.x + F.x * 1.4, f.pos.y + .55, f.pos.z + F.z * 1.4), vel: new THREE.Vector3(F.x * tp.speed, 0, F.z * tp.speed), g: 0, r: sink ? .7 : .75, dmg: tp.dmg, kb: tp.kb,
+      shape: sink ? (k ? 'sinkCar' : 'sinkHead') : 'loko', col, owner: f, life: tp.life, spin: 0, train: true, kind, head: { x: F.x, z: F.z }, railY: .55, hitAt: new Map(), lead, k, path: [] };
+    p.id = ++G.uid; p.mesh = projMesh(p.shape, col, 1); p.mesh.position.copy(p.pos); p.mesh.rotation.y = Math.atan2(F.x, F.z); if (k) p.mesh.visible = false;
+    G.proj.push(p); if (!lead) lead = p;
+  }
+  sfx(sink ? 'ult' : 'throw');
+}
+function updateTrain(p) {
+  const f = p.owner, sink = p.kind === 'sinkansen', tp = sink ? ULT_TPL.sinkansen : TPL.lokomotif;
+  p.age = (p.age || 0) + 1;
+  if (p.lead) { // gerbong: ikut jejak kepala dengan jarak tetap
+    const L = p.lead, back = p.k * 5;
+    if (L.path.length > back) { const q = L.path[L.path.length - 1 - back]; p.pos.set(q[0], q[1], q[2]); p.head = { x: q[3], z: q[4] }; p.mesh.visible = true; }
+    if (L.dead) p.dead = true;
+    p.life = 999;
+  } else {
+    const dist = tp.speed * DT; p.life--;
+    if (!p.onRail) { const R = railFind(p.pos, p.head); if (R) { p.onRail = R; pop(p.pos.x, p.pos.y + 1.4, p.pos.z, 'IKUT REL!', p.col); } }
+    if (p.onRail && !p.onRail.r.dead) { if (!railMove(p, dist)) { p.onRail = null; } else p.life = Math.max(p.life, 40); }
+    else { p.onRail = null; p.pos.x += p.head.x * dist; p.pos.z += p.head.z * dist; const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .6); if (gy > -Infinity) p.pos.y = gy + .55; else p.pos.y -= 6 * DT; }
+    if (p.age > tp.maxLife) p.life = 0;
+    if (!p.onRail && SOLIDS.some(b => !b.off && b !== SOLIDS[0] && p.pos.x > b.x1 && p.pos.x < b.x2 && p.pos.z > b.z1 && p.pos.z < b.z2 && p.pos.y < b.top - .3)) { spark(p.pos.x, p.pos.y + .5, p.pos.z, '#ffd23f', 12); sfx('boom'); p.life = 0; }
+    if (p.pos.y < -10) p.life = 0;
+    p.path.push([p.pos.x, p.pos.y, p.pos.z, p.head.x, p.head.z]); if (p.path.length > 40) p.path.shift();
+    if (p.life <= 0) p.dead = true;
+  }
+  p.mesh.position.copy(p.pos); p.mesh.rotation.y = Math.atan2(p.head.x, p.head.z);
+  if (!p.mesh.visible) return;
+  for (const o of G.fighters) { // tabrakan
+    if (o === f || o.ko || o.out || (f && o.team === f.team) || o.ride === p) continue;
+    if (!hitsCyl(o, p.pos.x, p.pos.y + .3, p.pos.z, p.r)) continue;
+    if ((p.hitAt.get(o) ?? -999) > G.t - (sink ? 999 : tp.hitEvery)) continue; p.hitAt.set(o, G.t);
+    applyHit(f && !f.out ? f : null, o, p.dmg, new THREE.Vector3(p.head.x, 0, p.head.z), p.kb, sink ? 6 : 4, { proj: true });
+  }
+}
+function spawnMagnet(f, j) {
+  const tp = TPL.magnet, F = fwd(f);
+  const p = { pos: new THREE.Vector3(f.pos.x + F.x * .8, f.pos.y + 1.2, f.pos.z + F.z * .8), vel: new THREE.Vector3(F.x * tp.throwV, 6, F.z * tp.throwV), g: 18, r: .4, dmg: 0, kb: 0, shape: 'magnet', col: j.warna, owner: f, life: 400, spin: 0, field: 'terbang' };
+  p.id = ++G.uid; p.mesh = projMesh('magnet', p.col, 1); p.mesh.position.copy(p.pos); G.proj.push(p);
+  f.vel.x = -F.x * 9; f.vel.z = -F.z * 9; f.vel.y = 6; f.onGround = false; // dia terpental ke belakang
+  sfx('throw');
+}
+function updateMagnet(p) {
+  const tp = TPL.magnet, f = p.owner;
+  if (p.field === 'terbang') {
+    p.life--; p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT); const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .5);
+    if ((gy > -Infinity && p.pos.y <= gy + .2) || p.life < 340) { p.pos.y = (gy > -Infinity ? gy : p.pos.y) + .2; p.field = 'aktif'; p.t = tp.frames; ring(p.pos.x, p.pos.y + .1, p.pos.z, tp.radius, p.col); sfx('block'); pop(p.pos.x, p.pos.y + 1.6, p.pos.z, 'MEDAN MAGNET!', p.col); }
+  } else {
+    p.life = 400; if (--p.t <= 0) { p.dead = true; return; }
+    if (G.t % 10 === 0) ring(p.pos.x, p.pos.y + .1, p.pos.z, tp.radius * (.4 + .6 * ((G.t / 10) % 3) / 2), p.col);
+    for (const o of G.fighters) {
+      if (o === f || o.ko || o.out || (f && o.team === f.team)) continue;
+      const dx = p.pos.x - o.pos.x, dz = p.pos.z - o.pos.z, d = Math.hypot(dx, dz);
+      if (d > tp.radius || d < .5 || Math.abs(o.pos.y - p.pos.y) > 2.5) continue;
+      o.vel.x = o.vel.x * .6 + dx / d * tp.pull * .4 * 2.5; o.vel.z = o.vel.z * .6 + dz / d * tp.pull * .4 * 2.5;
+      if (G.t % 6 === 0) G.parts.push(mkPart(o.pos.x, o.pos.y + 1, o.pos.z, p.col, dx / d * 3, 0, dz / d * 3, 14, .1));
+    }
+  }
+  p.mesh.position.copy(p.pos); p.mesh.rotation.y += .1;
+}
+function rideStep(f, c) { // naik lokomotif sendiri: mendarat di atasnya, turun dengan lompat
+  if (f.ride) {
+    const L = f.ride;
+    if (L.dead || c.jump || f.hitstun > 0) { if (!c.jump) f.vel.y = 4; f.ride = null; return; }
+    f.pos.set(L.pos.x, L.pos.y + .95, L.pos.z); f.vel.set(0, 0, 0); f.onGround = true; f.jumps = 0; return;
+  }
+  if (f.vel.y > .5) return;
+  for (const L of G.proj) if (L.train && L.kind === 'loko' && L.owner === f && !L.dead && Math.hypot(L.pos.x - f.pos.x, L.pos.z - f.pos.z) < .9 && f.pos.y > L.pos.y + .45 && f.pos.y < L.pos.y + 1.4) { f.ride = L; pop(f.pos.x, f.pos.y + 2.4, f.pos.z, 'NAIK!', L.col); break; }
 }
 function spawnHook(f, j) {
   const tp = TPL.kait, F = fwd(f), sc = scaleOf(f);
@@ -1243,6 +1405,8 @@ function updateProj() {
       if (p.dead || p.life <= 0) fxGroup.remove(p.mesh);
       continue;
     }
+    if (p.train) { updateTrain(p); if (p.dead) fxGroup.remove(p.mesh); continue; }
+    if (p.field) { updateMagnet(p); if (p.dead) fxGroup.remove(p.mesh); continue; }
     if (p.shape === 'misil') { p.life--; updateMissile(p); continue; }
     if (p.hook) { p.life--; updateHook(p); if (p.dead || p.life <= 0) { fxGroup.remove(p.mesh); if (p.chain) fxGroup.remove(p.chain); } continue; }
     p.life--; p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT);
@@ -1326,6 +1490,8 @@ function actUpdate(f) {
         for (const o of G.fighters) { if (o.ko || o.out || o.team !== f.team || o.pos.distanceTo(f.pos) > tp.radius) continue; const add = Math.min(tp.amount, o.maxHp - o.hp); o.hp += add; if (o !== f) f.energy = Math.min(100, f.energy + add * .5 * chargeOf(f)); pop(o.pos.x, o.pos.y + 2.5, o.pos.z, '+' + Math.round(add), '#7dff9b'); for (let i = 0; i < 8; i++) G.parts.push(mkPart(o.pos.x + rnd(-.5, .5), o.pos.y + rnd(.2, 2), o.pos.z + rnd(-.5, .5), '#7dff9b', 0, 1.8, 0, 28, .12)); } }
     }
     else if (j.jenis === 'kait') { if (a.t === 6) spawnHook(f, j); }
+    else if (j.jenis === 'lokomotif') { if (a.t === 8) spawnTrain(f, 'loko', j.warna); }
+    else if (j.jenis === 'magnet') { if (a.t === 6) spawnMagnet(f, j); }
     else if (j.jenis === 'beku') {
       f.vel.x *= .6; f.vel.z *= .6;
       if (a.t === 10) { // setengah lingkaran di depan
@@ -1434,6 +1600,9 @@ function aiThink(f) {
     if ((j.jenis === 'hantam' || j.jenis === 'ledakan') && dist < 2.4 && Math.abs(dy) < 1.5) c.s[i] = 1;
     if (j.jenis === 'tameng' && tg.act && dist < 2.5) c.s[i] = 1;
     if (j.jenis === 'pulih' && f.hp < f.maxHp * .45 && dist > 6) c.s[i] = 1;
+    if (j.jenis === 'rel' && dist < 7) c.s[i] = 1;
+    if (j.jenis === 'lokomotif' && dist > 3 && dist < 9 && level) c.s[i] = 1;
+    if (j.jenis === 'magnet' && dist > 2.5 && dist < 7 && level) c.s[i] = 1;
     if (j.jenis === 'pulihtim' && (f.hp < f.maxHp * .6 || G.fighters.some(o => o !== f && o.team === f.team && !o.ko && !o.out && o.hp < o.maxHp * .5 && o.pos.distanceTo(f.pos) < 6))) c.s[i] = 1;
     if (j.jenis === 'hilang' && f.hp < f.maxHp * .45 && dist < 5) c.s[i] = 1;
     if (j.jenis === 'kait' && dist > 4 && dist < 12 && level) c.s[i] = 1;
@@ -1464,6 +1633,7 @@ function updateFighter(f) {
     }
   }
   const prevY = f.pos.y;
+  if (f.ride && (f.ko || f.ride.dead)) f.ride = null;
   if (f.pullT > 0 && !f.ko) { f.pullT--; f.pos.addScaledVector(f.vel, DT); collide(f, prevY); if (f.pos.y < -10) ringOut(f); return; }
   if (f.ko) {
     f.koT--; f.vel.y -= GRAV * DT; f.pos.addScaledVector(f.vel, DT); collide(f, prevY);
@@ -1504,6 +1674,7 @@ function updateFighter(f) {
   else { f.vel.y -= GRAV * DT; if (f.vel.y < -22) f.vel.y = -22; }
   f.pos.addScaledVector(f.vel, DT);
   collide(f, prevY);
+  rideStep(f, c);
   if (f.pos.y < -10 || Math.abs(f.pos.x) > 60 || Math.abs(f.pos.z) > 60) ringOut(f);
 }
 function reviveFighter(f) { // nyawa berkurang satu, bangkit lagi di salah satu titik muncul
@@ -1667,7 +1838,7 @@ function step() {
   for (const f of G.fighters) if (f.remote && !f.ko && !f.out) f.ctrl = remoteCtrl(f);
   for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; } }
   for (const f of G.fighters) if (!f.out) updateFighter(f);
-  separate(); updateProj(); updateItems(); updateDomain(); envStep(); updateFx();
+  separate(); updateRails(); updateProj(); updateItems(); updateDomain(); envStep(); updateFx();
   if (G.shake > 0) G.shake *= .88;
   if (G.timer > 0 && !G.over) G.timer--;
   if (!G.over) {
@@ -2442,13 +2613,14 @@ const R2 = v => Math.round(v * 100) / 100;
 const ACTK = ['', 'pukul', 'udara', 'jurus', 'ledakanBesar', 'tongkat'];
 function makeSnap() {
   const f = G.fighters.map(o => {
-    const a = o.act, fl = (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
+    const a = o.act, fl = (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
     return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives];
   });
   const D = G.domain;
   const ENVS = ENV ? { s: ENV.snow.map(S => [R2(S.x), R2(S.z), R2(S.y), ['diam', 'marah', 'bangun', 'pulang'].indexOf(S.state), R2(S.yaw), S.atkT]), t: ENV.trees.map(T => [['up', 'jatuh', 'tumbang', 'tumbuh'].indexOf(T.state), T.t, R2(T.dir)]), l: ENV.lake ? [ENV.lake.hits, ENV.lake.state === 'air' ? 1 : 0, ENV.lake.t] : 0 } : 0;
   return { k: 's', n: G.t, t: G.timer, env: ENVS, dm: D ? [R2(D.x1), R2(D.x2), R2(D.z1), R2(D.z2), R2(D.y), D.t, D.owner.slot] : 0, b: G.banner && G.banner.t > 0 ? [G.banner.text, G.banner.t] : 0, c: G.cutin ? [G.cutin.f.slot, G.cutin.t] : 0, o: G.over && G.winner ? G.winner.slot : -1,
-    f, p: G.proj.map(p => [p.id, R2(p.pos.x), R2(p.pos.y), R2(p.pos.z), p.shape, p.col, R2(p.r), p.owner ? p.owner.slot : -1]), i: G.items.map(it => [it.id, it.k, R2(it.pos.x), R2(it.pos.y), R2(it.pos.z), it.mesh.visible ? 1 : 0]), e: G.evq.splice(0) };
+    rl: (G.railVer || 0) !== G.railSent || G.t % 90 === 0 ? (G.railSent = G.railVer || 0, (G.rails || []).map(r => [r.id, r.closed ? 1 : 0, r.pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, Math.round(q[2] * 10) / 10])])) : 0,
+    f, p: G.proj.filter(p => !(p.train && p.mesh && !p.mesh.visible)).map(p => [p.id, R2(p.pos.x), R2(p.pos.y), R2(p.pos.z), p.shape, p.col, R2(p.r), p.owner ? p.owner.slot : -1]), i: G.items.map(it => [it.id, it.k, R2(it.pos.x), R2(it.pos.y), R2(it.pos.z), it.mesh.visible ? 1 : 0]), e: G.evq.splice(0) };
 }
 function netTickHost() {
   if (!G || G.net !== 'host') return;
@@ -2484,6 +2656,13 @@ function clientStep() {
         s.env.t.forEach((a, i) => { const T = ENV.trees[i]; if (!T) return; T.state = ['up', 'jatuh', 'tumbang', 'tumbuh'][a[0]]; T.t = a[1]; T.dir = a[2]; T.solid.off = T.state !== 'up'; });
         if (s.env.l && ENV.lake) { ENV.lake.hits = s.env.l[0]; ENV.lake.state = s.env.l[1] ? 'air' : 'es'; ENV.lake.t = s.env.l[2]; }
       }
+      if (s.rl) { // rel dari tuan rumah
+        G.rails = G.rails || []; const keep = new Set(s.rl.map(a => a[0]));
+        for (const r of G.rails) if (!keep.has(r.id)) railRemove(r);
+        G.rails = G.rails.filter(r => keep.has(r.id));
+        for (const a of s.rl) { let r = G.rails.find(x => x.id === a[0]); if (!r) { r = { id: a[0], pts: [], segs: [], closed: false }; G.rails.push(r); }
+          if (r.pts.length !== a[2].length || r.closed !== !!a[1]) { railRemove(r); r.pts = []; r.closed = false; for (const q of a[2]) { const n = r.pts.length; r.pts.push(q); if (n) r.segs.push(railSegMesh(r.pts[n - 1], q)); } if (a[1] && r.pts.length > 2) { r.closed = true; r.segs.push(railSegMesh(r.pts[r.pts.length - 1], r.pts[0])); } } }
+      }
       if (s.dm) { const m = s.dm; if (!G.domain || G.domain.x1 !== m[0] || G.domain.z1 !== m[2]) { const ow = G.fighters[m[6]]; G.domain = { x1: m[0], x2: m[1], z1: m[2], z2: m[3], y: m[4], t: m[5], owner: ow, trapped: [], walls: [] }; buildDomainMesh(G.domain, ow ? ow.d.pamungkas.warna : '#ff8a2a'); } else G.domain.t = m[5]; }
       else if (G.domain) endDomain();
       s.f.forEach((a, i) => {
@@ -2491,7 +2670,7 @@ function clientStep() {
         f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
         if (!f.seen || f.tgt.distanceTo(f.pos) > 4) { f.pos.copy(f.tgt); f.yaw = a[3]; f.seen = true; }
         f.vel.set(a[4], 0, a[5]); const fl = a[6];
-        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
+        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
         f.hp = a[7]; f.energy = a[8];
         const aj = a[12] >= 0 ? f.d.jurus[a[12]] : null;
         f.act = a[9] && !(ACTK[a[9]] === 'jurus' && !aj) ? { kind: ACTK[a[9]], t: a[10], step: a[11], j: aj, slam: !!(fl & 1024), beam: !!(fl & 2048), hits: new Set() } : null;
@@ -2515,7 +2694,8 @@ function syncClientMeshes(s) {
   for (const a of s.p) {
     seen.add(a[0]); let m = G.pmap.get(a[0]);
     if (!m) { m = projMesh(a[4], a[5], a[6]); G.pmap.set(a[0], m); m.userData.shape = a[4]; }
-    m.position.set(a[1], a[2], a[3]); if (a[4] !== 'misil') m.rotation.y += .25;
+    m.position.set(a[1], a[2], a[3]); if (!['misil', 'loko', 'sinkHead', 'sinkCar', 'magnet'].includes(a[4])) m.rotation.y += .25; else if (a[4] === 'magnet') m.rotation.y += .1;
+    if (['loko', 'sinkHead', 'sinkCar'].includes(a[4])) { const lp = m.userData.lp; if (lp && (Math.abs(a[1] - lp[0]) + Math.abs(a[3] - lp[2]) > .01)) m.rotation.y = Math.atan2(a[1] - lp[0], a[3] - lp[2]); m.userData.lp = [a[1], a[2], a[3]]; }
     if (a[4] === 'misil') { const lp = m.userData.lp; if (lp) m.lookAt(a[1] + (a[1] - lp[0]) * 5, a[2] + (a[2] - lp[1]) * 5, a[3] + (a[3] - lp[2]) * 5); m.userData.lp = [a[1], a[2], a[3]]; if (G.t % 2) G.parts.push(mkPart(a[1], a[2], a[3], '#cfcfcf', rnd(-.3, .3), rnd(0, .5), rnd(-.3, .3), 18, .1)); }
     if (a[4] === 'kait' && G.fighters[a[7]]) { const ow = G.fighters[a[7]]; m.userData.chainH = m.userData.chainH || {}; drawChain(m.userData.chainH, new THREE.Vector3(ow.pos.x, ow.pos.y + 1.15, ow.pos.z), m.position); }
     if (a[4] === 'energi' && G.t % 2) G.parts.push(mkPart(a[1], a[2], a[3], a[5], rnd(-.6, .6), rnd(-.6, .6), rnd(-.6, .6), 14, .08));
@@ -2632,7 +2812,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 27; // naikkan setiap update, sama dengan version.json
+const BUILD = 28; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
