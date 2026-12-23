@@ -139,6 +139,83 @@
         "ket": "Ledakan besar di sekeliling badan."
       },
       "kataMenang": "Bip bop. Kardus menang."
+    },
+    {
+      "id": "zynx-id",
+      "nama": "Zynx_id",
+      "julukan": "",
+      "pembuat": "langit",
+      "cerita": "",
+      "kataMenang": "...",
+      "pukulan": "Pukulan",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#e0ac7e",
+        "rambut": "botak",
+        "warnaRambut": "#2a1d14",
+        "baju": "jaket",
+        "lengan": "panjang",
+        "warnaDalam": "#9caf88",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#ffffff",
+        "motif": "polos",
+        "warnaMotif": "#a68c8c",
+        "warnaCelana": "#334155",
+        "warnaSepatu": "#000000",
+        "aksesori": []
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 3,
+        "lompat": 3,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Lempar",
+          "jenis": "tameng",
+          "bentuk": "bintang",
+          "lengkung": false,
+          "warna": "#ffd23f",
+          "ikon": "",
+          "ket": ""
+        },
+        {
+          "nama": "Terjang",
+          "jenis": "ledakan",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#8fd3ff",
+          "ikon": "",
+          "ket": ""
+        },
+        {
+          "nama": "Roket ke atas",
+          "jenis": "proyektil",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#ff6fb1",
+          "ikon": "",
+          "ket": ""
+        },
+        {
+          "nama": "Tameng",
+          "jenis": "pulih",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#9be7ff",
+          "ikon": "",
+          "ket": ""
+        }
+      ],
+      "pamungkas": {
+        "nama": "untilted",
+        "jenis": "hujan",
+        "warna": "#ffcc33",
+        "hujan": "bola",
+        "ket": ""
+      }
     }
   ]
 }
