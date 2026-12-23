@@ -299,6 +299,88 @@
         "hujan": "basket",
         "ket": "Lapangan basket muncul selama 15 detik. Lawan yang terkurung di dalamnya tidak bisa keluar, dan Bola Basket Mantul memantul di pinggir lapangan dengan kecepatan 2 kali lipat."
       }
+    },
+    {
+      "id": "ruciken",
+      "nama": "Ruciken",
+      "julukan": "Peri Penyembuh",
+      "pembuat": "bos cyo",
+      "cerita": "Jagoan pendukung cewek berambut panjang cokelat muda, pakai blus putih berenda dengan pita merah di pinggang, rok putih, dan bando putih berhias hati pink. Tugasnya menjaga teman tetap segar, menarik lawan mendekat, lalu membekukannya.",
+      "kataMenang": "Semua sehat, semua senang!",
+      "pukulan": "Tepuk Lembut",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#f3d6c2",
+        "rambut": "panjang",
+        "warnaRambut": "#b9835a",
+        "baju": "blus",
+        "lengan": "panjang",
+        "warnaDalam": "#ffffff",
+        "uban": 0,
+        "sepatu": "biasa",
+        "warnaBaju": "#fbfbfd",
+        "motif": "polos",
+        "warnaMotif": "#d6283a",
+        "warnaCelana": "#f6f2f4",
+        "warnaSepatu": "#e9e2e6",
+        "aksesori": [
+          "bando"
+        ],
+        "celana": "rok",
+        "badan": "cewek",
+        "senyum": "manis"
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 2,
+        "lompat": 3,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Pelukan Penyembuh",
+          "jenis": "pulihtim",
+          "bentuk": "hati",
+          "lengkung": false,
+          "warna": "#7dff9b",
+          "ikon": "💚",
+          "ket": "Lingkaran hijau menyembuhkan Ruciken dan semua teman di dekatnya, masing-masing sampai 22 darah."
+        },
+        {
+          "nama": "Menghilang",
+          "jenis": "hilang",
+          "bentuk": "bintang",
+          "lengkung": false,
+          "warna": "#d9ccff",
+          "ikon": "👻",
+          "ket": "Tidak kelihatan lawan selama 5 detik. Kalau Ruciken menyerang, dia langsung kelihatan lagi."
+        },
+        {
+          "nama": "Kait Pita",
+          "jenis": "kait",
+          "bentuk": "bintang",
+          "lengkung": false,
+          "warna": "#ff8fb8",
+          "ikon": "🪝",
+          "ket": "Lempar kait lurus ke depan. Lawan pertama yang kena ditarik sampai tepat di depan Ruciken."
+        },
+        {
+          "nama": "Napas Salju",
+          "jenis": "beku",
+          "bentuk": "es",
+          "lengkung": false,
+          "warna": "#8fe3ff",
+          "ikon": "🧊",
+          "ket": "Embusan es setengah lingkaran ke depan. Lawan yang kena beku 3 detik: tidak bisa jalan dan memukul, tapi masih bisa pakai jurus."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Wujud Peri",
+        "jenis": "peri",
+        "warna": "#ffb6e6",
+        "hujan": "bintang",
+        "ket": "Jadi peri bersayap dan terbang selama 15 detik. 75% serangan ke Ruciken meleset, dan pukulannya jadi tembakan bintang dari tongkat peri."
+      }
     }
   ]
 }

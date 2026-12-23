@@ -57,7 +57,7 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
     "rambut": "pendek | gondrong | jabrik | poni | panjang | kuncir | keriting | hijab | botak",
     "uban": 0,                          // 0–100 persen rambut putih
     "warnaRambut": "#2a1d14",
-    "baju": "kemeja | flanel | kaos | jaket",           // flanel = kemeja terbuka dengan kaos di dalam
+    "baju": "kemeja | flanel | kaos | jaket | blus",    // flanel = kemeja terbuka dengan kaos di dalam; blus = kerah berenda + pita pinggang
     "warnaDalam": "#9caf88",            // warna kaos dalam (untuk flanel)
     "lengan": "pendek | panjang",
     "warnaBaju": "#ff6fb1",
@@ -66,7 +66,7 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
     "warnaCelana": "#334155",
     "warnaSepatu": "#ffffff",
     "sepatu": "sepatu | bot",
-    "aksesori": ["kacamata | topi | mahkota | ikat | syal | jam | antena | pita"]   // maks 3
+    "aksesori": ["bando | kacamata | topi | mahkota | ikat | syal | jam | antena | pita | basket"]   // maks 3
   },
   "status": { "cepat": 3, "kuat": 3, "lompat": 3, "tahan": 3 },    // 1–5, total maks 12
   "jurus": [                                                         // 1–4 jurus
@@ -76,9 +76,10 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 }
 ```
 
-- `jenis` jurus: `proyektil` (lempar), `terjang`, `roket` (tinju ke atas), `hantam` (hantam tanah), `tameng`, `ledakan`, `pulih` (nambah darah), `sinar`.
+- `jenis` jurus: `proyektil` (lempar), `terjang`, `roket` (tinju ke atas), `hantam` (hantam tanah), `tameng`, `ledakan`, `pulih` (nambah darah), `sinar`, `basket`, `layup`, `pulihtim` (heal diri dan teman dekat), `hilang` (tidak kelihatan lawan 5 detik), `kait` (tarik lawan ke depan), `beku` (setengah lingkaran, lawan beku 3 detik).
 - `bentuk` (untuk proyektil dan hujan): `energi`, `kardus`, `bola`, `bintang`, `daun`, `api`, `es`, `hati`, `petir`. `"lengkung": true` bikin lemparan melengkung.
-- `jenis` pamungkas: `mode_super` (berubah besar & kuat; boleh tambah `"hujan"`), `hujan`, `ledakan_besar`.
+- `jenis` pamungkas: `mode_super` (berubah besar & kuat; boleh tambah `"hujan"`), `hujan`, `ledakan_besar`, `arena` (lapangan kurungan), `peri` (terbang 15 detik, 75% serangan meleset, pukulan jadi tembakan tongkat).
+- `badan`: `kotak | halus | cewek` (cewek = bahu sempit, pinggang ramping). `celana`: `panjang | pendek | rok`. `senyum`: `biasa | lebar | manis`.
 - Kekuatan (damage, jeda, jarak) ditentukan oleh `jenis`, bukan oleh nama, jadi semua karakter tetap seimbang. Nilai yang salah atau kelebihan otomatis dibetulkan.
 
 ## Karakter baru lewat WA
