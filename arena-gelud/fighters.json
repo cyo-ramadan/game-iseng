@@ -1,0 +1,141 @@
+{
+  "versi": 1,
+  "jagoan": [
+    {
+      "id": "cyo",
+      "nama": "Cyo",
+      "julukan": "Si Kemeja Kotak Hijau",
+      "pembuat": "Bos Cyo",
+      "cerita": "Juragan gudang berkemeja kotak-kotak hijau tua lengan panjang, rambut hitam. Dari game lompat-lompat di desa banjir dulu, jurus andalannya bola energi biru.",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#c98c5f",
+        "rambut": "jabrik",
+        "warnaRambut": "#1c1410",
+        "baju": "kemeja",
+        "warnaBaju": "#1f5a35",
+        "motif": "kotak",
+        "warnaMotif": "#0b2414",
+        "warnaCelana": "#23262f",
+        "warnaSepatu": "#2b211a",
+        "aksesori": [
+          "jam"
+        ],
+        "lengan": "panjang"
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 3,
+        "lompat": 3,
+        "tahan": 3
+      },
+      "pukulan": "Tinju Kotak-Kotak",
+      "jurus": [
+        {
+          "nama": "Bola Energi Biru",
+          "jenis": "proyektil",
+          "bentuk": "energi",
+          "warna": "#3fb6ff",
+          "ikon": "🔵",
+          "ket": "Jurus andalan dari video lama: mengumpulkan energi di tangan lalu menembakkan bola biru bercahaya ke arah lawan terdekat."
+        },
+        {
+          "nama": "Kurir Kilat",
+          "jenis": "terjang",
+          "warna": "#ffd23f",
+          "ikon": "💨",
+          "ket": "Melesat ke depan secepat kurir kejar setoran, menabrak lawan di jalurnya. Sebentar kebal di awal."
+        },
+        {
+          "nama": "Lompatan Gudang",
+          "jenis": "roket",
+          "warna": "#7fe08f",
+          "ikon": "🚀",
+          "ket": "Tinju ke atas sambil melompat tinggi, melempar lawan ke udara. Bisa dipakai naik lagi kalau hampir jatuh dari atap."
+        },
+        {
+          "nama": "Seruput Es Teh",
+          "jenis": "pulih",
+          "warna": "#e0a64a",
+          "ikon": "🧋",
+          "ket": "Berhenti sebentar minum es teh, darah naik 18. Hati-hati, gampang dipukul selagi minum."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Mode Juragan",
+        "jenis": "mode_super",
+        "warna": "#ffcc33",
+        "hujan": "kardus",
+        "ket": "Kemeja berubah jadi kotak-kotak emas: badan lebih besar, lari lebih cepat, pukulan 1,5 kali lebih sakit, tahan dorongan pukulan kecil, dan hujan paket kardus turun ke arena selama hampir 3 detik."
+      },
+      "kataMenang": "Paketnya sudah sampai!"
+    },
+    {
+      "id": "robo-kardus",
+      "nama": "Robo Kardus",
+      "julukan": "Teman Latihan",
+      "pembuat": "Arena Gelud",
+      "cerita": "Robot dari tumpukan kardus bekas di gudang. Dipakai buat latihan dan lawan komputer.",
+      "tampilan": {
+        "kepala": "kotak",
+        "kulit": "#c9965d",
+        "rambut": "botak",
+        "warnaRambut": "#000000",
+        "baju": "kaos",
+        "warnaBaju": "#b9844c",
+        "motif": "kardus",
+        "warnaMotif": "#7a5230",
+        "warnaCelana": "#8a6038",
+        "warnaSepatu": "#4a3420",
+        "aksesori": [
+          "antena"
+        ]
+      },
+      "status": {
+        "cepat": 2,
+        "kuat": 4,
+        "lompat": 2,
+        "tahan": 4
+      },
+      "pukulan": "Tonjok Kardus",
+      "jurus": [
+        {
+          "nama": "Lempar Baut",
+          "jenis": "proyektil",
+          "bentuk": "bola",
+          "warna": "#9aa3ad",
+          "ikon": "🔩",
+          "ket": "Menembak baut lurus ke depan."
+        },
+        {
+          "nama": "Tabrak Kardus",
+          "jenis": "terjang",
+          "warna": "#c8935a",
+          "ikon": "💨",
+          "ket": "Menyeruduk ke depan."
+        },
+        {
+          "nama": "Hantam Lakban",
+          "jenis": "hantam",
+          "warna": "#e8d9a8",
+          "ikon": "💥",
+          "ket": "Lompat lalu menghantam tanah, getarannya kena lawan di kiri dan kanan."
+        },
+        {
+          "nama": "Tameng Kardus",
+          "jenis": "tameng",
+          "warna": "#d9b27c",
+          "ikon": "🛡️",
+          "ket": "Tameng sebentar yang menolak semua serangan dan memantulkan lemparan."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Ledakan Selotip",
+        "jenis": "ledakan_besar",
+        "warna": "#ffe08a",
+        "ket": "Ledakan besar di sekeliling badan."
+      },
+      "kataMenang": "Bip bop. Kardus menang."
+    }
+  ]
+}
