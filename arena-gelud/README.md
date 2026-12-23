@@ -33,15 +33,18 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
   "tampilan": {
     "kepala": "bulat | kotak",
     "kulit": "#e0ac7e",
-    "rambut": "pendek | jabrik | poni | panjang | kuncir | keriting | hijab | botak",
+    "rambut": "pendek | gondrong | jabrik | poni | panjang | kuncir | keriting | hijab | botak",
+    "uban": 0,                          // 0–100 persen rambut putih
     "warnaRambut": "#2a1d14",
-    "baju": "kemeja | kaos | jaket",
+    "baju": "kemeja | flanel | kaos | jaket",           // flanel = kemeja terbuka dengan kaos di dalam
+    "warnaDalam": "#9caf88",            // warna kaos dalam (untuk flanel)
     "lengan": "pendek | panjang",
     "warnaBaju": "#ff6fb1",
     "motif": "polos | kotak | garis | bintik | bintang | kardus",
     "warnaMotif": "#ffffff",
     "warnaCelana": "#334155",
     "warnaSepatu": "#ffffff",
+    "sepatu": "sepatu | bot",
     "aksesori": ["kacamata | topi | mahkota | ikat | syal | jam | antena | pita"]   // maks 3
   },
   "status": { "cepat": 3, "kuat": 3, "lompat": 3, "tahan": 3 },    // 1–5, total maks 12

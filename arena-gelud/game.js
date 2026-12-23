@@ -148,16 +148,22 @@ function motifTex(motif, base, line, front, baju, inner) {
     if (front && baju === 'jaket') { c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(w * .5 - 3, 0, 6, h); c.fillStyle = shade(base, -.35); c.fillRect(0, h - 18, w, 18); }
   });
 }
-function hairTex(col, uban) {
-  return canvasTex(['h', col, uban].join('|'), 64, 64, (c, w, h) => {
-    c.fillStyle = col; c.fillRect(0, 0, w, h);
-    for (let x = 0; x < w; x += 2) { const r = ((x * 37) % 100); c.fillStyle = r < uban ? (r % 3 ? '#e6e6e6' : '#c9c9c9') : shade(col, r % 2 ? .12 : -.15); c.globalAlpha = r < uban ? .9 : .5; c.fillRect(x, 0, 2, h); }
+function hairTex(col, uban) { // rambut beruban: helai tipis abu-putih bercampur warna asli
+  return canvasTex(['h', col, uban].join('|'), 128, 128, (c, w, h) => {
+    const mix = shade(col, uban / 100 * .55); c.fillStyle = mix; c.fillRect(0, 0, w, h);
+    let seed = 7; const R = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    c.lineWidth = 1.2; c.lineCap = 'round';
+    for (let i = 0; i < 900; i++) {
+      const x = R() * w, y = R() * h, len = 6 + R() * 16, white = R() * 100 < uban;
+      c.strokeStyle = white ? (R() < .5 ? '#ededed' : '#bdbdbd') : shade(col, R() < .5 ? -.25 : .1);
+      c.globalAlpha = white ? .75 : .6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (R() - .5) * 3, y + len); c.stroke();
+    }
     c.globalAlpha = 1;
   });
 }
 let GRAD = null;
 function toon(color, opt = {}) {
-  if (!GRAD) { const d = new Uint8Array([90, 170, 255]); GRAD = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); GRAD.minFilter = GRAD.magFilter = THREE.NearestFilter; GRAD.needsUpdate = true; }
+  if (!GRAD) { const d = new Uint8Array([120, 190, 255]); GRAD = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); GRAD.minFilter = GRAD.magFilter = THREE.NearestFilter; GRAD.needsUpdate = true; }
   return new THREE.MeshToonMaterial(Object.assign({ color, gradientMap: GRAD }, opt));
 }
 const OUTLINE = new THREE.MeshBasicMaterial({ color: 0x1a1024, side: THREE.BackSide });
@@ -275,12 +281,14 @@ function buildHair(head, t, hairM, parts, box) {
   const cap = (k = 1.07, th = .5, tilt = -.35) => { const m = new THREE.Mesh(own(new THREE.SphereGeometry(.34 * k, 24, 14, 0, Math.PI * 2, 0, Math.PI * th)), hairM); m.rotation.x = tilt; head.add(withOutline(m, 1.03)); return m; };
   const r = t.rambut;
   if (r === 'pendek') cap(1.07, .46, -.4);
-  else if (r === 'gondrong') { // rambut acak-acakan menutupi telinga, poni ke samping
-    cap(1.09, .55, -.15);
-    const lg = geo('lock', () => new THREE.ConeGeometry(.09, .34, 6));
-    const locks = [[-.3, -.05, .02, 3.0, -.25], [.3, -.05, .02, 3.0, .25], [-.27, -.1, -.14, 2.9, -.35], [.27, -.1, -.14, 2.9, .35], [0, -.04, -.33, 2.6, 0], [-.16, -.06, -.3, 2.7, -.2], [.16, -.06, -.3, 2.7, .2],
-      [-.13, .17, .29, 2.2, -.5], [.02, .19, .31, 2.25, .2], [.16, .16, .28, 2.2, .6], [-.24, .1, .2, 2.4, -.7]];
+  else if (r === 'gondrong') { // rambut sebahu acak-acakan, menutupi telinga, poni miring
+    cap(1.1, .47, -.5);
+    const back = withOutline(new THREE.Mesh(own(new THREE.SphereGeometry(.37, 20, 14, Math.PI * .92, Math.PI * 1.16, Math.PI * .2, Math.PI * .58)), hairM), 1.03); head.add(back);
+    const lg = geo('lock', () => new THREE.ConeGeometry(.085, .3, 6)), fr = geo('fringe2', () => new THREE.ConeGeometry(.075, .2, 6));
+    const locks = [[-.33, -.08, -.02, 3.0, -.15], [.33, -.08, -.02, 3.0, .15], [-.3, -.14, -.16, 2.85, -.25], [.3, -.14, -.16, 2.85, .25], [-.15, -.16, -.31, 2.75, -.1], [.15, -.16, -.31, 2.75, .1], [0, -.14, -.35, 2.7, 0], [-.34, .02, .12, 2.95, -.2], [.34, .02, .12, 2.95, .2]];
     for (const q of locks) { const m = withOutline(new THREE.Mesh(lg, hairM), 1.08); m.position.set(q[0], q[1], q[2]); m.rotation.set(q[3], 0, q[4]); head.add(m); }
+    const fringe = [[-.2, .2, .26, 2.45, -.55], [-.07, .23, .29, 2.4, -.35], [.07, .23, .29, 2.45, -.15], [.2, .2, .25, 2.5, .25]];
+    for (const q of fringe) { const m = withOutline(new THREE.Mesh(fr, hairM), 1.08); m.position.set(q[0], q[1], q[2]); m.rotation.set(q[3], 0, q[4]); head.add(m); }
   }
   else if (r === 'jabrik') {
     cap(1.06, .44, -.45);
@@ -549,8 +557,9 @@ function projMesh(shape, col, r) {
   let m;
   if (shape === 'energi') {
     m = new THREE.Group();
-    const core = new THREE.Mesh(PGEO.energi, pm('core', () => new THREE.MeshBasicMaterial({ color: '#ffffff' }))); core.scale.setScalar(.55);
-    const glow = new THREE.Mesh(PGEO.energi, pm('g1' + col, () => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false })));
+    const core = new THREE.Mesh(PGEO.energi, pm('core', () => new THREE.MeshBasicMaterial({ color: '#eaf8ff' }))); core.scale.setScalar(.5);
+    const mid = new THREE.Mesh(PGEO.energi, pm('m' + col, () => new THREE.MeshBasicMaterial({ color: col }))); mid.scale.setScalar(.72); m.add(mid);
+    const glow = new THREE.Mesh(PGEO.energi, pm('g1' + col, () => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false })));
     const glow2 = new THREE.Mesh(PGEO.energi, pm('g2' + col, () => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .25, blending: THREE.AdditiveBlending, depthWrite: false }))); glow2.scale.setScalar(1.55);
     m.add(core, glow, glow2);
   } else if (shape === 'kardus') m = new THREE.Mesh(PGEO.kardus, pm('kardus', () => toon('#ffffff', { map: texCache.get('kardus') })));
@@ -562,7 +571,7 @@ function projMesh(shape, col, r) {
 }
 function spawnProj(f, j) {
   const tp = TPL.proyektil, sc = scaleOf(f), F = fwd(f);
-  const r = tp.size * sc * (j.bentuk === 'energi' ? 1.15 : 1);
+  const r = tp.size * sc * (j.bentuk === 'energi' ? 1.6 : 1);
   const p = { pos: new THREE.Vector3(f.pos.x + F.x * .7, f.pos.y + 1.25 * sc, f.pos.z + F.z * .7), vel: new THREE.Vector3(F.x * tp.speed, j.lengkung ? 6 : 0, F.z * tp.speed), g: j.lengkung ? 14 : 0, r, dmg: tp.dmg, kb: tp.kb, shape: j.bentuk, col: j.warna, owner: f, life: 120, spin: rnd(4, 8) };
   p.mesh = projMesh(j.bentuk, j.warna, r); p.mesh.position.copy(p.pos); G.proj.push(p);
   sfx(j.bentuk === 'energi' ? 'energi' : 'throw');
@@ -1301,7 +1310,7 @@ function drawPreview() {
 /* ================= MULAI ================= */
 async function boot() {
   initPGeoOnce(); buildArena(); setupTouch(); loadCustom(); setMuteLabel(); resize();
-  try { const r = await fetch('fighters.json?v=3', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
+  try { const r = await fetch('fighters.json?v=5', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
   const q = new URLSearchParams(location.search).get('f');
   if (q) {
