@@ -75,6 +75,15 @@ input[type=range]{width:100%}
 .tb.cd{opacity:.45}
 .tb.rdy{background:rgba(255,204,51,.55);border-color:#ffcc33;animation:pul .8s infinite alternate}
 @keyframes pul{from{box-shadow:0 0 0 0 #ffcc3388}to{box-shadow:0 0 0 10px #ffcc3300}}
+#micBtn{position:fixed;top:max(6px,env(safe-area-inset-top));left:calc(50% + 62px);z-index:12;display:none;background:#0007;color:#fff;border:0;border-radius:12px;font:800 15px 'Baloo 2',sans-serif;padding:2px 10px;cursor:pointer}
+.pslot{display:flex;align-items:center;gap:10px;background:#ffffff14;border:3px solid transparent;border-radius:14px;padding:6px 10px;margin:6px 0;min-height:60px;position:relative}
+.pslot canvas{width:52px;height:52px}
+.pslot b{display:block;line-height:1.1}
+.pslot small{opacity:.75}
+.pslot.empty{opacity:.55;justify-content:center}
+.pst{position:absolute;right:10px;top:8px}
+.code{font-size:42px;font-weight:800;letter-spacing:6px;color:#ffd84a;line-height:1}
+
 #pauseBtn{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;display:none;background:#0007;color:#fff;border:0;border-radius:12px;font:800 16px 'Baloo 2';padding:2px 14px;cursor:pointer}
 @media (max-width:720px){.creator{grid-template-columns:1fr}.pv{position:relative}.jr{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
 </style>
@@ -83,6 +92,7 @@ input[type=range]{width:100%}
 <canvas id="c"></canvas><canvas id="hud"></canvas>
 <div id="loading">🥊 Menyiapkan arena 3D…<small style="font-size:14px;color:#c9b9f0;margin-top:6px">butuh internet untuk pertama kali</small></div>
 <button id="pauseBtn" aria-label="Jeda">⏸ Jeda</button>
+<button id="micBtn" aria-label="Mic">🔇 Mic mati</button>
 
 <div id="touch">
   <div id="joy"><div id="joyK"></div></div>
@@ -103,6 +113,7 @@ input[type=range]{width:100%}
   <p>Gelut 3D rame-rame di atap gudang. Jagoannya bisa dibikin sendiri!</p>
   <div style="margin-top:12px;display:flex;flex-direction:column;align-items:center">
     <button class="btn" id="bPlay">▶ Main</button>
+    <button class="btn" id="bOnline" style="background:#7dff9b;box-shadow:0 5px 0 #2f9b55">🌐 Main Online (sampai 4 HP)</button>
     <button class="btn b2" id="bMake">✏️ Bikin Karakter</button>
     <button class="btn b3" id="bHelp">❓ Cara Main</button>
     <button class="btn b3 sm" id="bMute">🔊 Suara: nyala</button>
@@ -118,7 +129,15 @@ input[type=range]{width:100%}
   <div class="chips" id="cMode">
     <button class="chip on" data-v="duel">🥊 1 lawan 1</button>
     <button class="chip" data-v="rame">👊 Rame-rame (4 jagoan)</button>
+    <button class="chip" data-v="tim">👥 2 lawan 2</button>
     <button class="chip" data-v="latihan">🎯 Latihan</button>
+  </div>
+  <div id="stageBox">
+    <h3>Map</h3>
+    <div class="chips" id="cStage">
+      <button class="chip on" data-v="salju">❄️ Lembah Salju (luas)</button>
+      <button class="chip" data-v="gudang">🏭 Atap Gudang (kecil)</button>
+    </div>
   </div>
   <div id="foeBox">
     <h3>Lawan</h3>
@@ -215,6 +234,12 @@ input[type=range]{width:100%}
       <li><b>U</b> (tahan tombolnya): menangkis &nbsp; <b>P</b>: pamungkas</li>
       <li><b>Esc</b>: jeda</li>
     </ul>
+    <h3>Map</h3>
+    <p><b>Lembah Salju</b> luas: kamera ikut jagoanmu, peta kecil di pojok menunjukkan posisi semua pemain. Danau es di tengah licin, pondok kayu dan bukit salju bisa dinaiki, pohon cemara jadi tembus pandang kalau menghalangi. <b>Atap Gudang</b> lebih kecil dan cepat.</p>
+    <h3>Main online</h3>
+    <p>Menu 🌐 Main Online: satu orang bikin ruang, lalu kirim kode atau link ke WA. Sampai 4 orang bisa gabung dari HP masing-masing, slot kosong bisa diisi komputer. Pilih mode Bebas atau 2 tim (Merah lawan Biru).</p>
+    <h3>Ngobrol pakai mic</h3>
+    <p>Di ruang main atau tombol 🎤 di atas layar, nyalakan mic lalu izinkan di browser. Suara bisa didengar semua pemain, atau timmu saja di mode 2 tim. Pakai earphone supaya suara game tidak ikut masuk ke mic. Kalau jaringan tidak tembus langsung, game tetap jalan lewat server tapi suara tidak bisa dipakai.</p>
     <h3>Tips</h3>
     <p>Bar bintang terisi waktu kamu memukul atau dipukul. Menangkis terlalu lama bikin tangkisan pecah. Jurus "roket" ke atas bisa dipakai naik lagi kalau hampir jatuh dari atap. Naik ke tumpukan kardus dan papan gantung untuk menghindar.</p>
   </div>
@@ -225,11 +250,59 @@ input[type=range]{width:100%}
   <canvas id="winC" width="360" height="300" style="width:300px;height:250px"></canvas>
   <h1 id="winT" style="font-size:44px"></h1>
   <p id="winQ" style="font-size:20px"></p>
+  <p id="againWait" style="display:none">Menunggu tuan rumah memulai ronde baru…</p>
   <div style="display:flex;flex-direction:column;align-items:center;margin-top:8px">
     <button class="btn" id="bAgain">🔁 Main lagi</button>
     <button class="btn b2" id="bReselect">👥 Ganti jagoan</button>
     <button class="btn b3" data-go="sMenu">🏠 Menu</button>
   </div>
+</div></section>
+
+<section class="scr" id="sOnline"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>Main online</h2><button class="btn b3 sm" data-go="sMenu">← Kembali</button></div>
+  <div class="info">
+    <p>Main bareng sampai 4 orang dari HP masing-masing, bisa sambil ngobrol pakai mic. Satu orang bikin ruang, yang lain gabung pakai kode atau link.</p>
+    <label>Nama kamu (nama panggilan saja)</label>
+    <input type="text" id="onName" maxlength="16" placeholder="misal Cyo" autocomplete="nickname">
+    <div class="row" style="margin-top:12px"><button class="btn" id="onCreate">🏠 Bikin ruang baru</button></div>
+    <label style="margin-top:14px">Atau gabung pakai kode ruang</label>
+    <div class="row"><input type="text" id="onCode" maxlength="4" placeholder="ABCD" style="max-width:150px;text-transform:uppercase"><button class="btn b2" id="onJoin">Gabung</button></div>
+    <p id="netMsg" style="display:none;color:#ffb4b4"></p>
+  </div>
+</div></section>
+
+<section class="scr" id="sRoom"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>Ruang main</h2><button class="btn b3 sm" id="rLeave">Keluar</button></div>
+  <div class="info">
+    <div class="row" style="justify-content:space-between">
+      <div>Kode ruang<div class="code" id="rCode">----</div></div>
+      <div class="row"><button class="btn b2 sm" id="rCopy">📋 Salin link</button><button class="btn sm" id="rWA" style="background:#57d98a;box-shadow:0 5px 0 #2f9b55">Kirim ke WA</button></div>
+    </div>
+    <div id="rPlayers"></div>
+    <button class="btn b3 sm" id="rTeam">🔁 Pindah tim</button>
+  </div>
+  <div class="info">
+    <h3 style="margin-top:2px">Suara</h3>
+    <div class="row">
+      <button class="btn b2 sm" id="rMic">🔇 Mic: mati</button>
+      <button class="btn b3 sm" id="rHear">🔈 Dengar suara: nyala</button>
+      <button class="btn b3 sm" id="rTeamOnly">📢 Suara: semua pemain</button>
+    </div>
+    <p>Mic nyala setelah kamu izinkan di browser. Pakai earphone supaya suara game tidak ikut masuk ke mic.</p>
+  </div>
+  <h3>Jagoanmu</h3>
+  <div class="grid" id="rChars"></div>
+  <div id="rHost">
+    <h3>Map</h3>
+    <div class="chips" id="rStage"><button class="chip" data-v="salju">❄️ Lembah Salju (luas)</button><button class="chip" data-v="gudang">🏭 Atap Gudang (kecil)</button></div>
+    <h3>Mode</h3>
+    <div class="chips" id="rMode"><button class="chip" data-v="bebas">👊 Bebas (semua lawan semua)</button><button class="chip" data-v="tim">👥 2 tim (Merah lawan Biru)</button></div>
+    <h3>Komputer</h3>
+    <div class="row"><button class="btn b3 sm" id="rBots">🤖 Slot kosong diisi komputer: ya</button></div>
+    <div class="chips" id="rDiff"><button class="chip" data-v="0">😊 Gampang</button><button class="chip" data-v="1">😐 Sedang</button><button class="chip" data-v="2">😈 Susah</button></div>
+    <div class="sticky"><button class="btn" id="rStart" style="width:100%">⚔️ Mulai</button></div>
+  </div>
+  <p id="rWait" class="info"></p>
 </div></section>
 
 <section class="scr" id="sPause"><div class="in menu-box" style="padding-top:12vh">
@@ -249,6 +322,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=5"></script>
+<script type="module" src="game.js?v=6"></script>
 </body>
 </html>

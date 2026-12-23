@@ -19,6 +19,25 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 | Pamungkas (bar bintang penuh) | 🌟 | P |
 | Jeda | ⏸ | Esc |
 
+## Map
+
+- **Lembah Salju** (`salju`): luas sekitar 48 x 32, kamera ikut pemain, ada danau es licin, pondok kayu, menara es, bukit salju bertingkat, pohon cemara dan manusia salju. Waktu 150 detik.
+- **Atap Gudang** (`gudang`): map kecil awal, waktu 99 detik.
+
+## Main online (sampai 4 HP)
+
+- Satu orang menekan **Main Online > Bikin ruang baru**, lalu mengirim kode 4 huruf atau link `?room=KODE` ke WA. Yang lain membuka link atau memasukkan kode.
+- Tuan rumah memilih map, mode (Bebas atau 2 tim), dan apakah slot kosong diisi komputer. Pertandingan dihitung di HP tuan rumah, HP lain mengirim tombol dan menerima keadaan permainan.
+- Cara sambung sama seperti Expression Puzzle: ruang dan sinyal lewat server MQTT publik (`arenagelud-cyo/v1/KODE`), lalu data game dan suara lewat WebRTC langsung antar-HP (server STUN Google, tanpa TURN).
+- Kalau sambungan langsung tidak tembus dalam 6 detik (biasanya jaringan seluler tertentu), game pindah lewat server MQTT: tetap bisa main, agak lambat, dan suara tidak tersedia.
+- Kalau ada pemain yang keluar, jagoannya diambil alih komputer.
+
+## Obrolan suara
+
+- Tombol mic di ruang main dan di atas layar saat bertanding. Mic baru nyala setelah izin browser diberikan, dan bisa dimatikan kapan saja.
+- Pilihan "Suara: tim saja" di mode 2 tim membuat suara tim lawan tidak diputar di HP-mu.
+- Disarankan pakai earphone. Di iPhone, suara kadang keluar dari speaker telepon (kecil) waktu mic nyala; earphone mengatasinya.
+
 ## Format karakter
 
 ```json

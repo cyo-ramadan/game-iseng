@@ -98,6 +98,7 @@ function addCustom(d) { const i = CUSTOM.findIndex(c => c.id === d.id); if (i >=
 /* ================= SUARA ================= */
 let AC = null, muted = localStorage.getItem('ag_mute') === '1';
 function sfx(kind) {
+  if (typeof emit === 'function' && G && G.net === 'host') emit(['sf', kind]);
   if (muted) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
@@ -330,59 +331,187 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 16 / 9, .1, 400);
 camera.position.set(0, 9, 16); camera.lookAt(0, 1, 0);
 function addLights(sc) {
-  sc.add(new THREE.HemisphereLight(0xfff0d8, 0x5a3a6a, 1.4));
+  const hl = new THREE.HemisphereLight(0xfff0d8, 0x5a3a6a, 1.4); sc.add(hl);
   const dl = new THREE.DirectionalLight(0xffe2b8, 1.8); dl.position.set(6, 14, 8); sc.add(dl);
+  return { hl, dl };
 }
-addLights(scene);
+const LIGHTS = addLights(scene);
+function setLights(sky, ground, hi, dir, di) { LIGHTS.hl.color.set(sky); LIGHTS.hl.groundColor.set(ground); LIGHTS.hl.intensity = hi; LIGHTS.dl.color.set(dir); LIGHTS.dl.intensity = di; }
 
-const SOLIDS = [ // kotak padat: {x1,x2,z1,z2,top,bottom}
-  { x1: -10, x2: 10, z1: -6.5, z2: 6.5, top: 0, bottom: -4 },
-  { x1: -8.4, x2: -5, z1: -5.6, z2: -2.6, top: 1.5, bottom: -1 },
-  { x1: 5, x2: 8.4, z1: -5.6, z2: -2.6, top: 1.5, bottom: -1 },
-  { x1: -9.6, x2: -8.4, z1: 4.4, z2: 5.8, top: 1.1, bottom: -1 },
-  { x1: 8.2, x2: 9.6, z1: 4.0, z2: 5.6, top: .8, bottom: -1 }
-];
-const ONEWAY = [{ x1: -2, x2: 2, z1: -5.2, z2: -2.4, top: 3.1 }];
-function buildArena() {
-  const sky = canvasTex('sky', 16, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#22134d'); g.addColorStop(.42, '#8e3d78'); g.addColorStop(.5, '#f08a58'); g.addColorStop(.56, '#ffd27a'); g.addColorStop(1, '#5a2f63'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide, fog: false })));
-  const sun = new THREE.Mesh(new THREE.CircleGeometry(14, 32), new THREE.MeshBasicMaterial({ color: '#ffe9a8', fog: false })); sun.position.set(40, 6, -150); sun.lookAt(0, 0, 0); scene.add(sun);
+/* ---- arena: daftar map ---- */
+const STAGES = {
+  gudang: {
+    nama: 'Atap Gudang', ket: 'kecil, cepat rame', timer: 99, follow: false, ice: [],
+    bounds: { x1: -10, x2: 10, z1: -6.5, z2: 6.5 }, respawn: [0, 7, 0],
+    spawns: [[-4.5, 2], [4.5, 2], [-3.5, -1], [3.5, -1]],
+    solids: [
+      { x1: -10, x2: 10, z1: -6.5, z2: 6.5, top: 0, bottom: -4 },
+      { x1: -8.4, x2: -5, z1: -5.6, z2: -2.6, top: 1.5, bottom: -1 },
+      { x1: 5, x2: 8.4, z1: -5.6, z2: -2.6, top: 1.5, bottom: -1 },
+      { x1: -9.6, x2: -8.4, z1: 4.4, z2: 5.8, top: 1.1, bottom: -1 },
+      { x1: 8.2, x2: 9.6, z1: 4.0, z2: 5.6, top: .8, bottom: -1 }
+    ],
+    oneway: [{ x1: -2, x2: 2, z1: -5.2, z2: -2.4, top: 3.1 }]
+  },
+  salju: {
+    nama: 'Lembah Salju', ket: 'luas, ada danau es licin', timer: 150, follow: true,
+    bounds: { x1: -24, x2: 24, z1: -16, z2: 16 }, respawn: [0, 8, 6],
+    spawns: [[-14, 7], [14, 7], [-5, -1], [9, 0]],
+    ice: [{ x1: -6, x2: 8, z1: 2.5, z2: 10.5 }],
+    solids: [
+      { x1: -24, x2: 24, z1: -16, z2: 16, top: 0, bottom: -6 },            // dataran salju
+      { x1: -19, x2: -9, z1: -15, z2: -7.5, top: 3.6, bottom: -1, kind: 'kabin' },
+      { x1: -9, x2: -7.4, z1: -9.2, z2: -7.6, top: 1.2, bottom: -1, kind: 'es' },
+      { x1: -7.4, x2: -5.8, z1: -10.8, z2: -9.2, top: 2.4, bottom: -1, kind: 'es' },
+      { x1: 2, x2: 6, z1: -12.5, z2: -8.5, top: 2, bottom: -1, kind: 'es' },
+      { x1: 2.8, x2: 5.2, z1: -11.7, z2: -9.3, top: 4, bottom: 2, kind: 'es' },
+      { x1: 12, x2: 23, z1: -15, z2: -4, top: 1.2, bottom: -1, kind: 'bukit' },
+      { x1: 14.5, x2: 23, z1: -15, z2: -7, top: 2.4, bottom: -1, kind: 'bukit' },
+      { x1: 17.5, x2: 23, z1: -15, z2: -10, top: 3.6, bottom: -1, kind: 'bukit' },
+      { x1: 8.4, x2: 9.8, z1: -3, z2: -1.6, top: 1.4, bottom: -1, kind: 'es' },
+      { x1: -12.8, x2: -11.6, z1: 1.4, z2: 2.6, top: 1, bottom: -1, kind: 'es' },
+      ...[[-20, 6], [-14, 12.5], [20, 10], [11, 13], [-3, 13.5], [22, 1], [-22, -3], [-9, 6], [16, -1]].map(([x, z]) => ({ x1: x - .35, x2: x + .35, z1: z - .35, z2: z + .35, top: 6.5, bottom: -1, kind: 'pohon' }))
+    ],
+    oneway: [{ x1: -2, x2: 2, z1: -6.5, z2: -3.5, top: 4.5 }, { x1: -14, x2: -10.5, z1: -4, z2: -1.5, top: 2.8 }]
+  }
+};
+let STAGE = STAGES.gudang, SOLIDS = STAGE.solids, ONEWAY = STAGE.oneway;
+let stageGroup = null, skyMesh = null, sunMesh = null, snowPts = null, TREES = [];
+function buildSky() {
+  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false }));
+  scene.add(skyMesh);
+  sunMesh = new THREE.Mesh(new THREE.CircleGeometry(14, 32), new THREE.MeshBasicMaterial({ color: '#ffe9a8', fog: false })); sunMesh.position.set(40, 6, -150); sunMesh.lookAt(0, 0, 0); scene.add(sunMesh);
+}
+function setStage(id) {
+  STAGE = STAGES[id] || STAGES.gudang; SOLIDS = STAGE.solids; ONEWAY = STAGE.oneway;
+  if (stageGroup) { scene.remove(stageGroup); stageGroup.traverse(o => { if (o.geometry && !Object.values(GEO).includes(o.geometry)) o.geometry.dispose(); }); }
+  stageGroup = new THREE.Group(); scene.add(stageGroup); TREES = [];
+  if (STAGE === STAGES.salju) setLights('#eef4ff', '#8ea6c6', 1.35, '#ffffff', 1.5); else setLights('#fff0d8', '#5a3a6a', 1.4, '#ffe2b8', 1.8);
+  if (STAGE === STAGES.salju) buildSalju(stageGroup); else buildGudang(stageGroup);
+}
+function buildGudang(G0) {
+  const add = o => G0.add(o);
+  skyMesh.material.map = canvasTex('sky', 16, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#22134d'); g.addColorStop(.42, '#8e3d78'); g.addColorStop(.5, '#f08a58'); g.addColorStop(.56, '#ffd27a'); g.addColorStop(1, '#5a2f63'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  skyMesh.material.needsUpdate = true; sunMesh.visible = true; sunMesh.material.color.set('#ffe9a8');
   scene.fog = new THREE.Fog('#b9627a', 50, 175);
   const win = canvasTex('win', 64, 128, (c, w, h) => { c.fillStyle = '#4a2a5c'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd97a'; for (let y = 6; y < h; y += 14) for (let x = 5; x < w; x += 14) if (Math.random() < .3) c.fillRect(x, y, 6, 7); });
   const bm = new THREE.MeshLambertMaterial({ map: win });
   for (let i = 0; i < 70; i++) {
     const a = rnd(-Math.PI * .97, -Math.PI * .03), r = rnd(55, 120), hgt = rnd(10, 45), w = rnd(6, 14);
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, hgt, w), bm); b.position.set(Math.cos(a) * r, hgt / 2 - 14, Math.sin(a) * r); scene.add(b);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, hgt, w), bm); b.position.set(Math.cos(a) * r, hgt / 2 - 14, Math.sin(a) * r); add(b);
   }
   const roofT = canvasTex('roof', 128, 128, (c, w, h) => { for (let x = 0; x < w; x += 16) { c.fillStyle = (x / 16) % 2 ? '#8494aa' : '#6c7b90'; c.fillRect(x, 0, 16, h); } c.fillStyle = 'rgba(0,0,0,.08)'; for (let y = 0; y < h; y += 32) c.fillRect(0, y, w, 2); });
   roofT.wrapS = roofT.wrapT = THREE.RepeatWrapping; roofT.repeat.set(5, 3);
   const wallT = canvasTex('wall', 128, 64, (c, w, h) => { c.fillStyle = '#b0bccb'; c.fillRect(0, 0, w, h); c.fillStyle = '#93a1b4'; for (let x = 0; x < w; x += 8) c.fillRect(x, 0, 3, h); });
   wallT.wrapS = THREE.RepeatWrapping; wallT.repeat.set(10, 1);
   const g0 = SOLIDS[0];
-  const top = new THREE.Mesh(new THREE.BoxGeometry(g0.x2 - g0.x1, .3, g0.z2 - g0.z1), toon('#ffffff', { map: roofT })); top.position.y = -.15; scene.add(top);
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(g0.x2 - g0.x1 - .4, 14, g0.z2 - g0.z1 - .4), toon('#ffffff', { map: wallT })); wall.position.y = -7.3; scene.add(wall);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(g0.x2 - g0.x1, .3, g0.z2 - g0.z1), toon('#ffffff', { map: roofT })); top.position.y = -.15; add(top);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(g0.x2 - g0.x1 - .4, 14, g0.z2 - g0.z1 - .4), toon('#ffffff', { map: wallT })); wall.position.y = -7.3; add(wall);
   const trimM = toon('#c94f3d');
-  for (const [w, d, x, z] of [[g0.x2 - g0.x1 + .3, .3, 0, g0.z2], [g0.x2 - g0.x1 + .3, .3, 0, g0.z1], [.3, g0.z2 - g0.z1, g0.x1, 0], [.3, g0.z2 - g0.z1, g0.x2, 0]]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(w, .22, d), trimM); tr.position.set(x, .05, z); scene.add(tr); }
+  for (const [w, d, x, z] of [[g0.x2 - g0.x1 + .3, .3, 0, g0.z2], [g0.x2 - g0.x1 + .3, .3, 0, g0.z1], [.3, g0.z2 - g0.z1, g0.x1, 0], [.3, g0.z2 - g0.z1, g0.x2, 0]]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(w, .22, d), trimM); tr.position.set(x, .05, z); add(tr); }
   const sign = canvasTex('sign', 512, 96, (c, w, h) => { c.fillStyle = '#c94f3d'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff3d6'; c.font = '800 64px "Baloo 2",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('GUDANG CYO', w / 2, h / 2 + 4); });
-  const sg = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.3), new THREE.MeshBasicMaterial({ map: sign })); sg.position.set(0, -1.3, g0.z2 - .18); scene.add(sg);
-  const boxT = canvasTex('kardus', 64, 64, (c, w, h) => { c.fillStyle = '#c8935a'; c.fillRect(0, 0, w, h); c.fillStyle = '#e8d9a8'; c.fillRect(w / 2 - 5, 0, 10, h); c.strokeStyle = '#7a5230'; c.lineWidth = 3; c.strokeRect(1, 1, w - 2, h - 2); });
-  const boxM = toon('#ffffff', { map: boxT });
-  const palT = canvasTex('palet', 64, 64, (c, w, h) => { c.fillStyle = '#6a4226'; c.fillRect(0, 0, w, h); c.fillStyle = '#b7834f'; for (let x = 2; x < w; x += 16) c.fillRect(x, 0, 12, h); });
-  const palM = toon('#ffffff', { map: palT });
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.3), new THREE.MeshBasicMaterial({ map: sign })); sg.position.set(0, -1.3, g0.z2 - .18); add(sg);
+  const boxM = toon('#ffffff', { map: kardusTex() });
+  const palM = toon('#ffffff', { map: paletTex() });
   for (const s of SOLIDS.slice(1, 3)) {
     const w = s.x2 - s.x1, d = s.z2 - s.z1, cx = (s.x1 + s.x2) / 2, cz = (s.z1 + s.z2) / 2;
-    const b = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, s.top, d), boxM), 1.02); b.position.set(cx, s.top / 2, cz); scene.add(b);
-    const p = new THREE.Mesh(new THREE.BoxGeometry(w + .1, .14, d + .1), palM); p.position.set(cx, s.top - .05, cz); scene.add(p);
+    const b = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, s.top, d), boxM), 1.02); b.position.set(cx, s.top / 2, cz); add(b);
+    const p = new THREE.Mesh(new THREE.BoxGeometry(w + .1, .14, d + .1), palM); p.position.set(cx, s.top - .05, cz); add(p);
   }
-  for (const s of SOLIDS.slice(3)) { const w = s.x2 - s.x1, d = s.z2 - s.z1; const b = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, s.top, d), boxM), 1.03); b.position.set((s.x1 + s.x2) / 2, s.top / 2, (s.z1 + s.z2) / 2); scene.add(b); }
+  for (const s of SOLIDS.slice(3)) { const w = s.x2 - s.x1, d = s.z2 - s.z1; const b = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, s.top, d), boxM), 1.03); b.position.set((s.x1 + s.x2) / 2, s.top / 2, (s.z1 + s.z2) / 2); add(b); }
+  for (const o of ONEWAY) addPallet(G0, o, palM);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 2.2, 16), toon('#4aa3d8')); tank.position.set(-14, 3.5, -10); add(tank);
+  for (const s of [-1, 1]) for (const t of [-1, 1]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(.15, 2.6, .15), toon('#555555')); lg.position.set(-14 + s * .9, 1.2, -10 + t * .9); add(lg); }
+}
+function kardusTex() { return canvasTex('kardus', 64, 64, (c, w, h) => { c.fillStyle = '#c8935a'; c.fillRect(0, 0, w, h); c.fillStyle = '#e8d9a8'; c.fillRect(w / 2 - 5, 0, 10, h); c.strokeStyle = '#7a5230'; c.lineWidth = 3; c.strokeRect(1, 1, w - 2, h - 2); }); }
+function paletTex() { return canvasTex('palet', 64, 64, (c, w, h) => { c.fillStyle = '#6a4226'; c.fillRect(0, 0, w, h); c.fillStyle = '#b7834f'; for (let x = 2; x < w; x += 16) c.fillRect(x, 0, 12, h); }); }
+function addPallet(G0, o, palM) {
+  const w = o.x2 - o.x1, d = o.z2 - o.z1;
+  const p = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, .22, d), palM), 1.02); p.position.set((o.x1 + o.x2) / 2, o.top - .11, (o.z1 + o.z2) / 2); G0.add(p);
+  for (const s of [-1, 1]) { const ch = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 8, 5), toon('#333333')); ch.position.set((o.x1 + o.x2) / 2 + s * (w / 2 - .2), o.top + 4, (o.z1 + o.z2) / 2); G0.add(ch); }
+}
+function buildSalju(G0) {
+  const add = o => G0.add(o);
+  skyMesh.material.map = canvasTex('skySalju', 16, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5f86c2'); g.addColorStop(.4, '#a9c6ea'); g.addColorStop(.52, '#eef4fb'); g.addColorStop(1, '#dfe8f3'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  skyMesh.material.needsUpdate = true; sunMesh.visible = true; sunMesh.material.color.set('#fff8e6');
+  scene.fog = new THREE.Fog('#dde7f3', 45, 170);
+  const snowT = canvasTex('snow', 128, 128, (c, w, h) => { c.fillStyle = '#f4f8fd'; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { c.fillStyle = Math.random() < .5 ? 'rgba(170,195,225,.35)' : 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, rnd(1, 4), 0, 7); c.fill(); } });
+  snowT.wrapS = snowT.wrapT = THREE.RepeatWrapping; snowT.repeat.set(10, 7);
+  const g0 = SOLIDS[0], W0 = g0.x2 - g0.x1, D0 = g0.z2 - g0.z1;
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(W0, .4, D0), toon('#ffffff', { map: snowT })); ground.position.y = -.2; add(ground);
+  const cliffT = canvasTex('cliff', 128, 128, (c, w, h) => { c.fillStyle = '#7d8ea6'; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { c.fillStyle = Math.random() < .5 ? '#6a7a92' : '#93a3b9'; c.fillRect(Math.random() * w, Math.random() * h, rnd(8, 30), rnd(6, 18)); } c.fillStyle = '#f4f8fd'; c.fillRect(0, 0, w, 14); });
+  cliffT.wrapS = THREE.RepeatWrapping; cliffT.repeat.set(8, 1);
+  const cliff2 = new THREE.Mesh(new THREE.BoxGeometry(W0 - .4, 12, D0 - .4), toon('#ffffff', { map: cliffT })); cliff2.position.y = -6.2; add(cliff2);
+  // danau es
+  for (const r of STAGE.ice) {
+    const iceT = canvasTex('ice', 128, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#bfe6ff'); g.addColorStop(1, '#8fcdf2'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(Math.random() * w, Math.random() * h); c.lineTo(Math.random() * w, Math.random() * h); c.stroke(); } });
+    const lake = new THREE.Mesh(new THREE.CircleGeometry(1, 32), toon('#ffffff', { map: iceT, emissive: '#1d3a52' })); lake.rotation.x = -Math.PI / 2;
+    lake.scale.set((r.x2 - r.x1) / 2 + .4, (r.z2 - r.z1) / 2 + .4, 1); lake.position.set((r.x1 + r.x2) / 2, .02, (r.z1 + r.z2) / 2); add(lake);
+  }
+  const snowM = toon('#f4f8fd'), iceM = toon('#a9dcf7', { transparent: true, opacity: .92, emissive: '#16324a' }), woodM = toon('#7a4a2b'), roofM = toon('#9b3a2c'), trunkM = toon('#5b3a24'), pineM = toon('#2f6b46');
+  for (const s of SOLIDS.slice(1)) {
+    const w = s.x2 - s.x1, d = s.z2 - s.z1, h = s.top - Math.max(0, s.bottom), cx = (s.x1 + s.x2) / 2, cz = (s.z1 + s.z2) / 2, by = Math.max(0, s.bottom);
+    if (s.kind === 'kabin') {
+      const logT = canvasTex('log', 64, 64, (c, w2, h2) => { for (let y = 0; y < h2; y += 8) { c.fillStyle = (y / 8) % 2 ? '#8a5532' : '#7a4a2b'; c.fillRect(0, y, w2, 8); } c.fillStyle = 'rgba(0,0,0,.2)'; for (let y = 7; y < h2; y += 8) c.fillRect(0, y, w2, 1); });
+      const cab = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon('#ffffff', { map: logT })), 1.01); cab.position.set(cx, by + h / 2, cz); add(cab);
+      const sn = new THREE.Mesh(new THREE.BoxGeometry(w + .5, .35, d + .5), snowM); sn.position.set(cx, s.top + .02, cz); add(sn);
+      const door = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.2), toon('#4a2c18')); door.position.set(cx + 1.5, 1.1, s.z2 + .01); add(door);
+      for (const wx of [cx - 2.5, cx + 3.6]) { const wnd = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1), new THREE.MeshBasicMaterial({ color: '#ffd97a' })); wnd.position.set(wx, 2.2, s.z2 + .01); add(wnd); }
+      const ch = withOutline(new THREE.Mesh(new THREE.BoxGeometry(.9, 1.6, .9), toon('#8c8c8c')), 1.03); ch.position.set(s.x1 + 1.4, s.top + .8, s.z1 + 1.4); add(ch);
+    } else if (s.kind === 'pohon') {
+      const tM = trunkM.clone(), pM = pineM.clone(), sM = snowM.clone(), T0 = { x: cx, z: cz, op: 1, mats: [tM, pM, sM], outl: [] };
+      T0.mats.forEach(m => { m.transparent = true; }); TREES.push(T0);
+      const tr = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(.25, .3, 1.6, 8), tM)); tr.position.set(cx, .8, cz); add(tr); T0.outl.push(tr.children[0]);
+      for (let k = 0; k < 3; k++) {
+        const cone = withOutline(new THREE.Mesh(new THREE.ConeGeometry(1.8 - k * .45, 2.2, 10), pM), 1.03); cone.position.set(cx, 2.2 + k * 1.3, cz); add(cone); T0.outl.push(cone.children[0]);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.15 - k * .32, .9, 10), sM); cap.position.set(cx, 2.85 + k * 1.3, cz); add(cap);
+      }
+    } else if (s.kind === 'bukit') {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon('#e9f0f8')); b.position.set(cx, by + h / 2, cz); add(withOutline(b, 1.005));
+      const sn = new THREE.Mesh(new THREE.BoxGeometry(w + .05, .15, d + .05), snowM); sn.position.set(cx, s.top + .02, cz); add(sn);
+    } else { // balok es
+      const b = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), iceM), 1.02); b.position.set(cx, by + h / 2, cz); add(b);
+      const sn = new THREE.Mesh(new THREE.BoxGeometry(w * .9, .14, d * .9), snowM); sn.position.set(cx, s.top + .03, cz); add(sn);
+    }
+  }
   for (const o of ONEWAY) {
     const w = o.x2 - o.x1, d = o.z2 - o.z1;
-    const p = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, .22, d), palM), 1.02); p.position.set((o.x1 + o.x2) / 2, o.top - .11, (o.z1 + o.z2) / 2); scene.add(p);
-    for (const s of [-1, 1]) { const ch = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 8, 5), toon('#333333')); ch.position.set((o.x1 + o.x2) / 2 + s * (w / 2 - .2), o.top + 4, (o.z1 + o.z2) / 2); scene.add(ch); }
+    const p = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, .3, d), iceM), 1.03); p.position.set((o.x1 + o.x2) / 2, o.top - .15, (o.z1 + o.z2) / 2); add(p);
+    const sn = new THREE.Mesh(new THREE.BoxGeometry(w * .92, .12, d * .92), snowM); sn.position.set((o.x1 + o.x2) / 2, o.top + .02, (o.z1 + o.z2) / 2); add(sn);
   }
-  const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 2.2, 16), toon('#4aa3d8')); tank.position.set(-14, 3.5, -10); scene.add(tank);
-  for (const s of [-1, 1]) for (const t of [-1, 1]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(.15, 2.6, .15), toon('#555555')); lg.position.set(-14 + s * .9, 1.2, -10 + t * .9); scene.add(lg); }
+  // manusia salju (hiasan, tidak menghalangi)
+  for (const [x, z] of [[-17, 11], [6, 13.5], [20, 5.5], [-2, -13.5]]) {
+    const b1 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(.7, 14, 10), snowM)); b1.position.set(x, .6, z); add(b1);
+    const b2 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(.5, 14, 10), snowM)); b2.position.set(x, 1.55, z); add(b2);
+    const b3 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(.36, 14, 10), snowM)); b3.position.set(x, 2.25, z); add(b3);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.07, .35, 6), toon('#ff8a2a')); nose.rotation.x = Math.PI / 2; nose.position.set(x, 2.25, z + .45); add(nose);
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .35, 12), toon('#222222')); hat.position.set(x, 2.6, z); add(hat);
+  }
+  // gunung jauh
+  for (let i = 0; i < 26; i++) {
+    const a = rnd(-Math.PI, 0), r = rnd(70, 130), hgt = rnd(25, 60), rad = rnd(14, 30);
+    const mt = new THREE.Mesh(new THREE.ConeGeometry(rad, hgt, 7), new THREE.MeshLambertMaterial({ color: '#8fa3c2' })); mt.position.set(Math.cos(a) * r, hgt / 2 - 18, Math.sin(a) * r); add(mt);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(rad * .42, hgt * .42, 7), new THREE.MeshLambertMaterial({ color: '#f7fbff' })); cap.position.set(mt.position.x, mt.position.y + hgt * .29 + .1, mt.position.z); add(cap);
+  }
+  // salju turun
+  const N = 700, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i * 3] = rnd(-30, 30); pos[i * 3 + 1] = rnd(0, 22); pos[i * 3 + 2] = rnd(-20, 20); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  snowPts = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#ffffff', size: .14, transparent: true, opacity: .9, depthWrite: false })); add(snowPts);
 }
+function animateStage() {
+  if (!snowPts || !snowPts.parent) return;
+  const me = G && G.fighters[G.me];
+  for (const T0 of TREES) { // pohon yang menghalangi jagoanmu jadi tembus pandang
+    const dz = me ? T0.z - me.pos.z : -1, hide = me && dz > .3 && T0.z < camera.position.z + 1 && Math.abs(T0.x - (me.pos.x + (camera.position.x - me.pos.x) * dz / Math.max(1, camera.position.z - me.pos.z))) < 2.4;
+    const op = T0.op + ((hide ? .28 : 1) - T0.op) * .15; if (Math.abs(op - T0.op) < .002) continue;
+    T0.op = op; T0.mats.forEach(m => { m.opacity = op; m.depthWrite = op > .95; }); T0.outl.forEach(o => { o.visible = op > .95; });
+  }
+  const a = snowPts.geometry.attributes.position, t = performance.now() / 1000;
+  for (let i = 0; i < a.count; i++) { let y = a.getY(i) - .045; if (y < 0) y = 22; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t + i) * .006); }
+  a.needsUpdate = true;
+}
+function onIce(f) { if (!f.onGround || f.pos.y > .05) return false; for (const r of STAGE.ice) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true; return false; }
 
 /* ================= KEADAAN PERTANDINGAN ================= */
 let G = null, paused = false;
@@ -395,7 +524,7 @@ function makeFighter(data, opt) {
   scene.add(P.root);
   const blob = new THREE.Mesh(geo('blob', () => new THREE.CircleGeometry(.55, 20)), blobMat); blob.rotation.x = -Math.PI / 2; scene.add(blob);
   return {
-    d: data, P, blob, human: !!opt.human, ai: opt.ai || null, diff: opt.diff ?? 1, dummy: !!opt.dummy, alt: opt.alt || null, slot: opt.slot,
+    d: data, P, blob, team: opt.team ?? opt.slot, human: !!opt.human, ai: opt.ai || null, diff: opt.diff ?? 1, dummy: !!opt.dummy, alt: opt.alt || null, slot: opt.slot,
     pos: new THREE.Vector3(opt.x, opt.y, opt.z), vel: new THREE.Vector3(), yaw: opt.yaw || 0, onGround: false, jumps: 0, dropT: 0,
     run: 4.0 + .55 * s.cepat, jumpV: 8.4 + .55 * s.lompat, dmgMul: .8 + .1 * s.kuat, weight: .8 + .1 * s.tahan,
     maxHp: 80 + 10 * s.tahan, hp: 80 + 10 * s.tahan, energy: 0, guardSt: 100, guarding: false, guardBreak: 0,
@@ -413,25 +542,36 @@ function clearWorld() {
   for (const f of G.fighters) { scene.remove(f.P.root); scene.remove(f.blob); disposeModel(f.P); }
   for (const o of [...fxGroup.children]) fxGroup.remove(o);
 }
-function startMatch(cfg) {
+/* cfg.list: [{d, human, remote, ai, dummy, team, name}] ; kalau tidak ada, dibuat dari cfg.mine/cfg.foes (main sendiri) */
+function buildList(cfg) {
+  if (cfg.list) return cfg.list;
+  const L = [{ d: cfg.mine, human: true, team: 0 }];
+  cfg.foes.forEach((d, i) => L.push({ d, ai: cfg.mode === 'latihan' ? 'diam' : 'cpu', dummy: cfg.mode === 'latihan', team: cfg.mode === 'tim' ? (i === 0 ? 0 : 1) : i + 1 }));
+  return L;
+}
+function startMatch(cfg, asClient) {
   clearWorld();
-  G = { cfg, fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], timer: cfg.mode === 'latihan' ? -1 : 99 * 60, hitstop: 0, shake: 0, cutin: null, itemT: 600, endT: 0, over: false, t: 0, banner: { text: 'GELUD!', t: 80 } };
-  const spots = [[-4.5, 2], [4.5, 2], [-3.5, -1], [3.5, -1]];
-  G.fighters.push(makeFighter(cfg.mine, { human: true, x: spots[0][0], y: 4, z: spots[0][1], yaw: Math.PI / 2, slot: 0 }));
-  cfg.foes.forEach((fd, i) => {
-    const same = fd.id === cfg.mine.id || cfg.foes.slice(0, i).some(o => o.id === fd.id);
-    const sp = spots[i + 1];
-    G.fighters.push(makeFighter(fd, { ai: cfg.mode === 'latihan' ? 'diam' : 'cpu', dummy: cfg.mode === 'latihan', diff: cfg.diff, x: sp[0], y: 4, z: sp[1], yaw: -Math.PI / 2, slot: i + 1, alt: same ? ALT_WARNA[i % ALT_WARNA.length] : null }));
+  setStage(cfg.stage || 'gudang');
+  G = { cfg, net: asClient ? 'client' : (cfg.online ? 'host' : null), fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], evq: [], uid: 0,
+    timer: cfg.mode === 'latihan' ? -1 : STAGE.timer * 60, hitstop: 0, shake: 0, cutin: null, itemT: 600, endT: 0, over: false, t: 0, banner: { text: 'GELUD!', t: 80 }, me: cfg.meIndex || 0, teams: cfg.mode === 'tim' };
+  const L = buildList(cfg);
+  L.forEach((e, i) => {
+    const same = L.slice(0, i).some(o => o.d.id === e.d.id);
+    const sp = STAGE.spawns[i % STAGE.spawns.length];
+    const f = makeFighter(e.d, { human: !asClient && !!e.human && i === G.me, ai: asClient ? null : (e.remote ? null : e.ai || (i === G.me ? null : 'cpu')), dummy: !!e.dummy, diff: cfg.diff, x: sp[0], y: 4, z: sp[1], yaw: sp[0] < 0 ? Math.PI / 2 : -Math.PI / 2, slot: i, alt: same ? ALT_WARNA[i % ALT_WARNA.length] : null, team: e.team ?? i });
+    f.remote = asClient ? null : (e.remote || null); f.pname = e.name || ''; f.isPlayer = !!(e.human || e.remote);
+    G.fighters.push(f);
   });
   G.fighters.forEach(f => { f.portrait = snapshotChar(f.d, f.alt, 'portrait'); });
-  setupTouchLabels(G.fighters[0]);
-  $('#pauseBtn').style.display = 'block';
+  setupTouchLabels(G.fighters[G.me]);
+  $('#pauseBtn').style.display = 'block'; $('#pauseBtn').textContent = cfg.online ? '☰ Menu' : '⏸ Jeda';
+  $('#micBtn').style.display = cfg.online ? 'block' : 'none'; updateMicBtn();
   paused = false; camState.init = false;
   showScreen(null);
 }
 
 /* ---- serangan ---- */
-function enemiesOf(f) { return G.fighters.filter(o => o !== f && !o.ko && !o.out); }
+function enemiesOf(f) { return G.fighters.filter(o => o !== f && !o.ko && !o.out && o.team !== f.team); }
 function hitsCyl(o, px, py, pz, r) {
   const sc = scaleOf(o), dx = o.pos.x - px, dz = o.pos.z - pz;
   return dx * dx + dz * dz < (r + .45 * sc) ** 2 && py > o.pos.y - .3 && py < o.pos.y + 2.1 * sc;
@@ -479,7 +619,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   o.dmgShow = (o.dmgShowT > 0 ? o.dmgShow : 0) + dmg; o.dmgShowT = 70;
   pop(o.pos.x, o.pos.y + 2.4, o.pos.z, Math.round(dmg), dmg >= 12 ? '#ffcc33' : '#ffffff');
   spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#fff3b0', dmg >= 12 ? 14 : 8);
-  G.hitstop = Math.min(8, 3 + Math.round(dmg / 4)); if (dmg >= 12) G.shake = .35;
+  G.hitstop = Math.min(8, 3 + Math.round(dmg / 4)); if (dmg >= 12) { G.shake = .35; emit(['sh', .35]); }
   sfx(dmg >= 12 ? 'big' : 'hit');
   checkKO(o, att);
   return true;
@@ -573,7 +713,7 @@ function spawnProj(f, j) {
   const tp = TPL.proyektil, sc = scaleOf(f), F = fwd(f);
   const r = tp.size * sc * (j.bentuk === 'energi' ? 1.6 : 1);
   const p = { pos: new THREE.Vector3(f.pos.x + F.x * .7, f.pos.y + 1.25 * sc, f.pos.z + F.z * .7), vel: new THREE.Vector3(F.x * tp.speed, j.lengkung ? 6 : 0, F.z * tp.speed), g: j.lengkung ? 14 : 0, r, dmg: tp.dmg, kb: tp.kb, shape: j.bentuk, col: j.warna, owner: f, life: 120, spin: rnd(4, 8) };
-  p.mesh = projMesh(j.bentuk, j.warna, r); p.mesh.position.copy(p.pos); G.proj.push(p);
+  p.id = ++G.uid; p.mesh = projMesh(j.bentuk, j.warna, r); p.mesh.position.copy(p.pos); G.proj.push(p);
   sfx(j.bentuk === 'energi' ? 'energi' : 'throw');
 }
 function updateProj() {
@@ -584,7 +724,7 @@ function updateProj() {
     else { p.mesh.rotation.y += p.spin * DT; p.mesh.rotation.x += p.spin * .5 * DT; }
     if (p.shape === 'energi') { p.mesh.scale.setScalar(p.r * (1 + Math.sin(G.t * .6) * .12)); if (G.t % 2) G.parts.push(mkPart(p.pos.x, p.pos.y, p.pos.z, p.col, rnd(-.6, .6), rnd(-.6, .6), rnd(-.6, .6), 14, .08)); }
     for (const o of G.fighters) {
-      if (o === p.owner || o.ko || o.out || p.dead) continue;
+      if (o === p.owner || o.ko || o.out || p.dead || (p.owner && o.team === p.owner.team)) continue;
       if (hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r)) {
         if (o.shieldT > 0) { p.vel.x *= -1.1; p.vel.z *= -1.1; p.owner = o; sfx('block'); spark(p.pos.x, p.pos.y, p.pos.z, '#9be7ff', 6); break; }
         const at = p.owner && !p.owner.out ? p.owner : null;
@@ -614,6 +754,7 @@ function collide(f, prevY) {
     if (f.pos.x < s.x1 - R || f.pos.x > s.x2 + R || f.pos.z < s.z1 - R || f.pos.z > s.z2 + R) continue;
     const onTopArea = f.pos.x > s.x1 - E && f.pos.x < s.x2 + E && f.pos.z > s.z1 - E && f.pos.z < s.z2 + E;
     if (onTopArea && f.vel.y <= 0 && prevY >= s.top - .05 && f.pos.y <= s.top) { f.pos.y = s.top; f.vel.y = 0; f.onGround = true; f.jumps = 0; continue; }
+    if (f.pos.y < s.top - .05 && f.pos.y >= s.top - .55 && f.vel.y <= 1 && f.pos.y >= s.bottom - .1 && onTopArea) { f.pos.y = s.top; f.vel.y = 0; f.onGround = true; f.jumps = 0; continue; } // naik undakan rendah
     if (f.pos.y < s.top - .05 && f.pos.y + 1.6 > s.bottom) { // dorong keluar ke sisi terdekat
       const pen = [f.pos.x - (s.x1 - R), (s.x2 + R) - f.pos.x, f.pos.z - (s.z1 - R), (s.z2 + R) - f.pos.z];
       const m = Math.min(...pen), i = pen.indexOf(m);
@@ -700,7 +841,7 @@ function aiThink(f) {
   const dx = tg.pos.x - f.pos.x, dz = tg.pos.z - f.pos.z, dy = tg.pos.y - f.pos.y, dist = Math.hypot(dx, dz) || .001;
   const under = groundAt(f.pos.x, f.pos.z, f.pos.y + .1);
   if (under === -Infinity) { // jatuh: balik ke tengah
-    const l = Math.hypot(f.pos.x, f.pos.z) || 1; c.mx = -f.pos.x / l; c.mz = -f.pos.z / l;
+    const rp = STAGE.respawn, l = Math.hypot(f.pos.x - rp[0], f.pos.z - rp[2]) || 1; c.mx = (rp[0] - f.pos.x) / l; c.mz = (rp[2] - f.pos.z) / l;
     if (f.vel.y < 0) { if (f.jumps < 2) c.jump = 1; else { const ri = f.d.jurus.findIndex(j => j.jenis === 'roket' || j.jenis === 'terjang'); if (ri >= 0 && f.cd[ri] <= 0) { f.yaw = Math.atan2(c.mx, c.mz); c.s[ri] = 1; } } }
     return;
   }
@@ -739,16 +880,16 @@ function updateFighter(f) {
     f.rainT--;
     if (f.rainT % 7 === 0) {
       const foes = enemiesOf(f), tg = foes.length && Math.random() < .5 ? pick(foes).pos : null;
-      const x = tg ? tg.x + rnd(-1.5, 1.5) : rnd(-9.5, 9.5), z = tg ? tg.z + rnd(-1.5, 1.5) : rnd(-6, 6), r = .4;
+      const bb = STAGE.bounds, x = tg ? tg.x + rnd(-1.5, 1.5) : rnd(bb.x1 + .5, bb.x2 - .5), z = tg ? tg.z + rnd(-1.5, 1.5) : rnd(bb.z1 + .5, bb.z2 - .5), r = .4;
       const p = { pos: new THREE.Vector3(x, 14, z), vel: new THREE.Vector3(0, -11, 0), g: 2, r, dmg: 7, kb: 4, shape: f.rainShape, col: f.d.pamungkas.warna, owner: f, life: 160, spin: rnd(3, 6) };
-      p.mesh = projMesh(f.rainShape, p.col, r); p.mesh.position.copy(p.pos); G.proj.push(p);
+      p.id = ++G.uid; p.mesh = projMesh(f.rainShape, p.col, r); p.mesh.position.copy(p.pos); G.proj.push(p);
     }
   }
   const prevY = f.pos.y;
   if (f.ko) {
     f.koT--; f.vel.y -= GRAV * DT; f.pos.addScaledVector(f.vel, DT); collide(f, prevY);
     if (f.onGround) { f.vel.x *= .85; f.vel.z *= .85; }
-    if (f.koT <= 0 || f.pos.y < -12) f.out = true;
+    if (f.koT <= 0 || f.pos.y < -14) f.out = true;
     return;
   }
   const c = f.ctrl;
@@ -761,7 +902,7 @@ function updateFighter(f) {
   if (canAct && !f.guarding) {
     if (!busy) {
       let mx = c.mx, mz = c.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
-      const k = f.onGround ? .3 : .1;
+      const ice = onIce(f), k = f.onGround ? (ice ? .035 : .3) : .1;
       f.vel.x += (mx * spd - f.vel.x) * k; f.vel.z += (mz * spd - f.vel.z) * k;
       if (ml > .15) { const ty = Math.atan2(mx, mz); let d = ty - f.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); f.yaw += d * .35; }
       if (c.jump) {
@@ -772,20 +913,20 @@ function updateFighter(f) {
       else if (c.ult && f.energy >= 100) useUlt(f);
       else for (let i = 0; i < 4; i++) if (c.s[i]) { useSkill(f, i); break; }
     } else if (f.act.kind === 'pukul' && c.atk && f.act.t > 7 && f.comboStep < 3) { f.comboT = 1; startAttack(f); }
-  } else if (f.onGround) { f.vel.x *= .82; f.vel.z *= .82; }
-  if (f.onGround && busy && f.act && f.act.kind !== 'jurus') { f.vel.x *= .85; f.vel.z *= .85; }
+  } else if (f.onGround) { const fr = onIce(f) ? .985 : .82; f.vel.x *= fr; f.vel.z *= fr; }
+  if (f.onGround && busy && f.act && f.act.kind !== 'jurus') { const fr = onIce(f) ? .97 : .85; f.vel.x *= fr; f.vel.z *= fr; }
   actUpdate(f);
   f.vel.y -= GRAV * DT; if (f.vel.y < -22) f.vel.y = -22;
   f.pos.addScaledVector(f.vel, DT);
   collide(f, prevY);
-  if (f.pos.y < -10 || Math.abs(f.pos.x) > 40 || Math.abs(f.pos.z) > 40) ringOut(f);
+  if (f.pos.y < -10 || Math.abs(f.pos.x) > 60 || Math.abs(f.pos.z) > 60) ringOut(f);
 }
 function ringOut(f) {
-  if (f.dummy) { f.pos.set(0, 6, 0); f.vel.set(0, 0, 0); return; }
+  if (f.dummy) { const rp = STAGE.respawn; f.pos.set(rp[0], rp[1], rp[2]); f.vel.set(0, 0, 0); return; }
   f.hp -= 20; pop(0, 5, 0, f.d.nama + ' JATUH! -20', '#ff8a8a'); G.shake = .4; sfx('big');
   if (f.lastHitBy && !f.lastHitBy.ko) f.lastHitBy.energy = Math.min(100, f.lastHitBy.energy + 25);
   if (f.hp <= 0) { f.hp = 0; f.ko = true; f.out = true; G.banner = { text: 'KO!', t: 70 }; sfx('ko'); return; }
-  f.pos.set(rnd(-2, 2), 7, rnd(-1, 2)); f.vel.set(0, 0, 0); f.inv = 120; f.act = null; f.hitstun = 0;
+  const rp = STAGE.respawn; f.pos.set(rp[0] + rnd(-2, 2), rp[1], rp[2] + rnd(-1, 1)); f.vel.set(0, 0, 0); f.inv = 120; f.act = null; f.hitstun = 0;
 }
 
 /* ---- barang ---- */
@@ -802,8 +943,9 @@ function itemMesh(k) {
 }
 function updateItems() {
   if (G.cfg.mode !== 'latihan' && --G.itemT <= 0) {
+    if (STAGE.follow) G.itemT -= 200;
     G.itemT = rnd(600, 900) | 0; const k = pick(ITEMS);
-    const it = { k, pos: new THREE.Vector3(rnd(-9, 9), 14, rnd(-6, 6)), vy: 0, life: 900, ground: false };
+    const bb = STAGE.bounds, it = { id: ++G.uid, k, pos: new THREE.Vector3(rnd(bb.x1 + 1, bb.x2 - 1), 14, rnd(bb.z1 + 1, bb.z2 - 1)), vy: 0, life: 900, ground: false };
     it.mesh = itemMesh(k); G.items.push(it);
   }
   for (const it of G.items) {
@@ -832,8 +974,9 @@ const PART_G = new THREE.BoxGeometry(1, 1, 1);
 const partMats = new Map();
 function partMat(col) { if (!partMats.has(col)) partMats.set(col, new THREE.MeshBasicMaterial({ color: col })); return partMats.get(col); }
 function mkPart(x, y, z, col, vx, vy, vz, life, s) { const m = new THREE.Mesh(PART_G, partMat(col)); m.position.set(x, y, z); m.scale.setScalar(s); fxGroup.add(m); return { m, vx, vy, vz, life, max: life, s }; }
-function spark(x, y, z, col, n) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), b = rnd(-1, 1), s = rnd(2, 6); G.parts.push(mkPart(x, y, z, col, Math.cos(a) * s, b * s, Math.sin(a) * s, rnd(12, 24) | 0, rnd(.06, .14))); } }
+function spark(x, y, z, col, n) { emit(['sp', R2(x), R2(y), R2(z), col, n]); for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), b = rnd(-1, 1), s = rnd(2, 6); G.parts.push(mkPart(x, y, z, col, Math.cos(a) * s, b * s, Math.sin(a) * s, rnd(12, 24) | 0, rnd(.06, .14))); } }
 function ring(x, y, z, r, col, sphere) {
+  emit(['rg', R2(x), R2(y), R2(z), r, col, sphere ? 1 : 0]);
   const mat = sphere ? new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false })
     : new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false });
   const m = new THREE.Mesh(sphere ? geo('rs', () => new THREE.SphereGeometry(1, 20, 14)) : geo('rr', () => new THREE.RingGeometry(.85, 1, 40)), mat);
@@ -841,7 +984,7 @@ function ring(x, y, z, r, col, sphere) {
   m.position.set(x, y, z); m.scale.setScalar(.2); fxGroup.add(m);
   G.rings.push({ m, r, life: 22, sphere });
 }
-function pop(x, y, z, text, col) { G.pops.push({ p: new THREE.Vector3(x, y, z), text: String(text), col, life: 50 }); }
+function pop(x, y, z, text, col) { emit(['po', R2(x), R2(y), R2(z), String(text), col]); G.pops.push({ p: new THREE.Vector3(x, y, z), text: String(text), col, life: 50 }); }
 function updateFx() {
   for (const p of G.parts) { p.life--; p.m.position.x += p.vx * DT; p.m.position.y += p.vy * DT; p.m.position.z += p.vz * DT; p.vx *= .94; p.vy *= .94; p.vz *= .94; p.m.scale.setScalar(p.s * Math.max(.2, p.life / p.max)); if (p.life <= 0) fxGroup.remove(p.m); }
   G.parts = G.parts.filter(p => p.life > 0);
@@ -888,21 +1031,23 @@ function step() {
   if (G.banner && G.banner.t > 0) G.banner.t--;
   if (G.cutin) { G.cutin.t--; if (G.cutin.t <= 0) G.cutin = null; updateFx(); pressed.clear(); return; }
   if (G.hitstop > 0) { G.hitstop--; return; }
-  const me = G.fighters[0];
+  const me = G.fighters[G.me];
   me.ctrl = readHuman();
-  for (const f of G.fighters) if (!f.human && !f.ko && !f.out) { if (--f.aiT <= 0) { aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; } }
+  for (const f of G.fighters) if (f.remote && !f.ko && !f.out) f.ctrl = remoteCtrl(f);
+  for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; } }
   for (const f of G.fighters) if (!f.out) updateFighter(f);
   separate(); updateProj(); updateItems(); updateFx();
   if (G.shake > 0) G.shake *= .88;
   if (G.timer > 0 && !G.over) G.timer--;
   if (!G.over) {
     const alive = G.fighters.filter(f => !f.ko && !f.out), meDead = me.ko || me.out;
-    if (G.cfg.mode !== 'latihan' && (alive.length <= 1 || G.timer === 0 || meDead && G.cfg.mode === 'duel')) {
+    const teamsAlive = new Set(alive.map(f => f.team));
+    if (G.cfg.mode !== 'latihan' && (teamsAlive.size <= 1 || G.timer === 0 || meDead && G.cfg.mode === 'duel')) {
       G.over = true; G.endT = 110;
       let win = alive.length === 1 ? alive[0] : null;
       if (!win) { const cand = alive.length ? alive : G.fighters; win = cand.reduce((a, b) => b.hp / b.maxHp > a.hp / a.maxHp ? b : a); }
       if (G.timer === 0) G.banner = { text: 'WAKTU HABIS!', t: 90 };
-      G.winner = win; win.win = true; win.act = null;
+      G.winner = win; for (const f of alive) if (f.team === win.team) { f.win = true; f.act = null; }
     }
   } else if (--G.endT <= 0) showResult();
   pressed.clear();
@@ -940,14 +1085,23 @@ function syncVisuals() {
 }
 function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); } }
 function updateCamera() {
-  const L = G.fighters.filter(f => !f.out);
-  const c = new THREE.Vector3(); let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
-  L.forEach(f => { c.x += f.pos.x; c.y += clamp(f.pos.y, -2, 6); c.z += f.pos.z; minX = Math.min(minX, f.pos.x); maxX = Math.max(maxX, f.pos.x); minZ = Math.min(minZ, f.pos.z); maxZ = Math.max(maxZ, f.pos.z); });
-  if (L.length) c.divideScalar(L.length);
-  c.x = clamp(c.x, -7, 7); c.z = clamp(c.z, -5, 4); c.y = clamp(c.y, 0, 3);
-  const spread = Math.max((maxX - minX) / Math.min(camera.aspect, 1.9) * 1.25, (maxZ - minZ) * 1.1, 6);
-  const dist = clamp(5 + spread * 1.05, 9, 24) * (camera.aspect < 1.2 ? 1.35 : 1);
-  const tp = new THREE.Vector3(c.x * .8, c.y + dist * .55, c.z + dist * .95), tl = new THREE.Vector3(c.x, c.y + .9, c.z - .5);
+  const L = G.fighters.filter(f => !f.out), bb = STAGE.bounds;
+  const c = new THREE.Vector3(); let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, dist;
+  const me = G.fighters[G.me];
+  if (STAGE.follow && me && !me.out) { // map luas: kamera ikut jagoanmu, lawan terdekat ikut dibingkai
+    let near = null, nd = 1e9; for (const o of L) { if (o === me || o.ko) continue; const d = o.pos.distanceTo(me.pos); if (d < nd) { nd = d; near = o; } }
+    c.set(me.pos.x, clamp(me.pos.y, -2, 8), me.pos.z);
+    if (near && nd < 9) c.lerp(new THREE.Vector3(near.pos.x, clamp(near.pos.y, -2, 8), near.pos.z), .35);
+    dist = clamp(11 + (near && nd < 9 ? nd * .6 : 0), 11, 16) * (camera.aspect < 1.2 ? 1.3 : 1);
+    c.x = clamp(c.x, bb.x1 + 2, bb.x2 - 2); c.z = clamp(c.z, bb.z1 + 1, bb.z2 - 1); c.y = clamp(c.y, 0, 6);
+  } else {
+    L.forEach(f => { c.x += f.pos.x; c.y += clamp(f.pos.y, -2, 6); c.z += f.pos.z; minX = Math.min(minX, f.pos.x); maxX = Math.max(maxX, f.pos.x); minZ = Math.min(minZ, f.pos.z); maxZ = Math.max(maxZ, f.pos.z); });
+    if (L.length) c.divideScalar(L.length);
+    c.x = clamp(c.x, bb.x1 + 3, bb.x2 - 3); c.z = clamp(c.z, bb.z1 + 1.5, bb.z2 - 2.5); c.y = clamp(c.y, 0, 3);
+    const spread = Math.max((maxX - minX) / Math.min(camera.aspect, 1.9) * 1.25, (maxZ - minZ) * 1.1, 6);
+    dist = clamp(5 + spread * 1.05, 9, 24) * (camera.aspect < 1.2 ? 1.35 : 1);
+  }
+  const tp = STAGE.follow ? new THREE.Vector3(c.x, c.y + dist * .82, c.z + dist * .78) : new THREE.Vector3(c.x * .8, c.y + dist * .55, c.z + dist * .95), tl = new THREE.Vector3(c.x, c.y + .9, c.z - .5);
   if (!camState.init) { camState.pos.copy(tp); camState.look.copy(tl); camState.init = true; }
   camState.pos.lerp(tp, .06); camState.look.lerp(tl, .1);
   camera.position.copy(camState.pos);
@@ -956,6 +1110,7 @@ function updateCamera() {
 }
 let idleT = 0;
 function renderWorld() {
+  animateStage();
   if (G) { syncVisuals(); updateCamera(); }
   else { idleT += .002; camera.position.set(Math.sin(idleT) * 20, 9, Math.cos(idleT) * 20); camera.lookAt(0, 1, 0); }
   renderer.render(scene, camera);
@@ -965,6 +1120,8 @@ function renderWorld() {
 const hud = $('#hud'), hc = hud.getContext('2d');
 let HS = 1, HW = 960, HH = 540;
 const SLOT_COL = ['#ffcc33', '#ff6b6b', '#6bc8ff', '#7dff9b'];
+const TEAM_COL = ['#ff5a5a', '#4aa8ff'], TEAM_NAMA = ['Merah', 'Biru'];
+const colOf = f => G && G.teams ? TEAM_COL[f.team] || '#fff' : SLOT_COL[f.slot];
 function rr2(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 const _v = new THREE.Vector3();
 function toScreen(x, y, z) { _v.set(x, y, z).project(camera); return { x: (_v.x + 1) / 2 * HW, y: (1 - _v.y) / 2 * HH, ok: _v.z < 1 }; }
@@ -976,8 +1133,8 @@ function drawHUD() {
   for (const f of G.fighters) {
     if (f.out || f.ko) continue;
     const s = toScreen(f.pos.x, f.pos.y + 2.55 * scaleOf(f), f.pos.z); if (!s.ok) continue;
-    hc.fillStyle = SLOT_COL[f.slot]; hc.font = '800 14px "Baloo 2",system-ui';
-    hc.fillText(f.human ? 'KAMU' : f.dummy ? 'LATIHAN' : 'KOM', s.x, s.y);
+    hc.fillStyle = colOf(f); hc.font = '800 14px "Baloo 2",system-ui';
+    hc.fillText(f.slot === G.me ? 'KAMU' : f.dummy ? 'LATIHAN' : f.isPlayer ? (f.pname || f.d.nama).slice(0, 12) + (f.mic ? ' 🎤' : '') : 'KOM', s.x, s.y);
     hc.beginPath(); hc.moveTo(s.x - 5, s.y + 3); hc.lineTo(s.x + 5, s.y + 3); hc.lineTo(s.x, s.y + 9); hc.fill();
   }
   for (const p of G.pops) { const s = toScreen(p.p.x, p.p.y, p.p.z); if (!s.ok) continue; hc.globalAlpha = Math.min(1, p.life / 15); hc.font = '800 22px "Baloo 2",system-ui'; hc.lineWidth = 4; hc.strokeStyle = '#000'; hc.strokeText(p.text, s.x, s.y); hc.fillStyle = p.col; hc.fillText(p.text, s.x, s.y); }
@@ -986,9 +1143,9 @@ function drawHUD() {
   G.fighters.forEach((f, i) => {
     let x = (HW - (n * (w + 8) - 8)) / 2 + i * (w + 8); if (n === 2) x = i === 0 ? 12 : HW - 12 - w;
     const y = 8; hc.globalAlpha = f.out ? .4 : 1;
-    hc.fillStyle = 'rgba(20,10,40,.72)'; rr2(hc, x, y, w, 54, 12); hc.fill(); hc.strokeStyle = SLOT_COL[f.slot]; hc.lineWidth = 2; hc.stroke();
+    hc.fillStyle = 'rgba(20,10,40,.72)'; rr2(hc, x, y, w, 54, 12); hc.fill(); hc.strokeStyle = colOf(f); hc.lineWidth = 2; hc.stroke();
     hc.save(); rr2(hc, x + 4, y + 4, 46, 46, 10); hc.clip(); hc.fillStyle = '#3a2870'; hc.fillRect(x + 4, y + 4, 46, 46); if (f.portrait) hc.drawImage(f.portrait, x + 4, y + 4, 46, 46); hc.restore();
-    hc.fillStyle = '#fff'; hc.font = '800 15px "Baloo 2",system-ui'; hc.textAlign = 'left'; hc.fillText(f.d.nama + (f.alt ? ' ' + (i + 1) : ''), x + 56, y + 18);
+    hc.fillStyle = '#fff'; hc.font = '800 15px "Baloo 2",system-ui'; hc.textAlign = 'left'; hc.fillText((f.isPlayer && f.pname && f.slot !== G.me ? f.pname : f.d.nama + (f.alt ? ' ' + (i + 1) : '')).slice(0, 14) + (f.mic ? ' 🎤' : ''), x + 56, y + 18);
     const hw = w - 62, hpR = clamp(f.hp / f.maxHp, 0, 1);
     hc.fillStyle = '#3b1020'; rr2(hc, x + 56, y + 23, hw, 11, 5); hc.fill();
     hc.fillStyle = hpR > .5 ? '#57d98a' : hpR > .25 ? '#ffcc33' : '#ff5a5a'; if (hpR > 0) { rr2(hc, x + 56, y + 23, Math.max(8, hw * hpR), 11, 5); hc.fill(); }
@@ -998,7 +1155,16 @@ function drawHUD() {
   hc.globalAlpha = 1;
   if (G.timer >= 0) {
     hc.textAlign = 'center'; hc.font = '800 30px "Baloo 2",system-ui'; hc.fillStyle = G.timer < 600 ? '#ff6b6b' : '#fff'; hc.lineWidth = 5; hc.strokeStyle = '#1d1238';
-    const tx = n === 2 ? HW / 2 : HW - 34, ty = n === 2 ? 46 : 96; hc.strokeText(Math.ceil(G.timer / 60), tx, ty); hc.fillText(Math.ceil(G.timer / 60), tx, ty);
+    const tx = n === 2 ? HW / 2 : (STAGE.follow ? HW / 2 : HW - 34), ty = n === 2 ? 46 : (STAGE.follow ? 98 : 96); hc.strokeText(Math.ceil(G.timer / 60), tx, ty); hc.fillText(Math.ceil(G.timer / 60), tx, ty);
+  }
+  if (STAGE.follow) { // peta kecil
+    const bb = STAGE.bounds, mw = 140, mh = mw * (bb.z2 - bb.z1) / (bb.x2 - bb.x1), mx0 = HW - mw - 12, my0 = 70;
+    const X = x => mx0 + (x - bb.x1) / (bb.x2 - bb.x1) * mw, Z = z => my0 + (z - bb.z1) / (bb.z2 - bb.z1) * mh;
+    hc.globalAlpha = .85; hc.fillStyle = 'rgba(20,30,60,.55)'; rr2(hc, mx0 - 3, my0 - 3, mw + 6, mh + 6, 8); hc.fill();
+    hc.fillStyle = 'rgba(255,255,255,.35)'; for (const s2 of SOLIDS.slice(1)) hc.fillRect(X(s2.x1), Z(s2.z1), Math.max(2, X(s2.x2) - X(s2.x1)), Math.max(2, Z(s2.z2) - Z(s2.z1)));
+    hc.fillStyle = 'rgba(140,210,255,.45)'; for (const r of STAGE.ice) hc.fillRect(X(r.x1), Z(r.z1), X(r.x2) - X(r.x1), Z(r.z2) - Z(r.z1));
+    for (const f of G.fighters) { if (f.out || f.ko) continue; hc.fillStyle = colOf(f); hc.beginPath(); hc.arc(X(f.pos.x), Z(f.pos.z), f.slot === G.me ? 5 : 4, 0, 7); hc.fill(); if (f.slot === G.me) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.stroke(); } }
+    hc.globalAlpha = 1;
   }
   if (G.cutin) {
     const c = G.cutin, k = Math.min(1, (70 - c.t) / 10);
@@ -1117,7 +1283,7 @@ function layoutTouch() {
   set('#tG', rx - S * 3.55, ry + S * .25, sm * .85); set('#tX', rx - S * .6, ry - S * 2.35, sm);
 }
 function updateTouchState() {
-  if (!G) return; const f = G.fighters[0];
+  if (!G) return; const f = G.fighters[G.me];
   for (let i = 0; i < 4; i++) $('#tS' + i).classList.toggle('cd', f.cd[i] > 0);
   $('#tX').classList.toggle('rdy', f.energy >= 100); $('#tX').classList.toggle('cd', f.energy < 100);
 }
@@ -1139,13 +1305,19 @@ function resize() {
 addEventListener('resize', resize);
 $('#bRotOk').onclick = () => { rotOk = true; resize(); };
 function showScreen(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); refreshTouchVis(); resize(); }
-function togglePause() { if (!G || G.over) return; paused = !paused; showScreen(paused ? 'sPause' : null); }
-function leaveMatch() { cleanupFighterExtras(); clearWorld(); G = null; $('#pauseBtn').style.display = 'none'; }
+function togglePause() {
+  if (!G || G.over) return;
+  if (G.cfg.online) { const on = $('#sPause').classList.contains('on'); showScreen(on ? null : 'sPause'); $('#bRestart').style.display = 'none'; $('#bResume').textContent = '▶ Kembali ke game'; return; }
+  $('#bRestart').style.display = ''; $('#bResume').textContent = '▶ Lanjut';
+  paused = !paused; showScreen(paused ? 'sPause' : null);
+}
+function leaveMatch() { cleanupFighterExtras(); clearWorld(); G = null; $('#pauseBtn').style.display = 'none'; $('#micBtn').style.display = 'none'; }
 $('#pauseBtn').onclick = togglePause;
 $('#bResume').onclick = () => { paused = false; showScreen(null); };
+$('#bQuitRoom') && ($('#bQuitRoom').onclick = () => { leaveMatch(); showRoom(); });
 $('#bRestart').onclick = () => { paused = false; const cfg = G.cfg; cleanupFighterExtras(); startMatch(cfg); };
-$('#bQuit').onclick = () => { paused = false; leaveMatch(); showScreen('sMenu'); };
-$$('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === 'sMenu') leaveMatch(); showScreen(b.dataset.go); });
+$('#bQuit').onclick = () => { paused = false; if (G && G.cfg.online) { netLeave(); return; } leaveMatch(); showScreen('sMenu'); };
+$$('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === 'sMenu') { if (NET.cli) { netLeave(); return; } leaveMatch(); } showScreen(b.dataset.go); });
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms); }
 function tryFullscreen() {
   if (!isTouch) return; const el = document.documentElement;
@@ -1167,7 +1339,7 @@ function drawMenuHero() {
 }
 
 /* ================= PILIH JAGOAN ================= */
-const SEL = { mine: 'cyo', foe: 'acak', mode: 'duel', diff: 1 };
+const SEL = { mine: 'cyo', foe: 'acak', mode: 'duel', diff: 1, stage: 'salju' };
 const cardCache = new Map();
 function cardImg(d, foe) { const k = JSON.stringify(d) + foe; if (!cardCache.has(k)) cardCache.set(k, snapshotChar(d, null, foe ? 'foe' : 'card')); return cardCache.get(k); }
 function cardFor(d, foe) {
@@ -1191,7 +1363,7 @@ function buildSelect() {
   const ac = document.createElement('div'); ac.style.cssText = 'aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:54px'; ac.textContent = '🎲';
   const ab = document.createElement('b'); ab.textContent = 'Acak'; acak.append(ac, ab); acak.onclick = () => { SEL.foe = 'acak'; buildSelect(); }; gf.append(acak);
   for (const d of list) { const el = cardFor(d, true); if (d.id === SEL.foe) el.classList.add('sel'); el.onclick = () => { SEL.foe = d.id; buildSelect(); }; gf.append(el); }
-  $('#foeBox').style.display = SEL.mode === 'duel' ? '' : 'none'; $('#diffBox').style.display = SEL.mode === 'latihan' ? 'none' : '';
+  $('#foeBox').style.display = SEL.mode === 'duel' ? '' : 'none'; $('#diffBox').style.display = SEL.mode === 'latihan' ? 'none' : ''; $('#stageBox').style.display = SEL.mode === 'latihan' ? 'none' : '';
   const d = list.find(c => c.id === SEL.mine), box = $('#skillInfo'); box.textContent = '';
   const h = document.createElement('h3'); h.style.marginTop = '2px'; h.textContent = d.nama + (d.julukan ? ' — ' + d.julukan : ''); box.append(h);
   if (d.cerita) { const p = document.createElement('p'); p.textContent = d.cerita; box.append(p); }
@@ -1205,26 +1377,32 @@ function buildSelect() {
 }
 $$('#cMode .chip').forEach(b => b.onclick = () => { SEL.mode = b.dataset.v; $$('#cMode .chip').forEach(x => x.classList.toggle('on', x === b)); buildSelect(); });
 $$('#cDiff .chip').forEach(b => b.onclick = () => { SEL.diff = +b.dataset.v; $$('#cDiff .chip').forEach(x => x.classList.toggle('on', x === b)); });
+$$('#cStage .chip').forEach(b => b.onclick = () => { SEL.stage = b.dataset.v; $$('#cStage .chip').forEach(x => x.classList.toggle('on', x === b)); });
 $('#bFight').onclick = () => {
   const list = allChars(), mine = list.find(c => c.id === SEL.mine), others = list.filter(c => c.id !== mine.id);
   const pool = others.length ? others : [mine]; let foes;
   if (SEL.mode === 'latihan') foes = [list.find(c => c.id === 'robo-kardus') || pool[0]];
   else if (SEL.mode === 'duel') foes = [SEL.foe === 'acak' ? pick(pool) : list.find(c => c.id === SEL.foe)];
   else foes = [0, 1, 2].map(i => i === 0 ? pick(pool) : pick([...pool, mine]));
-  tryFullscreen(); startMatch({ mine, foes, mode: SEL.mode, diff: SEL.diff });
+  tryFullscreen(); startMatch({ mine, foes, mode: SEL.mode, diff: SEL.diff, stage: SEL.mode === 'latihan' ? 'gudang' : SEL.stage });
 };
 
 /* ================= HASIL ================= */
-function showResult() {
-  const w = G.winner, me = G.fighters[0];
-  $('#winT').textContent = w === me ? 'KAMU MENANG!' : w.d.nama.toUpperCase() + ' MENANG';
+function showResult(netSlot) {
+  const w = netSlot != null ? G.fighters[netSlot] : G.winner, me = G.fighters[G.me];
+  const title = G.teams ? (w.team === me.team ? 'TIMMU MENANG!' : 'TIM ' + TEAM_NAMA[w.team].toUpperCase() + ' MENANG') : (w === me ? 'KAMU MENANG!' : w.d.nama.toUpperCase() + ' MENANG');
+  if (G.net === 'host') netResult(w.slot);
+  $('#winT').textContent = title;
   $('#winQ').textContent = '"' + w.d.kataMenang + '"';
   const img = snapshotChar(w.d, w.alt, 'card', { t: 0, armF: -Math.PI / 2 - .2, armB: -2.6, legF: .1, legB: -.1, face: 'senang' });
   const c = $('#winC').getContext('2d'); c.clearRect(0, 0, 360, 300); c.drawImage(img, 30, 0, 300, 300);
-  $('#pauseBtn').style.display = 'none'; showScreen('sResult');
+  $('#pauseBtn').style.display = 'none'; $('#micBtn').style.display = 'none';
+  const on = !!G.cfg.online; $('#bAgain').style.display = !on || G.net === 'host' ? '' : 'none'; $('#againWait').style.display = on && G.net !== 'host' ? '' : 'none';
+  $('#bReselect').textContent = on ? '👥 Kembali ke ruang' : '👥 Ganti jagoan';
+  showScreen('sResult');
 }
-$('#bAgain').onclick = () => { const cfg = G.cfg; cleanupFighterExtras(); startMatch(cfg); };
-$('#bReselect').onclick = () => { leaveMatch(); buildSelect(); showScreen('sSelect'); };
+$('#bAgain').onclick = () => { if (G && G.cfg.online) { netBackToLobby(); return; } const cfg = G.cfg; cleanupFighterExtras(); startMatch(cfg); };
+$('#bReselect').onclick = () => { if (G && G.cfg.online) { leaveMatch(); showRoom(); return; } leaveMatch(); buildSelect(); showScreen('sSelect'); };
 
 /* ================= BIKIN KARAKTER ================= */
 let editing = null;
@@ -1307,21 +1485,418 @@ function drawPreview() {
   $('#pvName').textContent = d.nama + (d.julukan ? ' — ' + d.julukan : '');
 }
 
+/* ================= MAIN ONLINE (4 HP) =================
+   Ruang & sambungan awal lewat server MQTT umum (sama seperti Expression Puzzle).
+   Data game dan suara mic lewat WebRTC langsung antar-HP. Tuan rumah menjalankan pertandingan,
+   HP lain mengirim tombol dan menampilkan keadaan dari tuan rumah. Kalau sambungan langsung gagal,
+   data game lewat server MQTT (lebih lambat), suara tidak tersedia. */
+const NET = { cli: null, code: '', base: '', host: false, lobby: null, peers: new Map(), inputs: new Map(), relayIds: new Set(), relay: false,
+  cnt: {}, lastSnap: null, snapAt: 0, micStream: null, micOn: false, hear: true, teamOnly: false, matchN: 0, timers: [], lastLobbyAt: 0, myChar: null };
+const NET_PREFIX = 'arenagelud-cyo/v1/';
+const ALPH = 'ACDEFHJKLMNPQRTUVWXY3479';
+const BROKERS = [{ u: 'wss://public.cloud.shiftr.io:443', user: 'public', pass: 'public' }, { u: 'wss://broker.emqx.io:8084/mqtt' }, { u: 'wss://broker.hivemq.com:8884/mqtt' }];
+const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const ME = { id: localStorage.getItem('ag_id') || rid(10), name: localStorage.getItem('ag_name') || '' };
+localStorage.setItem('ag_id', ME.id);
+function loadMqtt() { return window.mqtt ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = '../expression-puzzle/mqtt.min.js'; s.onload = res; s.onerror = rej; document.head.append(s); }); }
+function mqConnect(b) {
+  return new Promise((res, rej) => {
+    let done = false; const o = { clientId: 'ag_' + rid(12), keepalive: 30, reconnectPeriod: 2500, connectTimeout: 6000, clean: true }; if (b.user) { o.username = b.user; o.password = b.pass; }
+    const c = window.mqtt.connect(b.u, o); const to = setTimeout(() => { if (!done) { done = true; c.end(true); rej(new Error('timeout')); } }, 7000);
+    c.once('connect', () => { if (done) return; done = true; clearTimeout(to); res(c); }); c.on('error', () => { });
+  });
+}
+const brokerFor = c => ALPH.indexOf(c[0]) % BROKERS.length;
+function makeCode(bi) { for (; ;) { const c = Array.from({ length: 4 }, () => ALPH[Math.floor(Math.random() * ALPH.length)]).join(''); if (brokerFor(c) === bi) return c; } }
+const mqPub = (topic, obj, opt = { qos: 0 }) => NET.cli && NET.cli.connected && NET.cli.publish(NET.base + topic, typeof obj === 'string' ? obj : JSON.stringify(obj), opt);
+const toHost = o => { if (NET.host) onHostMsg(o); else mqPub('/c', o, { qos: 1 }); };
+function netMsg(m) { const b = $('#netMsg'); if (b) { b.textContent = m || ''; b.style.display = m ? '' : 'none'; } }
+function myCharData() { const list = allChars(); return NET.myChar && list.find(c => c.id === NET.myChar) || list.find(c => c.id === SEL.mine) || list[0]; }
+
+function wireMq() {
+  const c = NET.cli;
+  c.on('message', (t, buf) => {
+    const s = buf.toString(), sub = t.slice(NET.base.length);
+    if (sub === '/l') { if (!s) { if (!NET.host) roomClosed(); return; } let m; try { m = JSON.parse(s); } catch (e) { return; } onLobby(m); }
+    else if (sub === '/c' && NET.host) { let m; try { m = JSON.parse(s); } catch (e) { return; } onHostMsg(m); }
+    else if (sub === '/sig/' + ME.id) { let m; try { m = JSON.parse(s); } catch (e) { return; } onSignal(m); }
+    else if (sub === '/s' && !NET.host && NET.relay) { let m; try { m = JSON.parse(s); } catch (e) { return; } onSnap(m); }
+  });
+  c.on('offline', () => netMsg('Koneksi putus, mencoba menyambung lagi…'));
+  c.on('connect', () => { netMsg(''); subAll(); if (NET.host) pubLobby(); else hello(); });
+}
+function subAll() { const c = NET.cli; c.subscribe(NET.base + '/l', { qos: 1 }); c.subscribe(NET.base + '/sig/' + ME.id, { qos: 1 }); if (NET.host) c.subscribe(NET.base + '/c', { qos: 1 }); if (NET.relay) c.subscribe(NET.base + '/s', { qos: 0 }); }
+function hello() { const d = myCharData(); toHost({ k: 'hi', id: ME.id, name: ME.name, char: d, mic: NET.micOn }); }
+function saveName() { const n = ($('#onName').value || '').trim().slice(0, 16); if (!n) { netMsg('Isi nama dulu ya.'); $('#onName').focus(); return false; } ME.name = n; localStorage.setItem('ag_name', n); return true; }
+async function createRoom() {
+  if (!saveName()) return; netMsg('Menyiapkan ruang…');
+  try { await loadMqtt(); } catch (e) { netMsg('Gagal memuat alat sambungan. Cek internet.'); return; }
+  let bi = -1; for (let i = 0; i < BROKERS.length; i++) { try { NET.cli = await mqConnect(BROKERS[i]); bi = i; break; } catch (e) { } }
+  if (!NET.cli) { netMsg('Tidak bisa tersambung ke server permainan. Cek internet lalu coba lagi.'); return; }
+  NET.code = makeCode(bi); NET.base = NET_PREFIX + NET.code; NET.host = true;
+  NET.lobby = { v: 1, host: ME.id, seq: 0, phase: 'lobby', stage: 'salju', mode: 'bebas', bots: true, diff: 1, players: [{ id: ME.id, name: ME.name, char: myCharData(), team: 0, mic: false, seen: Date.now() }], match: null, result: null };
+  wireMq(); subAll(); pubLobby(); setRoomURL();
+  NET.timers.push(setInterval(() => pubLobby(true), 8000), setInterval(hostLiveness, 4000));
+  netMsg(''); showRoom();
+}
+async function joinRoom(code) {
+  code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 4 || [...code].some(ch => !ALPH.includes(ch))) { netMsg('Kode ruang 4 huruf/angka, misal ACDE.'); return; }
+  if (!saveName()) return; netMsg('Menyambung ke ruang ' + code + '…');
+  try { await loadMqtt(); NET.cli = await mqConnect(BROKERS[brokerFor(code)]); } catch (e) { NET.cli = null; }
+  if (!NET.cli) { netMsg('Tidak bisa tersambung ke server permainan. Cek internet lalu coba lagi.'); return; }
+  NET.code = code; NET.base = NET_PREFIX + code; NET.host = false;
+  wireMq(); subAll(); hello(); setRoomURL(); NET.lastLobbyAt = Date.now();
+  NET.timers.push(setInterval(hello, 8000), setInterval(() => { if (Date.now() - NET.lastLobbyAt > 25000) netMsg(NET.lobby ? 'Tuan rumah terputus. Tunggu sebentar, atau keluar.' : 'Ruang ' + code + ' belum ada atau sudah tutup. Cek lagi kodenya.'); }, 3000));
+  netMsg(''); showRoom();
+}
+function setRoomURL() { const u = new URL(location.href); u.search = ''; u.searchParams.set('room', NET.code); history.replaceState(null, '', u); }
+function roomLink() { return location.origin + location.pathname.replace(/index\.html$/, '') + '?room=' + NET.code; }
+function roomClosed() { toast('Ruang ditutup tuan rumah.', 3500); netLeave(true); }
+function netLeave(silent) {
+  if (NET.cli) {
+    try { if (NET.host) NET.cli.publish(NET.base + '/l', '', { qos: 1, retain: true }); else NET.cli.publish(NET.base + '/c', JSON.stringify({ k: 'bye', id: ME.id }), { qos: 1 }); } catch (e) { }
+    const c = NET.cli; setTimeout(() => { try { c.end(true); } catch (e) { } }, 800);
+  }
+  NET.timers.forEach(clearInterval); NET.timers = [];
+  for (const p of NET.peers.values()) closePeer(p);
+  NET.peers.clear(); NET.inputs.clear(); NET.relayIds.clear(); NET.cli = null; NET.lobby = null; NET.host = false; NET.relay = false; NET.code = '';
+  if (NET.micStream) { NET.micStream.getTracks().forEach(t => t.stop()); NET.micStream = null; NET.micOn = false; }
+  history.replaceState(null, '', location.pathname);
+  if (G && G.cfg.online) leaveMatch();
+  showScreen('sMenu');
+}
+
+/* ---- tuan rumah: data ruang ---- */
+function pubLobby(beat) {
+  const L = NET.lobby; if (!beat) L.seq++;
+  mqPub('/l', L, { qos: 1, retain: true });
+  onLobby(JSON.parse(JSON.stringify(L)));
+}
+function hostLiveness() {
+  const L = NET.lobby, now = Date.now(); let ch = false;
+  L.players = L.players.filter(p => { if (p.id === ME.id) { p.seen = now; return true; } if (now - p.seen > 25000) { ch = true; dropPlayer(p.id); return false; } return true; });
+  if (ch) pubLobby();
+}
+function dropPlayer(id) { const p = NET.peers.get(id); if (p) { closePeer(p); NET.peers.delete(id); } if (G && G.net === 'host') for (const f of G.fighters) if (f.remote === id) { f.remote = null; f.ai = 'cpu'; f.isPlayer = false; } }
+function onHostMsg(m) {
+  if (!m || typeof m.id !== 'string' || m.id.length > 24) return;
+  const L = NET.lobby; let p = L.players.find(x => x.id === m.id);
+  if (m.k === 'hi') {
+    let d; try { d = sanitize(m.char); } catch (e) { return; }
+    const name = String(m.name || 'Pemain').slice(0, 16);
+    if (!p) {
+      if (L.players.length >= 4) return;
+      const t0 = L.players.filter(x => x.team === 0).length, t1 = L.players.length - t0;
+      p = { id: m.id, name, char: d, team: t0 <= t1 ? 0 : 1, mic: !!m.mic, seen: Date.now() }; L.players.push(p); pubLobby();
+    } else {
+      p.seen = Date.now(); const changed = p.name !== name || JSON.stringify(p.char) !== JSON.stringify(d) || p.mic !== !!m.mic;
+      p.name = name; p.char = d; p.mic = !!m.mic; if (changed) pubLobby();
+    }
+  } else if (!p) return;
+  else if (m.k === 'team') { p.team = p.team ? 0 : 1; pubLobby(); }
+  else if (m.k === 'mic') { p.mic = !!m.on; pubLobby(); }
+  else if (m.k === 'bye') { L.players = L.players.filter(x => x.id !== m.id); dropPlayer(m.id); pubLobby(); }
+  else if (m.k === 'relay') { NET.relayIds.add(m.id); }
+  else if (m.k === 'in') { p.seen = Date.now(); NET.inputs.set(m.id, { m, at: performance.now() }); }
+}
+function hostStart() {
+  const L = NET.lobby, list = allChars();
+  const slots = L.players.slice(0, 4).map(p => ({ pid: p.id, name: p.name, team: L.mode === 'tim' ? p.team : null, char: p.char }));
+  if (L.bots) {
+    const want = L.mode === 'tim' ? 4 : Math.max(2, slots.length === 1 ? 4 : slots.length);
+    while (slots.length < want) {
+      const t0 = slots.filter(s => s.team === 0).length, t1 = slots.filter(s => s.team === 1).length;
+      slots.push({ pid: null, name: '', team: L.mode === 'tim' ? (t0 <= t1 ? 0 : 1) : null, char: pick(list) });
+    }
+  }
+  if (slots.length < 2) { toast('Butuh minimal 2 jagoan. Ajak teman atau nyalakan "Isi dengan komputer".'); return; }
+  slots.forEach((s, i) => { if (s.team == null) s.team = i; });
+  L.match = { n: (L.match ? L.match.n : 0) + 1, stage: L.stage, mode: L.mode === 'tim' ? 'tim' : 'rame', diff: L.diff, slots };
+  L.phase = 'main'; L.result = null; pubLobby();
+}
+function netResult(slot) { if (!NET.host || !NET.lobby) return; NET.lobby.phase = 'hasil'; NET.lobby.result = { slot, n: NET.lobby.match.n }; pubLobby(); }
+function netBackToLobby() { if (!NET.host) return; NET.lobby.phase = 'lobby'; NET.lobby.result = null; pubLobby(); }
+
+/* ---- semua HP: perubahan ruang ---- */
+function onLobby(L) {
+  if (NET.lobby && L.seq < NET.lobby.seq && L.host === NET.lobby.host && !NET.host) return;
+  NET.lobby = NET.host ? NET.lobby : L; NET.lastLobbyAt = Date.now();
+  const view = NET.host ? NET.lobby : L;
+  // sambungan langsung ke tiap pemain lain (id lebih kecil yang menawarkan)
+  for (const p of view.players) if (p.id !== ME.id && !NET.peers.has(p.id) && ME.id < p.id) createPeer(p.id, true);
+  for (const [id, pr] of NET.peers) if (!view.players.some(p => p.id === id)) { closePeer(pr); NET.peers.delete(id); }
+  if (view.phase === 'main' && view.match && view.match.n !== NET.matchN) {
+    const iam = view.match.slots.findIndex(s => s.pid === ME.id);
+    NET.matchN = view.match.n;
+    if (iam >= 0) startOnlineMatch(view.match, iam);
+  } else if (view.phase === 'hasil' && view.result && G && G.cfg.online && G.net === 'client' && !$('#sResult').classList.contains('on')) {
+    showResult(view.result.slot);
+  } else if (view.phase === 'lobby' && G && G.cfg.online) { leaveMatch(); showRoom(); }
+  if ($('#sRoom').classList.contains('on')) renderRoom();
+  applyAudioRouting();
+}
+function startOnlineMatch(M, iam) {
+  NET.cnt = {}; NET.lastSnap = null; NET.inputs.clear();
+  const list = M.slots.map(s => ({ d: sanitize(s.char), human: s.pid === ME.id, remote: s.pid && s.pid !== ME.id ? s.pid : null, ai: s.pid ? null : 'cpu', team: s.team, name: s.name }));
+  startMatch({ online: true, list, meIndex: iam, stage: M.stage, mode: M.mode, diff: M.diff }, !NET.host);
+  G.fighters.forEach((f, i) => { f.pid = M.slots[i].pid; });
+  if (!NET.host) { // kalau sambungan langsung ke tuan rumah belum terbuka dalam 6 detik, lewat server
+    const hp = () => NET.peers.get(NET.lobby.host);
+    setTimeout(() => { if (G && G.net === 'client' && !(hp() && hp().open)) { NET.relay = true; NET.cli.subscribe(NET.base + '/s', { qos: 0 }); toHost({ k: 'relay', id: ME.id }); toast('Sambungan langsung tidak tembus, main lewat server (agak lambat). Suara tidak tersedia.', 4500); } }, 6000);
+  }
+}
+
+/* ---- WebRTC: data game + suara ---- */
+function createPeer(id, initiator) {
+  const pc = new RTCPeerConnection({ iceServers: ICE });
+  const peer = { id, pc, dc: null, open: false, audio: null, queue: [], remoteSet: false };
+  NET.peers.set(id, peer);
+  pc.onicecandidate = e => { if (e.candidate) mqPub('/sig/' + id, { from: ME.id, t: 'ice', d: e.candidate.toJSON() }, { qos: 1 }); };
+  pc.ontrack = e => {
+    if (!peer.audio) { peer.audio = document.createElement('audio'); peer.audio.autoplay = true; peer.audio.setAttribute('playsinline', ''); document.body.append(peer.audio); }
+    peer.audio.srcObject = e.streams[0] || new MediaStream([e.track]); peer.audio.play().catch(() => { }); applyAudioRouting();
+  };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') peer.open = false; };
+  if (initiator) {
+    const tr = pc.addTransceiver('audio', { direction: 'sendrecv' });
+    if (NET.micStream) tr.sender.replaceTrack(NET.micStream.getAudioTracks()[0]);
+    peer.dc = pc.createDataChannel('g', { ordered: false, maxRetransmits: 0 }); wireDC(peer);
+    pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => mqPub('/sig/' + id, { from: ME.id, t: 'offer', d: pc.localDescription }, { qos: 1 })).catch(() => { });
+  } else pc.ondatachannel = e => { peer.dc = e.channel; wireDC(peer); };
+  return peer;
+}
+function wireDC(peer) {
+  const dc = peer.dc;
+  dc.onopen = () => { peer.open = true; };
+  dc.onclose = () => { peer.open = false; };
+  dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.k === 's' && !NET.host) onSnap(m); else if (m.k === 'in' && NET.host) { m.id = peer.id; onHostMsg(m); } };
+}
+async function onSignal(m) {
+  if (!m || typeof m.from !== 'string') return;
+  let peer = NET.peers.get(m.from);
+  try {
+    if (m.t === 'offer') {
+      if (peer) closePeer(peer);
+      peer = createPeer(m.from, false);
+      await peer.pc.setRemoteDescription(m.d); peer.remoteSet = true;
+      for (const tr of peer.pc.getTransceivers()) if (tr.receiver.track && tr.receiver.track.kind === 'audio') { tr.direction = 'sendrecv'; if (NET.micStream) await tr.sender.replaceTrack(NET.micStream.getAudioTracks()[0]); }
+      const ans = await peer.pc.createAnswer(); await peer.pc.setLocalDescription(ans);
+      mqPub('/sig/' + m.from, { from: ME.id, t: 'answer', d: peer.pc.localDescription }, { qos: 1 });
+      for (const c of peer.queue) await peer.pc.addIceCandidate(c); peer.queue = [];
+    } else if (m.t === 'answer' && peer && !peer.remoteSet) {
+      await peer.pc.setRemoteDescription(m.d); peer.remoteSet = true;
+      for (const c of peer.queue) await peer.pc.addIceCandidate(c); peer.queue = [];
+    } else if (m.t === 'ice' && peer) {
+      if (peer.remoteSet) await peer.pc.addIceCandidate(m.d); else peer.queue.push(m.d);
+    }
+  } catch (e) { }
+}
+function closePeer(p) { try { p.dc && p.dc.close(); } catch (e) { } try { p.pc.close(); } catch (e) { } if (p.audio) { p.audio.srcObject = null; p.audio.remove(); } }
+async function toggleMic() {
+  if (!NET.micOn) {
+    try {
+      if (!NET.micStream) NET.micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) { toast('Mic tidak bisa dipakai. Izinkan mic di browser dulu ya.', 3500); return; }
+    const tr = NET.micStream.getAudioTracks()[0]; tr.enabled = true;
+    for (const p of NET.peers.values()) for (const s of p.pc.getSenders()) if (!s.track || s.track.kind === 'audio') s.replaceTrack(tr).catch(() => { });
+    NET.micOn = true;
+  } else { NET.micStream.getAudioTracks().forEach(t => t.enabled = false); NET.micOn = false; }
+  unlockAudio(); toHost({ k: 'mic', id: ME.id, on: NET.micOn }); updateMicBtn();
+}
+function unlockAudio() { for (const p of NET.peers.values()) if (p.audio) p.audio.play().catch(() => { }); }
+function applyAudioRouting() {
+  const L = NET.lobby; if (!L) return;
+  const myTeam = (L.players.find(p => p.id === ME.id) || {}).team;
+  for (const p of NET.peers.values()) {
+    if (!p.audio) continue;
+    let team = (L.players.find(x => x.id === p.id) || {}).team;
+    if (G && G.cfg.online) { const f = G.fighters.find(x => x.pid === p.id), me = G.fighters[G.me]; if (f && me) team = f.team === me.team ? myTeam : -1; }
+    p.audio.muted = !NET.hear || (NET.teamOnly && L.mode === 'tim' && team !== myTeam);
+  }
+}
+function updateMicBtn() {
+  const t = NET.micOn ? '🎤 Mic nyala' : '🔇 Mic mati';
+  const a = $('#micBtn'); if (a) a.textContent = t;
+  const b = $('#rMic'); if (b) b.textContent = NET.micOn ? '🎤 Mic: nyala (ketuk untuk matikan)' : '🔇 Mic: mati (ketuk untuk nyalakan)';
+  const c = $('#rHear'); if (c) c.textContent = NET.hear ? '🔈 Dengar suara: nyala' : '🔇 Dengar suara: mati';
+  const d = $('#rTeamOnly'); if (d) d.textContent = NET.teamOnly ? '👥 Suara: teman setim saja' : '📢 Suara: semua pemain';
+}
+
+/* ---- tuan rumah: tombol dari HP lain & kirim keadaan ---- */
+function remoteCtrl(f) {
+  const c = blankCtrl(), r = NET.inputs.get(f.remote);
+  if (!r || performance.now() - r.at > 1500) return c;
+  const m = r.m; c.mx = clamp(+m.mx || 0, -1, 1); c.mz = clamp(+m.mz || 0, -1, 1); c.guard = !!m.g;
+  const prev = f.prevCnt || (f.prevCnt = {}), cnt = m.c || {};
+  const edge = k => { const v = cnt[k] | 0, was = prev[k] | 0; prev[k] = v; return v > was && was !== undefined; };
+  c.jump = edge('jump'); c.atk = edge('atk'); c.ult = edge('ult'); c.s = [edge('s0'), edge('s1'), edge('s2'), edge('s3')];
+  return c;
+}
+const R2 = v => Math.round(v * 100) / 100;
+const ACTK = ['', 'pukul', 'udara', 'jurus', 'ledakanBesar'];
+function makeSnap() {
+  const f = G.fighters.map(o => {
+    const a = o.act, fl = (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
+    return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash];
+  });
+  return { k: 's', n: G.t, t: G.timer, b: G.banner && G.banner.t > 0 ? [G.banner.text, G.banner.t] : 0, c: G.cutin ? [G.cutin.f.slot, G.cutin.t] : 0, o: G.over && G.winner ? G.winner.slot : -1,
+    f, p: G.proj.map(p => [p.id, R2(p.pos.x), R2(p.pos.y), R2(p.pos.z), p.shape, p.col, R2(p.r)]), i: G.items.map(it => [it.id, it.k, R2(it.pos.x), R2(it.pos.y), R2(it.pos.z), it.mesh.visible ? 1 : 0]), e: G.evq.splice(0) };
+}
+function netTickHost() {
+  if (!G || G.net !== 'host') return;
+  if (G.t % 3 === 0) {
+    const s = JSON.stringify(makeSnap());
+    for (const p of NET.peers.values()) if (p.open && p.dc.readyState === 'open') { try { p.dc.send(s); } catch (e) { } }
+    if (NET.relayIds.size && G.t % 6 === 0) mqPub('/s', s);
+  }
+}
+function emit(ev) { if (G && G.net === 'host') { G.evq.push(ev); if (G.evq.length > 60) G.evq.shift(); } }
+
+/* ---- HP pemain: kirim tombol & tampilkan keadaan ---- */
+function onSnap(m) { if (!G || G.net !== 'client') return; if (NET.lastSnap && m.n <= NET.lastSnap.n && m.n > NET.lastSnap.n - 600) return; NET.lastSnap = m; NET.snapAt = performance.now(); NET.snapNew = true; }
+function clientStep() {
+  G.t++;
+  const h = readHuman();
+  for (const k of pressed) NET.cnt[k] = (NET.cnt[k] | 0) + 1;
+  pressed.clear();
+  const hostPeer = NET.peers.get(NET.lobby && NET.lobby.host);
+  if (G.t % (NET.relay ? 6 : 2) === 0) {
+    const msg = { k: 'in', id: ME.id, mx: R2(h.mx), mz: R2(h.mz), g: h.guard ? 1 : 0, c: NET.cnt };
+    if (!NET.relay && hostPeer && hostPeer.open) { try { hostPeer.dc.send(JSON.stringify(msg)); } catch (e) { } } else if (NET.relay) mqPub('/c', msg);
+  }
+  const s = NET.lastSnap;
+  if (s) {
+    if (NET.snapNew) {
+      NET.snapNew = false;
+      G.timer = s.t; G.banner = s.b ? { text: s.b[0], t: s.b[1] } : null;
+      if (s.c) { const cf = G.fighters[s.c[0]]; if (!G.cutin || G.cutin.f !== cf) G.cutin = { f: cf, t: s.c[1], name: cf.d.pamungkas.nama, col: cf.d.pamungkas.warna, img: cf.heroImg || (cf.heroImg = snapshotChar(cf.d, cf.alt, 'hero')) }; else G.cutin.t = s.c[1]; } else G.cutin = null;
+      if (s.o >= 0) { G.over = true; G.winner = G.fighters[s.o]; }
+      s.f.forEach((a, i) => {
+        const f = G.fighters[i]; if (!f) return;
+        f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
+        if (!f.seen || f.tgt.distanceTo(f.pos) > 4) { f.pos.copy(f.tgt); f.yaw = a[3]; f.seen = true; }
+        f.vel.set(a[4], 0, a[5]); const fl = a[6];
+        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0;
+        f.hp = a[7]; f.energy = a[8];
+        const aj = a[12] >= 0 ? f.d.jurus[a[12]] : null;
+        f.act = a[9] && !(ACTK[a[9]] === 'jurus' && !aj) ? { kind: ACTK[a[9]], t: a[10], step: a[11], j: aj, slam: !!(fl & 1024), beam: !!(fl & 2048), hits: new Set() } : null;
+        f.cd = [a[13], a[14], a[15], a[16]]; f.anim = a[17]; f.guardSt = a[18]; f.dmgShow = a[19]; f.dmgShowT = a[19] > 0 ? 70 : 0; f.inv = a[20]; f.flash = a[21];
+      });
+      syncClientMeshes(s);
+      for (const e of s.e || []) playEvent(e);
+    }
+    for (const f of G.fighters) if (f.tgt) { f.pos.lerp(f.tgt, .35); let d = f.tgtYaw - f.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); f.yaw += d * .4; f.anim++; }
+  }
+  if (G.cutin) { G.cutin.t--; if (G.cutin.t <= 0) G.cutin = null; }
+  if (G.banner && G.banner.t > 0) G.banner.t--;
+  updateFx();
+  if (G.shake > 0) G.shake *= .88;
+  // mic: tandai siapa yang nyalakan mic
+  if (NET.lobby) for (const f of G.fighters) { const p = NET.lobby.players.find(x => x.id === f.pid); f.mic = !!(p && p.mic); }
+}
+function syncClientMeshes(s) {
+  const seen = new Set();
+  G.pmap = G.pmap || new Map();
+  for (const a of s.p) {
+    seen.add(a[0]); let m = G.pmap.get(a[0]);
+    if (!m) { m = projMesh(a[4], a[5], a[6]); G.pmap.set(a[0], m); m.userData.shape = a[4]; }
+    m.position.set(a[1], a[2], a[3]); m.rotation.y += .25;
+    if (a[4] === 'energi' && G.t % 2) G.parts.push(mkPart(a[1], a[2], a[3], a[5], rnd(-.6, .6), rnd(-.6, .6), rnd(-.6, .6), 14, .08));
+  }
+  for (const [id, m] of G.pmap) if (!seen.has(id)) { fxGroup.remove(m); G.pmap.delete(id); }
+  const seenI = new Set(); G.imap = G.imap || new Map();
+  for (const a of s.i) {
+    seenI.add(a[0]); let m = G.imap.get(a[0]);
+    if (!m) { m = itemMesh(a[1]); G.imap.set(a[0], m); }
+    m.position.set(a[2], a[3] + Math.sin(G.t * .08) * .08, a[4]); m.rotation.y += .04; m.visible = !!a[5];
+  }
+  for (const [id, m] of G.imap) if (!seenI.has(id)) { fxGroup.remove(m); G.imap.delete(id); }
+}
+function playEvent(e) {
+  if (!Array.isArray(e)) return;
+  if (e[0] === 'sp') spark(e[1], e[2], e[3], e[4], e[5]);
+  else if (e[0] === 'rg') ring(e[1], e[2], e[3], e[4], e[5], e[6]);
+  else if (e[0] === 'po') pop(e[1], e[2], e[3], e[4], e[5]);
+  else if (e[0] === 'sf') sfx(e[1]);
+  else if (e[0] === 'sh') G.shake = Math.max(G.shake, e[1]);
+}
+
+/* ---- layar Main Online & ruang ---- */
+function openOnline(code) {
+  $('#onName').value = ME.name || ''; $('#onCode').value = code || '';
+  netMsg(''); showScreen('sOnline');
+}
+function showRoom() { showScreen('sRoom'); renderRoom(); }
+function chipSet(box, val, on) { $$(box + ' .chip').forEach(b => b.classList.toggle('on', b.dataset.v === String(val))); $$(box + ' .chip').forEach(b => b.disabled = !on); }
+function renderRoom() {
+  const L = NET.lobby; if (!L) { $('#rCode').textContent = NET.code || '----'; return; }
+  $('#rCode').textContent = NET.code;
+  const pl = $('#rPlayers'); pl.textContent = '';
+  for (let i = 0; i < 4; i++) {
+    const p = L.players[i], el = document.createElement('div'); el.className = 'pslot';
+    if (p) {
+      const d = sanitize(p.char), img = document.createElement('canvas'); img.width = img.height = 64; img.getContext('2d').drawImage(cardImg(d, false), 0, 0, 64, 64);
+      const tx = document.createElement('div');
+      const nm = document.createElement('b'); nm.textContent = p.name + (p.id === ME.id ? ' (kamu)' : '') + (p.id === L.host ? ' · tuan rumah' : '');
+      const sm = document.createElement('small'); sm.textContent = d.nama + (p.mic ? ' · 🎤 mic nyala' : '') + (L.mode === 'tim' ? ' · Tim ' + TEAM_NAMA[p.team] : '');
+      tx.append(nm, sm); el.append(img, tx);
+      if (L.mode === 'tim') el.style.borderColor = TEAM_COL[p.team];
+      const pr = NET.peers.get(p.id); if (p.id !== ME.id) { const st = document.createElement('span'); st.className = 'pst'; st.textContent = pr && pr.open ? '🟢' : '⏳'; st.title = pr && pr.open ? 'tersambung langsung' : 'menyambung…'; el.append(st); }
+    } else { const sm = document.createElement('small'); sm.textContent = L.bots ? 'kosong · diisi komputer' : 'kosong'; el.append(sm); el.classList.add('empty'); }
+    pl.append(el);
+  }
+  const host = NET.host;
+  $('#rHost').style.display = host ? '' : 'none'; $('#rWait').style.display = host ? 'none' : '';
+  $('#rWait').textContent = L.phase === 'main' ? 'Pertandingan sedang jalan. Kamu ikut di ronde berikutnya.' : 'Menunggu tuan rumah menekan Mulai…';
+  chipSet('#rStage', L.stage, host); chipSet('#rMode', L.mode, host); chipSet('#rDiff', L.diff, host);
+  $('#rBots').textContent = L.bots ? '🤖 Slot kosong diisi komputer: ya' : '🤖 Slot kosong diisi komputer: tidak';
+  $('#rTeam').style.display = L.mode === 'tim' ? '' : 'none'; $('#rTeamOnly').style.display = L.mode === 'tim' ? '' : 'none';
+  // pilih jagoan
+  const g = $('#rChars'); if (!g.dataset.built || g.dataset.key !== allChars().map(c => c.id).join(',') + '|' + (NET.myChar || SEL.mine)) {
+    g.textContent = ''; const cur = myCharData();
+    for (const d of allChars()) { const el = cardFor(d, false); if (d.id === cur.id) el.classList.add('sel'); el.onclick = () => { NET.myChar = d.id; hello(); renderRoom(); }; g.append(el); }
+    g.dataset.built = '1'; g.dataset.key = allChars().map(c => c.id).join(',') + '|' + (NET.myChar || SEL.mine);
+  }
+  updateMicBtn();
+}
+function setupOnlineUI() {
+  $('#bOnline').onclick = () => openOnline('');
+  $('#onCreate').onclick = () => createRoom();
+  $('#onJoin').onclick = () => joinRoom($('#onCode').value);
+  $('#rLeave').onclick = () => netLeave();
+  $('#rCopy').onclick = async () => { try { await navigator.clipboard.writeText(roomLink()); toast('Link ruang disalin'); } catch (e) { toast(roomLink(), 5000); } };
+  $('#rWA').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent('Ayo gelud bareng di Arena Gelud! Kode ruang ' + NET.code + ': ' + roomLink()), '_blank'); };
+  $$('#rStage .chip').forEach(b => b.onclick = () => { if (NET.host) { NET.lobby.stage = b.dataset.v; pubLobby(); } });
+  $$('#rMode .chip').forEach(b => b.onclick = () => { if (NET.host) { NET.lobby.mode = b.dataset.v; pubLobby(); } });
+  $$('#rDiff .chip').forEach(b => b.onclick = () => { if (NET.host) { NET.lobby.diff = +b.dataset.v; pubLobby(); } });
+  $('#rBots').onclick = () => { if (NET.host) { NET.lobby.bots = !NET.lobby.bots; pubLobby(); } };
+  $('#rTeam').onclick = () => toHost({ k: 'team', id: ME.id });
+  $('#rStart').onclick = () => { unlockAudio(); hostStart(); };
+  $('#rMic').onclick = () => toggleMic();
+  $('#micBtn').onclick = () => toggleMic();
+  $('#rHear').onclick = () => { NET.hear = !NET.hear; applyAudioRouting(); updateMicBtn(); unlockAudio(); };
+  $('#rTeamOnly').onclick = () => { NET.teamOnly = !NET.teamOnly; applyAudioRouting(); updateMicBtn(); };
+  addEventListener('pointerdown', unlockAudio, { passive: true });
+}
+
 /* ================= MULAI ================= */
 async function boot() {
-  initPGeoOnce(); buildArena(); setupTouch(); loadCustom(); setMuteLabel(); resize();
-  try { const r = await fetch('fighters.json?v=5', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
+  initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); resize();
+  try { const r = await fetch('fighters.json?v=6', { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
   const q = new URLSearchParams(location.search).get('f');
   if (q) {
     try { const d = decodeChar(q); if (ROSTER.some(r => r.id === d.id)) d.id = 'k-' + d.id; addCustom(d); SEL.mine = d.id; history.replaceState(null, '', location.pathname); buildSelect(); showScreen('sSelect'); toast('Karakter ' + d.nama + ' sudah masuk! Ayo main.', 3500); }
     catch (e) { toast('Link karakter tidak terbaca'); }
   }
+  const qr = new URLSearchParams(location.search).get('room'); if (qr && !q) { openOnline(qr); if (ME.name) joinRoom(qr); }
   $('#loading').style.display = 'none';
   let acc = 0, last = performance.now();
   const loop = now => {
     acc += Math.min(100, now - last); last = now;
-    while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; }
+    while (acc >= 1000 / 60) { if (G && G.net === 'client') clientStep(); else { step(); netTickHost(); } acc -= 1000 / 60; }
     renderWorld(); drawHUD(); updateTouchState();
     if ($('#sMenu').classList.contains('on')) drawMenuHero();
     drawPreview();
@@ -1329,5 +1904,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__AG = { get G() { return G; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera };
+window.__AG = { get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();
