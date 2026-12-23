@@ -1809,7 +1809,12 @@ let pgInit = false; function initPGeoOnce() { if (!pgInit) { initPGeo(); pgInit 
 
 /* ================= KENDALI ================= */
 const keys = new Set(), pressed = new Set();
-const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Space: 'jump', KeyD: 'jump', KeyA: 'atk', KeyS: 'guard', KeyQ: 's0', KeyW: 's1', KeyE: 's2', KeyR: 's3', KeyT: 'ult' }; // jalan pakai panah, jurus Q W E R
+const KEYMAPS = { // pilihan tombol laptop di menu, disimpan di perangkat masing-masing
+  qwer: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Space: 'jump', KeyD: 'jump', KeyA: 'atk', KeyS: 'guard', KeyQ: 's0', KeyW: 's1', KeyE: 's2', KeyR: 's3', KeyT: 'ult' }, // jalan pakai panah, jurus Q W E R
+  wasd: { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyJ: 'atk', KeyK: 's0', KeyL: 's1', KeyI: 's2', KeyO: 's3', KeyU: 'guard', KeyP: 'ult' } // jalan pakai W A S D, jurus K L I O
+};
+let keyMode = localStorage.getItem('ag_keys') === 'wasd' ? 'wasd' : 'qwer', KEYMAP = KEYMAPS[keyMode];
+const skillKeys = () => keyMode === 'wasd' ? 'KLIO' : 'QWER';
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && G && !G.over) { togglePause(); return; }
   if (e.code === 'KeyF' && G && G.cfg.online && !e.repeat) { toggleMic(); return; }
@@ -1877,7 +1882,7 @@ function drawSkillBar() { // laptop: kotak jurus dengan sisa detik cooldown
       hc.font = '800 22px "Baloo 2",system-ui'; hc.lineWidth = 4; hc.strokeStyle = '#000'; hc.fillStyle = '#fff';
       hc.strokeText(Math.ceil(left / 60), x + W / 2, y0 + 38); hc.fillText(Math.ceil(left / 60), x + W / 2, y0 + 38);
     }
-    hc.font = '800 12px "Baloo 2",system-ui'; hc.fillStyle = '#ffd84a'; hc.fillText('QWER'[i], x + 9, y0 + 14);
+    hc.font = '800 12px "Baloo 2",system-ui'; hc.fillStyle = '#ffd84a'; hc.fillText(skillKeys()[i], x + 9, y0 + 14);
   });
 }
 function updateTouchState() {
@@ -1932,6 +1937,15 @@ $('#bMake').onclick = () => openCreator();
 $('#bHelp').onclick = () => showScreen('sHelp');
 function setMuteLabel() { $('#bMute').textContent = muted ? '🔇 Suara: mati' : '🔊 Suara: nyala'; }
 $('#bMute').onclick = () => { muted = !muted; localStorage.setItem('ag_mute', muted ? '1' : '0'); setMuteLabel(); };
+const KEY_HELP = {
+  qwer: ['<b>Tombol panah</b>: jalan ke segala arah', '<b>Spasi</b> atau <b>D</b>: lompat (tekan lagi di udara = lompat dua kali)', '<b>A</b>: pukul &nbsp; <b>S</b> (tahan tombolnya): menangkis', '<b>Q W E R</b>: jurus 1 sampai 4 &nbsp; <b>T</b>: pamungkas'],
+  wasd: ['<b>W A S D</b> atau <b>tombol panah</b>: jalan ke segala arah', '<b>Spasi</b>: lompat (tekan lagi di udara = lompat dua kali)', '<b>J</b>: pukul &nbsp; <b>U</b> (tahan tombolnya): menangkis', '<b>K L I O</b>: jurus 1 sampai 4 &nbsp; <b>P</b>: pamungkas']
+};
+function setKeysLabel() {
+  $('#bKeys').textContent = keyMode === 'wasd' ? '⌨️ Tombol laptop: WASD + KLIO' : '⌨️ Tombol laptop: Panah + QWER';
+  $('#helpKeys').innerHTML = [...KEY_HELP[keyMode], '<b>F</b>: nyalakan atau matikan mic (main online)', '<b>Esc</b>: jeda', '<small>Ganti susunan tombol lewat tombol ⌨️ di menu awal.</small>'].map(s => '<li>' + s + '</li>').join('');
+}
+$('#bKeys').onclick = () => { keyMode = keyMode === 'wasd' ? 'qwer' : 'wasd'; KEYMAP = KEYMAPS[keyMode]; keys.clear(); localStorage.setItem('ag_keys', keyMode); setKeysLabel(); toast(keyMode === 'wasd' ? 'Jalan pakai W A S D, jurus K L I O' : 'Jalan pakai panah, jurus Q W E R'); };
 function drawMenuHero() {
   const list = allChars(); const a = list.find(x => x.id === 'cyo') || list[0], b = list.find(x => x.id === 'robo-kardus') || list[1] || list[0];
   setLive([{ d: a, x: -1.1, yaw: .7 }, { d: b, x: 1.1, yaw: -.7 }]);
@@ -1972,7 +1986,7 @@ function buildSelect() {
   const ul = document.createElement('ul');
   const li = (ik, nm, kt) => { const l = document.createElement('li'); const b = document.createElement('b'); b.textContent = ik + ' ' + nm; l.append(b, document.createTextNode(' — ' + kt)); ul.append(l); };
   li('👊', d.pukulan + ' (A)', 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
-  d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + 'QWER'[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(TPL[j.jenis].cd / 6) / 10).replace('.', ',') + ' detik.'));
+  d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + skillKeys()[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(TPL[j.jenis].cd / 6) / 10).replace('.', ',') + ' detik.'));
   li('🌟', d.pamungkas.nama + ' (T)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
   const s = d.status, stat = document.createElement('p'); stat.textContent = `⚡ Cepat ${s.cepat}  💪 Kuat ${s.kuat}  🦘 Lompat ${s.lompat}  🛡️ Tahan ${s.tahan}`;
   box.append(ul, stat);
@@ -2014,7 +2028,7 @@ function buildJurusRows(js) {
   for (let i = 0; i < 4; i++) {
     const j = js[i] || { nama: '', jenis: ['proyektil', 'terjang', 'roket', 'pulih'][i], bentuk: 'bola', warna: '#ffffff' };
     const row = document.createElement('div'); row.className = 'jr';
-    row.innerHTML = `<div><label>Jurus ${i + 1} (${'QWER'[i]})</label><input type="text" maxlength="22" class="jn" placeholder="nama jurus"></div>
+    row.innerHTML = `<div><label>Jurus ${i + 1} (${skillKeys()[i]})</label><input type="text" maxlength="22" class="jn" placeholder="nama jurus"></div>
       <div><label>Jenis</label><select class="jj">${JENIS_OPTS.map(k => `<option value="${k}">${JENIS_IKON[k]} ${JENIS_LABEL[k]}</option>`).join('')}</select></div>
       <div><label>Bentuk lemparan</label><select class="jb">${BENTUK.map(k => `<option value="${k}">${BENTUK_IKON[k]} ${k}</option>`).join('')}</select></div>
       <div><label>Warna</label><input type="color" class="jw"></div>`;
@@ -2499,7 +2513,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 18; // naikkan setiap update, sama dengan version.json
+const BUILD = 19; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -2510,7 +2524,7 @@ async function checkUpdate() { // kalau browser masih memakai halaman lama, muat
 }
 async function boot() {
   checkUpdate();
-  initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); resize();
+  initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); setKeysLabel(); resize();
   try { const r = await fetch('fighters.json?v=18' + BUILD, { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
   const q = new URLSearchParams(location.search).get('f');

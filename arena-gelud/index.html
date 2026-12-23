@@ -119,6 +119,7 @@ input[type=range]{width:100%}
     <button class="btn b2" id="bMake">✏️ Bikin Karakter</button>
     <button class="btn b3" id="bHelp">❓ Cara Main</button>
     <button class="btn b3 sm" id="bMute">🔊 Suara: nyala</button>
+    <button class="btn b3 sm" id="bKeys">⌨️ Tombol laptop: Panah + QWER</button>
   </div>
 </div></section>
 
@@ -234,7 +235,7 @@ input[type=range]{width:100%}
     <h3>Di HP</h3>
     <p>Miringkan HP. Kiri: geser bulatan kuning untuk jalan ke segala arah. Kanan: ⤴️ lompat (tekan lagi di udara = lompat dua kali), 👊 pukul (tekan beruntun = kombo), empat tombol jurus, ✋ tahan, 🌟 pamungkas kalau bar bintang penuh. Pukulan dan jurus otomatis mengarah ke lawan terdekat di depanmu.</p>
     <h3>Di laptop</h3>
-    <ul>
+    <ul id="helpKeys">
       <li><b>Tombol panah</b>: jalan ke segala arah</li>
       <li><b>Spasi</b> atau <b>D</b>: lompat (tekan lagi di udara = lompat dua kali)</li>
       <li><b>A</b>: pukul &nbsp; <b>S</b> (tahan tombolnya): menangkis</li>
@@ -330,6 +331,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=18"></script>
+<script type="module" src="game.js?v=19"></script>
 </body>
 </html>
