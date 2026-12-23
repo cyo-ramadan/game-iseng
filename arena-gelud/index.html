@@ -88,6 +88,7 @@ input[type=range]{width:100%}
 
 #pauseBtn{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;display:none;background:#0007;color:#fff;border:0;border-radius:12px;font:800 16px 'Baloo 2';padding:2px 14px;cursor:pointer}
 @media (max-width:720px){.creator{grid-template-columns:1fr}.pv{position:relative}.jr{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
+.slotnote{margin:6px 0 4px;font-weight:700;font-size:14px}.slotnote.warn{color:#ff8a8a}
 </style>
 </head>
 <body>
@@ -287,6 +288,7 @@ input[type=range]{width:100%}
       <div>Kode ruang<div class="code" id="rCode">----</div></div>
       <div class="row"><button class="btn b2 sm" id="rCopy">📋 Salin link</button><button class="btn sm" id="rWA" style="background:#57d98a;box-shadow:0 5px 0 #2f9b55">Kirim ke WA</button></div>
     </div>
+    <p id="rSlotNote" class="slotnote"></p>
     <div id="rPlayers"></div>
     <button class="btn b3 sm" id="rTeam">🔁 Pindah tim</button>
   </div>

@@ -2151,7 +2151,7 @@ async function createRoom() {
   let bi = -1; for (let i = 0; i < BROKERS.length; i++) { try { NET.cli = await mqConnect(BROKERS[i]); bi = i; break; } catch (e) { } }
   if (!NET.cli) { netMsg('Tidak bisa tersambung ke server permainan. Cek internet lalu coba lagi.'); return; }
   NET.code = makeCode(bi); NET.base = NET_PREFIX + NET.code; NET.host = true;
-  NET.lobby = { v: 1, host: ME.id, seq: 0, phase: 'lobby', stage: 'salju', mode: 'bebas', bots: true, diff: 1, players: [{ id: ME.id, name: ME.name, char: myCharData(), team: 0, mic: false, seen: Date.now() }], match: null, result: null };
+  NET.lobby = { v: 1, host: ME.id, seq: 0, phase: 'lobby', stage: 'gurun', mode: 'bebas', bots: true, diff: 1, players: [{ id: ME.id, name: ME.name, char: myCharData(), team: 0, mic: false, seen: Date.now() }], match: null, result: null };
   wireMq(); subAll(); pubLobby(); setRoomURL();
   NET.timers.push(setInterval(() => pubLobby(true), 8000), setInterval(hostLiveness, 4000));
   netMsg(''); showRoom();
@@ -2464,7 +2464,8 @@ function renderRoom() {
   const L = NET.lobby; if (!L) { $('#rCode').textContent = NET.code || '----'; return; }
   $('#rCode').textContent = NET.code;
   const pl = $('#rPlayers'); pl.textContent = '';
-  const NS = Math.max(L.stage === 'gurun' ? 10 : 4, L.players.length);
+  const cap = (STAGES[L.stage] || {}).maxP || 4, NS = Math.max(cap, L.players.length);
+  const note = $('#rSlotNote'); if (note) { note.textContent = L.players.length + ' dari ' + cap + ' pemain · ' + (STAGES[L.stage] || {}).nama + (cap < 10 ? ' muat ' + cap + ' pemain. ' + (NET.host ? 'Pilih map Padang Pasir di bawah untuk sampai 10 pemain.' : 'Tuan rumah bisa pilih Padang Pasir untuk sampai 10 pemain.') : ' muat sampai 10 pemain.'); note.classList.toggle('warn', L.players.length > cap); }
   for (let i = 0; i < NS; i++) {
     const p = L.players[i], el = document.createElement('div'); el.className = 'pslot';
     if (p) {
@@ -2525,7 +2526,7 @@ async function checkUpdate() { // kalau browser masih memakai halaman lama, muat
 async function boot() {
   checkUpdate();
   initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); setKeysLabel(); resize();
-  try { const r = await fetch('fighters.json?v=18' + BUILD, { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
+  try { const r = await fetch('fighters.json?v=' + BUILD, { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
   const q = new URLSearchParams(location.search).get('f');
   if (q) {
