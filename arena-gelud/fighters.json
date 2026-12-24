@@ -36,12 +36,12 @@
       "pukulan": "Tinju Kotak-Kotak",
       "jurus": [
         {
-          "nama": "Bola Energi Biru",
+          "nama": "Bola Hitam Pekat",
           "jenis": "proyektil",
-          "bentuk": "energi",
-          "warna": "#3fb6ff",
-          "ikon": "🔵",
-          "ket": "Jurus andalan dari video lama: mengumpulkan energi di tangan lalu menembakkan bola biru bercahaya ke arah lawan terdekat."
+          "bentuk": "gelap",
+          "warna": "#9b5cff",
+          "ikon": "⚫",
+          "ket": "Mengumpulkan energi gelap di tangan lalu menembakkan bola hitam pekat berpinggiran ungu. Lawan yang kena diselimuti awan gelap di kepala, dan 30% serangannya meleset selama 4 detik."
         },
         {
           "nama": "Kurir Kilat",

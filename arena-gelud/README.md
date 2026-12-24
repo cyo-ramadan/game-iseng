@@ -85,7 +85,7 @@ Item jatuh acak di semua map (kecuali latihan):
 ```
 
 - `jenis` jurus: `proyektil` (lempar), `terjang`, `lesat` (tahan tombol = terus melesat sampai 12 m, lepas = berhenti; lawan yang ditabrak lambat 30% 2 detik dan dikejar bayangan hitamnya: darah 10, hidup 6 detik, pukulan 1 damage tanpa efek), `roket` (tinju ke atas), `hantam` (hantam tanah), `tameng`, `ledakan`, `pulih` (nambah darah), `sinar`, `basket`, `layup`, `pulihtim` (heal diri dan teman dekat), `hilang` (tidak kelihatan lawan 5 detik), `kait` (tarik lawan ke depan), `beku` (setengah lingkaran, lawan beku 3 detik), `rel` (jalan sambil memasang rel), `lokomotif` (lokomotif ikut jalur rel, bisa dinaiki), `magnet` (lawan tertarik ke tengah).
-- `bentuk` (untuk proyektil dan hujan): `energi`, `kardus`, `bola`, `bintang`, `daun`, `api`, `es`, `hati`, `petir`. `"lengkung": true` bikin lemparan melengkung.
+- `bentuk` (untuk proyektil dan hujan): `energi`, `gelap` (bola hitam: lawan yang kena meleset 30% selama 4 detik), `kardus`, `bola`, `bintang`, `daun`, `api`, `es`, `hati`, `petir`. `"lengkung": true` bikin lemparan melengkung.
 - `jenis` pamungkas: `mode_super` (berubah besar & kuat; boleh tambah `"hujan"`), `hujan`, `ledakan_besar`, `arena` (lapangan kurungan), `sinkansen` (5 gerbong, ikut jalur rel), `peri` (terbang 15 detik, 75% serangan meleset, pukulan jadi tembakan tongkat).
 - `lari`: `biasa | ninja` (ninja = badan condong, kedua tangan lurus ke belakang).
 - `badan`: `kotak | halus | cewek` (cewek = bahu sempit, pinggang ramping). `celana`: `panjang | pendek | rok`. `senyum`: `biasa | lebar | manis`.
