@@ -425,7 +425,7 @@
           "lengkung": false,
           "warna": "#c7ced8",
           "ikon": "🛤️",
-          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan memegang kunci pas: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Lawan yang dia tabrak kena 4 damage, dan 15% serangan ke Fatih meleset."
+          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan memegang kunci pas: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Lawan yang dia tabrak kena 4 damage."
         },
         {
           "nama": "Lempar Lokomotif",
@@ -443,7 +443,7 @@
           "lengkung": false,
           "warna": "#ff5a6a",
           "ikon": "🧲",
-          "ket": "Lempar magnet ke depan sementara Fatih terpental ke belakang. Kalau magnet kena lawan, lawan itu langsung tertarik. Selama 2,5 detik lawan di sekitar magnet tertarik ke tengah, pinggir medannya jadi rel melingkar yang bertahan 30 detik, dan Fatih lari 30% lebih cepat di dalam medan."
+          "ket": "Lempar magnet ke depan sementara Fatih terpental ke belakang. Lawan yang kena atau di sekitarnya tertarik dan menempel ke tengah selama 1,5 detik. Medannya bertahan 3 detik: Fatih lari 45% lebih cepat di dalamnya, lawan 15% lebih lambat, dan pinggirnya jadi rel melingkar 30 detik."
         }
       ],
       "pamungkas": {
@@ -451,7 +451,7 @@
         "jenis": "sinkansen",
         "warna": "#2f6fd6",
         "hujan": "bola",
-        "ket": "Sinkansen 5 gerbong meluncur lurus sangat jauh. Setiap gerbong bisa menabrak lawan (7 damage per gerbong, paling banyak 35). Kalau menyentuh rel, sinkansen ikut jalur rel."
+        "ket": "Sinkansen 8 gerbong meluncur lurus sangat jauh. Setiap gerbong bisa menabrak lawan. Kalau menyentuh rel, sinkansen ikut jalur rel."
       },
       "kataMenang": "Kereta Fatih tiba tepat waktu!"
     }

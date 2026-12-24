@@ -18,9 +18,9 @@ const DT = 1 / 60;
 const TPL = {
   proyektil: { cd: 150, dmg: 8, kb: 6, speed: 13, size: .32 },
   basket:    { cd: 420, dmg: 7, kb: 5, speed: 30, size: .42, flat: 55, life: 600, perHit: 24 },
-  rel:       { cd: 600, frames: 480, step: 1, life: 1800, dmg: 4, miss: .15, hitEvery: 30, speedMul: 1.15, reachMul: 1.75, kbChance: .15 },
+  rel:       { cd: 600, frames: 480, step: 1, life: 1800, dmg: 4, miss: 0, hitEvery: 30, speedMul: 1.15, reachMul: 1.75, kbChance: .15 },
   lokomotif: { cd: 600, speed: 5, life: 110, dmg: 8, kb: 7, hitEvery: 45, maxLife: 1800 },
-  magnet:    { cd: 300, frames: 150, radius: 7, pull: 7, throwV: 11, selfSpeed: 1.3 },
+  magnet:    { cd: 300, frames: 180, pullFrames: 90, radius: 7, pull: 7, throwV: 11, selfSpeed: 1.45, foeSlow: .85 },
   pulihtim:  { cd: 360, amount: 15, radius: 6 },
   hilang:    { cd: 600, frames: 180 },
   kait:      { cd: 600, speed: 26, range: 11, dmg: 2, pull: 20 },
@@ -38,7 +38,7 @@ const JENIS_LABEL = { rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', ma
 const JENIS_IKON = { rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆' };
 const BENTUK = ['energi', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
-const ULT_TPL = { sinkansen: { speed: 20, life: 130, cars: 5, dmg: 7, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 900, w: 15, d: 10, ballMul: 2 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 900, w: 15, d: 10, ballMul: 2 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus'];
 const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
@@ -803,7 +803,7 @@ function radialHit(f, cx, cy, cz, radius, dyMax, dmg, kbH, kbV) {
 }
 function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.fairyT > 0 && att !== o && Math.random() < ULT_TPL.peri.miss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffd1f0'); o.missT = 12; } return false; }
-  if (o.railT > 0 && att !== o && Math.random() < TPL.rel.miss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#cfd8e3'); o.missT = 12; } return false; }
+  if (o.railT > 0 && att !== o && TPL.rel.miss > 0 && Math.random() < TPL.rel.miss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#cfd8e3'); o.missT = 12; } return false; }
   if (o.layupT > 0 && att !== o) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffffff'); o.missT = 12; } return false; }
   if (o.inv > 0 && !o.dummy) return false;
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
@@ -1253,7 +1253,7 @@ function updateTrain(p) {
     if (p.age > tp.maxLife) p.life = 0;
     if (!p.onRail && SOLIDS.some(b => !b.off && b !== SOLIDS[0] && p.pos.x > b.x1 && p.pos.x < b.x2 && p.pos.z > b.z1 && p.pos.z < b.z2 && p.pos.y < b.top - .3)) { spark(p.pos.x, p.pos.y + .5, p.pos.z, '#ffd23f', 12); sfx('boom'); p.life = 0; }
     if (p.pos.y < -10) p.life = 0;
-    p.path.push([p.pos.x, p.pos.y, p.pos.z, p.head.x, p.head.z]); if (p.path.length > 40) p.path.shift();
+    p.path.push([p.pos.x, p.pos.y, p.pos.z, p.head.x, p.head.z]); if (p.path.length > 60) p.path.shift();
     if (p.life <= 0) p.dead = true;
   }
   p.mesh.position.copy(p.pos); p.mesh.rotation.y = Math.atan2(p.head.x, p.head.z);
@@ -1265,6 +1265,7 @@ function updateTrain(p) {
     applyHit(f && !f.out ? f : null, o, p.dmg, new THREE.Vector3(p.head.x, 0, p.head.z), p.kb, sink ? 6 : 4, { proj: true });
   }
 }
+function inFoeMagnet(f) { for (const p of G.proj) if (p.field === 'aktif' && p.owner && p.owner !== f && p.owner.team !== f.team && Math.hypot(f.pos.x - p.pos.x, f.pos.z - p.pos.z) < TPL.magnet.radius) return true; return false; }
 function inOwnMagnet(f) { for (const p of G.proj) if (p.field === 'aktif' && p.owner === f && Math.hypot(f.pos.x - p.pos.x, f.pos.z - p.pos.z) < TPL.magnet.radius) return true; return false; }
 function spawnMagnet(f, j) {
   const tp = TPL.magnet, F = fwd(f);
@@ -1286,7 +1287,7 @@ function updateMagnet(p) {
     p.life--; p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT); const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .5);
     let caught = null; // kena lawan di udara: lawan langsung tertarik ke magnet
     for (const o of G.fighters) { if (o === f || o.ko || o.out || (f && o.team === f.team)) continue; if (hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r + .2)) { caught = o; break; } }
-    if (caught) { const gy2 = groundAt(caught.pos.x, caught.pos.z, caught.pos.y + .5); p.pos.set(caught.pos.x, (gy2 > -Infinity ? gy2 : caught.pos.y) + .2, caught.pos.z); caught.vel.set(0, 0, 0); caught.hitstun = Math.max(caught.hitstun, 30); pop(caught.pos.x, caught.pos.y + 2.6, caught.pos.z, 'KETARIK MAGNET!', p.col); magnetOn(p, tp); }
+    if (caught) { const gy2 = groundAt(caught.pos.x, caught.pos.z, caught.pos.y + .5); p.pos.set(caught.pos.x, (gy2 > -Infinity ? gy2 : caught.pos.y) + .2, caught.pos.z); caught.vel.set(0, 0, 0); caught.rootT = Math.max(caught.rootT || 0, TPL.magnet.pullFrames); pop(caught.pos.x, caught.pos.y + 2.6, caught.pos.z, 'KETARIK MAGNET!', p.col); magnetOn(p, tp); }
     else if ((gy > -Infinity && p.pos.y <= gy + .2) || p.life < 340) { p.pos.y = (gy > -Infinity ? gy : p.pos.y) + .2; magnetOn(p, tp); }
   } else {
     p.life = 400; if (--p.t <= 0) { p.dead = true; return; }
@@ -1294,7 +1295,7 @@ function updateMagnet(p) {
     for (const o of G.fighters) {
       if (o === f || o.ko || o.out || (f && o.team === f.team)) continue;
       const dx = p.pos.x - o.pos.x, dz = p.pos.z - o.pos.z, d = Math.hypot(dx, dz);
-      if (d > tp.radius || d < .5 || Math.abs(o.pos.y - p.pos.y) > 2.5) continue;
+      if (d > tp.radius || d < .5 || Math.abs(o.pos.y - p.pos.y) > 2.5 || p.t < tp.frames - tp.pullFrames) continue;
       o.vel.x = o.vel.x * .6 + dx / d * tp.pull * .4 * 2.5; o.vel.z = o.vel.z * .6 + dz / d * tp.pull * .4 * 2.5;
       if (G.t % 6 === 0) G.parts.push(mkPart(o.pos.x, o.pos.y + 1, o.pos.z, p.col, dx / d * 3, 0, dz / d * 3, 14, .1));
     }
@@ -1660,7 +1661,7 @@ function updateFighter(f) {
   f.guarding = canAct && !busy && !!c.guard && f.onGround && f.guardSt > 0;
   if (f.guarding) { f.guardSt -= .9; f.vel.x *= .7; f.vel.z *= .7; if (f.guardSt <= 0) { f.guardBreak = 70; f.guarding = false; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TANGKISAN PECAH', '#ff8a8a'); sfx('big'); } }
   else f.guardSt = Math.min(100, f.guardSt + .5);
-  const wet = inWater(f), spd = f.run * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (inOwnMagnet(f) ? TPL.magnet.selfSpeed : 1) * (f.railT > 0 ? TPL.rel.speedMul : 1) * (f.slowT > 0 ? .45 : 1) * (wet ? .45 : 1);
+  const wet = inWater(f), spd = f.run * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (inOwnMagnet(f) ? TPL.magnet.selfSpeed : 1) * (inFoeMagnet(f) ? TPL.magnet.foeSlow : 1) * (f.railT > 0 ? TPL.rel.speedMul : 1) * (f.slowT > 0 ? .45 : 1) * (wet ? .45 : 1);
   if (canAct && !f.guarding) {
     if (!busy) {
       const froz = f.frozenT > 0 || f.rootT > 0; let mx = froz ? 0 : c.mx, mz = froz ? 0 : c.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
@@ -2831,7 +2832,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 31; // naikkan setiap update, sama dengan version.json
+const BUILD = 32; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
