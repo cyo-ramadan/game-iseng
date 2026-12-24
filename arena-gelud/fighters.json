@@ -180,14 +180,14 @@
           "jenis": "tusuk",
           "warna": "#cfe8ff",
           "ikon": "🗡️",
-          "ket": "Maju sambil menusuk dengan pedang. Lawan yang kena terlempar jauh."
+          "ket": "Lompat maju jauh sambil menusuk dengan pedang, sekitar 5 m. Lawan yang kena terlempar jauh."
         },
         {
           "nama": "Sinar Restu",
           "jenis": "sinarsuci",
           "warna": "#fff2b0",
           "ikon": "✨",
-          "ket": "Tahan tombolnya untuk menembakkan sinar cahaya tanpa jeda. Sinar menembus semua yang dilewati: teman dapat darah, lawan kehilangan darah, tanpa efek kena pukul. Selama menembak tidak bisa jalan, tapi bisa membidik."
+          "ket": "Tahan tombolnya untuk menembakkan sinar cahaya panjang (sekitar 22 m) tanpa jeda. Sinar menembus semua yang dilewati: teman dapat darah, lawan kehilangan darah, tanpa efek kena pukul. Selama menembak tidak bisa jalan, tapi bisa membidik."
         }
       ],
       "pamungkas": {
