@@ -1736,10 +1736,14 @@ function actUpdate(f) {
     else if (j.jenis === 'sinarsuci') {
       const c = f.ctrl || {}, ai = !f.human && !f.remote;
       let hold = !!(c.sh && c.sh[a.i]);
-      if (ai) { hold = a.t < tp.aiMax && G.fighters.some(o => o !== f && !o.ko && !o.out && (o.team !== f.team || o.hp < o.maxHp) && beamHits(f, o, tp)); }
+      if (ai) { hold = a.t < tp.aiMax && G.fighters.some(o => o !== f && !o.ko && !o.out && (o.team !== f.team || o.hp < o.maxHp) && beamHits(f, o, tp) || G.shades.some(sh => !sh.dead && sh.team !== f.team && beamHits(f, { pos: { x: sh.x, y: sh.y, z: sh.z } }, tp))); }
       if (!a.end && (a.t <= 10 || hold)) {
         f.vel.x = 0; f.vel.z = 0; if (!f.onGround) f.vel.y = Math.max(f.vel.y, -1); a.beam = true;
         if (!ai && (Math.abs(c.mx) > .2 || Math.abs(c.mz) > .2)) { const want = Math.atan2(c.mx, c.mz); let dd = want - f.yaw; while (dd > Math.PI) dd -= Math.PI * 2; while (dd < -Math.PI) dd += Math.PI * 2; f.yaw += clamp(dd, -.06, .06); } // bisa membidik, tidak bisa jalan
+        if (G.net !== 'client') for (const sh of G.shades) { // sinar langsung menghapus bayangan lawan (counter Cyo)
+          if (sh.dead || sh.team === f.team || !beamHits(f, { pos: { x: sh.x, y: sh.y, z: sh.z } }, tp)) continue;
+          sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'BAYANGAN LENYAP!', '#fff2b0'); for (let k = 0; k < 10; k++) G.parts.push(mkPart(sh.x, sh.y + rnd(.3, 2), sh.z, k % 2 ? '#fff2b0' : '#2a2238', rnd(-3, 3), rnd(1, 4), rnd(-3, 3), 22, .12)); sfx('energi');
+        }
         if (a.t % tp.every === 0) for (const o of G.fighters) { // sinar tembus: damage atau heal, tanpa efek pukul
           if (o === f || o.ko || o.out || !beamHits(f, o, tp)) continue;
           if (o.team === f.team) { if (o.hp < o.maxHp) { o.hp = Math.min(o.maxHp, o.hp + tp.heal); if (a.t % (tp.every * 4) === 0) pop(o.pos.x, o.pos.y + 2.4, o.pos.z, '+' + tp.heal * 4, '#7dff9b'); } }
@@ -3264,7 +3268,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 50; // naikkan setiap update, sama dengan version.json
+const BUILD = 51; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
