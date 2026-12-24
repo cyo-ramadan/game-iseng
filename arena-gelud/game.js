@@ -486,7 +486,7 @@ const STAGES = {
     nama: 'Hutan Air Terjun', ket: 'hutan luas dibelah sungai, sampai 8 pemain (4 lawan 4)', timer: 240, follow: true, maxP: 8, forest: true,
     bounds: { x1: -30, x2: 30, z1: -24, z2: 20 }, respawn: [-10, 8, 4],
     spawns: [[-20, 11], [20, 8], [-22, -1], [24, -4], [-12, 15], [12, 15], [-10, -2], [10, -2]],
-    ice: [], water: [{ x1: -3, x2: 3, z1: -14, z2: 20 }, { x1: -21, x2: -14, z1: -12.5, z2: -7.5, pond: true }],
+    ice: [], water: [{ x1: -3, x2: 3, z1: -14, z2: 20 }, { x1: 9, x2: 16, z1: 3, z2: 9, pond: true }, { x1: 20, x2: 27, z1: -14, z2: -8, pond: true }],
     itemZone: { x1: -12, x2: 12, z1: -23.5, z2: -12.5, p: .65 }, // item lebih sering jatuh di tangga air terjun
     solids: [
       { x1: -30, x2: 30, z1: -24, z2: 20, top: 0, bottom: -6 },               // tanah hutan
@@ -505,7 +505,8 @@ const STAGES = {
       { x1: 18, x2: 24, z1: 12, z2: 17, top: 1.6, bottom: -1, kind: 'batu' },
       { x1: 20, x2: 23, z1: 13, z2: 16, top: 3.2, bottom: 1.2, kind: 'batu' },
       { x1: -24, x2: -20, z1: -8, z2: -4, top: 1.4, bottom: -1, kind: 'batu' },
-      ...[[-26, 14], [-17, 17], [-8, 12], [-26, 0], [-15, 2], [-6, 6], [-24, -10], [-18, -14], [-27, -20], [-8, -8], [-12, 9], [26, 14], [17, 17], [8, 12], [26, 0], [15, 4], [6, 6], [25, -10], [18, -14], [27, -20], [8, -8], [13, 9], [-20, 18.5], [21, 18.5], [-11, 3], [11, 1], [-5, 16], [10, 18.5], [-15, 12], [16, 11], [-22, 16], [23, -13], [-13, -10], [12, -10], [-28, 8], [28, 6]].map(([x, z]) => ({ x1: x - .35, x2: x + .35, z1: z - .35, z2: z + .35, top: 6.5, bottom: -1, kind: 'pohon' }))
+      // hutan kiri rapat (barisan pohon miring, enak buat bola mantul), hutan kanan terbuka
+      ...[[-28.9, -22.5], [-25.3, -22.5], [-21.7, -22.5], [-18.1, -22.5], [-27.1, -19.3], [-23.5, -19.3], [-19.9, -19.3], [-16.3, -19.3], [-28.9, -16.1], [-25.3, -16.1], [-21.7, -16.1], [-18.1, -16.1], [-27.1, -12.9], [-23.5, -12.9], [-19.9, -12.9], [-16.3, -12.9], [-28.9, -9.7], [-25.3, -9.7], [-21.7, -9.7], [-14.5, -9.7], [-10.9, -9.7], [-7.3, -9.7], [-27.1, -6.5], [-16.3, -6.5], [-12.7, -6.5], [-9.1, -6.5], [-28.9, -3.3], [-25.3, -3.3], [-18.1, -3.3], [-14.5, -3.3], [-7.3, -3.3], [-27.1, -0.1], [-19.9, -0.1], [-16.3, -0.1], [-12.7, -0.1], [-28.9, 3.1], [-25.3, 3.1], [-21.7, 3.1], [-18.1, 3.1], [-14.5, 3.1], [-10.9, 3.1], [-7.3, 3.1], [-27.1, 6.3], [-23.5, 6.3], [-12.7, 6.3], [-28.9, 9.5], [-25.3, 9.5], [-21.7, 9.5], [-18.1, 9.5], [-14.5, 9.5], [-10.9, 9.5], [-16.3, 12.7], [-12.7, 12.7], [-9.1, 12.7], [-28.9, 15.9], [-25.3, 15.9], [-21.7, 15.9], [-18.1, 15.9], [-14.5, 15.9], [-7.3, 15.9], [-27.5, 19.4], [-24.9, 19.4], [-22.3, 19.4], [-19.7, 19.4], [-17.1, 19.4], [-14.5, 19.4], [-11.9, 19.4], [-9.3, 19.4], [-6.7, 19.4], [29.4, -23], [29.4, -17], [29.4, -11], [29.4, -5], [29.4, 1], [29.4, 7], [29.4, 13], [29.4, 19.4], [8, 19.4], [14, 19.4], [20, 19.4], [26, 19.4], [7, -7], [15, 13], [24, -18], [27, 9], [20, -23.4], [26, -23.4]].map(([x, z]) => ({ x1: x - .4, x2: x + .4, z1: z - .4, z2: z + .4, top: 6.5, bottom: -1, kind: 'pohon' }))
     ],
     oneway: [{ x1: -4.5, x2: 4.5, z1: 1.5, z2: 3.5, top: 1.1 }, { x1: -4.5, x2: 4.5, z1: 11, z2: 12.6, top: 1.1 }]
   },
@@ -705,8 +706,9 @@ function buildHutan(G0) {
       const tM = trunkM.clone(), lA = leafA.clone(), lB = leafB.clone(), tg = new THREE.Group(); tg.position.set(cx, 0, cz); tg.rotation.order = 'YXZ'; add(tg);
       const T0 = { x: cx, z: cz, op: 1, mats: [tM, lA, lB], outl: [], g: tg, solid: s2, hp: ENV_T.treeHp, state: 'up', t: 0, dir: 0 };
       T0.mats.forEach(m => { m.transparent = true; }); TREES.push(T0);
-      const tr = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(.24, .32, 2.6, 8), tM)); tr.position.set(0, 1.3, 0); tg.add(tr); T0.outl.push(tr.children[0]);
-      for (const [lx, ly, lz, lr, m] of [[0, 3.4, 0, 1.45, lA], [.7, 4.3, .2, 1.05, lB], [-.6, 4.4, -.3, 1.1, lA], [0, 5.2, 0, .85, lB]]) { const lf = withOutline(new THREE.Mesh(new THREE.SphereGeometry(lr, 12, 9), m), 1.04); lf.position.set(lx, ly, lz); tg.add(lf); T0.outl.push(lf.children[0]); }
+      const tr = withOutline(new THREE.Mesh(geo('hutTrunk', () => new THREE.CylinderGeometry(.3, .38, 2.6, 8)), tM)); tr.position.set(0, 1.3, 0); tg.add(tr); T0.outl.push(tr.children[0]);
+      const big = withOutline(new THREE.Mesh(geo('hutLeafA', () => new THREE.SphereGeometry(1.5, 12, 9)), lA), 1.04); big.position.set(0, 3.6, 0); tg.add(big); T0.outl.push(big.children[0]);
+      const sm = new THREE.Mesh(geo('hutLeafB', () => new THREE.SphereGeometry(1, 10, 8)), lB); sm.position.set(.25, 4.8, .15); tg.add(sm);
       continue;
     }
     if (s2.kind === 'jeram') { // undakan batu basah yang dialiri air
@@ -735,7 +737,7 @@ function buildHutan(G0) {
       for (const sx of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.7, .12), toon('#6a4220')); post.position.set(cx + sx * (w / 2 - .1), o.top - .25, cz + sz * (d / 2 - .05)); add(post); } }
   }
   // pohon hidup: diam seperti pohon biasa, bangun dan menyerang kalau dipukul
-  for (const [x, z] of [[-14, -5], [15, -8], [-25, 7], [22, 4], [7, 17]]) {
+  for (const [x, z] of [[-17, -9], [-8, 8], [-25, 13], [14, -10], [25, 3]]) {
     const sg = new THREE.Group(), body = new THREE.Group(); sg.position.set(x, 0, z); sg.add(body); add(sg);
     const sm = toon('#6b4a2e'); sm.emissive = new THREE.Color('#000000');
     const tr = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(.42, .55, 2.4, 10), sm), 1.04); tr.position.y = 1.2; body.add(tr);
@@ -3110,7 +3112,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 39; // naikkan setiap update, sama dengan version.json
+const BUILD = 40; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
