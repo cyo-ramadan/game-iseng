@@ -41,7 +41,8 @@
           "bentuk": "gelap",
           "warna": "#9b5cff",
           "ikon": "⚫",
-          "ket": "Mengumpulkan energi gelap di tangan lalu menembakkan bola hitam pekat berpinggiran ungu. Lawan yang kena diselimuti awan gelap di kepala, dan 30% serangannya meleset selama 4 detik."
+          "ket": "Mengumpulkan energi gelap di tangan lalu menembakkan bola hitam pekat berpinggiran ungu. Lawan yang kena diselimuti awan gelap di kepala, dan 30% serangannya meleset selama 4 detik.",
+          "dmg": 5
         },
         {
           "nama": "Kurir Kilat",
@@ -62,7 +63,7 @@
         "nama": "Dark Terror",
         "jenis": "teror",
         "warna": "#b048ff",
-        "ket": "Di dekat setiap lawan muncul bayangan hitam bermata merah menyala. Darah dan serangannya 40% dari lawan itu, larinya 10% lebih cepat, dan tiap pukulannya bikin lawan tersentak serta diselimuti awan gelap 1,5 detik (30% serangan meleset). Bayangan hilang sendiri sesudah 10 detik kalau tidak dikalahkan."
+        "ket": "Di dekat setiap lawan muncul bayangan hitam bermata merah menyala. Darah dan serangannya 40% dari lawan itu, larinya 10% lebih cepat, dan tiap pukulannya bikin lawan tersentak serta diselimuti awan gelap 1,5 detik (30% serangan meleset). Bayangan hilang sendiri sesudah 4 detik kalau tidak dikalahkan."
       },
       "kataMenang": "Paketnya sudah sampai!"
     },
@@ -410,7 +411,7 @@
           "lengkung": false,
           "warna": "#c7ced8",
           "ikon": "🛤️",
-          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan memegang kunci pas: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Lawan yang dia tabrak kena 4 damage."
+          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan memegang kunci pas: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Pukulan kunci pas juga kena lawan lain di dekat sasaran dengan 50% damage. Lawan yang dia tabrak kena 4 damage."
         },
         {
           "nama": "Lempar Lokomotif",
