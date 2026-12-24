@@ -25,7 +25,7 @@ const TPL = {
   hilang:    { cd: 600, frames: 180 },
   kait:      { cd: 600, speed: 26, range: 11, dmg: 2, pull: 20 },
   beku:      { cd: 720, radius: 4.5, frames: 180, dmg: 2 },
-  layup:     { cd: 540, frames: 120, speed: 4.5, jump: 9, slam: 14, dmg: 6, kb: 1.5, radius: 2.2, stun: 30 },
+  layup:     { cd: 540, frames: 90, speed: 7, jump: 9, slam: 14, dmg: 6, kb: 1.5, radius: 4.4, stun: 30 },
   terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
   lesat:     { cd: 360, dmg: 3, speed: 17, range: 12, minFrames: 5, slowT: 120, slowMul: .7, shade: { life: 360, hp: 10, dmg: 1, every: 40, speedMul: .9, reach: 1.3 } }, // tahan tombol = terus melesat, lepas = berhenti
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
@@ -1680,7 +1680,7 @@ function actUpdate(f) {
         const cx = f.pos.x + F.x * 1.1, cz = f.pos.z + F.z * 1.1, gy = Math.max(groundAt(cx, cz, f.pos.y + .2), f.pos.y - 3);
         spawnBasket(f, j, { cos: true, x: cx, z: cz });
         ring(cx, gy + .05, cz, tp.radius, j.warna); sfx('boom'); hitProps(f, cx, gy, cz, tp.radius, null, 2); G.shake = Math.max(G.shake, .22);
-        for (let k = 0; k < 10; k++) G.parts.push(mkPart(cx, gy + .2, cz, k % 2 ? '#ffffff' : j.warna, Math.cos(k * .63) * 4, 1.5, Math.sin(k * .63) * 4, 16, .14));
+        for (let k = 0; k < 10; k++) G.parts.push(mkPart(cx, gy + .2, cz, k % 2 ? '#ffffff' : j.warna, Math.cos(k * .63) * tp.radius * 1.8, 1.5, Math.sin(k * .63) * tp.radius * 1.8, 16, .14));
         for (const o of enemiesOf(f)) {
           if (o.ko || o.out || Math.hypot(o.pos.x - cx, o.pos.z - cz) > tp.radius || Math.abs(o.pos.y - gy) > 2) continue;
           const dir = new THREE.Vector3(o.pos.x - cx, 0, o.pos.z - cz); if (dir.lengthSq() < .001) dir.set(F.x, 0, F.z); dir.normalize();
@@ -3118,7 +3118,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 42; // naikkan setiap update, sama dengan version.json
+const BUILD = 43; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
