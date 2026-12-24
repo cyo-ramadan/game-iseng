@@ -45,10 +45,10 @@
         },
         {
           "nama": "Kurir Kilat",
-          "jenis": "terjang",
-          "warna": "#ffd23f",
+          "jenis": "lesat",
+          "warna": "#6b5bd6",
           "ikon": "💨",
-          "ket": "Melesat ke depan secepat kurir kejar setoran, menabrak lawan di jalurnya. Sebentar kebal di awal."
+          "ket": "Tahan tombolnya: Cyo terus melesat sampai jauh, lepas tombol untuk berhenti. Lawan yang ditabrak jadi lambat dan dikejar bayangan hitamnya sendiri."
         },
         {
           "nama": "Lompatan Gudang",
