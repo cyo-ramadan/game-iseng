@@ -64,6 +64,7 @@ function sanitize(o) {
       celana: ['pendek', 'rok'].includes(t.celana) ? t.celana : 'panjang',
       kaosKaki: isCol(t.kaosKaki) ? t.kaosKaki : '',
       badan: ['halus', 'cewek'].includes(t.badan) ? t.badan : 'kotak',
+      lari: t.lari === 'ninja' ? 'ninja' : 'biasa',
       senyum: ['lebar', 'manis'].includes(t.senyum) ? t.senyum : 'biasa',
       warnaDalam: isCol(t.warnaDalam) ? t.warnaDalam : '#9caf88',
       uban: clamp(Math.round(+t.uban || 0), 0, 100),
@@ -1803,6 +1804,7 @@ function poseFor(f) {
   const sp = Math.hypot(f.vel.x, f.vel.z);
   if (f.fairyT > 0 && !f.onGround) { p.legF = .25; p.legB = -.15; p.armF = .9; p.armB = 1.9; p.spreadB = .5; p.bob = Math.sin(T * .1) * .06; }
   else if (!f.onGround) { p.legF = -.7; p.legB = .4; p.armF = -.4; p.armB = -2.3; }
+  else if (sp > .8 && f.d.tampilan.lari === 'ninja') { const s = Math.sin(T * .34); p.legF = s * 1.0; p.legB = -s * 1.0; p.armF = Math.PI / 2 + 1.35 + s * .06; p.armB = Math.PI / 2 + 1.35 - s * .06; p.spreadF = .18; p.spreadB = .18; p.tilt = .5; p.bob = Math.abs(s) * .05 - .06; } // lari condong, kedua tangan lurus ke belakang
   else if (sp > .8) { const s = Math.sin(T * .3); p.legF = s * .8; p.legB = -s * .8; p.armF = Math.PI / 2 - s * .9; p.armB = Math.PI / 2 + s * .9; p.tilt = .12; p.bob = Math.abs(s) * .05; }
   else { const b = Math.sin(T * .08) * .06; p.armF += b; p.armB -= b; p.bob = b * .3; }
   const ball = f.d.tampilan.aksesori.includes('basket');
@@ -2832,7 +2834,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 32; // naikkan setiap update, sama dengan version.json
+const BUILD = 33; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

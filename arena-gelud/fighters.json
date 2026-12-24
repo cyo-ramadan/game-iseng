@@ -24,7 +24,8 @@
         "lengan": "panjang",
         "uban": 40,
         "warnaDalam": "#9caf88",
-        "sepatu": "bot"
+        "sepatu": "bot",
+        "lari": "ninja"
       },
       "status": {
         "cepat": 3,
@@ -55,13 +56,6 @@
           "warna": "#7fe08f",
           "ikon": "🚀",
           "ket": "Tinju ke atas sambil melompat tinggi, melempar lawan ke udara. Bisa dipakai naik lagi kalau hampir jatuh dari atap."
-        },
-        {
-          "nama": "Seruput Es Teh",
-          "jenis": "pulih",
-          "warna": "#e0a64a",
-          "ikon": "🧋",
-          "ket": "Berhenti sebentar minum es teh, darah naik 18. Hati-hati, gampang dipukul selagi minum."
         }
       ],
       "pamungkas": {
