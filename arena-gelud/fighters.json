@@ -157,7 +157,9 @@
         "warnaMotif": "#a2652c",
         "warnaCelana": "#4f78ad",
         "warnaSepatu": "#1c1c1c",
-        "aksesori": []
+        "aksesori": [],
+        "senjata": "tameng-pedang",
+        "helm": "ksatria"
       },
       "status": {
         "cepat": 3,
@@ -167,48 +169,33 @@
       },
       "jurus": [
         {
-          "nama": "Throw",
-          "jenis": "proyektil",
-          "bentuk": "bintang",
-          "lengkung": false,
-          "warna": "#ffd23f",
-          "ikon": "",
-          "ket": ""
+          "nama": "Tameng Cahaya",
+          "jenis": "perisai",
+          "warna": "#ffe58a",
+          "ikon": "🛡️",
+          "ket": "Mengangkat tameng 1 detik: tembakan dan jurus yang kena tameng dari depan memantul, pukulan dari depan tertahan. Sesudah 1 detik tameng menghentak cahaya ke depan, mengenai lawan di depannya."
         },
         {
-          "nama": "Dash",
-          "jenis": "terjang",
-          "bentuk": "bola",
-          "lengkung": false,
-          "warna": "#8fd3ff",
-          "ikon": "",
-          "ket": ""
+          "nama": "Tusukan Langit",
+          "jenis": "tusuk",
+          "warna": "#cfe8ff",
+          "ikon": "🗡️",
+          "ket": "Maju sambil menusuk dengan pedang. Lawan yang kena terlempar jauh."
         },
         {
-          "nama": "Uppercut",
-          "jenis": "roket",
-          "bentuk": "bola",
-          "lengkung": false,
-          "warna": "#ff6fb1",
-          "ikon": "",
-          "ket": ""
-        },
-        {
-          "nama": "Heal",
-          "jenis": "pulih",
-          "bentuk": "bola",
-          "lengkung": false,
-          "warna": "#9be7ff",
-          "ikon": "",
-          "ket": ""
+          "nama": "Sinar Restu",
+          "jenis": "sinarsuci",
+          "warna": "#fff2b0",
+          "ikon": "✨",
+          "ket": "Tahan tombolnya untuk menembakkan sinar cahaya tanpa jeda. Sinar menembus semua yang dilewati: teman dapat darah, lawan kehilangan darah, tanpa efek kena pukul. Selama menembak tidak bisa jalan, tapi bisa membidik."
         }
       ],
       "pamungkas": {
-        "nama": "Serious Mode",
-        "jenis": "hujan",
-        "warna": "#ffcc33",
-        "hujan": "bola",
-        "ket": ""
+        "nama": "Gerbang Langit",
+        "jenis": "gerbang",
+        "warna": "#ffe58a",
+        "hujan": "",
+        "ket": "Membuka gerbang cahaya besar di depan selama 4 detik yang menghisap lawan dan pohon di sekitarnya. Lawan yang jalan biasa masih bisa melawan hisapan, tapi yang sedang melayang atau kena pukul tersedot kuat. Yang terhisap kalah serentak saat gerbang tertutup."
       }
     },
     {
