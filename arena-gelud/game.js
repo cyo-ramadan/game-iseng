@@ -29,14 +29,15 @@ const TPL = {
   terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
   lesat:     { cd: 360, dmg: 3, speed: 17, range: 12, minFrames: 5, slowT: 120, slowMul: .7, shade: { life: 360, hp: 10, dmg: 1, every: 40, speedMul: .9, reach: 1.3 } }, // tahan tombol = terus melesat, lepas = berhenti
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
+  klon:      { cd: 600, cast: 26, life: 900, hpPct: .3, atkPct: .3, reach: 1.3, punchEvery: 40, orbEvery: 150, jumpV: 9.5 }, // klon bayangan Cyo: ikut bertarung 15 detik
   hantam:    { cd: 300, dmg: 12, kb: 8, radius: 3.2 },
   tameng:    { cd: 540, frames: 100 },
   ledakan:   { cd: 360, dmg: 13, kb: 10, radius: 2.8 },
   pulih:     { cd: 900, amount: 18 },
   sinar:     { cd: 420, dmg: 3, hits: 5, kb: 6, length: 8 }
 };
-const JENIS_LABEL = { lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar' };
-const JENIS_IKON = { lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆' };
+const JENIS_LABEL = { klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar' };
+const JENIS_IKON = { klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆' };
 const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
 const ULT_TPL = { teror: { life: 600, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 900, w: 15, d: 10, ballMul: 2 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
@@ -879,6 +880,7 @@ function useSkill(f, i) {
   const a = { kind: 'jurus', j, tp, t: 0, hits: new Set(), dur: 20 };
   switch (j.jenis) {
     case 'terjang': a.dur = tp.frames + 8; sfx('dash'); break;
+    case 'klon': a.dur = tp.cast + 8; sfx('energi'); break;
     case 'lesat': a.dur = 9999; a.i = i; a.dist = 0; sfx('dash'); break;
     case 'roket': a.dur = 28; break;
     case 'hantam': a.dur = 70; break;
@@ -1569,6 +1571,11 @@ function actUpdate(f) {
         if (a.t % 2) G.parts.push(mkPart(f.pos.x - F.x * .4, f.pos.y + rnd(.2, 1.6), f.pos.z - F.z * .4, j.warna, -F.x * 2, 0, -F.z * 2, 18, .14));
       } else { f.vel.x *= .7; f.vel.z *= .7; }
     }
+    else if (j.jenis === 'klon') {
+      f.vel.x *= .6; f.vel.z *= .6;
+      if (a.t % 3 === 0 && a.t < tp.cast) G.parts.push(mkPart(f.pos.x + rnd(-.5, .5), f.pos.y + rnd(.3, 1.8), f.pos.z + rnd(-.5, .5), '#2a1a3e', 0, 1.2, 0, 22, .14));
+      if (a.t === tp.cast) spawnClone(f);
+    }
     else if (j.jenis === 'lesat') {
       const c = f.ctrl || {}, ai = !f.human && !f.remote;
       const hold = ai ? a.hits.size === 0 : !!(c.sh && c.sh[a.i]);
@@ -1652,6 +1659,7 @@ function aiThink(f) {
     if (j.jenis === 'proyektil' && dist > 3 && dist < 14 && level) c.s[i] = 1;
     if (j.jenis === 'sinar' && dist > 2 && dist < 8 && level) c.s[i] = 1;
     if (j.jenis === 'terjang' && dist > 2.5 && dist < 7 && level) c.s[i] = 1;
+    if (j.jenis === 'klon' && dist < 14) c.s[i] = 1;
     if (j.jenis === 'lesat' && dist > 2.5 && dist < 11 && level) c.s[i] = 1;
     if (j.jenis === 'roket' && dist < 1.4 && dy > .3 && dy < 3) c.s[i] = 1;
     if (j.jenis === 'basket' && dist > 3 && dist < 13 && level) c.s[i] = 1;
@@ -1855,12 +1863,46 @@ function spawnShade(owner, o, kind = 'lesat') {
   sh.y = groundAt(sh.x, sh.z, sh.y + 1.5); if (!isFinite(sh.y) || sh.y < -5) { sh.x = o.pos.x; sh.z = o.pos.z; sh.y = o.pos.y; }
   G.shades.push(sh); spark(sh.x, sh.y + 1, sh.z, '#2a2238', 10); return sh;
 }
+function spawnClone(f) {
+  const T = TPL.klon, F = fwd(f), es = enemiesOf(f);
+  const sh = { id: ++G.shadeSeq, kind: 'klon', owner: f, model: f, team: f.team, tgt: es.length ? es[Math.random() * es.length | 0] : null, x: f.pos.x + F.z * 1.2, y: f.pos.y, z: f.pos.z - F.x * 1.2, yaw: f.yaw, vy: 0,
+    hp: Math.max(5, Math.round(f.maxHp * T.hpPct)), life: T.life, cd: 20, cdB: 40, punchT: 0, shootT: 0, anim: 0, reach: T.reach, dmg: Math.round(5 * (f.dmgMul || 1) * T.atkPct * 10) / 10 };
+  sh.maxHp = sh.hp; const gy = groundAt(sh.x, sh.z, sh.y + 1.5); if (!(gy > -5)) { sh.x = f.pos.x; sh.z = f.pos.z; }
+  G.shades.push(sh); spark(sh.x, sh.y + 1, sh.z, '#2a2238', 14); pop(f.pos.x, f.pos.y + 2.9, f.pos.z, 'KLON BAYANGAN!', '#b48cff'); return sh;
+}
+function cloneStep(sh) {
+  const T = TPL.klon, me = sh.owner;
+  if (sh.life <= 0 || me.out) { sh.dead = true; return; }
+  if (sh.cdB > 0) sh.cdB--; if (sh.shootT > 0) sh.shootT--;
+  sh.vy -= GRAV * DT; sh.y += sh.vy * DT;
+  const gy = groundAt(sh.x, sh.z, sh.y + .4);
+  if (gy > -50 && sh.y <= gy) { sh.y = gy; sh.vy = 0; sh.air = false; } else sh.air = true;
+  if (sh.y < -12) { sh.dead = true; return; }
+  let o = sh.tgt; if (!o || o.ko || o.out) { const es = enemiesOf(me); sh.tgt = o = es.length ? es[Math.random() * es.length | 0] : null; }
+  if (!o) { sh.moving = false; return; }
+  const dx = o.pos.x - sh.x, dz = o.pos.z - sh.z, d = Math.hypot(dx, dz) || .001;
+  sh.yaw = Math.atan2(dx, dz); sh.moving = d > sh.reach * .8 && sh.shootT <= 0;
+  if (sh.moving) { const st = Math.min(d - sh.reach * .7, me.run * DT), nx = sh.x + dx / d * st, nz = sh.z + dz / d * st, ng = groundAt(nx, nz, sh.y + .4); // jangan jalan ke luar arena
+    if (ng > sh.y - 2.5) { sh.x = nx; sh.z = nz; } else sh.moving = false; }
+  if (!sh.air && ((o.pos.y - sh.y > 1.2 && d < 6) || Math.random() < .006)) { sh.vy = T.jumpV; sh.air = true; }
+  if (--sh.cd <= 0 && d < sh.reach && Math.abs(o.pos.y - sh.y) < 1.6) {
+    sh.cd = T.punchEvery; sh.punchT = 10;
+    applyHit(me, o, sh.dmg, new THREE.Vector3(dx / d, 0, dz / d), 4, 3, { fixed: true, shade: true });
+  } else if (d > 4 && d < 13 && sh.cdB <= 0 && !sh.air) { sh.cdB = T.orbEvery; sh.shootT = 14; cloneOrb(sh, dx / d, dz / d); }
+}
+function cloneOrb(sh, ux, uz) { // klon juga menembakkan bola hitam
+  const tp = TPL.proyektil, me = sh.owner, j = me.d.jurus.find(j => j.bentuk === 'gelap') || { warna: '#9b5cff' }, r = tp.size * 1.6;
+  const p = { pos: new THREE.Vector3(sh.x + ux * .7, sh.y + 1.25, sh.z + uz * .7), vel: new THREE.Vector3(ux * tp.speed, 0, uz * tp.speed), g: 0, r, dmg: tp.dmg * TPL.klon.atkPct, kb: tp.kb * .6, shape: 'gelap', col: j.warna, owner: me, life: 120, spin: rnd(4, 8) };
+  p.id = ++G.uid; p.mesh = projMesh('gelap', j.warna, r); p.mesh.position.copy(p.pos); G.proj.push(p); sfx('energi');
+}
 function updateShades() {
   if (!G.shades.length) return;
   const tp = TPL.lesat.shade;
   for (const sh of G.shades) {
     if (sh.dead) continue;
-    const o = sh.tgt; sh.life--; sh.anim++; if (sh.punchT > 0) sh.punchT--;
+    sh.life--; sh.anim++; if (sh.punchT > 0) sh.punchT--;
+    if (sh.kind === 'klon') { cloneStep(sh); continue; }
+    const o = sh.tgt;
     if (sh.life <= 0 || o.out) { sh.dead = true; continue; }
     if (o.ko || o.inv > 0) { sh.moving = false; continue; }
     const dx = o.pos.x - sh.x, dz = o.pos.z - sh.z, d = Math.hypot(dx, dz);
@@ -1883,13 +1925,17 @@ function updateShades() {
 }
 function syncShades() {
   for (const sh of G.shades) {
-    if (!sh.P) { sh.P = shadeMesh(sh.tgt.d);
+    const mdl = sh.model || sh.tgt;
+    if (!sh.P) { sh.P = shadeMesh(mdl.d);
+      if (sh.kind === 'klon' && sh.P.head) { const em = pm('klonEye', () => new THREE.MeshBasicMaterial({ color: '#d9c2ff' })); for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('terEyeS', () => new THREE.SphereGeometry(.07, 8, 6)), em); e.position.set(sx * .13, .03, .31); e.scale.set(1, .7, 1); sh.P.head.add(e); } }
       if (sh.kind === 'teror' && sh.P.head) { const em = pm('terEye', () => new THREE.MeshBasicMaterial({ color: '#ff2a2a' })), gm = pm('terEyeG', () => new THREE.MeshBasicMaterial({ color: '#ff3030', transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
         for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('terEyeS', () => new THREE.SphereGeometry(.07, 8, 6)), em); e.position.set(sx * .13, .03, .31); const g = new THREE.Mesh(geo('terEyeS', () => new THREE.SphereGeometry(.07, 8, 6)), gm); g.scale.setScalar(1.6); e.add(g); sh.P.head.add(e); } } }
-    const P = sh.P; P.root.position.set(sh.x, sh.y, sh.z); P.root.rotation.y = sh.yaw; P.root.scale.setScalar(scaleOf(sh.tgt));
+    const P = sh.P; P.root.position.set(sh.x, sh.y, sh.z); P.root.rotation.y = sh.yaw; P.root.scale.setScalar(scaleOf(mdl));
     const T = sh.anim, s = Math.sin(T * .3), p = { t: T, armF: Math.PI / 2 - .15, armB: Math.PI / 2 - .15, legF: 0, legB: 0, tilt: .1, face: 'normal', squash: 1, bob: 0 };
     if (sh.moving) { p.legF = s * .8; p.legB = -s * .8; p.armF = Math.PI / 2 - s * .9; p.armB = Math.PI / 2 + s * .9; p.tilt = .15; p.bob = Math.abs(s) * .05; }
     if (sh.punchT > 0) { p.armF = -.1; p.tilt = .25; }
+    if (sh.shootT > 0) { p.armF = -.5; p.armB = -.5; p.spreadB = -.5; p.tilt = .15; p.legF = .4; p.legB = -.5; }
+    if (sh.air) { p.legF = .9; p.legB = -.3; p.armF = -1.2; p.armB = .6; }
     applyPose(P, p);
   }
 }
@@ -1928,6 +1974,7 @@ function poseFor(f) {
     else if (k === 'jurus') {
       const je = a.j.jenis;
       if (je === 'proyektil') { if (a.j.bentuk === 'energi' || a.j.bentuk === 'gelap') { p.armF = tt < 8 ? -.6 : .05; p.armB = tt < 8 ? -.6 : .2; p.spreadB = -.5; p.tilt = tt < 8 ? -.1 : .2; p.legF = .4; p.legB = -.5; } else { p.armF = tt < 8 ? -2.6 : .1; p.tilt = tt < 8 ? -.12 : .15; } }
+      else if (je === 'klon') { p.armF = .35; p.armB = .35; p.spreadF = -.45; p.spreadB = -.45; p.tilt = -.05; p.face = 'serang'; p.legF = .15; p.legB = -.15; }
       else if (je === 'terjang' || je === 'lesat') { p.armF = 0; p.armB = Math.PI * .9; p.tilt = .45; p.legF = .7; p.legB = -.9; }
       else if (je === 'roket') { p.armF = -Math.PI / 2 + .1; p.armB = Math.PI / 2; p.legF = .3; p.legB = -.5; }
       else if (je === 'hantam') { p.armF = -2.6; p.armB = -2.6; if (a.slam) { p.armF = 1.4; p.armB = 1.4; } }
@@ -2747,7 +2794,7 @@ function makeSnap() {
   const ENVS = ENV ? { s: ENV.snow.map(S => [R2(S.x), R2(S.z), R2(S.y), ['diam', 'marah', 'bangun', 'pulang'].indexOf(S.state), R2(S.yaw), S.atkT]), t: ENV.trees.map(T => [['up', 'jatuh', 'tumbang', 'tumbuh'].indexOf(T.state), T.t, R2(T.dir)]), l: ENV.lake ? [ENV.lake.hits, ENV.lake.state === 'air' ? 1 : 0, ENV.lake.t] : 0 } : 0;
   return { k: 's', n: G.t, t: G.timer, env: ENVS, dm: D ? [R2(D.x1), R2(D.x2), R2(D.z1), R2(D.z2), R2(D.y), D.t, D.owner.slot] : 0, b: G.banner && G.banner.t > 0 ? [G.banner.text, G.banner.t] : 0, c: G.cutin ? [G.cutin.f.slot, G.cutin.t] : 0, o: G.over && G.winner ? G.winner.slot : -1,
     rl: (G.railVer || 0) !== G.railSent || G.t % 90 === 0 ? (G.railSent = G.railVer || 0, (G.rails || []).map(r => [r.id, r.closed ? 1 : 0, r.pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, Math.round(q[2] * 10) / 10])])) : 0,
-    sd: G.shades.map(sh => [sh.id, R2(sh.x), R2(sh.y), R2(sh.z), R2(sh.yaw), G.fighters.indexOf(sh.tgt), (sh.moving ? 1 : 0) | (sh.punchT > 0 ? 2 : 0), sh.team, sh.kind === 'teror' ? 1 : 0]),
+    sd: G.shades.map(sh => [sh.id, R2(sh.x), R2(sh.y), R2(sh.z), R2(sh.yaw), G.fighters.indexOf(sh.model || sh.tgt), (sh.moving ? 1 : 0) | (sh.punchT > 0 ? 2 : 0) | (sh.air ? 4 : 0) | (sh.shootT > 0 ? 8 : 0), sh.team, sh.kind === 'teror' ? 1 : sh.kind === 'klon' ? 2 : 0]),
     f, p: G.proj.filter(p => !(p.train && p.mesh && !p.mesh.visible)).map(p => [p.id, R2(p.pos.x), R2(p.pos.y), R2(p.pos.z), p.shape, p.col, R2(p.r), p.owner ? p.owner.slot : -1]), i: G.items.map(it => [it.id, it.k, R2(it.pos.x), R2(it.pos.y), R2(it.pos.z), it.mesh.visible ? 1 : 0]), e: G.evq.splice(0) };
 }
 function netTickHost() {
@@ -2797,8 +2844,8 @@ function clientStep() {
         for (const sh of G.shades) if (!keep.has(sh.id) && sh.P) { spark(sh.x, sh.y + 1, sh.z, '#2a2238', 8); scene.remove(sh.P.root); disposeModel(sh.P); sh.P = null; }
         G.shades = G.shades.filter(sh => keep.has(sh.id));
         for (const a of s.sd || []) { const tg = G.fighters[a[5]]; if (!tg) continue; let sh = G.shades.find(x => x.id === a[0]);
-          if (!sh) { sh = { id: a[0], tgt: tg, anim: 0, punchT: 0, kind: a[8] ? 'teror' : 'lesat' }; G.shades.push(sh); }
-          sh.x = a[1]; sh.y = a[2]; sh.z = a[3]; sh.yaw = a[4]; sh.team = a[7]; sh.moving = !!(a[6] & 1); sh.punchT = a[6] & 2 ? 5 : 0; sh.anim++; } }
+          if (!sh) { sh = { id: a[0], tgt: tg, anim: 0, punchT: 0, kind: a[8] === 2 ? 'klon' : a[8] ? 'teror' : 'lesat' }; G.shades.push(sh); }
+          sh.x = a[1]; sh.y = a[2]; sh.z = a[3]; sh.yaw = a[4]; sh.team = a[7]; sh.moving = !!(a[6] & 1); sh.punchT = a[6] & 2 ? 5 : 0; sh.air = !!(a[6] & 4); sh.shootT = a[6] & 8 ? 5 : 0; sh.anim++; } }
       s.f.forEach((a, i) => {
         const f = G.fighters[i]; if (!f) return;
         f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
@@ -2946,7 +2993,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 36; // naikkan setiap update, sama dengan version.json
+const BUILD = 37; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

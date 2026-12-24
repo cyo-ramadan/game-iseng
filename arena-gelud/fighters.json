@@ -51,11 +51,11 @@
           "ket": "Tahan tombolnya: Cyo terus melesat sampai jauh, lepas tombol untuk berhenti. Lawan yang ditabrak jadi lambat dan dikejar bayangan hitamnya sendiri."
         },
         {
-          "nama": "Lompatan Gudang",
-          "jenis": "roket",
-          "warna": "#7fe08f",
-          "ikon": "🚀",
-          "ket": "Tinju ke atas sambil melompat tinggi, melempar lawan ke udara. Bisa dipakai naik lagi kalau hampir jatuh dari atap."
+          "nama": "Klon Bayangan",
+          "jenis": "klon",
+          "warna": "#b48cff",
+          "ikon": "👥",
+          "ket": "Cyo menyilangkan jari di depan dada, lalu muncul bayangan hitam Cyo yang mengincar lawan acak: bisa lompat, memukul, dan menembakkan bola hitam. Darah dan serangannya 30% dari Cyo, bertahan 15 detik."
         }
       ],
       "pamungkas": {
