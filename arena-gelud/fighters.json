@@ -274,15 +274,6 @@
           "warna": "#e8742a",
           "ikon": "💨",
           "ket": "Lari kencang sambil dribel, menabrak lawan di depannya."
-        },
-        {
-          "nama": "Slam Dunk",
-          "jenis": "hantam",
-          "bentuk": "bola",
-          "lengkung": false,
-          "warna": "#e8742a",
-          "ikon": "💥",
-          "ket": "Lompat lalu bola dibanting ke lantai, lawan di sekitar ikut terlempar."
         }
       ],
       "pamungkas": {
