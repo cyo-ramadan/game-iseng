@@ -482,6 +482,33 @@ const STAGES = {
     ],
     oneway: [{ x1: -2, x2: 2, z1: -6.5, z2: -3.5, top: 4.5 }, { x1: -14, x2: -10.5, z1: -4, z2: -1.5, top: 2.8 }]
   },
+  hutan: {
+    nama: 'Hutan Air Terjun', ket: 'hutan luas dibelah sungai, sampai 8 pemain (4 lawan 4)', timer: 240, follow: true, maxP: 8, forest: true,
+    bounds: { x1: -30, x2: 30, z1: -24, z2: 20 }, respawn: [-10, 8, 4],
+    spawns: [[-20, 11], [20, 8], [-22, -1], [24, -4], [-12, 15], [12, 15], [-10, -2], [10, -2]],
+    ice: [], water: [{ x1: -3, x2: 3, z1: -14, z2: 20 }, { x1: -21, x2: -14, z1: -12.5, z2: -7.5, pond: true }],
+    itemZone: { x1: -12, x2: 12, z1: -23.5, z2: -12.5, p: .65 }, // item lebih sering jatuh di tangga air terjun
+    solids: [
+      { x1: -30, x2: 30, z1: -24, z2: 20, top: 0, bottom: -6 },               // tanah hutan
+      { x1: -14, x2: -3, z1: -24, z2: -12, top: 1.8, bottom: -1, kind: 'tebing' },
+      { x1: -14, x2: -3, z1: -24, z2: -16, top: 3.6, bottom: 1, kind: 'tebing' },
+      { x1: -14, x2: -3, z1: -24, z2: -20, top: 5.4, bottom: 3, kind: 'tebing' },
+      { x1: 3, x2: 14, z1: -24, z2: -12, top: 1.8, bottom: -1, kind: 'tebing' },
+      { x1: 3, x2: 14, z1: -24, z2: -16, top: 3.6, bottom: 1, kind: 'tebing' },
+      { x1: 3, x2: 14, z1: -24, z2: -20, top: 5.4, bottom: 3, kind: 'tebing' },
+      { x1: -3, x2: 3, z1: -24, z2: -14, top: .9, bottom: -1, kind: 'jeram' },  // air terjun bertingkat
+      { x1: -3, x2: 3, z1: -24, z2: -17, top: 2.7, bottom: .5, kind: 'jeram' },
+      { x1: -3, x2: 3, z1: -24, z2: -20.5, top: 4.5, bottom: 2.3, kind: 'jeram' },
+      { x1: -14, x2: 14, z1: -24, z2: -22.5, top: 7.2, bottom: 5, kind: 'puncak' },
+      { x1: -22, x2: -17, z1: 4, z2: 8, top: 2, bottom: -1, kind: 'batu' },
+      { x1: 17, x2: 22, z1: -6, z2: -2, top: 2.4, bottom: -1, kind: 'batu' },
+      { x1: 18, x2: 24, z1: 12, z2: 17, top: 1.6, bottom: -1, kind: 'batu' },
+      { x1: 20, x2: 23, z1: 13, z2: 16, top: 3.2, bottom: 1.2, kind: 'batu' },
+      { x1: -24, x2: -20, z1: -8, z2: -4, top: 1.4, bottom: -1, kind: 'batu' },
+      ...[[-26, 14], [-17, 17], [-8, 12], [-26, 0], [-15, 2], [-6, 6], [-24, -10], [-18, -14], [-27, -20], [-8, -8], [-12, 9], [26, 14], [17, 17], [8, 12], [26, 0], [15, 4], [6, 6], [25, -10], [18, -14], [27, -20], [8, -8], [13, 9], [-20, 18.5], [21, 18.5], [-11, 3], [11, 1], [-5, 16], [10, 18.5], [-15, 12], [16, 11], [-22, 16], [23, -13], [-13, -10], [12, -10], [-28, 8], [28, 6]].map(([x, z]) => ({ x1: x - .35, x2: x + .35, z1: z - .35, z2: z + .35, top: 6.5, bottom: -1, kind: 'pohon' }))
+    ],
+    oneway: [{ x1: -4.5, x2: 4.5, z1: 1.5, z2: 3.5, top: 1.1 }, { x1: -4.5, x2: 4.5, z1: 11, z2: 12.6, top: 1.1 }]
+  },
   gurun: {
     nama: 'Padang Pasir', ket: 'super luas, sampai 10 pemain', timer: 240, follow: true, maxP: 10, sand: true,
     bounds: { x1: -46, x2: 46, z1: -30, z2: 30 }, respawn: [0, 8, 0],
@@ -518,8 +545,9 @@ function setStage(id) {
   STAGE = STAGES[id] || STAGES.gudang; SOLIDS = STAGE.solids; ONEWAY = STAGE.oneway;
   if (stageGroup) { scene.remove(stageGroup); stageGroup.traverse(o => { if (o.geometry && !Object.values(GEO).includes(o.geometry)) o.geometry.dispose(); }); }
   stageGroup = new THREE.Group(); scene.add(stageGroup); TREES = []; ENV = null; for (const s0 of STAGE.solids) s0.off = false;
-  if (STAGE === STAGES.salju) setLights('#eef4ff', '#8ea6c6', 1.35, '#ffffff', 1.5); else if (STAGE === STAGES.gurun) setLights('#fff4dc', '#b08a5a', 1.35, '#fff0c8', 1.7); else setLights('#fff0d8', '#5a3a6a', 1.4, '#ffe2b8', 1.8);
+  if (STAGE === STAGES.salju) setLights('#eef4ff', '#8ea6c6', 1.35, '#ffffff', 1.5); else if (STAGE === STAGES.hutan) setLights('#f2ffe6', '#4d6b3a', 1.3, '#fff3d0', 1.6); else if (STAGE === STAGES.gurun) setLights('#fff4dc', '#b08a5a', 1.35, '#fff0c8', 1.7); else setLights('#fff0d8', '#5a3a6a', 1.4, '#ffe2b8', 1.8);
   if (STAGE === STAGES.salju) { ENV = { trees: TREES, snow: [], lake: null }; buildSalju(stageGroup); }
+  else if (STAGE === STAGES.hutan) { ENV = { trees: TREES, snow: [], lake: null, flow: [] }; buildHutan(stageGroup); }
   else if (STAGE === STAGES.gurun) { ENV = { trees: [], snow: [], lake: null, cacti: STAGE.solids.filter(b => b.kind === 'kaktus') }; buildGurun(stageGroup); }
   else buildGudang(stageGroup);
 }
@@ -648,6 +676,88 @@ function buildSalju(G0) {
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   snowPts = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#ffffff', size: .14, transparent: true, opacity: .9, depthWrite: false })); add(snowPts);
 }
+function buildHutan(G0) {
+  const add = o => G0.add(o);
+  skyMesh.material.map = canvasTex('skyHutan', 16, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4f9ad8'); g.addColorStop(.42, '#a8d6f0'); g.addColorStop(.52, '#e6f4dc'); g.addColorStop(1, '#bcd9a4'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  skyMesh.material.needsUpdate = true; sunMesh.visible = true; sunMesh.material.color.set('#fff6d6');
+  scene.fog = new THREE.Fog('#cfe6c4', 50, 175);
+  const grassT = canvasTex('grass', 128, 128, (c, w, h) => { c.fillStyle = '#6fae4c'; c.fillRect(0, 0, w, h); for (let i = 0; i < 380; i++) { c.fillStyle = Math.random() < .5 ? 'rgba(60,120,40,.45)' : 'rgba(160,210,110,.45)'; c.fillRect(Math.random() * w, Math.random() * h, 2, rnd(3, 6)); } for (let i = 0; i < 14; i++) { c.fillStyle = ['#ffe36b', '#ffffff', '#ff9ec9'][i % 3]; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 2, 0, 7); c.fill(); } });
+  grassT.wrapS = grassT.wrapT = THREE.RepeatWrapping; grassT.repeat.set(14, 10);
+  const g0 = SOLIDS[0], W0 = g0.x2 - g0.x1, D0 = g0.z2 - g0.z1;
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(W0, .4, D0), toon('#ffffff', { map: grassT })); ground.position.set((g0.x1 + g0.x2) / 2, -.2, (g0.z1 + g0.z2) / 2); add(ground);
+  const dirtT = canvasTex('dirtCliff', 128, 128, (c, w, h) => { c.fillStyle = '#7a5a3a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 50; i++) { c.fillStyle = Math.random() < .5 ? '#6a4c30' : '#8c6a46'; c.fillRect(Math.random() * w, Math.random() * h, rnd(8, 26), rnd(5, 14)); } c.fillStyle = '#6fae4c'; c.fillRect(0, 0, w, 12); });
+  dirtT.wrapS = THREE.RepeatWrapping; dirtT.repeat.set(8, 1);
+  const under = new THREE.Mesh(new THREE.BoxGeometry(W0 - .4, 12, D0 - .4), toon('#ffffff', { map: dirtT })); under.position.set((g0.x1 + g0.x2) / 2, -6.2, (g0.z1 + g0.z2) / 2); add(under);
+  const flowTex = (key, rep) => { const t = canvasTex(key, 64, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#3d9ad6'); g.addColorStop(.5, '#5fc0ec'); g.addColorStop(1, '#3d9ad6'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; for (let i = 0; i < 16; i++) { const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + rnd(-2, 2), y + rnd(8, 22)); c.stroke(); } });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; };
+  // sungai
+  for (const r of STAGE.water) {
+    const tx = flowTex(r.pond ? 'pond' : 'river', r.pond ? [2, 2] : [1.5, 10]); ENV.flow.push({ t: tx, v: r.pond ? -.002 : -.012 });
+    const bank = new THREE.Mesh(new THREE.PlaneGeometry(r.x2 - r.x1 + 1.6, r.z2 - r.z1), toon('#b99a6a')); bank.rotation.x = -Math.PI / 2; bank.position.set((r.x1 + r.x2) / 2, .012, (r.z1 + r.z2) / 2); add(bank);
+    const wat = new THREE.Mesh(new THREE.PlaneGeometry(r.x2 - r.x1, r.z2 - r.z1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: .9 })); wat.rotation.x = -Math.PI / 2; wat.position.set((r.x1 + r.x2) / 2, .03, (r.z1 + r.z2) / 2); add(wat);
+  }
+  const rockT = canvasTex('rockF', 128, 128, (c, w, h) => { c.fillStyle = '#8a8f86'; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { c.fillStyle = Math.random() < .5 ? '#767b72' : '#a2a79c'; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, rnd(4, 12), 0, 7); c.fill(); } c.fillStyle = 'rgba(80,140,60,.55)'; for (let i = 0; i < 18; i++) c.fillRect(Math.random() * w, Math.random() * h, rnd(6, 14), rnd(3, 6)); });
+  const rockM = toon('#ffffff', { map: rockT }), mossM = toon('#5f9a44'), wetM = toon('#6d7a80');
+  const trunkM = toon('#6b4a2e'), leafA = toon('#3f8f3a'), leafB = toon('#56a845');
+  for (const s2 of SOLIDS.slice(1)) {
+    const w = s2.x2 - s2.x1, d = s2.z2 - s2.z1, by = Math.max(0, s2.bottom), h = s2.top - by, cx = (s2.x1 + s2.x2) / 2, cz = (s2.z1 + s2.z2) / 2;
+    if (s2.kind === 'pohon') {
+      const tM = trunkM.clone(), lA = leafA.clone(), lB = leafB.clone(), tg = new THREE.Group(); tg.position.set(cx, 0, cz); tg.rotation.order = 'YXZ'; add(tg);
+      const T0 = { x: cx, z: cz, op: 1, mats: [tM, lA, lB], outl: [], g: tg, solid: s2, hp: ENV_T.treeHp, state: 'up', t: 0, dir: 0 };
+      T0.mats.forEach(m => { m.transparent = true; }); TREES.push(T0);
+      const tr = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(.24, .32, 2.6, 8), tM)); tr.position.set(0, 1.3, 0); tg.add(tr); T0.outl.push(tr.children[0]);
+      for (const [lx, ly, lz, lr, m] of [[0, 3.4, 0, 1.45, lA], [.7, 4.3, .2, 1.05, lB], [-.6, 4.4, -.3, 1.1, lA], [0, 5.2, 0, .85, lB]]) { const lf = withOutline(new THREE.Mesh(new THREE.SphereGeometry(lr, 12, 9), m), 1.04); lf.position.set(lx, ly, lz); tg.add(lf); T0.outl.push(lf.children[0]); }
+      continue;
+    }
+    if (s2.kind === 'jeram') { // undakan batu basah yang dialiri air
+      const b = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wetM), 1.01); b.position.set(cx, by + h / 2, cz); add(b);
+      const tx = flowTex('jeramTop' + s2.top, [1, Math.max(1, d / 3)]); ENV.flow.push({ t: tx, v: -.02 });
+      const top = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: .85 })); top.rotation.x = -Math.PI / 2; top.position.set(cx, s2.top + .02, cz); add(top);
+      continue;
+    }
+    const isRock = s2.kind === 'batu';
+    const b = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rockM), isRock ? 1.03 : 1.01); b.position.set(cx, by + h / 2, cz); add(b);
+    const moss = new THREE.Mesh(new THREE.BoxGeometry(w + .04, .16, d + .04), mossM); moss.position.set(cx, s2.top + .02, cz); add(moss);
+  }
+  // tirai air terjun di depan tiap undakan
+  const falls = [[-22.5, 7.2, 4.5], [-20.5, 4.5, 2.7], [-17, 2.7, .9], [-14, .9, 0]];
+  for (const [z, y1, y0] of falls) {
+    const tx = flowTex('fall' + z, [1.2, Math.max(1, (y1 - y0) / 1.5)]); ENV.flow.push({ t: tx, v: .03 });
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(6, y1 - y0 + .1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false })); sheet.position.set(0, (y1 + y0) / 2, z + .06); add(sheet);
+    const foam = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.1), new THREE.MeshBasicMaterial({ color: '#f4fbff', transparent: true, opacity: .55, depthWrite: false })); foam.rotation.x = -Math.PI / 2; foam.position.set(0, y0 + .06, z + .6); add(foam);
+    ENV.flow.push({ foam, y0, z });
+  }
+  for (const o of ONEWAY) { // jembatan kayu
+    const w = o.x2 - o.x1, d = o.z2 - o.z1, cx = (o.x1 + o.x2) / 2, cz = (o.z1 + o.z2) / 2;
+    const deck = withOutline(new THREE.Mesh(new THREE.BoxGeometry(w, .25, d), toon('#a8743f')), 1.02); deck.position.set(cx, o.top - .12, cz); add(deck);
+    for (let k = -w / 2 + .4; k < w / 2; k += .8) { const pl = new THREE.Mesh(new THREE.BoxGeometry(.06, .27, d + .02), toon('#7a4f28')); pl.position.set(cx + k, o.top - .12, cz); add(pl); }
+    for (const sz of [-1, 1]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(w, .1, .1), toon('#7a4f28')); rail.position.set(cx, o.top + .55, cz + sz * (d / 2 - .05)); add(rail);
+      for (const sx of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.7, .12), toon('#6a4220')); post.position.set(cx + sx * (w / 2 - .1), o.top - .25, cz + sz * (d / 2 - .05)); add(post); } }
+  }
+  // pohon hidup: diam seperti pohon biasa, bangun dan menyerang kalau dipukul
+  for (const [x, z] of [[-14, -5], [15, -8], [-25, 7], [22, 4], [7, 17]]) {
+    const sg = new THREE.Group(), body = new THREE.Group(); sg.position.set(x, 0, z); sg.add(body); add(sg);
+    const sm = toon('#6b4a2e'); sm.emissive = new THREE.Color('#000000');
+    const tr = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(.42, .55, 2.4, 10), sm), 1.04); tr.position.y = 1.2; body.add(tr);
+    for (const [lx, ly, lz, lr] of [[0, 3.0, 0, 1.25], [.6, 3.6, .1, .8], [-.6, 3.7, -.2, .85]]) { const lf = withOutline(new THREE.Mesh(new THREE.SphereGeometry(lr, 12, 9), leafA), 1.04); lf.position.set(lx, ly, lz); body.add(lf); }
+    const eyeM = new THREE.MeshBasicMaterial({ color: '#111111' });
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), eyeM); e.position.set(sx * .17, 1.75, .46); body.add(e); }
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(.3, .05, .03), eyeM); mouth.position.set(0, 1.4, .5); body.add(mouth);
+    const brow = new THREE.Group(); for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.2, .045, .03), eyeM); b.position.set(sx * .17, 1.88, .48); b.rotation.z = -sx * .5; brow.add(b); } brow.visible = false; body.add(brow);
+    const arms = []; for (const sx of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(sx * .45, 1.6, 0); const st = new THREE.Mesh(new THREE.CylinderGeometry(.08, .06, 1.1, 6), sm); st.position.y = .5; piv.add(st); const tuft = new THREE.Mesh(new THREE.SphereGeometry(.28, 8, 6), leafB); tuft.position.y = 1.05; piv.add(tuft); piv.rotation.z = -sx * 1.1; body.add(piv); arms.push(piv); }
+    ENV.snow.push({ g: sg, body, mat: sm, eyeM, brow, arms, home: [x, z], x, z, y: 0, yaw: 0, state: 'diam', t: 0, atkT: 0 });
+  }
+  // bukit hutan jauh
+  for (let i = 0; i < 40; i++) {
+    const a = rnd(-Math.PI, Math.PI), r = rnd(75, 140), hgt = rnd(14, 34), rad = rnd(5, 11);
+    const tr = new THREE.Mesh(new THREE.ConeGeometry(rad, hgt, 7), new THREE.MeshLambertMaterial({ color: i % 2 ? '#4f8a4a' : '#3d7440' })); tr.position.set(Math.cos(a) * r, hgt / 2 - 12, Math.sin(a) * r); add(tr);
+  }
+  // daun berguguran
+  const N = 420, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i * 3] = rnd(-32, 32); pos[i * 3 + 1] = rnd(0, 14); pos[i * 3 + 2] = rnd(-26, 22); }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  snowPts = new THREE.Points(lg, new THREE.PointsMaterial({ color: '#9bd35a', size: .16, transparent: true, opacity: .85, depthWrite: false })); add(snowPts);
+}
 function buildGurun(G0) {
   const add = o => G0.add(o);
   skyMesh.material.map = canvasTex('skyGurun', 16, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3f86d6'); g.addColorStop(.42, '#9cc9ef'); g.addColorStop(.52, '#f8e2b8'); g.addColorStop(1, '#e9c58f'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
@@ -708,6 +818,13 @@ function animateStage() {
     T0.op = op; T0.mats.forEach(m => { m.opacity = op; m.depthWrite = op > .95; }); T0.outl.forEach(o => { o.visible = op > .95; });
   }
   const a = snowPts.geometry.attributes.position, t = performance.now() / 1000;
+  if (STAGE.forest) {
+    for (let i = 0; i < a.count; i++) { let y = a.getY(i) - .02; if (y < 0) y = 14; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * 1.3 + i) * .02); }
+    a.needsUpdate = true;
+    if (ENV && ENV.flow) for (const F0 of ENV.flow) { if (F0.t) F0.t.offset.y = (F0.t.offset.y + F0.v) % 1; if (F0.foam) F0.foam.material.opacity = .45 + Math.sin(t * 6 + F0.z) * .12; }
+    if (G && G.t % 3 === 0) for (const [z, y0] of [[-13.5, .1], [-16.5, 1], [-20, 2.8], [-22, 4.6]]) G.parts.push(mkPart(rnd(-2.8, 2.8), y0 + .2, z, '#e8f7ff', rnd(-.6, .6), rnd(.8, 2), rnd(0, 1), 22, .1));
+    return;
+  }
   if (STAGE.sand) { for (let i = 0; i < a.count; i++) { let x = a.getX(i) + .16; if (x > 50) x = -50; a.setX(i, x); a.setY(i, Math.max(.05, a.getY(i) + Math.sin(t * 2 + i) * .01)); } a.needsUpdate = true; if (ENV && ENV.oasisT) { ENV.oasisT.offset.x = (t * .05) % 1; ENV.oasisT.offset.y = (t * .03) % 1; } return; }
   for (let i = 0; i < a.count; i++) { let y = a.getY(i) - .045; if (y < 0) y = 22; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t + i) * .006); }
   a.needsUpdate = true;
@@ -1782,7 +1899,7 @@ function updateItems() {
   if (G.cfg.mode !== 'latihan' && --G.itemT <= 0) {
     if (STAGE.follow) G.itemT -= 200;
     G.itemT = rnd(480, 780) | 0; const k = pick(ITEMS);
-    const bb = STAGE.bounds, it = { id: ++G.uid, k, pos: new THREE.Vector3(rnd(bb.x1 + 1, bb.x2 - 1), 14, rnd(bb.z1 + 1, bb.z2 - 1)), vy: 0, life: 900, ground: false };
+    const iz = STAGE.itemZone, bb = iz && Math.random() < iz.p ? iz : STAGE.bounds, it = { id: ++G.uid, k, pos: new THREE.Vector3(rnd(bb.x1 + 1, bb.x2 - 1), 14, rnd(bb.z1 + 1, bb.z2 - 1)), vy: 0, life: 900, ground: false };
     it.mesh = itemMesh(k); G.items.push(it);
   }
   for (const it of G.items) {
@@ -2420,7 +2537,7 @@ $('#bFight').onclick = () => {
   const pool = others.length ? others : [mine]; let foes;
   if (SEL.mode === 'latihan') foes = [list.find(c => c.id === 'robo-kardus') || pool[0]];
   else if (SEL.mode === 'duel') foes = [SEL.foe === 'acak' ? pick(pool) : list.find(c => c.id === SEL.foe)];
-  else { const bag = []; foes = [...Array(SEL.stage === 'gurun' ? 9 : 3)].map(() => { if (!bag.length) bag.push(...pool.slice().sort(() => Math.random() - .5)); return bag.pop(); }); }
+  else { const bag = []; foes = [...Array(SEL.stage === 'gurun' ? 9 : SEL.stage === 'hutan' ? 7 : 3)].map(() => { if (!bag.length) bag.push(...pool.slice().sort(() => Math.random() - .5)); return bag.pop(); }); }
   tryFullscreen(); startMatch({ mine, foes, mode: SEL.mode, diff: SEL.diff, stage: SEL.mode === 'latihan' ? 'gudang' : SEL.stage });
 };
 
@@ -2653,7 +2770,7 @@ function hostStart() {
   const L = NET.lobby, list = allChars();
   const maxP = (STAGES[L.stage] || {}).maxP || 4;
   const cpus = L.cpus || [];
-  if (L.players.length + cpus.length > maxP) { toast('Map ini muat ' + maxP + ' jagoan, sekarang ada ' + (L.players.length + cpus.length) + '. Hapus komputer atau pilih Padang Pasir.'); return; }
+  if (L.players.length + cpus.length > maxP) { toast('Map ini muat ' + maxP + ' jagoan, sekarang ada ' + (L.players.length + cpus.length) + '. Hapus komputer, atau pilih Hutan Air Terjun (8) atau Padang Pasir (10).'); return; }
   const slots = L.players.map(p => ({ pid: p.id, name: p.name, team: L.mode === 'tim' ? p.team : null, char: p.char }))
     .concat(cpus.map(c => ({ pid: null, name: '', team: L.mode === 'tim' ? c.team : null, char: c.char })));
   if (slots.length < 2) { toast('Butuh minimal 2 jagoan. Ajak teman atau tambah komputer.'); return; }
@@ -2993,7 +3110,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 38; // naikkan setiap update, sama dengan version.json
+const BUILD = 39; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

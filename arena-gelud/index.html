@@ -135,7 +135,7 @@ input[type=range]{width:100%}
   <h3>Mode</h3>
   <div class="chips" id="cMode">
     <button class="chip on" data-v="duel">🥊 1 lawan 1</button>
-    <button class="chip" data-v="rame">👊 Rame-rame (4 jagoan, 10 di Padang Pasir)</button>
+    <button class="chip" data-v="rame">👊 Rame-rame (4 jagoan, 8 di Hutan, 10 di Padang Pasir)</button>
     <button class="chip" data-v="tim">👥 2 lawan 2</button>
     <button class="chip" data-v="latihan">🎯 Latihan</button>
   </div>
@@ -144,6 +144,7 @@ input[type=range]{width:100%}
     <div class="chips" id="cStage">
       <button class="chip on" data-v="salju">❄️ Lembah Salju (luas)</button>
       <button class="chip" data-v="gudang">🏭 Atap Gudang (kecil)</button>
+      <button class="chip" data-v="hutan">🌲 Hutan Air Terjun (4 lawan 4, 8 jagoan)</button>
       <button class="chip" data-v="gurun">🏜️ Padang Pasir (super luas, 10 jagoan)</button>
     </div>
   </div>
@@ -250,7 +251,7 @@ input[type=range]{width:100%}
     <h3>Map</h3>
     <p><b>Lembah Salju</b> luas: kamera ikut jagoanmu, peta kecil di pojok menunjukkan posisi semua pemain. Danau es di tengah licin dan pecah jadi air (bikin lambat) kalau dipukul 6 kali, beku lagi 15 detik kemudian. Pohon cemara tumbang sesudah 3 pukulan dan menimpa yang ada di jalurnya (pusing 2 detik), lalu tumbuh lagi 10 detik kemudian. Boneka salju yang dipukul marah, 2 detik kemudian bangun dan mengejar siapa saja di dekatnya selama 8 detik. <b>Atap Gudang</b> lebih kecil dan cepat.</p>
     <h3>Main online</h3>
-    <p>Menu 🌐 Main Online: satu orang bikin ruang, lalu kirim kode atau link ke WA. Sampai 10 orang bisa gabung dari HP masing-masing di Padang Pasir (map lain maksimal 4), tuan rumah bisa menambah komputer satu per satu ke tim mana saja, jadi jumlah tim boleh beda. Pilih mode Bebas atau 2 tim (Merah lawan Biru).</p>
+    <p>Menu 🌐 Main Online: satu orang bikin ruang, lalu kirim kode atau link ke WA. Sampai 10 orang bisa gabung dari HP masing-masing di Padang Pasir, 8 orang di Hutan Air Terjun (map lain maksimal 4), tuan rumah bisa menambah komputer satu per satu ke tim mana saja, jadi jumlah tim boleh beda. Pilih mode Bebas atau 2 tim (Merah lawan Biru).</p>
     <h3>Ngobrol pakai mic</h3>
     <p>Di ruang main atau tombol 🎤 di atas layar, nyalakan mic lalu izinkan di browser. Suara bisa didengar semua pemain, atau timmu saja di mode 2 tim. Pakai earphone supaya suara game tidak ikut masuk ke mic. Kalau jaringan tidak tembus langsung, game tetap jalan lewat server tapi suara tidak bisa dipakai.</p>
     <h3>Tips</h3>
@@ -274,7 +275,7 @@ input[type=range]{width:100%}
 <section class="scr" id="sOnline"><div class="in">
   <div class="row" style="justify-content:space-between"><h2>Main online</h2><button class="btn b3 sm" data-go="sMenu">← Kembali</button></div>
   <div class="info">
-    <p>Main bareng sampai 10 orang dari HP masing-masing di Padang Pasir (map lain maksimal 4), bisa sambil ngobrol pakai mic. Satu orang bikin ruang, yang lain gabung pakai kode atau link.</p>
+    <p>Main bareng sampai 10 orang dari HP masing-masing di Padang Pasir, 8 orang di Hutan Air Terjun (map lain maksimal 4), bisa sambil ngobrol pakai mic. Satu orang bikin ruang, yang lain gabung pakai kode atau link.</p>
     <label>Nama kamu (nama panggilan saja)</label>
     <input type="text" id="onName" maxlength="16" placeholder="misal Cyo" autocomplete="nickname">
     <div class="row" style="margin-top:12px"><button class="btn" id="onCreate">🏠 Bikin ruang baru</button></div>
@@ -309,7 +310,7 @@ input[type=range]{width:100%}
   <div class="grid" id="rChars"></div>
   <div id="rHost">
     <h3>Map</h3>
-    <div class="chips" id="rStage"><button class="chip" data-v="salju">❄️ Lembah Salju (luas, maks 4)</button><button class="chip" data-v="gudang">🏭 Atap Gudang (kecil, maks 4)</button><button class="chip" data-v="gurun">🏜️ Padang Pasir (sampai 10 pemain)</button></div>
+    <div class="chips" id="rStage"><button class="chip" data-v="salju">❄️ Lembah Salju (luas, maks 4)</button><button class="chip" data-v="gudang">🏭 Atap Gudang (kecil, maks 4)</button><button class="chip" data-v="hutan">🌲 Hutan Air Terjun (sampai 8 pemain)</button><button class="chip" data-v="gurun">🏜️ Padang Pasir (sampai 10 pemain)</button></div>
     <h3>Mode</h3>
     <div class="chips" id="rMode"><button class="chip" data-v="bebas">👊 Bebas (semua lawan semua)</button><button class="chip" data-v="tim">👥 2 tim (Merah lawan Biru)</button></div>
     <h3>Komputer</h3>
@@ -338,6 +339,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=38"></script>
+<script type="module" src="game.js?v=39"></script>
 </body>
 </html>

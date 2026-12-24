@@ -23,6 +23,7 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 ## Map
 
 - **Lembah Salju** (`salju`): luas sekitar 48 x 32, kamera ikut pemain, ada danau es licin, pondok kayu, menara es, bukit salju bertingkat, pohon cemara dan manusia salju. Waktu 150 detik.
+- **Hutan Air Terjun** (`hutan`): sekitar 60 x 44, sampai 8 jagoan (cocok 4 lawan 4). Dibelah sungai (jalan di air jadi lambat) dengan dua jembatan kayu, air terjun bertingkat di belakang yang bisa didaki lewat undakan batu (item lebih sering jatuh di sini), 36 pohon yang tumbang sesudah 3 pukulan (bola Kazuki memantul di batangnya), 5 pohon hidup yang bangun dan mengejar kalau dipukul, batu besar, dan kolam kecil.
 - **Padang Pasir** (`gurun`): super luas sekitar 92 x 60, sampai 10 jagoan, piramida bertingkat, reruntuhan tiang, batu besar, tenda, oasis (jalan di air jadi lambat), kaktus yang menusuk kalau disentuh. Waktu 240 detik.
 - **Atap Gudang** (`gudang`): map kecil awal, waktu 99 detik.
 
