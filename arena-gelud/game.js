@@ -420,7 +420,7 @@ function applyPose(P, p) {
   setFace(P, p.face || 'normal');
   if (P.ballHand) {
     const dr = p.dribble != null; P.ballDrib.visible = dr; P.ballHand.visible = !dr && !p.noBall;
-    if (dr) { const h = Math.abs(Math.sin(p.dribble * Math.PI)); P.ballDrib.position.set(.42, .17 + h * .72 - (p.bob || 0), .36); P.ballDrib.rotation.x += .2; }
+    if (dr) { const h = p.dribH != null ? p.dribH : Math.abs(Math.sin(p.dribble * Math.PI)); P.ballDrib.position.set(p.dribX != null ? p.dribX : .42, .17 + h * .72 - (p.bob || 0), .36 + (p.dribZ || 0)); P.ballDrib.rotation.x += .2; }
   }
   if (P.tipMat) { const c = (p.t >> 4) % 2 ? '#ff4d4d' : '#ffcc33'; P.tipMat.color.set(c); P.tipMat.emissive.set(c); }
 }
@@ -2088,8 +2088,14 @@ function poseFor(f) {
     if (ball && k === 'jurus' && a.j.jenis === 'basket' && tt >= 8) p.noBall = true;
     if (k === 'jurus' && a.j.jenis === 'layup') {
       const J = TPL.layup.frames, S = J + TPL.layup.slam;
-      if (tt < J) { const w = Math.sin(tt * .25) * .08; p.armF = .35 + w; p.armB = .35 + w; p.spreadF = -.35; p.spreadB = -.35; p.tilt = .18; p.legF = Math.sin(tt * .3) * .5; p.legB = -p.legF; } // bola dipeluk di depan dada
-      else if (tt < S) { p.armF = -2.7; p.armB = -2.5; p.legF = -.9; p.legB = .5; p.tilt = -.1; } // lompat, bola di atas kepala
+      if (tt < J) { // dribel silang: bola dipindah kanan-kiri lewat bawah sambil lari
+        const C = 18, ph = (tt % C) / C, sd = Math.floor(tt / C) % 2 ? -1 : 1, cx = Math.cos(ph * Math.PI), h = Math.abs(cx), x = sd * .42 * cx;
+        p.dribble = ph; p.dribH = h; p.dribX = x; p.dribZ = .1;
+        const reach = Math.PI / 2 - .8 + (1 - h) * .5;
+        if (x >= 0) { p.armF = reach; p.spreadF = .25; p.armB = .55; p.spreadB = -.25; } else { p.armB = reach; p.spreadB = .25; p.armF = .55; p.spreadF = -.25; }
+        p.tilt = .3; p.legF = Math.sin(tt * .34) * .8; p.legB = -p.legF; p.bob = Math.abs(Math.sin(tt * .34)) * .05 - .05;
+      }
+      else if (tt < S) { p.armF = -2.9; p.armB = -1.3; p.spreadB = -.2; p.legF = -1.1; p.legB = .4; p.tilt = -.1; } // lompat lay up satu tangan, bola di atas
       else { p.armF = 1.3; p.armB = .9; p.legF = -.3; p.legB = .3; p.tilt = .4; p.noBall = true; } // bola dibanting ke bawah
       return p;
     }
@@ -3118,7 +3124,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 43; // naikkan setiap update, sama dengan version.json
+const BUILD = 44; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
