@@ -59,11 +59,10 @@
         }
       ],
       "pamungkas": {
-        "nama": "Mode Juragan",
-        "jenis": "mode_super",
-        "warna": "#ffcc33",
-        "hujan": "kardus",
-        "ket": "Kemeja berubah jadi kotak-kotak emas: badan lebih besar, lari lebih cepat, pukulan 1,5 kali lebih sakit, tahan dorongan pukulan kecil, dan hujan paket kardus turun ke arena selama hampir 3 detik."
+        "nama": "Dark Terror",
+        "jenis": "teror",
+        "warna": "#b048ff",
+        "ket": "Di dekat setiap lawan muncul bayangan hitam bermata merah menyala. Darah dan serangannya 40% dari lawan itu, larinya 10% lebih cepat, dan tiap pukulannya bikin lawan tersentak serta diselimuti awan gelap 1,5 detik (30% serangan meleset). Bayangan hilang sendiri sesudah 10 detik kalau tidak dikalahkan."
       },
       "kataMenang": "Paketnya sudah sampai!"
     },
