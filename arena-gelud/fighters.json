@@ -290,7 +290,7 @@
         "jenis": "arena",
         "warna": "#ff8a2a",
         "hujan": "basket",
-        "ket": "Lapangan basket muncul selama 15 detik. Lawan yang terkurung di dalamnya tidak bisa keluar, dan Bola Basket Mantul memantul di pinggir lapangan dengan kecepatan 2 kali lipat."
+        "ket": "Lapangan basket muncul selama 10 detik. Lawan yang terkurung di dalamnya tidak bisa keluar, Bola Basket Mantul memantul di pinggir lapangan dengan kecepatan 2 kali lipat, dan selama Kazuki di dalam lapangan larinya 30% lebih cepat serta 10% pukulan lawan meleset."
       }
     },
     {
