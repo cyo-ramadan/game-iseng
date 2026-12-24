@@ -25,7 +25,7 @@ const TPL = {
   hilang:    { cd: 600, frames: 180 },
   kait:      { cd: 600, speed: 26, range: 11, dmg: 2, pull: 20 },
   beku:      { cd: 720, radius: 4.5, frames: 180, dmg: 2 },
-  layup:     { cd: 540, frames: 90, speed: 7, jump: 9, slam: 14, dmg: 6, kb: 1.5, radius: 4.4, stun: 30 },
+  layup:     { cd: 540, frames: 72, speed: 7, jump: 9, slam: 14, dmg: 6, kb: 1.5, radius: 4.4, stun: 30 },
   terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
   lesat:     { cd: 360, dmg: 3, speed: 17, range: 12, minFrames: 5, slowT: 120, slowMul: .7, shade: { life: 360, hp: 10, dmg: 1, every: 40, speedMul: .9, reach: 1.3 } }, // tahan tombol = terus melesat, lepas = berhenti
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
@@ -88,7 +88,8 @@ function sanitize(o) {
     if (!j || !TPL[j.jenis]) continue;
     out.jurus.push({
       nama: str(j.nama, 22, JENIS_LABEL[j.jenis]), jenis: j.jenis, bentuk: BENTUK.includes(j.bentuk) ? j.bentuk : 'bola',
-      lengkung: !!j.lengkung, warna: isCol(j.warna) ? j.warna : '#ffffff', ikon: str(j.ikon, 8, ''), ket: str(j.ket, 160, '')
+      lengkung: !!j.lengkung, warna: isCol(j.warna) ? j.warna : '#ffffff', ikon: str(j.ikon, 8, ''), ket: str(j.ket, 160, ''),
+      ...(+j.cd >= 1 && +j.cd <= 30 ? { cd: Math.round(+j.cd * 10) / 10 } : {})
     });
   }
   if (!out.jurus.length) out.jurus.push({ nama: 'Lempar Bola', jenis: 'proyektil', bentuk: 'bola', warna: '#ffffff', ikon: '', ket: '', lengkung: false });
@@ -994,9 +995,10 @@ function startAttack(f) {
   if (f.onGround) { f.comboStep = f.comboT > 0 ? f.comboStep % 3 + 1 : 1; f.act = { kind: 'pukul', step: f.comboStep, t: 0, dur: f.comboStep === 3 ? 24 : 15, hits: new Set() }; }
   else f.act = { kind: 'udara', t: 0, dur: 20, hits: new Set() };
 }
+const cdOf = j => j && j.cd ? Math.round(j.cd * 60) : ((TPL[j && j.jenis] || {}).cd || 1); // cooldown jurus dalam frame (boleh diatur per jurus)
 function useSkill(f, i) {
   const j = f.d.jurus[i]; if (!j || f.cd[i] > 0) return;
-  const tp = TPL[j.jenis]; f.cd[i] = tp.cd;
+  const tp = TPL[j.jenis]; f.cd[i] = cdOf(j);
   if (j.jenis !== 'hilang') f.invisT = 0;
   if (['proyektil', 'terjang', 'lesat', 'sinar', 'basket', 'kait', 'lokomotif', 'magnet'].includes(j.jenis)) autoAim(f, 16, 1.0);
   else if (j.jenis === 'beku') autoAim(f, 5, 1.4);
@@ -1020,7 +1022,7 @@ function useSkill(f, i) {
     case 'hilang': a.dur = 8; f.invisT = tp.frames; sfx('dash'); for (let i = 0; i < 14; i++) G.parts.push(mkPart(f.pos.x + rnd(-.5, .5), f.pos.y + rnd(.2, 2), f.pos.z + rnd(-.5, .5), '#e6dcff', rnd(-1, 1), rnd(0, 1.5), rnd(-1, 1), 22, .14)); break;
     case 'kait': a.dur = 16; break;
     case 'beku': a.dur = 26; break;
-    case 'layup': a.dur = tp.frames + tp.slam + 22; f.layupT = tp.frames; sfx('dash'); break;
+    case 'layup': a.dur = tp.frames + tp.slam + 22; f.layupT = a.dur; sfx('dash'); break; // kebal sampai lay up selesai
   }
   f.act = a;
 }
@@ -1674,7 +1676,7 @@ function actUpdate(f) {
     else if (j.jenis === 'layup') {
       const J = tp.frames; // 0..J: maju pegang bola + angin, semua serangan meleset; J: lompat; J+tp.slam: banting bola
       if (a.t < J) { f.vel.x = F.x * tp.speed; f.vel.z = F.z * tp.speed; }
-      if (a.t === J) { f.layupT = 0; f.vel.y = tp.jump; f.vel.x = F.x * 3; f.vel.z = F.z * 3; f.onGround = false; sfx('jump'); }
+      if (a.t === J) { f.vel.y = tp.jump; f.vel.x = F.x * 3; f.vel.z = F.z * 3; f.onGround = false; sfx('jump'); }
       if (a.t === J + tp.slam) { // bola dibanting ke bawah: stun di area kecil depan
         f.vel.x *= .3; f.vel.z *= .3;
         const cx = f.pos.x + F.x * 1.1, cz = f.pos.z + F.z * 1.1, gy = Math.max(groundAt(cx, cz, f.pos.y + .2), f.pos.y - 3);
@@ -2441,7 +2443,7 @@ function updateTouchState() {
   if (!G) return; const f = G.fighters[G.me];
   for (let i = 0; i < 4; i++) {
     const el = $('#tS' + i), j = f.d.jurus[i], on = f.cd[i] > 0; el.classList.toggle('cd', on);
-    if (!j) continue; const tot = (TPL[j.jenis] || {}).cd || 1;
+    if (!j) continue; const tot = cdOf(j);
     el.style.setProperty('--cdp', on ? (f.cd[i] / tot * 360).toFixed(0) + 'deg' : '0deg'); el.dataset.s = on ? Math.ceil(f.cd[i] / 60) : '';
   }
   $('#tX').classList.toggle('rdy', f.energy >= 100); $('#tX').classList.toggle('cd', f.energy < 100);
@@ -2538,7 +2540,7 @@ function buildSelect() {
   const ul = document.createElement('ul');
   const li = (ik, nm, kt) => { const l = document.createElement('li'); const b = document.createElement('b'); b.textContent = ik + ' ' + nm; l.append(b, document.createTextNode(' — ' + kt)); ul.append(l); };
   li('👊', d.pukulan + ' (A)', 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
-  d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + skillKeys()[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(TPL[j.jenis].cd / 6) / 10).replace('.', ',') + ' detik.'));
+  d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + skillKeys()[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(cdOf(j) / 6) / 10).replace('.', ',') + ' detik.'));
   li('🌟', d.pamungkas.nama + ' (T)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
   const s = d.status, stat = document.createElement('p'); stat.textContent = `⚡ Cepat ${s.cepat}  💪 Kuat ${s.kuat}  🦘 Lompat ${s.lompat}  🛡️ Tahan ${s.tahan}`;
   box.append(ul, stat);
@@ -3124,7 +3126,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 45; // naikkan setiap update, sama dengan version.json
+const BUILD = 46; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
