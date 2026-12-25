@@ -74,7 +74,7 @@ function sanitize(o) {
       celana: ['pendek', 'rok'].includes(t.celana) ? t.celana : 'panjang',
       kaosKaki: isCol(t.kaosKaki) ? t.kaosKaki : '',
       badan: ['halus', 'cewek'].includes(t.badan) ? t.badan : 'kotak',
-      lari: t.lari === 'ninja' ? 'ninja' : 'biasa', senjata: ['tameng-pedang', 'tongkat-sihir'].includes(t.senjata) ? t.senjata : '', gemuk: !!t.gemuk, chibi: !!t.chibi, model: t.model === 'penyihir' ? 'penyihir' : '', sprite: SPRITES[t.sprite] ? t.sprite : '', helm: t.helm === 'ksatria' ? 'ksatria' : '',
+      lari: t.lari === 'ninja' ? 'ninja' : 'biasa', senjata: ['tameng-pedang', 'tongkat-sihir'].includes(t.senjata) ? t.senjata : '', gemuk: !!t.gemuk, chibi: !!t.chibi, warnaMata: isCol(t.warnaMata) ? t.warnaMata : '', model: t.model === 'penyihir' ? 'penyihir' : '', sprite: SPRITES[t.sprite] ? t.sprite : '', helm: t.helm === 'ksatria' ? 'ksatria' : '',
       senyum: ['lebar', 'manis'].includes(t.senyum) ? t.senyum : 'biasa',
       warnaDalam: isCol(t.warnaDalam) ? t.warnaDalam : '#9caf88',
       uban: clamp(Math.round(+t.uban || 0), 0, 100),
@@ -212,7 +212,7 @@ function withOutline(mesh, k = 1.06) { const o = new THREE.Mesh(mesh.geometry, O
 /* Wajah digambar di tekstur kepala (bola: bagian depan ada di u=0.25) */
 function faceTex(d, expr, box) {
   const t = d.tampilan;
-  return canvasTex(['f', t.kulit, expr, box, t.aksesori.includes('kacamata'), t.senyum, t.badan, t.chibi ? 'chibi' : ''].join('|'), box ? 128 : 256, 128, (c, w, h) => {
+  return canvasTex(['f', t.kulit, expr, box, t.aksesori.includes('kacamata'), t.senyum, t.badan, t.chibi ? 'chibi' + (t.warnaMata || '') : ''].join('|'), box ? 128 : 256, 128, (c, w, h) => {
     c.fillStyle = t.kulit; c.fillRect(0, 0, w, h);
     const cx = 64, cy = box ? 66 : 68, sx = box ? 1.4 : .55; // sx: rapatkan karena bola membungkus 360°
     const ex1 = cx - 13 * sx, ex2 = cx + 13 * sx, ey = cy - 4;
@@ -222,8 +222,10 @@ function faceTex(d, expr, box) {
     else if (expr === 'sakit') { L(ex1 - 6 * sx, ey - 6, ex1 + 4 * sx, ey); L(ex1 + 4 * sx, ey, ex1 - 6 * sx, ey + 6); L(ex2 + 6 * sx, ey - 6, ex2 - 4 * sx, ey); L(ex2 - 4 * sx, ey, ex2 + 6 * sx, ey + 6); }
     else if (expr === 'senang') { for (const ex of [ex1, ex2]) { c.beginPath(); c.ellipse(ex, ey + 3, 6 * sx, 6, 0, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); } }
     else if (t.chibi) { // mata chibi besar berkilau
-      for (const ex0 of [ex1, ex2]) { const ex = ex0 + (ex0 < cx ? -2.5 : 2.5) * sx, ey2 = ey + 2; c.fillStyle = '#2a1640'; c.beginPath(); c.ellipse(ex, ey2 - 1, 9.5 * sx, 14, 0, 0, 7); c.fill(); c.fillStyle = '#7b4fd0'; c.beginPath(); c.ellipse(ex, ey2 + 1.5, 7.6 * sx, 10.5, 0, 0, 7); c.fill(); c.fillStyle = '#b48cff'; c.beginPath(); c.ellipse(ex, ey2 + 6, 6 * sx, 5, 0, 0, 7); c.fill();
-        c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex + 2.6 * sx, ey2 - 6, 3.6 * sx, 4.4, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(ex - 3 * sx, ey2 + 5, 1.8 * sx, 2, 0, 0, 7); c.fill(); }
+      const irisC = t.warnaMata || '#7b4fd0', S2 = t.warnaMata ? 1.15 : 1;
+      for (const ex0 of [ex1, ex2]) { const ex = ex0 + (ex0 < cx ? -3 : 3) * sx, ey2 = ey + 2; c.fillStyle = shade(irisC, -.72); c.beginPath(); c.ellipse(ex, ey2 - 1, 9.5 * sx * S2, 14 * S2, 0, 0, 7); c.fill(); c.fillStyle = irisC; c.beginPath(); c.ellipse(ex, ey2 + 1.5, 7.6 * sx * S2, 10.5 * S2, 0, 0, 7); c.fill(); c.fillStyle = shade(irisC, .45); c.beginPath(); c.ellipse(ex, ey2 + 6 * S2, 6 * sx * S2, 5 * S2, 0, 0, 7); c.fill();
+        c.fillStyle = shade(irisC, -.55); c.beginPath(); c.ellipse(ex, ey2, 3.2 * sx * S2, 4.6 * S2, 0, 0, 7); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex + 2.6 * sx * S2, ey2 - 6 * S2, 3.6 * sx * S2, 4.4 * S2, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(ex - 3 * sx * S2, ey2 + 5 * S2, 1.8 * sx * S2, 2 * S2, 0, 0, 7); c.fill(); }
       c.fillStyle = '#1b1b1b'; if (expr === 'serang') { L(ex1 - 9 * sx, ey - 16, ex1 + 6 * sx, ey - 12); L(ex2 - 6 * sx, ey - 12, ex2 + 9 * sx, ey - 16); }
     }
     else {
@@ -308,16 +310,23 @@ function buildWitch(P, t, M, skinM, hairM) {
   }
   // kepala besar dengan rambut bob dan poni
   head.position.y = 1.5; head.scale.setScalar(1.42);
-  const R = .375, gapF = 2.7;
+  const R = .375, gapF = 2.5;
   const back = withOutline(new THREE.Mesh(geo('wBobBack', () => new THREE.SphereGeometry(R, 28, 18, Math.PI / 2 + gapF / 2, Math.PI * 2 - gapF, 0, Math.PI * .74)), hairM), 1.03); back.position.y = .02; back.scale.set(1.06, 1, 1.02); head.add(back);
   const top = withOutline(new THREE.Mesh(geo('wBobTop', () => new THREE.SphereGeometry(R + .005, 28, 12, 0, Math.PI * 2, 0, Math.PI * .36)), hairM), 1.03); top.position.y = .02; top.scale.set(1.06, 1, 1.03); head.add(top);
   const fr = [[-.2, .24, .25, .35], [-.08, .27, .27, .1], [.05, .27, .27, -.1], [.17, .25, .25, -.35], [.28, .16, .2, -.65], [-.29, .15, .19, .65]];
-  for (const q of fr) { const b = withOutline(new THREE.Mesh(geo('wBang', () => { const g = new THREE.SphereGeometry(.1, 12, 10); g.scale(1, 1.5, .55); return g; }), hairM), 1.04); b.position.set(q[0], q[1], q[2]); b.rotation.set(-.45, 0, q[3]); head.add(b); }
-  for (const sx of [-1, 1]) { const tip = withOutline(new THREE.Mesh(geo('wBobTip', () => { const g = new THREE.SphereGeometry(.12, 12, 10); g.scale(.8, 1.2, 1); return g; }), hairM), 1.04); tip.position.set(sx * .33, -.16, -.02); tip.rotation.z = sx * -.35; head.add(tip); }
+  { // poni rata berujung lancip menutupi dahi
+    const fringe = withOutline(new THREE.Mesh(geo('wFringe', () => new THREE.SphereGeometry(R + .018, 28, 8, Math.PI / 2 - 1.2, 2.4, Math.PI * .16, Math.PI * .2)), hairM), 1.02); fringe.position.y = .02; fringe.scale.set(1.06, 1, 1.05); head.add(fringe);
+    for (let k = 0; k < 7; k++) { const a = -.9 + k * 1.8 / 6, sp = withOutline(new THREE.Mesh(geo('wBangTip', () => { const g = new THREE.ConeGeometry(.06, .13, 8); g.rotateX(Math.PI); g.scale(1, 1, .45); return g; }), hairM), 1.04); const rr = R * 1.03 + .01; sp.position.set(Math.sin(a) * rr * Math.sin(Math.PI * .36), .1 - Math.abs(a) * .03, Math.cos(a) * rr * Math.sin(Math.PI * .36) + .01); sp.rotation.set(-.25, a, 0); head.add(sp); }
+  }
+  { // rambut panjang lurus sampai pinggang di belakang, dua helai jatuh di samping wajah
+    const backL = withOutline(new THREE.Mesh(geo('wLongBack', () => { const g = new THREE.CylinderGeometry(.33, .27, .74, 24, 6, true, 1.15, Math.PI * 2 - 2.3), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), k = (y + .39) / .78; a.setX(i, a.getX(i) * (.86 + .14 * k)); a.setZ(i, a.getZ(i) * (.8 + .2 * k) - .04 * (1 - k)); } g.computeVertexNormals(); return g; }), M(t.warnaRambut, { side: THREE.DoubleSide })), 1.02); backL.position.set(0, -.4, -.06); head.add(backL);
+    const endCap = withOutline(new THREE.Mesh(geo('wLongEnd', () => { const g = new THREE.SphereGeometry(.28, 20, 8, Math.PI / 2 + 1.15, Math.PI * 2 - 2.3, Math.PI * .5, Math.PI * .22); g.scale(.86, .5, .8); return g; }), M(t.warnaRambut, { side: THREE.DoubleSide })), 1.02); endCap.position.set(0, -.76, -.1); head.add(endCap);
+    for (const sx of [-1, 1]) { const str = withOutline(new THREE.Mesh(geo('wStrand', () => { const g = new THREE.CylinderGeometry(.06, .035, .46, 10); g.translate(0, -.23, 0); return g; }), hairM), 1.04); str.position.set(sx * .31, .0, .08); str.rotation.set(-.12, 0, sx * .1); str.scale.set(1, 1, .6); head.add(str); }
+  }
   // topi penyihir: tepi lebar, kerucut tinggi yang melengkung ke belakang, pita dan gesper emas, bintang menggantung
-  const hat = new THREE.Group(); hat.position.set(0, .27, -.02); hat.rotation.set(-.12, 0, .12); head.add(hat);
+  const hat = new THREE.Group(); hat.position.set(0, .2, -.17); hat.rotation.set(-Math.PI / 3, 0, .08); head.add(hat);
   const brim = withOutline(new THREE.Mesh(lathe('wBrim2', [[.3, .02], [.46, -.005], [.58, .01], [.61, .05], [.58, .035], [.46, .03], [.3, .06]], 36), hatM), 1.02); hat.add(brim);
-  const coneG = geo('wCone2', () => { const g = new THREE.ConeGeometry(.33, .95, 26, 14, true), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), k = (y + .475) / .95; a.setZ(i, a.getZ(i) - .42 * Math.pow(k, 2.3)); a.setY(i, y - .12 * Math.pow(Math.max(0, k - .7) / .3, 2)); a.setX(i, a.getX(i) + .06 * Math.pow(k, 3)); } g.computeVertexNormals(); return g; });
+  const coneG = geo('wCone2', () => { const g = new THREE.ConeGeometry(.33, .95, 26, 14, true), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), k = (y + .475) / .95; a.setZ(i, a.getZ(i) - .14 * Math.pow(k, 2.3)); a.setY(i, y - .06 * Math.pow(Math.max(0, k - .7) / .3, 2)); a.setX(i, a.getX(i) + .06 * Math.pow(k, 3)); } g.computeVertexNormals(); return g; });
   const cone = withOutline(new THREE.Mesh(coneG, hatM), 1.02); cone.position.y = .5; hat.add(cone);
   const band = new THREE.Mesh(geo('wBand2', () => new THREE.CylinderGeometry(.325, .335, .1, 26, 1, true)), beltM); band.position.y = .1; hat.add(band);
   const buckle = new THREE.Mesh(geo('wBuckle', () => new THREE.TorusGeometry(.055, .016, 6, 4)), goldM); buckle.rotation.z = Math.PI / 4; buckle.position.set(0, .1, .335); hat.add(buckle);
@@ -3607,7 +3616,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 67; // naikkan setiap update, sama dengan version.json
+const BUILD = 68; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

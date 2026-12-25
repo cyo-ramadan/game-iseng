@@ -440,7 +440,7 @@
         "kepala": "bulat",
         "kulit": "#f1cfb4",
         "rambut": "pendek",
-        "warnaRambut": "#4a2c1d",
+        "warnaRambut": "#2a2533",
         "baju": "blus",
         "lengan": "panjang",
         "warnaDalam": "#f2c94c",
@@ -460,7 +460,8 @@
         "senjata": "tongkat-sihir",
         "gemuk": true,
         "chibi": true,
-        "model": "penyihir"
+        "model": "penyihir",
+        "warnaMata": "#2fbf6b"
       },
       "status": {
         "cepat": 2,
