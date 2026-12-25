@@ -2393,23 +2393,38 @@ function updateSnakes() {
       if (o.frontT > 0 && frontOf(o, { x: n.x, z: n.z })) { n.ox = n.x; n.oz = n.z; n.t = 1; n.dx *= -1; n.dz *= -1; n.owner = o; n.team = o.team; n.hits.clear(); sfx('block'); break; } // tameng cahaya memantulkan ular
       n.hits.add(o); if (applyHit(n.owner, o, tp.dmg, new THREE.Vector3(n.dx, 0, n.dz), 2.5, 2, { proj: true, fixed: true }) && n.owner) n.owner.energy = Math.min(100, n.owner.energy + tp.sp * chargeOf(n.owner)); }
   }
-  for (const n of G.snakes) if (n.dead && n.mesh) { scene.remove(n.mesh); n.mesh = null; }
+  for (const n of G.snakes) if (n.dead) dropSnake(n);
   G.snakes = G.snakes.filter(n => !n.dead);
 }
 const glowTex = () => canvasTex('glowDot', 64, 64, (c, w, h) => { const g = c.createRadialGradient && c.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2); if (g && g.addColorStop) { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; } else c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); });
 function glowSprite(col, size) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.scale.setScalar(size); return sp; }
-function snakeMesh(col) { const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .95, depthWrite: false, blending: THREE.AdditiveBlending });
-  const head = new THREE.Mesh(geo('snHead', () => new THREE.SphereGeometry(.2, 10, 8)), mat); head.scale.set(1, .8, 1.4); g.add(head); g.add(glowSprite(col, 1.2)); const segs = [];
-  for (let k = 0; k < 9; k++) { const m = new THREE.Mesh(geo('snSeg', () => new THREE.SphereGeometry(.16, 8, 6)), mat); m.scale.setScalar(1 - k * .08); const halo = glowSprite(col, .8 / (1 - k * .08)); m.add(halo); scene.add(m); segs.push(m); }
-  const eyeM = pm('snEye', () => new THREE.MeshBasicMaterial({ color: '#fff7a8' })); for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('snEyeG', () => new THREE.SphereGeometry(.05, 6, 4)), eyeM); e.position.set(sx * .12, .1, .25); g.add(e); }
-  g.userData = { segs, trail: [] }; scene.add(g); return g; }
+const SN_N = 22, SN_S = 8; // badan ular: tabung menyambung yang mengikuti jejak kepalanya
+function snakeTube(mat) { const g = new THREE.BufferGeometry(), pos = new Float32Array(SN_N * SN_S * 3), idx = [];
+  for (let k = 0; k < SN_N - 1; k++) for (let j = 0; j < SN_S; j++) { const a = k * SN_S + j, b = k * SN_S + (j + 1) % SN_S, c = a + SN_S, d = b + SN_S; idx.push(a, c, b, b, c, d); }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; return m; }
+function snakeMesh(col) { const g = new THREE.Group();
+  const bodyM = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .92, depthWrite: false, side: THREE.DoubleSide }), glowM = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const body = snakeTube(bodyM), glow = snakeTube(glowM); scene.add(body); scene.add(glow);
+  const head = new THREE.Mesh(geo('snHead2', () => { const h = new THREE.SphereGeometry(.17, 14, 10); h.scale(.9, .62, 1.35); return h; }), bodyM); head.position.z = .06; g.add(head);
+  if (THREE.Sprite) g.add(glowSprite(col, .9));
+  const eyeM = pm('snEye', () => new THREE.MeshBasicMaterial({ color: '#fff7a8' })); for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('snEyeG2', () => new THREE.SphereGeometry(.035, 6, 4)), eyeM); e.position.set(sx * .09, .07, .2); g.add(e); }
+  const tongue = new THREE.Mesh(geo('snTongue', () => new THREE.BoxGeometry(.025, .01, .16)), pm('snTongueM', () => new THREE.MeshBasicMaterial({ color: '#ff5a7a' }))); tongue.position.set(0, -.02, .32); g.add(tongue);
+  g.userData = { body, glow, trail: [] }; scene.add(g); return g; }
+const _snT = new THREE.Vector3(), _snS = new THREE.Vector3(), _snU = new THREE.Vector3(), _snUp = new THREE.Vector3(0, 1, 0);
+function shapeSnake(U) { const tr = U.trail; if (tr.length < 2) return; const step = 1.4;
+  const at = f => { const i = Math.min(tr.length - 1, Math.floor(f)), j = Math.min(tr.length - 1, i + 1), u = Math.min(1, f - Math.floor(f)); return [tr[i][0] + (tr[j][0] - tr[i][0]) * u, tr[i][1] + (tr[j][1] - tr[i][1]) * u, tr[i][2] + (tr[j][2] - tr[i][2]) * u]; };
+  for (const [mesh, scl] of [[U.body, 1], [U.glow, 1.5]]) { const pos = mesh.geometry.attributes.position.array;
+    for (let k = 0; k < SN_N; k++) { const p = at(k * step), pa = at(Math.max(0, k * step - 1)), pb = at(k * step + 1);
+      _snT.set(pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]); if (_snT.lengthSq() < 1e-6) _snT.set(0, 0, 1); _snT.normalize(); _snS.crossVectors(_snT, _snUp).normalize(); _snU.crossVectors(_snS, _snT);
+      const r = (.025 + .11 * Math.pow(1 - k / (SN_N - 1), .7)) * scl;
+      for (let j = 0; j < SN_S; j++) { const a = j / SN_S * Math.PI * 2, cs = Math.cos(a) * r, sn = Math.sin(a) * r * .8, o = (k * SN_S + j) * 3; pos[o] = p[0] + _snS.x * cs + _snU.x * sn; pos[o + 1] = p[1] + _snS.y * cs + _snU.y * sn; pos[o + 2] = p[2] + _snS.z * cs + _snU.z * sn; } }
+    mesh.geometry.attributes.position.needsUpdate = true; } }
 function syncSnakes() {
   for (const n of G.snakes) { if (!n.mesh) n.mesh = snakeMesh(n.col || '#5dff8a'); const m = n.mesh, U = m.userData; const px = m.position.x, pz = m.position.z;
-    m.position.set(n.x, n.y, n.z); if (U.trail.length) { const yaw = Math.atan2(n.x - px, n.z - pz); if (isFinite(yaw)) m.rotation.y = yaw; }
-    if (G.t % 2 === 0) G.parts.push(mkPart(n.x + rnd(-.2, .2), n.y + rnd(-.2, .2), n.z + rnd(-.2, .2), Math.random() < .5 ? '#b6ffc4' : (n.col || '#5dff8a'), rnd(-.5, .5), rnd(0, .8), rnd(-.5, .5), 18, .1));
-    U.trail.unshift([n.x, n.y, n.z]); if (U.trail.length > 30) U.trail.pop(); U.segs.forEach((sg, k) => { const tr = U.trail[Math.min(U.trail.length - 1, (k + 1) * 3)]; sg.position.set(tr[0], tr[1], tr[2]); }); }
+    m.position.set(n.x, n.y, n.z); if (U.trail.length) { const yaw = Math.atan2(n.x - px, n.z - pz); if (isFinite(yaw) && (Math.abs(n.x - px) + Math.abs(n.z - pz)) > 1e-4) m.rotation.y = yaw; }
+    U.trail.unshift([n.x, n.y, n.z]); if (U.trail.length > 34) U.trail.pop(); shapeSnake(U); }
 }
-function dropSnake(n) { if (n.mesh) { for (const sg of n.mesh.userData.segs) scene.remove(sg); scene.remove(n.mesh); n.mesh = null; } }
+function dropSnake(n) { if (n.mesh) { const U = n.mesh.userData; for (const k of ['body', 'glow']) if (U[k]) { scene.remove(U[k]); U[k].geometry.dispose(); U[k].material.dispose(); } scene.remove(n.mesh); n.mesh = null; } }
 function clearSnakes() { if (!G || !G.snakes) return; for (const n of G.snakes) dropSnake(n); G.snakes = []; for (const d of (G.doves || [])) for (const b of d.birds || []) scene.remove(b.m); G.doves = []; for (const b of (G.bolts || [])) { if (b.line) scene.remove(b.line); if (b.ring) scene.remove(b.ring); if (b.orb) scene.remove(b.orb); } G.bolts = []; G.greenFlash = 0; }
 function doveEscape(o) { // serangan ke-3: Sadara pindah acak, badan lama jadi burung merpati
   const T = TPL.dara, bb = STAGE.bounds, ox = o.pos.x, oy = o.pos.y, oz = o.pos.z; let spot = null;
@@ -3633,7 +3648,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 70; // naikkan setiap update, sama dengan version.json
+const BUILD = 71; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
