@@ -30,7 +30,7 @@ const TPL = {
   lesat:     { cd: 360, dmg: 3, speed: 17, range: 12, minFrames: 5, slowT: 120, slowMul: .7, shade: { life: 360, hp: 10, dmg: 1, every: 40, speedMul: .9, reach: 1.3 } }, // tahan tombol = terus melesat, lepas = berhenti
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
   domba:     { cd: 720, range: 6, frames: 180, dot: .45 },                     // 1 lawan di depan jadi domba 3 detik: masih bisa jalan, cuma bisa menanduk
-  ular:      { cd: 180, dmg: 6, speed: 16, life: 55, amp: 1.1, freq: .38, r: .7 }, // sinar ular zigzag yang menembus lawan
+  ular:      { cd: 180, sp: 12, dmg: 6, speed: 16, life: 55, amp: 1.1, freq: .38, r: .7 }, // sinar ular zigzag yang menembus lawan
   dara:      { cd: 840, frames: 480, hits: 3, radius: 13, minR: 5 },         // tameng merpati: serangan ke-3 membuat Sadara pindah acak
   perisai:   { cd: 120, frames: 60, dmg: 9, kb: 8, kbV: 5, radius: 3.6, arc: 1.2 }, // tameng depan 1 detik lalu hentakan cahaya ke depan
   tusuk:     { cd: 300, dmg: 10, kb: 13, kbV: 9, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
@@ -46,9 +46,9 @@ const JENIS_LABEL = { domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag',
 const JENIS_IKON = { domba: '🐑', ular: '🐍', dara: '🕊️', perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆' };
 const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
-const ULT_CD = { padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
+const ULT_CD = { kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
-const ULT_TPL = { padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { kadabra: { range: 13, dot: .5, dmg: 32, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus'];
 const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
@@ -915,7 +915,7 @@ function startMatch(cfg, asClient) {
   clearWorld();
   setStage(cfg.stage || 'gudang');
   if (G && G.rails) G.rails.forEach(railRemove);
-  G = { cfg, net: asClient ? 'client' : (cfg.online ? 'host' : null), fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], hiddenObjs: [], gates: [], snakes: [], doves: [], shades: [], shadeSeq: 0, rails: [], railVer: 0, railSent: -1, evq: [], uid: 0,
+  G = { cfg, net: asClient ? 'client' : (cfg.online ? 'host' : null), fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], hiddenObjs: [], gates: [], snakes: [], doves: [], bolts: [], shades: [], shadeSeq: 0, rails: [], railVer: 0, railSent: -1, evq: [], uid: 0,
     timer: cfg.mode === 'latihan' ? -1 : STAGE.timer * 60, hitstop: 0, shake: 0, cutin: null, itemT: 600, endT: 0, over: false, t: 0, banner: { text: 'GELUD!', t: 80 }, me: cfg.meIndex || 0, teams: cfg.mode === 'tim' };
   const L = buildList(cfg);
   L.forEach((e, i) => {
@@ -974,6 +974,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.layupT > 0 && att !== o) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffffff'); o.missT = 12; } return false; }
   if (o.inv > 0 && !o.dummy) return false;
   if (o.sucked) return false;
+  if (o.stoneT > 0) { kbH = 0; kbV = 0; }
   if (att && att !== o && att.sheepT > 0 && !opt.shade) { dmg *= .3; kbH *= .3; kbV *= .3; } // domba cuma menanduk lemah
   if (o.doveT > 0 && att && att !== o && !opt.beam) { o.doveHits = (o.doveHits || 0) + 1; if (o.doveHits >= TPL.dara.hits) { doveEscape(o); return false; } }
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
@@ -1037,7 +1038,7 @@ function startAttack(f) {
 }
 const cdOf = j => j && j.cd ? Math.round(j.cd * 60) : ((TPL[j && j.jenis] || {}).cd || 1); // cooldown jurus dalam frame (boleh diatur per jurus)
 function useSkill(f, i) {
-  const j = f.d.jurus[i]; if (!j || f.cd[i] > 0 || f.sheepT > 0) return;
+  const j = f.d.jurus[i]; if (!j || f.cd[i] > 0 || f.sheepT > 0 || f.stoneT > 0) return;
   const tp = TPL[j.jenis]; f.cd[i] = cdOf(j);
   if (j.jenis !== 'hilang') f.invisT = 0;
   if (['domba', 'ular', 'proyektil', 'tusuk', 'sinarsuci', 'terjang', 'lesat', 'sinar', 'basket', 'kait', 'lokomotif', 'magnet'].includes(j.jenis)) autoAim(f, 16, 1.0);
@@ -1072,8 +1073,15 @@ function useSkill(f, i) {
   }
   f.act = a;
 }
+function kadabraTarget(f) { // lawan di depan, kalau tidak ada yang terdekat, dalam 13 m
+  const T = ULT_TPL.kadabra, F = fwd(f); let front = null, fd = 1e9, near = null, nd = 1e9;
+  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0))) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > T.range) continue;
+    if (d < nd) { nd = d; near = o; } if ((d < .5 || (dx * F.x + dz * F.z) / d > T.dot) && d < fd) { fd = d; front = o; } }
+  return front || near;
+}
 function useUlt(f) {
-  if (f.energy < 100 || f.sheepT > 0) return;
+  if (f.energy < 100 || f.sheepT > 0 || f.stoneT > 0) return;
+  if (f.d.pamungkas.jenis === 'kadabra' && !kadabraTarget(f)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada sasaran', '#7dff8a'); f.ultMsgT = 40; } return; }
   if (f.ultCd > 0) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Pamungkas siap ' + Math.ceil(f.ultCd / 60) + ' detik lagi', '#ffcc33'); f.ultMsgT = 40; } return; }
   f.energy = 0; f.ultCd = ultCdOf(f); f.invisT = 0; const u = f.d.pamungkas;
   G.cutin = { f, t: 120, name: u.nama, col: u.warna, img: f.heroImg || (f.heroImg = snapshotChar(f.d, f.alt, 'hero')) };
@@ -1082,6 +1090,10 @@ function useUlt(f) {
   else if (u.jenis === 'hujan') { f.rainT = ULT_TPL.hujan.frames; f.rainShape = u.hujan || 'bintang'; }
   else if (u.jenis === 'arena') startDomain(f);
   else if (u.jenis === 'gerbang') openGate(f);
+  else if (u.jenis === 'kadabra') { const T = ULT_TPL.kadabra, o = kadabraTarget(f); if (o) { f.yaw = Math.atan2(o.pos.x - f.pos.x, o.pos.z - f.pos.z); const sc = scaleOf(f);
+      G.bolts.push({ id: ++G.uid, a: [f.pos.x + Math.sin(f.yaw) * .4, f.pos.y + 1.9 * sc, f.pos.z + Math.cos(f.yaw) * .4], b: [o.pos.x, o.pos.y + 1.1, o.pos.z], t: 0 }); G.shake = Math.max(G.shake, .4); sfx('boom');
+      const hit = applyHit(f, o, T.dmg, new THREE.Vector3(Math.sin(f.yaw), 0, Math.cos(f.yaw)), 4, 3, { fixed: true }); pop(o.pos.x, o.pos.y + 2.9, o.pos.z, 'ADA KADABRA!', '#7dff8a');
+      if (hit && o.hp > 0 && !o.ko) { o.stoneT = T.stoneT; o.act = null; o.vel.set(0, o.vel.y, 0); pop(o.pos.x, o.pos.y + 2.4, o.pos.z, 'JADI BATU!', '#b8b8b8'); } } }
   else if (u.jenis === 'padang_domba') { const T = ULT_TPL.padang_domba; let n = 0; for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || o.pos.distanceTo(f.pos) > T.radius) continue; turnSheep(o, T.frames); n++; }
     for (let k = 0; k < 40; k++) { const an = k / 40 * 6.28; G.parts.push(mkPart(f.pos.x, f.pos.y + .4, f.pos.z, k % 2 ? '#c77dff' : '#ffffff', Math.cos(an) * 14, 1, Math.sin(an) * 14, 26, .18)); } G.shake = Math.max(G.shake, .3); pop(f.pos.x, f.pos.y + 2.9, f.pos.z, n ? n + ' JADI DOMBA!' : 'PADANG DOMBA', '#c77dff'); }
   else if (u.jenis === 'teror') { G.dimT = Math.max(G.dimT || 0, ULT_TPL.teror.life); f.terrorT = ULT_TPL.teror.life; // Cyo lari 50% lebih cepat dengan jejak bayangan // seluruh map meredup seperti subuh
@@ -1921,7 +1933,7 @@ function updateFighter(f) {
   if (f.sucked) { const g = f.sucked; f.pos.set(g.x, g.y - 1, g.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } // terhisap gerbang: menunggu gerbang tertutup
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
-  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.terrorT > 0) f.terrorT--; if (f.sheepT > 0) f.sheepT--; if (f.doveT > 0) f.doveT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
+  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.terrorT > 0) f.terrorT--; if (f.sheepT > 0) f.sheepT--; if (f.stoneT > 0) f.stoneT--; if (f.doveT > 0) f.doveT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
   if (f.layupT > 0 && !(f.act && f.act.j && f.act.j.jenis === 'layup')) f.layupT = 0; else if (f.layupT > 0) f.layupT--;
   if (f.missT > 0) f.missT--;
   if (f.shSlowT > 0) f.shSlowT--; if (f.blindT > 0) f.blindT--;
@@ -1949,6 +1961,7 @@ function updateFighter(f) {
     return;
   }
   const c = f.ctrl;
+  if (f.stoneT > 0) { Object.assign(c, blankCtrl()); f.act = null; f.vel.x = 0; f.vel.z = 0; f.hitstun = 0; } // jadi batu: tidak bisa apa-apa
   if (f.ritualT > 0) { f.ritualT--; Object.assign(c, blankCtrl()); f.act = null; f.vel.x *= .5; f.vel.z *= .5; } // ritual Gerbang Langit: diam menembakkan cahaya ke atas
   if (f.hitstun > 0) f.hitstun--; if (f.guardBreak > 0) f.guardBreak--;
   const busy = !!f.act, canAct = f.hitstun <= 0 && f.guardBreak <= 0 && !G.over;
@@ -2246,7 +2259,7 @@ function updateSnakes() {
     hitShades(n.owner, n.x, n.y, n.z, tp.r, n, 1, tp.dmg); hitProps(n.owner, n.x, n.y, n.z, tp.r, n, 1);
     for (const o of G.fighters) { if (o.team === n.team || o.ko || o.out || n.hits.has(o) || !hitsCyl(o, n.x, n.y, n.z, tp.r)) continue;
       if (o.frontT > 0 && frontOf(o, { x: n.x, z: n.z })) { n.ox = n.x; n.oz = n.z; n.t = 1; n.dx *= -1; n.dz *= -1; n.owner = o; n.team = o.team; n.hits.clear(); sfx('block'); break; } // tameng cahaya memantulkan ular
-      n.hits.add(o); applyHit(n.owner, o, tp.dmg, new THREE.Vector3(n.dx, 0, n.dz), 2.5, 2, { proj: true, fixed: true }); }
+      n.hits.add(o); if (applyHit(n.owner, o, tp.dmg, new THREE.Vector3(n.dx, 0, n.dz), 2.5, 2, { proj: true, fixed: true }) && n.owner) n.owner.energy = Math.min(100, n.owner.energy + tp.sp * chargeOf(n.owner)); }
   }
   for (const n of G.snakes) if (n.dead && n.mesh) { scene.remove(n.mesh); n.mesh = null; }
   G.snakes = G.snakes.filter(n => !n.dead);
@@ -2262,7 +2275,7 @@ function syncSnakes() {
     U.trail.unshift([n.x, n.y, n.z]); if (U.trail.length > 30) U.trail.pop(); U.segs.forEach((sg, k) => { const tr = U.trail[Math.min(U.trail.length - 1, (k + 1) * 3)]; sg.position.set(tr[0], tr[1], tr[2]); }); }
 }
 function dropSnake(n) { if (n.mesh) { for (const sg of n.mesh.userData.segs) scene.remove(sg); scene.remove(n.mesh); n.mesh = null; } }
-function clearSnakes() { if (!G || !G.snakes) return; for (const n of G.snakes) dropSnake(n); G.snakes = []; for (const d of (G.doves || [])) for (const b of d.birds || []) scene.remove(b.m); G.doves = []; }
+function clearSnakes() { if (!G || !G.snakes) return; for (const n of G.snakes) dropSnake(n); G.snakes = []; for (const d of (G.doves || [])) for (const b of d.birds || []) scene.remove(b.m); G.doves = []; for (const b of (G.bolts || [])) if (b.line) scene.remove(b.line); G.bolts = []; }
 function doveEscape(o) { // serangan ke-3: Sadara pindah acak, badan lama jadi burung merpati
   const T = TPL.dara, bb = STAGE.bounds, ox = o.pos.x, oy = o.pos.y, oz = o.pos.z; let spot = null;
   for (let k = 0; k < 50 && !spot; k++) { const an = rnd(0, 6.28), r = rnd(T.minR, T.radius), x = ox + Math.cos(an) * r, z = oz + Math.sin(an) * r; if (x < bb.x1 + 1 || x > bb.x2 - 1 || z < bb.z1 + 1 || z > bb.z2 - 1) continue;
@@ -2270,6 +2283,17 @@ function doveEscape(o) { // serangan ke-3: Sadara pindah acak, badan lama jadi b
   if (!spot) spot = [ox, oy, oz];
   G.doves.push({ id: ++G.uid, x: ox, y: oy, z: oz, t: 0 }); o.pos.set(spot[0], spot[1] + .05, spot[2]); o.vel.set(0, 0, 0); o.hitstun = 0; o.act = null; o.doveT = 0; o.doveHits = 0; o.inv = Math.max(o.inv, 30);
   pop(spot[0], spot[1] + 2.5, spot[2], 'PINDAH!', '#ffffff'); sfx('energi');
+}
+function syncBolts() { // petir hijau suram Ada Kadabra
+  for (const b of G.bolts) { b.t++;
+    if (!b.line) { b.line = new THREE.Group(); b.mats = [new THREE.MeshBasicMaterial({ color: '#7dff8a', transparent: true, opacity: .95, depthWrite: false, blending: THREE.AdditiveBlending }), new THREE.MeshBasicMaterial({ color: '#1f5a2c', transparent: true, opacity: .55, depthWrite: false })]; scene.add(b.line); }
+    if (b.t % 3 === 1) { while (b.line.children.length) b.line.remove(b.line.children[0]); const A = new THREE.Vector3(...b.a), B = new THREE.Vector3(...b.b), N = 10;
+      for (const [w, mat, jit] of [[.09, b.mats[0], .5], [.22, b.mats[1], .7], [.05, b.mats[0], .9]]) { let prev = A.clone(); for (let k = 1; k <= N; k++) { const q = A.clone().lerp(B, k / N); if (k < N) q.add(new THREE.Vector3(rnd(-jit, jit), rnd(-jit, jit), rnd(-jit, jit))); const len = prev.distanceTo(q);
+          const seg = new THREE.Mesh(geo('boltSeg', () => new THREE.CylinderGeometry(1, 1, 1, 5).translate(0, .5, 0).rotateX(Math.PI / 2)), mat); seg.position.copy(prev); seg.lookAt(q); seg.scale.set(w, w, len); b.line.add(seg); prev = q; } } }
+    const k = Math.max(0, 1 - b.t / ULT_TPL.kadabra.bolt); b.mats[0].opacity = .95 * k; b.mats[1].opacity = .55 * k;
+    if (b.t < 20 && b.t % 2 === 0) for (let q = 0; q < 3; q++) G.parts.push(mkPart(b.b[0], b.b[1], b.b[2], q % 2 ? '#1c2e1f' : '#5dff8a', rnd(-3, 3), rnd(0, 3), rnd(-3, 3), 26, .2));
+    if (b.t >= ULT_TPL.kadabra.bolt) { scene.remove(b.line); b.dead = true; } }
+  G.bolts = G.bolts.filter(b => !b.dead);
 }
 function syncDoves() {
   for (const d of G.doves) { d.t++;
@@ -2448,7 +2472,7 @@ function syncDim() { // redup subuh saat Dark Terror aktif, lalu berangsur norma
   const ov = $('#dawn'); if (ov) { const o = (k * .55).toFixed(3); if (ov.style.opacity !== o) ov.style.opacity = o; }
 }
 function syncVisuals() {
-  syncDim(); syncHidden(); syncSnakes(); syncDoves(); syncShades(); syncGates(); updateAfterimages();
+  syncDim(); syncHidden(); syncSnakes(); syncDoves(); syncBolts(); syncShades(); syncGates(); updateAfterimages();
   for (const f of G.fighters) {
     const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0);
     const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
@@ -2498,6 +2522,9 @@ function syncVisuals() {
     if (f.doveT > 0 && !f.out && !hidden) { if (!f.doveRing) { f.doveRing = new THREE.Mesh(geo('doveRing', () => new THREE.TorusGeometry(.9, .04, 6, 28)), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .6, depthWrite: false })); scene.add(f.doveRing); }
       f.doveRing.visible = true; f.doveRing.position.set(f.pos.x, f.pos.y + .9 + Math.sin(G.t * .1) * .3, f.pos.z); f.doveRing.rotation.x = Math.PI / 2 + Math.sin(G.t * .07) * .3; f.doveRing.rotation.z += .05; }
     else if (f.doveRing) f.doveRing.visible = false;
+    if (f.stoneT > 0 && !f.out && !(f.sheepT > 0)) { if (!f.stoneMesh) { const g = P.root.clone(true), sm = pm('stoneMat2', () => toon('#cfc8bb', { emissive: '#2a2722' })); g.traverse(o2 => { if (o2.isMesh && o2.material !== OUTLINE) o2.material = sm; }); scene.add(g); f.stoneMesh = g; }
+      f.stoneMesh.visible = true; f.stoneMesh.position.copy(P.root.position); f.stoneMesh.position.set(f.pos.x, f.pos.y, f.pos.z); f.stoneMesh.rotation.y = f.yaw; f.stoneMesh.scale.copy(P.root.scale); P.root.visible = false; }
+    else if (f.stoneMesh) { scene.remove(f.stoneMesh); f.stoneMesh = null; }
     if (P.staff) P.staff.visible = !(f.swordT > 0);
     if (f.sucked) { P.root.visible = false; f.blob.visible = false; continue; }
     if (!P.blindAura && f.blindT > 0 && P.head) { const g = new THREE.Group(), mats = [pm('blindA', () => new THREE.MeshBasicMaterial({ color: '#1a0b2b', transparent: true, opacity: .82, depthWrite: false })), pm('blindB', () => new THREE.MeshBasicMaterial({ color: '#8a4dff', transparent: true, opacity: .6, depthWrite: false }))];
@@ -2508,7 +2535,7 @@ function syncVisuals() {
     if (P.fairy) { const on = f.fairyT > 0; P.fairy.wings.visible = on; P.fairy.wand.visible = on; if (on) P.fairy.wings.children.forEach(w => { w.rotation.y = w.userData.sx * (.3 + Math.sin(G.t * .7) * .45); }); }
     if (f.frozenT > 0 && !f.out && !hidden) { if (!f.iceMesh) { f.iceMesh = new THREE.Mesh(geo('iceBlock', () => new THREE.BoxGeometry(1.2, 2.3, 1.2)), pm('iceBlockM', () => new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: .38, depthWrite: false }))); fxGroup.add(f.iceMesh); } f.iceMesh.visible = true; f.iceMesh.position.set(f.pos.x, f.pos.y + 1.1, f.pos.z); } else if (f.iceMesh) f.iceMesh.visible = false;
     if (hidden) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; continue; }
-    if (f.out) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; if (f.beamMesh) f.beamMesh.visible = false; if (f.rayFx) f.rayFx.visible = false; if (f.sheepMesh) f.sheepMesh.visible = false; if (f.doveRing) f.doveRing.visible = false; if (f.pillar) f.pillar.visible = false; if (f.frontMesh) f.frontMesh.visible = false; continue; }
+    if (f.out) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; if (f.beamMesh) f.beamMesh.visible = false; if (f.rayFx) f.rayFx.visible = false; if (f.sheepMesh) f.sheepMesh.visible = false; if (f.doveRing) f.doveRing.visible = false; if (f.stoneMesh) f.stoneMesh.visible = false; if (f.pillar) f.pillar.visible = false; if (f.frontMesh) f.frontMesh.visible = false; continue; }
     P.root.position.copy(f.pos); P.root.rotation.y = f.yaw;
     const sc = scaleOf(f); P.root.scale.setScalar(sc);
     applyPose(P, poseFor(f));
@@ -2532,7 +2559,7 @@ function syncVisuals() {
     } else if (f.beamMesh) f.beamMesh.visible = false;
   }
 }
-function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); for (const k of ['rayFx', 'pillar', 'frontMesh', 'sheepMesh', 'doveRing']) if (f[k]) scene.remove(f[k]); } }
+function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); for (const k of ['rayFx', 'pillar', 'frontMesh', 'sheepMesh', 'doveRing', 'stoneMesh']) if (f[k]) scene.remove(f[k]); } }
 function updateCamera() {
   const L = G.fighters.filter(f => !f.out), bb = STAGE.bounds;
   const c = new THREE.Vector3(); let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, dist;
@@ -3251,14 +3278,14 @@ const R2 = v => Math.round(v * 100) / 100;
 const ACTK = ['', 'pukul', 'udara', 'jurus', 'ledakanBesar', 'tongkat'];
 function makeSnap() {
   const f = G.fighters.map(o => {
-    const a = o.act, fl = (o.sheepT > 0 ? 16777216 : 0) | (o.doveT > 0 ? 33554432 : 0) | (o.holyT > 0 ? 8388608 : 0) | (o.terrorT > 0 ? 4194304 : 0) | (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
+    const a = o.act, fl = (o.stoneT > 0 ? 67108864 : 0) | (o.sheepT > 0 ? 16777216 : 0) | (o.doveT > 0 ? 33554432 : 0) | (o.holyT > 0 ? 8388608 : 0) | (o.terrorT > 0 ? 4194304 : 0) | (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
     return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives, Math.round(o.ultCd || 0)];
   });
   const D = G.domain;
   const ENVS = ENV ? { s: ENV.snow.map(S => [R2(S.x), R2(S.z), R2(S.y), ['diam', 'marah', 'bangun', 'pulang'].indexOf(S.state), R2(S.yaw), S.atkT]), t: ENV.trees.map(T => [['up', 'jatuh', 'tumbang', 'tumbuh', 'hisap', 'hilang'].indexOf(T.state), T.t, R2(T.dir)]), l: ENV.lake ? [ENV.lake.hits, ENV.lake.state === 'air' ? 1 : 0, ENV.lake.t] : 0 } : 0;
   return { k: 's', n: G.t, t: G.timer, env: ENVS, dm: D ? [R2(D.x1), R2(D.x2), R2(D.z1), R2(D.z2), R2(D.y), D.t, D.owner.slot] : 0, b: G.banner && G.banner.t > 0 ? [G.banner.text, G.banner.t] : 0, c: G.cutin ? [G.cutin.f.slot, G.cutin.t] : 0, o: G.over && G.winner ? G.winner.slot : -1,
     rl: (G.railVer || 0) !== G.railSent || G.t % 90 === 0 ? (G.railSent = G.railVer || 0, (G.rails || []).map(r => [r.id, r.closed ? 1 : 0, r.pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, Math.round(q[2] * 10) / 10])])) : 0,
-    sn: G.snakes.map(n => [n.id, R2(n.x), R2(n.y), R2(n.z), n.col]), dv: G.doves.map(d => [d.id, R2(d.x), R2(d.y), R2(d.z)]),
+    sn: G.snakes.map(n => [n.id, R2(n.x), R2(n.y), R2(n.z), n.col]), dv: G.doves.map(d => [d.id, R2(d.x), R2(d.y), R2(d.z)]), zb: G.bolts.map(b => [b.id, ...b.a.map(R2), ...b.b.map(R2)]),
     gt: G.gates.map(g => [g.id, R2(g.x), R2(g.y), R2(g.z), R2(g.yaw), g.t, g.pre || 0, R2(g.gy)]),
     dk: G.dimT || 0,
     sd: G.shades.map(sh => [sh.id, R2(sh.x), R2(sh.y), R2(sh.z), R2(sh.yaw), G.fighters.indexOf(sh.model || sh.tgt), (sh.moving ? 1 : 0) | (sh.punchT > 0 ? 2 : 0) | (sh.air ? 4 : 0) | (sh.shootT > 0 ? 8 : 0), sh.team, sh.kind === 'teror' ? 1 : sh.kind === 'klon' ? 2 : 0]),
@@ -3307,6 +3334,7 @@ function clientStep() {
       }
       G.dimT = s.dk || 0;
       { const ids = new Set((s.sn || []).map(a => a[0])); for (const n of G.snakes) if (!ids.has(n.id)) dropSnake(n); G.snakes = G.snakes.filter(n => ids.has(n.id)); for (const a of s.sn || []) { let n = G.snakes.find(x => x.id === a[0]); if (!n) { n = { id: a[0], col: a[4] }; G.snakes.push(n); } n.x = a[1]; n.y = a[2]; n.z = a[3]; } }
+      for (const a of s.zb || []) if (!(G.boltSeen || (G.boltSeen = new Set())).has(a[0])) { G.boltSeen.add(a[0]); G.bolts.push({ id: a[0], a: a.slice(1, 4), b: a.slice(4, 7), t: 0 }); }
       for (const a of s.dv || []) if (!G.doves.some(d => d.id === a[0]) && !(G.doveSeen || (G.doveSeen = new Set())).has(a[0])) { G.doveSeen.add(a[0]); G.doves.push({ id: a[0], x: a[1], y: a[2], z: a[3], t: 0 }); }
       if (s.dm) { const m = s.dm; if (!G.domain || G.domain.x1 !== m[0] || G.domain.z1 !== m[2]) { const ow = G.fighters[m[6]]; G.domain = { x1: m[0], x2: m[1], z1: m[2], z2: m[3], y: m[4], t: m[5], owner: ow, trapped: [], walls: [] }; buildDomainMesh(G.domain, ow ? ow.d.pamungkas.warna : '#ff8a2a'); } else G.domain.t = m[5]; }
       else if (G.domain) endDomain();
@@ -3323,7 +3351,7 @@ function clientStep() {
         f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
         if (!f.seen || f.tgt.distanceTo(f.pos) > 4) { f.pos.copy(f.tgt); f.yaw = a[3]; f.seen = true; }
         f.vel.set(a[4], 0, a[5]); const fl = a[6];
-        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.terrorT = fl & 4194304 ? 5 : 0; f.holyT = fl & 8388608 ? 5 : 0; f.sheepT = fl & 16777216 ? 5 : 0; f.doveT = fl & 33554432 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
+        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.terrorT = fl & 4194304 ? 5 : 0; f.holyT = fl & 8388608 ? 5 : 0; f.sheepT = fl & 16777216 ? 5 : 0; f.stoneT = fl & 67108864 ? 5 : 0; f.doveT = fl & 33554432 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
         f.hp = a[7]; f.energy = a[8];
         const aj = a[12] >= 0 ? f.d.jurus[a[12]] : null;
         f.act = a[9] && !(ACTK[a[9]] === 'jurus' && !aj) ? { kind: ACTK[a[9]], t: a[10], step: a[11], j: aj, slam: !!(fl & 1024), beam: !!(fl & 2048), hits: new Set() } : null;
@@ -3465,7 +3493,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 60; // naikkan setiap update, sama dengan version.json
+const BUILD = 61; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

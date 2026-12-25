@@ -479,7 +479,7 @@
           "jenis": "ular",
           "warna": "#5dff8a",
           "ikon": "🐍",
-          "ket": "Menembakkan ular cahaya hijau yang meliuk zigzag sejauh sekitar 14 m dan menembus semua lawan yang dilewati, masing-masing kena 6 damage. Cooldown 3 detik."
+          "ket": "Menembakkan ular cahaya hijau yang meliuk zigzag sejauh sekitar 14 m dan menembus semua lawan yang dilewati, masing-masing kena 6 damage. Setiap lawan yang kena mengisi bar pamungkas cukup banyak. Cooldown 3 detik."
         },
         {
           "nama": "Tameng Merpati",
@@ -490,11 +490,11 @@
         }
       ],
       "pamungkas": {
-        "nama": "Padang Domba",
-        "jenis": "padang_domba",
-        "warna": "#c77dff",
+        "nama": "Ada Kadabra",
+        "jenis": "kadabra",
+        "warna": "#5dff8a",
         "hujan": "",
-        "ket": "Gelombang sihir ungu menyebar dari Sadara. Semua lawan dalam jarak 9 m berubah jadi domba selama 2,5 detik. Cooldown 40 detik."
+        "ket": "Petir hijau yang suram menyambar satu lawan di depan Sadara, atau yang terdekat kalau di depan kosong, dalam jarak 13 m. Kena 32 damage, dan kalau lawan belum kalah dia jadi batu 3 detik (tidak bisa bergerak, memukul, atau pakai jurus). Tidak bisa dipakai kalau tidak ada lawan dalam jangkauan. Cooldown 20 detik."
       }
     }
   ]
