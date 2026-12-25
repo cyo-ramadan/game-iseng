@@ -71,6 +71,23 @@ html.forceLand,html.forceLand body{overflow:hidden}
 html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
 .statNums{font-weight:700;margin:8px 0 2px;line-height:1.6;word-spacing:2px}
 .statHow{font-size:12px;opacity:.75;margin:0}
+#sSelect{overflow:hidden}
+.selIn{display:flex;flex-direction:column;height:100%;gap:8px}
+.selHead{justify-content:space-between;flex:none}.selHead h2{margin:0}
+.strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;flex:none;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.strip .card{flex:0 0 84px;scroll-snap-align:start;padding:4px}.strip .card b{font-size:13px}.strip .card small{font-size:10px}
+.selMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,32%) 1fr;gap:10px}
+.selHero{background:var(--card);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
+.selHero canvas{width:100%;max-width:240px;min-height:0;flex:1 1 auto;object-fit:contain;aspect-ratio:1/1}
+.heroTxt{width:100%;text-align:center}.heroTxt b{display:block;font-size:19px;color:var(--hi)}.heroTxt small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px;font-weight:700}.statGrid span{background:var(--card2);border-radius:10px;padding:3px 6px;white-space:nowrap}
+#sSelect .info{margin:0;overflow-y:auto;min-height:0}
+#selOpts{flex:none;max-height:38%;overflow-y:auto;background:var(--card);border-radius:14px;padding:6px 12px}
+#selOpts summary{cursor:pointer;font-weight:800;padding:4px 0;list-style:none}#selOpts summary::-webkit-details-marker{display:none}
+#selOpts h3{margin:8px 0 4px;font-size:15px}
+.selGo{flex:none}
+@media (max-aspect-ratio:4/5){.selMain{grid-template-columns:1fr;grid-template-rows:auto 1fr}.selHero{flex-direction:row;gap:10px;align-items:center}.selHero canvas{width:120px;flex:0 0 120px}.heroTxt{text-align:left}}
+@media (max-height:430px){.selGo .btn{padding:8px}.selIn{gap:5px}.strip .card{flex-basis:64px}.strip .card small{display:none}.heroTxt small{display:none}.selHead h2{font-size:18px}}
 #rot{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;flex-direction:column}
 #rot .ph{font-size:70px;animation:rt 1.6s infinite}
 @keyframes rt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -135,39 +152,44 @@ html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
 </div></section>
 
 <!-- PILIH -->
-<section class="scr" id="sSelect"><div class="in">
-  <div class="row" style="justify-content:space-between"><h2>Pilih jagoanmu</h2><button class="btn b3 sm" data-go="sMenu">← Kembali</button></div>
-  <div class="grid" id="gMine"></div>
-  <div class="info" id="skillInfo"></div>
+<section class="scr" id="sSelect"><div class="in selIn">
+  <div class="row selHead"><h2>Pilih jagoanmu</h2><button class="btn b3 sm" data-go="sMenu">&larr; Kembali</button></div>
+  <div class="strip" id="gMine"></div>
+  <div class="selMain">
+    <div class="selHero"><canvas id="heroC" width="256" height="256"></canvas><div class="heroTxt"><b id="heroName"></b><small id="heroSub"></small><div class="statGrid" id="heroStats"></div></div></div>
+    <div class="info" id="skillInfo"></div>
+  </div>
+  <details id="selOpts"><summary id="optSum">&#9881;&#65039; Atur pertandingan</summary>
   <h3>Mode</h3>
   <div class="chips" id="cMode">
-    <button class="chip on" data-v="duel">🥊 1 lawan 1</button>
-    <button class="chip" data-v="rame">👊 Rame-rame (4 jagoan, 8 di Hutan, 10 di Padang Pasir)</button>
-    <button class="chip" data-v="tim">👥 2 lawan 2</button>
-    <button class="chip" data-v="latihan">🎯 Latihan</button>
+    <button class="chip on" data-v="duel">&#129354; 1 lawan 1</button>
+    <button class="chip" data-v="rame">&#128074; Rame-rame (4 jagoan, 8 di Hutan, 10 di Padang Pasir)</button>
+    <button class="chip" data-v="tim">&#128101; 2 lawan 2</button>
+    <button class="chip" data-v="latihan">&#127919; Latihan</button>
   </div>
   <div id="stageBox">
     <h3>Map</h3>
     <div class="chips" id="cStage">
-      <button class="chip on" data-v="salju">❄️ Lembah Salju (luas)</button>
-      <button class="chip" data-v="gudang">🏭 Atap Gudang (kecil)</button>
-      <button class="chip" data-v="hutan">🌲 Hutan Air Terjun (4 lawan 4, 8 jagoan)</button>
-      <button class="chip" data-v="gurun">🏜️ Padang Pasir (super luas, 10 jagoan)</button>
+      <button class="chip on" data-v="salju">&#10052;&#65039; Lembah Salju (luas)</button>
+      <button class="chip" data-v="gudang">&#127981; Atap Gudang (kecil)</button>
+      <button class="chip" data-v="hutan">&#127794; Hutan Air Terjun (4 lawan 4, 8 jagoan)</button>
+      <button class="chip" data-v="gurun">&#127964;&#65039; Padang Pasir (super luas, 10 jagoan)</button>
     </div>
   </div>
   <div id="foeBox">
     <h3>Lawan</h3>
-    <div class="grid" id="gFoe"></div>
+    <div class="strip" id="gFoe"></div>
   </div>
   <div id="diffBox">
     <h3>Kesulitan komputer</h3>
     <div class="chips" id="cDiff">
-      <button class="chip" data-v="0">😊 Gampang</button>
-      <button class="chip on" data-v="1">😐 Sedang</button>
-      <button class="chip" data-v="2">😈 Susah</button>
+      <button class="chip" data-v="0">&#128522; Gampang</button>
+      <button class="chip on" data-v="1">&#128528; Sedang</button>
+      <button class="chip" data-v="2">&#128520; Susah</button>
     </div>
   </div>
-  <div class="sticky"><button class="btn" id="bFight" style="width:100%">⚔️ GELUD!</button></div>
+  </details>
+  <div class="selGo"><button class="btn" id="bFight" style="width:100%">&#9876;&#65039; GELUD!</button></div>
 </div></section>
 
 <!-- BIKIN KARAKTER -->
@@ -347,6 +369,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=74"></script>
+<script type="module" src="game.js?v=75"></script>
 </body>
 </html>

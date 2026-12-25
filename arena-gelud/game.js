@@ -3058,6 +3058,11 @@ function cardFor(d, foe) {
   const s = document.createElement('small'); s.textContent = d.julukan || (d.pembuat ? 'buatan ' + d.pembuat : '');
   el.append(cvs, b, s); return el;
 }
+const MODE_NM = { duel: '1 lawan 1', rame: 'Rame-rame', tim: '2 lawan 2', latihan: 'Latihan' }, STAGE_NM = { salju: 'Lembah Salju', gudang: 'Atap Gudang', hutan: 'Hutan Air Terjun', gurun: 'Padang Pasir' }, DIFF_NM = ['Gampang', 'Sedang', 'Susah'];
+function updateOptSum(list) { const el = $('#optSum'); if (!el) return; list = list || allChars();
+  const parts = [MODE_NM[SEL.mode] || SEL.mode]; if (SEL.mode !== 'latihan') parts.push(STAGE_NM[SEL.stage] || SEL.stage, DIFF_NM[SEL.diff] || '');
+  if (SEL.mode === 'duel') { const f = list.find(c => c.id === SEL.foe); parts.push('Lawan: ' + (f ? f.nama : 'Acak')); }
+  el.textContent = '⚙️ ' + parts.filter(Boolean).join(' · ') + ' (ketuk untuk ubah)'; }
 function buildSelect() {
   const list = allChars(); if (!list.some(c => c.id === SEL.mine)) SEL.mine = list[0].id;
   const gm = $('#gMine'); gm.textContent = '';
@@ -3073,21 +3078,24 @@ function buildSelect() {
   const ab = document.createElement('b'); ab.textContent = 'Acak'; acak.append(ac, ab); acak.onclick = () => { SEL.foe = 'acak'; buildSelect(); }; gf.append(acak);
   for (const d of list) { const el = cardFor(d, true); if (d.id === SEL.foe) el.classList.add('sel'); el.onclick = () => { SEL.foe = d.id; buildSelect(); }; gf.append(el); }
   $('#foeBox').style.display = SEL.mode === 'duel' ? '' : 'none'; $('#diffBox').style.display = SEL.mode === 'latihan' ? 'none' : ''; $('#stageBox').style.display = SEL.mode === 'latihan' ? 'none' : '';
-  const d = list.find(c => c.id === SEL.mine), box = $('#skillInfo'); box.textContent = '';
-  const h = document.createElement('h3'); h.style.marginTop = '2px'; h.textContent = d.nama + (d.julukan ? ' — ' + d.julukan : ''); box.append(h);
+  const d = list.find(c => c.id === SEL.mine), box = $('#skillInfo'); box.textContent = ''; box.scrollTop = 0;
+  { const hc = $('#heroC'); if (hc && hc.getContext) { const x = hc.getContext('2d'); x.clearRect(0, 0, 256, 256); x.drawImage(cardImg(d, false), 0, 0, 256, 256); }
+    $('#heroName').textContent = d.nama; $('#heroSub').textContent = d.julukan || (d.pembuat ? 'buatan ' + d.pembuat : '');
+    const t = statsOf(d), sg = $('#heroStats'); sg.textContent = ''; for (const [ik, nm, v] of [['❤️', 'HP', t.hp], ['🛡️', 'Armor', t.armor], ['👟', 'Cepat', String(t.speed.toFixed(1)).replace('.', ',')], ['👊', 'Serang', t.atk]]) { const sp = document.createElement('span'); sp.textContent = `${ik} ${nm} ${v}`; sg.append(sp); } }
+  updateOptSum(list);
   if (d.cerita) { const p = document.createElement('p'); p.textContent = d.cerita; box.append(p); }
   const ul = document.createElement('ul');
   const li = (ik, nm, kt) => { const l = document.createElement('li'); const b = document.createElement('b'); b.textContent = ik + ' ' + nm; l.append(b, document.createTextNode(' — ' + kt)); ul.append(l); };
   li('👊', d.pukulan + ' (A)', 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
   d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + skillKeys()[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(cdOf(j) / 6) / 10).replace('.', ',') + ' detik.'));
   li('🌟', d.pamungkas.nama + ' (T)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
-  const stat = document.createElement('p'); stat.className = 'statNums'; stat.textContent = statsText(d);
   const how = document.createElement('p'); how.className = 'statHow'; const t0 = statsOf(d); how.textContent = `Armor ${t0.armor} mengurangi ${t0.armor}% damage pukulan dan jurus. Kecepatan dalam meter per detik. Serangan adalah damage satu kombo 3 pukulan.`;
-  box.append(ul, stat, how);
+  box.append(ul, how);
+  { const sel = $('#gMine .card.sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
 $$('#cMode .chip').forEach(b => b.onclick = () => { SEL.mode = b.dataset.v; $$('#cMode .chip').forEach(x => x.classList.toggle('on', x === b)); buildSelect(); });
-$$('#cDiff .chip').forEach(b => b.onclick = () => { SEL.diff = +b.dataset.v; $$('#cDiff .chip').forEach(x => x.classList.toggle('on', x === b)); });
-$$('#cStage .chip').forEach(b => b.onclick = () => { SEL.stage = b.dataset.v; $$('#cStage .chip').forEach(x => x.classList.toggle('on', x === b)); });
+$$('#cDiff .chip').forEach(b => b.onclick = () => { SEL.diff = +b.dataset.v; $$('#cDiff .chip').forEach(x => x.classList.toggle('on', x === b)); updateOptSum(); });
+$$('#cStage .chip').forEach(b => b.onclick = () => { SEL.stage = b.dataset.v; $$('#cStage .chip').forEach(x => x.classList.toggle('on', x === b)); updateOptSum(); });
 $('#bFight').onclick = () => {
   const list = allChars(), mine = list.find(c => c.id === SEL.mine), others = list.filter(c => c.id !== mine.id);
   const pool = others.length ? others : [mine]; let foes;
@@ -3676,7 +3684,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 74; // naikkan setiap update, sama dengan version.json
+const BUILD = 75; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
