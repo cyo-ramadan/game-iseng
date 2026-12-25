@@ -212,27 +212,39 @@ function withOutline(mesh, k = 1.06) { const o = new THREE.Mesh(mesh.geometry, O
 /* Wajah digambar di tekstur kepala (bola: bagian depan ada di u=0.25) */
 function faceTex(d, expr, box) {
   const t = d.tampilan;
-  return canvasTex(['f', t.kulit, expr, box, t.aksesori.includes('kacamata'), t.senyum, t.badan, t.chibi ? 'chibi2' + (t.warnaMata || '') : ''].join('|'), box ? 128 : (t.chibi ? 512 : 256), t.chibi ? 256 : 128, (c, w, h) => {
+  return canvasTex(['f', t.kulit, expr, box, t.aksesori.includes('kacamata'), t.senyum, t.badan, t.chibi ? 'chibi3' + (t.warnaMata || '') : ''].join('|'), box ? 128 : (t.chibi ? 512 : 256), t.chibi ? 256 : 128, (c, w, h) => {
     c.fillStyle = t.kulit; c.fillRect(0, 0, w, h); if (t.chibi && !box) c.scale(2, 2);
-    const cx = 64, cy = box ? 66 : 68, sx = box ? 1.4 : .55; // sx: rapatkan karena bola membungkus 360°
-    const ex1 = cx - 13 * sx, ex2 = cx + 13 * sx, ey = cy - 4;
+    const chibiF = t.chibi && !box; // wajah chibi: piksel tekstur persegi, mata lebih tinggi, mulut kecil di bawahnya
+    const cx = 64, cy = box ? 66 : 68, sx = box ? 1.4 : chibiF ? 1 : .55; // sx: rapatkan karena bola membungkus 360°
+    const ex1 = chibiF ? cx - 10.5 : cx - 13 * sx, ex2 = chibiF ? cx + 10.5 : cx + 13 * sx, ey = chibiF ? 61 : cy - 4;
     c.strokeStyle = '#1b1b1b'; c.fillStyle = '#1b1b1b'; c.lineWidth = 4; c.lineCap = 'round';
     const L = (a, b, e, f2) => { c.beginPath(); c.moveTo(a, b); c.lineTo(e, f2); c.stroke(); };
     if (expr === 'ko') { for (const ex of [ex1, ex2]) { L(ex - 5 * sx, ey - 6, ex + 5 * sx, ey + 6); L(ex + 5 * sx, ey - 6, ex - 5 * sx, ey + 6); } }
     else if (expr === 'sakit') { L(ex1 - 6 * sx, ey - 6, ex1 + 4 * sx, ey); L(ex1 + 4 * sx, ey, ex1 - 6 * sx, ey + 6); L(ex2 + 6 * sx, ey - 6, ex2 - 4 * sx, ey); L(ex2 - 4 * sx, ey, ex2 + 6 * sx, ey + 6); }
     else if (expr === 'senang') { for (const ex of [ex1, ex2]) { c.beginPath(); c.ellipse(ex, ey + 3, 6 * sx, 6, 0, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); } }
-    else if (t.chibi) { // mata chibi besar berkilau
-      const irisC = t.warnaMata || '#7b4fd0', S2 = t.warnaMata ? 1.15 : 1;
-      for (const ex0 of [ex1, ex2]) { const sd = ex0 < cx ? -1 : 1, ex = ex0 + sd * 3 * sx, ey2 = ey + 5; c.fillStyle = shade(irisC, -.72); c.beginPath(); c.ellipse(ex, ey2 - 1, 9.5 * sx * S2, 14 * S2, 0, 0, 7); c.fill(); c.fillStyle = irisC; c.beginPath(); c.ellipse(ex, ey2 + 1.5, 7.6 * sx * S2, 10.5 * S2, 0, 0, 7); c.fill(); c.fillStyle = shade(irisC, .45); c.beginPath(); c.ellipse(ex, ey2 + 6 * S2, 6 * sx * S2, 5 * S2, 0, 0, 7); c.fill();
-        c.fillStyle = shade(irisC, -.55); c.beginPath(); c.ellipse(ex, ey2, 3.2 * sx * S2, 4.6 * S2, 0, 0, 7); c.fill();
-        c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex + sd * 2.6 * sx * S2, ey2 - 6 * S2, 3.6 * sx * S2, 4.4 * S2, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(ex - sd * 3 * sx * S2, ey2 + 5 * S2, 1.8 * sx * S2, 2 * S2, 0, 0, 7); c.fill(); }
-      c.fillStyle = '#1b1b1b'; if (expr === 'serang') { L(ex1 - 9 * sx, ey - 16, ex1 + 6 * sx, ey - 12); L(ex2 - 6 * sx, ey - 12, ex2 + 9 * sx, ey - 16); }
+    else if (chibiF) { // mata chibi besar berkilau, simetris kiri dan kanan
+      const irisC = t.warnaMata || '#7b4fd0';
+      for (const ex of [ex1, ex2]) { const sd = ex < cx ? -1 : 1;
+        c.fillStyle = shade(irisC, -.72); c.beginPath(); c.ellipse(ex, ey, 6.3, 9.2, 0, 0, 7); c.fill();
+        c.fillStyle = irisC; c.beginPath(); c.ellipse(ex, ey + 1.2, 5.1, 7.4, 0, 0, 7); c.fill();
+        c.fillStyle = shade(irisC, .45); c.beginPath(); c.ellipse(ex, ey + 4.6, 4, 3.2, 0, 0, 7); c.fill();
+        c.fillStyle = shade(irisC, -.55); c.beginPath(); c.ellipse(ex, ey + .5, 2.2, 3.3, 0, 0, 7); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex + sd * 1.9, ey - 3.8, 2.4, 3, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(ex - sd * 2.1, ey + 3.6, 1.2, 1.4, 0, 0, 7); c.fill();
+        c.strokeStyle = '#1b1b1b'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(ex, ey, 6.3, 9.2, 0, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); }
+      c.lineWidth = 2; if (expr === 'serang') { L(ex1 - 6, ey - 13, ex1 + 4, ey - 10); L(ex2 - 4, ey - 10, ex2 + 6, ey - 13); }
     }
     else {
       for (const ex of [ex1, ex2]) { c.beginPath(); c.ellipse(ex, ey, 4.5 * sx, 7.5, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex + 1.5 * sx, ey - 3, 1.8 * sx, 2, 0, 0, 7); c.fill(); c.fillStyle = '#1b1b1b'; }
       if (expr === 'serang') { L(ex1 - 7 * sx, ey - 13, ex1 + 5 * sx, ey - 9); L(ex2 - 5 * sx, ey - 9, ex2 + 7 * sx, ey - 13); }
     }
-    if (expr === 'serang' || expr === 'sakit') { c.fillStyle = '#5a1f1f'; c.beginPath(); c.ellipse(cx, cy + 16, 7 * sx, 5, 0, 0, 7); c.fill(); }
+    if (chibiF) { // mulut kecil di bawah mata dan pipi merona di samping
+      c.lineWidth = 1.6; c.strokeStyle = '#1b1b1b';
+      if (expr === 'ko') L(cx - 3.5, cy + 15, cx + 3.5, cy + 15);
+      else if (expr === 'serang' || expr === 'sakit') { c.fillStyle = '#5a1f1f'; c.beginPath(); c.ellipse(cx, cy + 15, 3.2, 2.6, 0, 0, 7); c.fill(); c.stroke(); }
+      else { c.fillStyle = '#6e2222'; c.beginPath(); c.moveTo(cx - 4.2, cy + 12); c.quadraticCurveTo(cx, cy + 20, cx + 4.2, cy + 12); c.closePath(); c.fill(); c.fillStyle = '#ff8a9a'; c.beginPath(); c.ellipse(cx, cy + 16.4, 2.2, 1.3, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(cx - 4.2, cy + 12); c.quadraticCurveTo(cx, cy + 20, cx + 4.2, cy + 12); c.closePath(); c.stroke(); }
+      if (expr !== 'ko') { c.fillStyle = 'rgba(255,120,150,.5)'; for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(cx + sd * 13.5, cy + 9, 3.6, 2.1, 0, 0, 7); c.fill(); } }
+    }
+    else if (expr === 'serang' || expr === 'sakit') { c.fillStyle = '#5a1f1f'; c.beginPath(); c.ellipse(cx, cy + 16, 7 * sx, 5, 0, 0, 7); c.fill(); }
     else if (expr !== 'ko' && t.senyum === 'manis') { // bibir pink kecil
       c.fillStyle = '#e8737a'; c.beginPath(); c.ellipse(cx, cy + 13, 5 * sx, 3.6, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(cx - 1.5 * sx, cy + 12, 1.6 * sx, 1, 0, 0, 7); c.fill();
     }
@@ -243,7 +255,7 @@ function faceTex(d, expr, box) {
     }
     else if (expr !== 'ko') { c.beginPath(); c.ellipse(cx, cy + 10, 8 * sx, 7, 0, Math.PI * .15, Math.PI * .85); c.stroke(); }
     else { L(cx - 6 * sx, cy + 15, cx + 6 * sx, cy + 15); }
-    if (t.badan === 'cewek' && expr !== 'ko') { c.fillStyle = 'rgba(255,120,150,.45)'; for (const ex of [ex1, ex2]) { c.beginPath(); c.ellipse(ex + (ex < cx ? -3 : 3) * sx, ey + 11, 6 * sx, 3.5, 0, 0, 7); c.fill(); } }
+    if (!chibiF && t.badan === 'cewek' && expr !== 'ko') { c.fillStyle = 'rgba(255,120,150,.45)'; for (const ex of [ex1, ex2]) { c.beginPath(); c.ellipse(ex + (ex < cx ? -3 : 3) * sx, ey + 11, 6 * sx, 3.5, 0, 0, 7); c.fill(); } }
     if (t.senyum === 'manis' && expr !== 'ko' && expr !== 'senang') { c.strokeStyle = '#1b1b1b'; c.lineWidth = 2; for (const ex of [ex1, ex2]) for (const k of [-1, 0, 1]) L(ex + k * 3.5 * sx, ey - 7, ex + k * 5 * sx, ey - 11); }
     if (!box) { c.fillStyle = 'rgba(255,110,110,.35)'; for (const ex of [ex1 - 7 * sx, ex2 + 7 * sx]) { c.beginPath(); c.ellipse(ex, cy + 8, 5 * sx, 4, 0, 0, 7); c.fill(); } }
     if (t.aksesori.includes('kacamata')) { c.strokeStyle = '#111'; c.lineWidth = 3; for (const ex of [ex1, ex2]) { c.beginPath(); c.ellipse(ex, ey, 9 * sx, 9, 0, 0, 7); c.stroke(); } L(ex1 + 9 * sx, ey, ex2 - 9 * sx, ey); }
@@ -3621,7 +3633,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 69; // naikkan setiap update, sama dengan version.json
+const BUILD = 70; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
