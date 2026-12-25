@@ -31,7 +31,7 @@ const TPL = {
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
   domba:     { cd: 720, range: 6, frames: 180, dot: .45 },                     // 1 lawan di depan jadi domba 3 detik: masih bisa jalan, cuma bisa menanduk
   ular:      { cd: 180, sp: 12, dmg: 6, speed: 16, life: 55, amp: 1.1, freq: .38, r: .7 }, // sinar ular zigzag yang menembus lawan
-  dara:      { cd: 840, frames: 480, hits: 3, radius: 13, minR: 5 },         // tameng merpati: serangan ke-3 membuat Sadara pindah acak
+  dara:      { cd: 30, frames: 1e9, hits: 3, radius: 13, minR: 5 },          // tameng merpati: tetap aktif sampai serangan ke-3 membuat Sadara pindah acak, lalu bisa langsung dipasang lagi
   perisai:   { cd: 120, frames: 60, dmg: 9, kb: 8, kbV: 5, radius: 3.6, arc: 1.2 }, // tameng depan 1 detik lalu hentakan cahaya ke depan
   tusuk:     { cd: 300, dmg: 10, kb: 13, kbV: 9, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
   sinarsuci: { cd: 1, length: 22.5, every: 8, dmg: 1.5, heal: 1.5, width: .55, aiMax: 150 }, // sinar tahan-tombol: tembus, heal teman, damage lawan, tanpa efek pukul
@@ -1181,7 +1181,7 @@ function useSkill(f, i) {
     case 'klon': a.dur = tp.cast + 8; sfx('energi'); break;
     case 'domba': a.dur = 22; sfx('energi'); break;
     case 'ular': a.dur = 16; break;
-    case 'dara': a.dur = 14; f.doveT = tp.frames; f.doveHits = 0; sfx('energi'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG MERPATI', '#ffffff'); break;
+    case 'dara': a.dur = 14; if (f.doveT > 0) { pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG MASIH AKTIF', '#ffffff'); break; } f.doveT = tp.frames; f.doveHits = 0; sfx('energi'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG MERPATI', '#ffffff'); break;
     case 'perisai': a.dur = tp.frames + 16; f.frontT = tp.frames; sfx('block'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG CAHAYA!', j.warna); break;
     case 'tusuk': a.dur = 9999; a.i = i; a.dist = 0; sfx('dash'); break;
     case 'sinarsuci': a.dur = 9999; a.i = i; sfx('energi'); break;
@@ -2036,7 +2036,7 @@ function aiThink(f) {
     if (j.jenis === 'klon' && dist < 14) c.s[i] = 1;
     if (j.jenis === 'domba' && dist < 5.5 && level) c.s[i] = 1;
     if (j.jenis === 'ular' && dist < 12 && level) c.s[i] = 1;
-    if (j.jenis === 'dara' && dist < 3.5) c.s[i] = 1;
+    if (j.jenis === 'dara' && dist < 3.5 && !(f.doveT > 0)) c.s[i] = 1;
     if (j.jenis === 'perisai' && (dist < 3 || G.proj.some(p => p.owner && p.owner.team !== f.team && Math.hypot(p.pos.x - f.pos.x, p.pos.z - f.pos.z) < 5))) c.s[i] = 1;
     if (j.jenis === 'tusuk' && dist < 7 && level) c.s[i] = 1;
     if (j.jenis === 'sinarsuci' && dist < 20 && level) c.s[i] = 1;
@@ -2131,7 +2131,7 @@ function updateFighter(f) {
   if (f.pos.y < -10 || Math.abs(f.pos.x) > 60 || Math.abs(f.pos.z) > 60) ringOut(f);
 }
 function reviveFighter(f) { // nyawa berkurang satu, bangkit lagi di salah satu titik muncul
-  f.lives--; f.ko = false; f.out = false; f.koT = 0; f.hp = f.maxHp; f.act = null; f.hitstun = 0; f.guarding = false; f.vel.set(0, 0, 0); f.superT = 0;
+  f.lives--; f.ko = false; f.out = false; f.koT = 0; f.hp = f.maxHp; f.doveT = 0; f.doveHits = 0; f.act = null; f.hitstun = 0; f.guarding = false; f.vel.set(0, 0, 0); f.superT = 0;
   const sps = STAGE.spawns, sp = sps[(Math.random() * sps.length) | 0];
   f.pos.set(sp[0] + rnd(-1, 1), 4, sp[1] + rnd(-1, 1)); f.inv = 150;
   if (G.domain) G.domain.trapped = G.domain.trapped.filter(o => o !== f);
@@ -3648,7 +3648,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 71; // naikkan setiap update, sama dengan version.json
+const BUILD = 72; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
