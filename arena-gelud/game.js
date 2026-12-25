@@ -545,6 +545,7 @@ const STAGES = {
   }
 };
 let STAGE = STAGES.gudang, SOLIDS = STAGE.solids, ONEWAY = STAGE.oneway;
+const DIM_COL = { sky: new THREE.Color('#7f8fd6'), ground: new THREE.Color('#1d1a33'), sun: new THREE.Color('#9fb2ff'), fog: new THREE.Color('#2b3352'), skyTint: new THREE.Color('#3c4670') };
 let stageGroup = null, skyMesh = null, sunMesh = null, snowPts = null, TREES = [], ENV = null;
 function buildSky() {
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false }));
@@ -875,6 +876,7 @@ const chargeOf = f => (ULT_TPL[f.d.pamungkas.jenis] || {}).charge || 1; // penga
 function clearWorld() {
   endDomain();
   if (!G) return;
+  { const ov = $('#dawn'); if (ov) ov.style.opacity = '0'; }
   clearShades(); clearGates(); if (G && G.afterimgs) { for (const a of G.afterimgs) scene.remove(a.g); G.afterimgs = []; }
   for (const f of G.fighters) { scene.remove(f.P.root); scene.remove(f.blob); disposeModel(f.P); }
   for (const o of [...fxGroup.children]) fxGroup.remove(o);
@@ -1052,7 +1054,8 @@ function useUlt(f) {
   else if (u.jenis === 'hujan') { f.rainT = ULT_TPL.hujan.frames; f.rainShape = u.hujan || 'bintang'; }
   else if (u.jenis === 'arena') startDomain(f);
   else if (u.jenis === 'gerbang') openGate(f);
-  else if (u.jenis === 'teror') { let n = 0; for (const o of enemiesOf(f)) { if (o.ko || o.out) continue; spawnShade(f, o, 'teror'); n++; } pop(f.pos.x, f.pos.y + 2.9, f.pos.z, n ? 'DARK TERROR!' : 'tidak ada lawan', u.warna); G.shake = Math.max(G.shake, .3); }
+  else if (u.jenis === 'teror') { G.dimT = Math.max(G.dimT || 0, ULT_TPL.teror.life); // seluruh map meredup seperti subuh
+ let n = 0; for (const o of enemiesOf(f)) { if (o.ko || o.out) continue; spawnShade(f, o, 'teror'); n++; } pop(f.pos.x, f.pos.y + 2.9, f.pos.z, n ? 'DARK TERROR!' : 'tidak ada lawan', u.warna); G.shake = Math.max(G.shake, .3); }
   else if (u.jenis === 'sinkansen') { autoAim(f, 30, 1.2); spawnTrain(f, 'sinkansen', u.warna); }
   else if (u.jenis === 'peri') { f.fairyT = ULT_TPL.peri.frames; f.fairyUp = 0; f.vel.y = 7; f.onGround = false; f.act = null; pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'JADI PERI!', u.warna); }
   else f.act = { kind: 'ledakanBesar', t: 0, dur: 44, hits: new Set() };
@@ -2305,8 +2308,21 @@ const camState = { init: false, pos: new THREE.Vector3(), look: new THREE.Vector
    Benda itu hanya kelihatan untuk tim pemiliknya dan untuk pemain yang sedang memegang item Mata. */
 function canSeeHidden(viewer, team) { return !!viewer && (viewer.team === team || viewer.eyeT > 0); }
 function syncHidden() { const vw = G.fighters[G.me]; for (const o of G.hiddenObjs) if (o.mesh) o.mesh.visible = canSeeHidden(vw, o.team); }
+function syncDim() { // redup subuh saat Dark Terror aktif, lalu berangsur normal
+  if (!G) return;
+  if (!G.litBase || G.litBase.stage !== STAGE) G.litBase = { stage: STAGE, hc: LIGHTS.hl.color.clone(), hg: LIGHTS.hl.groundColor.clone(), hi: LIGHTS.hl.intensity, dc: LIGHTS.dl.color.clone(), di: LIGHTS.dl.intensity, fog: scene.fog ? scene.fog.color.clone() : null };
+  if (G.dimT > 0 && G.net !== 'client') G.dimT--;
+  const tgt = G.dimT > 0 ? 1 : 0, k0 = G.dimK || 0; G.dimK = k0 + (tgt - k0) * (tgt > k0 ? .05 : .015); if (G.dimK < .002 && !tgt) G.dimK = 0;
+  const k = G.dimK, B = G.litBase, dawn = DIM_COL;
+  LIGHTS.hl.color.copy(B.hc).lerp(dawn.sky, k * .8); LIGHTS.hl.groundColor.copy(B.hg).lerp(dawn.ground, k * .8); LIGHTS.hl.intensity = B.hi * (1 - .5 * k);
+  LIGHTS.dl.color.copy(B.dc).lerp(dawn.sun, k * .8); LIGHTS.dl.intensity = B.di * (1 - .75 * k);
+  if (scene.fog && B.fog) scene.fog.color.copy(B.fog).lerp(dawn.fog, k * .85);
+  if (skyMesh) skyMesh.material.color.setRGB(1, 1, 1).lerp(dawn.skyTint, k * .8);
+  if (sunMesh && sunMesh.material) sunMesh.material.opacity = 1 - .7 * k, sunMesh.material.transparent = true;
+  const ov = $('#dawn'); if (ov) { const o = (k * .55).toFixed(3); if (ov.style.opacity !== o) ov.style.opacity = o; }
+}
 function syncVisuals() {
-  syncHidden(); syncShades(); syncGates(); updateAfterimages();
+  syncDim(); syncHidden(); syncShades(); syncGates(); updateAfterimages();
   for (const f of G.fighters) {
     const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0);
     const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
@@ -2644,7 +2660,7 @@ function resize() {
 }
 addEventListener('resize', resize);
 $('#bRotOk').onclick = () => { rotOk = true; resize(); };
-function showScreen(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); refreshTouchVis(); resize(); }
+function showScreen(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); { const ov = $('#dawn'); if (ov && id) ov.style.opacity = '0'; } refreshTouchVis(); resize(); }
 function togglePause() {
   if (!G || G.over) return;
   if (G.cfg.online) { const on = $('#sPause').classList.contains('on'); showScreen(on ? null : 'sPause'); $('#bRestart').style.display = 'none'; $('#bResume').textContent = '▶ Kembali ke game'; return; }
@@ -3107,6 +3123,7 @@ function makeSnap() {
   return { k: 's', n: G.t, t: G.timer, env: ENVS, dm: D ? [R2(D.x1), R2(D.x2), R2(D.z1), R2(D.z2), R2(D.y), D.t, D.owner.slot] : 0, b: G.banner && G.banner.t > 0 ? [G.banner.text, G.banner.t] : 0, c: G.cutin ? [G.cutin.f.slot, G.cutin.t] : 0, o: G.over && G.winner ? G.winner.slot : -1,
     rl: (G.railVer || 0) !== G.railSent || G.t % 90 === 0 ? (G.railSent = G.railVer || 0, (G.rails || []).map(r => [r.id, r.closed ? 1 : 0, r.pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, Math.round(q[2] * 10) / 10])])) : 0,
     gt: G.gates.map(g => [g.id, R2(g.x), R2(g.y), R2(g.z), R2(g.yaw), g.t, g.pre || 0, R2(g.gy)]),
+    dk: G.dimT || 0,
     sd: G.shades.map(sh => [sh.id, R2(sh.x), R2(sh.y), R2(sh.z), R2(sh.yaw), G.fighters.indexOf(sh.model || sh.tgt), (sh.moving ? 1 : 0) | (sh.punchT > 0 ? 2 : 0) | (sh.air ? 4 : 0) | (sh.shootT > 0 ? 8 : 0), sh.team, sh.kind === 'teror' ? 1 : sh.kind === 'klon' ? 2 : 0]),
     f, p: G.proj.filter(p => !(p.train && p.mesh && !p.mesh.visible)).map(p => [p.id, R2(p.pos.x), R2(p.pos.y), R2(p.pos.z), p.shape, p.col, R2(p.r), p.owner ? p.owner.slot : -1]), i: G.items.map(it => [it.id, it.k, R2(it.pos.x), R2(it.pos.y), R2(it.pos.z), it.mesh.visible ? 1 : 0]), e: G.evq.splice(0) };
 }
@@ -3151,6 +3168,7 @@ function clientStep() {
         for (const a of s.rl) { let r = G.rails.find(x => x.id === a[0]); if (!r) { r = { id: a[0], pts: [], segs: [], closed: false }; G.rails.push(r); }
           if (r.pts.length !== a[2].length || r.closed !== !!a[1]) { railRemove(r); r.pts = []; r.closed = false; for (const q of a[2]) { const n = r.pts.length; r.pts.push(q); if (n) r.segs.push(railSegMesh(r.pts[n - 1], q)); } if (a[1] && r.pts.length > 2) { r.closed = true; r.segs.push(railSegMesh(r.pts[r.pts.length - 1], r.pts[0])); } } }
       }
+      G.dimT = s.dk || 0;
       if (s.dm) { const m = s.dm; if (!G.domain || G.domain.x1 !== m[0] || G.domain.z1 !== m[2]) { const ow = G.fighters[m[6]]; G.domain = { x1: m[0], x2: m[1], z1: m[2], z2: m[3], y: m[4], t: m[5], owner: ow, trapped: [], walls: [] }; buildDomainMesh(G.domain, ow ? ow.d.pamungkas.warna : '#ff8a2a'); } else G.domain.t = m[5]; }
       else if (G.domain) endDomain();
       { const ids = new Set((s.gt || []).map(a => a[0])); for (const g of G.gates) if (!ids.has(g.id)) dropGateMeshes(g); G.gates = G.gates.filter(g => ids.has(g.id));
@@ -3308,7 +3326,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 53; // naikkan setiap update, sama dengan version.json
+const BUILD = 54; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
