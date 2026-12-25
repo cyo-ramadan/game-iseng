@@ -195,7 +195,7 @@
         "jenis": "gerbang",
         "warna": "#ffe58a",
         "hujan": "",
-        "ket": "Membuka gerbang cahaya besar di depan selama 4 detik yang menghisap lawan dan pohon di sekitarnya. Lawan yang jalan biasa masih bisa melawan hisapan, tapi yang sedang melayang atau kena pukul tersedot kuat. Yang terhisap kalah serentak saat gerbang tertutup."
+        "ket": "Langit mengangkat pedang dan menembakkan cahaya ke langit selama 1,5 detik (tidak bisa bergerak). Lubang cahaya terbuka di langit, gerbang turun lalu membuka, total 4 detik sejak ritual dimulai. Lingkaran oranye di tanah memperingatkan lawan untuk kabur. Sesudah itu gerbang menghisap 4 detik: lawan yang jalan biasa masih bisa melawan, yang melayang atau kena pukul tersedot kuat. Yang terhisap kalah serentak saat gerbang tertutup. Cooldown 45 detik."
       }
     },
     {

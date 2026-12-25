@@ -43,7 +43,9 @@ const JENIS_LABEL = { perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelemp
 const JENIS_IKON = { perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆' };
 const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
-const ULT_TPL = { gerbang: { frames: 240, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 240, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_CD = { gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
+const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
+const ULT_TPL = { gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 240, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus'];
 const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
@@ -860,7 +862,7 @@ function makeFighter(data, opt) {
     pos: new THREE.Vector3(opt.x, opt.y, opt.z), vel: new THREE.Vector3(), yaw: opt.yaw || 0, onGround: false, jumps: 0, dropT: 0,
     run: 4.0 + .55 * s.cepat, jumpV: 8.4 + .55 * s.lompat, dmgMul: .8 + .1 * s.kuat, weight: .8 + .1 * s.tahan,
     maxHp: 80 + 10 * s.tahan, hp: 80 + 10 * s.tahan, energy: 0, guardSt: 100, guarding: false, guardBreak: 0,
-    act: null, cd: [0, 0, 0, 0], comboStep: 0, comboT: 0, hitstun: 0, inv: 60, shieldT: 0,
+    act: null, cd: [0, 0, 0, 0], ultCd: 0, ritualT: 0, comboStep: 0, comboT: 0, hitstun: 0, inv: 60, shieldT: 0,
     superT: 0, rainT: 0, rainShape: 'kardus', speedT: 0, ko: false, out: false, koT: 0, win: false, lives: opt.dummy ? 1 : 3,
     anim: Math.random() * 100 | 0, ctrl: blankCtrl(), aiT: 0, aiPlan: {}, lastHitBy: null, flash: 0, dmgShow: 0, dmgShowT: 0
   };
@@ -1042,7 +1044,8 @@ function useSkill(f, i) {
 }
 function useUlt(f) {
   if (f.energy < 100) return;
-  f.energy = 0; f.invisT = 0; const u = f.d.pamungkas;
+  if (f.ultCd > 0) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Pamungkas siap ' + Math.ceil(f.ultCd / 60) + ' detik lagi', '#ffcc33'); f.ultMsgT = 40; } return; }
+  f.energy = 0; f.ultCd = ultCdOf(f); f.invisT = 0; const u = f.d.pamungkas;
   G.cutin = { f, t: 120, name: u.nama, col: u.warna, img: f.heroImg || (f.heroImg = snapshotChar(f.d, f.alt, 'hero')) };
   sfx('ult'); f.inv = Math.max(f.inv, 30);
   if (u.jenis === 'mode_super') { f.superT = ULT_TPL.mode_super.frames; if (u.hujan) { f.rainT = 170; f.rainShape = u.hujan; } }
@@ -1858,7 +1861,7 @@ function aiThink(f) {
     if (j.jenis === 'kait' && dist > 4 && dist < 12 && level) c.s[i] = 1;
     if (j.jenis === 'beku' && dist < 3.8 && level) c.s[i] = 1;
   });
-  if (f.energy >= 100 && Math.random() < .05 + .05 * f.diff) c.ult = 1;
+  if (f.energy >= 100 && !(f.ultCd > 0) && Math.random() < .05 + .05 * f.diff) c.ult = 1;
   f.aiPlan.mx = c.mx; f.aiPlan.mz = c.mz;
 }
 
@@ -1868,6 +1871,7 @@ function updateFighter(f) {
   if (f.sucked) { const g = f.sucked; f.pos.set(g.x, g.y - 1, g.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } // terhisap gerbang: menunggu gerbang tertutup
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
+  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--;
   if (f.layupT > 0 && !(f.act && f.act.j && f.act.j.jenis === 'layup')) f.layupT = 0; else if (f.layupT > 0) f.layupT--;
   if (f.missT > 0) f.missT--;
   if (f.shSlowT > 0) f.shSlowT--; if (f.blindT > 0) f.blindT--;
@@ -1895,6 +1899,7 @@ function updateFighter(f) {
     return;
   }
   const c = f.ctrl;
+  if (f.ritualT > 0) { f.ritualT--; Object.assign(c, blankCtrl()); f.act = null; f.vel.x *= .5; f.vel.z *= .5; } // ritual Gerbang Langit: diam menembakkan cahaya ke atas
   if (f.hitstun > 0) f.hitstun--; if (f.guardBreak > 0) f.guardBreak--;
   const busy = !!f.act, canAct = f.hitstun <= 0 && f.guardBreak <= 0 && !G.over;
   f.guarding = canAct && !busy && !!c.guard && f.onGround && f.guardSt > 0;
@@ -2088,14 +2093,23 @@ function cloneOrb(sh, ux, uz) { // klon juga menembakkan bola hitam
 function openGate(f) { // gerbang cahaya menghisap 4 detik; yang terhisap kalah serentak saat gerbang tertutup
   const T = ULT_TPL.gerbang, F = fwd(f), bb = STAGE.bounds;
   const x = clamp(f.pos.x + F.x * T.dist, bb.x1 + 3, bb.x2 - 3), z = clamp(f.pos.z + F.z * T.dist, bb.z1 + 3, bb.z2 - 3), gy = groundAt(x, z, f.pos.y + 4);
-  const g = { id: ++G.uid, owner: f, x, z, y: (gy > -50 ? gy : f.pos.y) + 3.4, yaw: f.yaw + Math.PI, t: T.frames, caught: [] };
-  G.gates.push(g); G.shake = Math.max(G.shake, .35); sfx('ult'); pop(x, g.y + 3.6, z, 'GERBANG LANGIT!', f.d.pamungkas.warna);
+  const g = { id: ++G.uid, owner: f, x, z, gy: gy > -50 ? gy : f.pos.y, y: (gy > -50 ? gy : f.pos.y) + 3.4, yaw: f.yaw + Math.PI, t: T.frames, pre: T.pre, caught: [] };
+  G.gates.push(g); f.ritualT = T.ritual; f.yaw = Math.atan2(x - f.pos.x, z - f.pos.z) || f.yaw; sfx('ult'); G.banner = { text: 'GERBANG LANGIT TERBUKA 4 DETIK LAGI!', t: 110 };
+}
+function gateSuckTrees(g) {
+  const T = ULT_TPL.gerbang, x = g.x, z = g.z;
   if (ENV) for (const t0 of ENV.trees) if (t0.state === 'up' && Math.hypot(t0.x - x, t0.z - z) < T.R * .8) { t0.state = 'hisap'; t0.t = 0; t0.dir = Math.atan2(x - t0.x, z - t0.z); t0.solid.off = true; t0.gx = x; t0.gz = z; }
 }
 function updateGates() {
   if (!G.gates.length) return;
   const T = ULT_TPL.gerbang;
   for (const g of G.gates) {
+    if (g.pre > 0) { // ritual dan gerbang membuka: belum menghisap, lawan masih bisa kabur
+      g.pre--; if (g.pre % 60 === 0 && g.pre > 0) pop(g.x, g.gy + 1.5, g.z, String(g.pre / 60), '#ffcc33');
+      if (g.pre === T.pre - T.ritual) { G.shake = Math.max(G.shake, .3); sfx('boom'); }
+      if (g.pre === 0) { gateSuckTrees(g); G.shake = Math.max(G.shake, .4); sfx('ult'); pop(g.x, g.y + 3.6, g.z, 'GERBANG TERBUKA!', '#ffe58a'); }
+      continue;
+    }
     g.t--;
     for (const o of G.fighters) {
       if (o.sucked || o.ko || o.out || o.team === g.owner.team || o.dummy && false) continue;
@@ -2111,6 +2125,7 @@ function updateGates() {
       g.dead = true;
     }
   }
+  for (const g of G.gates) if (g.dead) dropGateMeshes(g);
   G.gates = G.gates.filter(g => !g.dead);
 }
 function gateMesh() {
@@ -2125,13 +2140,22 @@ function gateMesh() {
 function syncGates() {
   for (const g of G.gates) {
     if (!g.mesh) g.mesh = gateMesh();
-    g.mesh.position.set(g.x, g.y, g.z); g.mesh.rotation.y = g.yaw; const k = Math.min(1, (ULT_TPL.gerbang.frames - g.t) / 20, g.t / 12); g.mesh.scale.setScalar(Math.max(.05, k));
+    const T = ULT_TPL.gerbang, el = T.pre - (g.pre || 0), holeY = g.y + 9;
+    if (!g.ring) { g.ring = new THREE.Mesh(geo('gateRing', () => new THREE.RingGeometry(.92, 1, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#ffb347', transparent: true, opacity: .6, depthWrite: false, side: THREE.DoubleSide })); g.disc = new THREE.Mesh(geo('gateDisc', () => new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide })); scene.add(g.ring, g.disc);
+      g.hole = new THREE.Mesh(geo('gateHole', () => new THREE.CircleGeometry(1, 40).rotateX(Math.PI / 2)), new THREE.MeshBasicMaterial({ map: canvasTex('gateSwirl', 128, 128, () => {}), color: '#fff6c8', transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(g.hole); }
+    for (const m of [g.ring, g.disc]) { m.position.set(g.x, g.gy + .06, g.z); m.scale.setScalar(T.R); }
+    g.ring.material.opacity = g.pre > 0 ? .45 + Math.sin(G.t * .35) * .35 : .5; g.disc.material.opacity = g.pre > 0 ? .1 + Math.sin(G.t * .35) * .06 : .14;
+    const hk = Math.max(0, Math.min(1, (el - (T.pre - T.holeAt)) / 30)) * Math.min(1, g.t / 12); g.hole.visible = hk > 0; g.hole.position.set(g.x, holeY + .5, g.z); g.hole.scale.setScalar(.1 + hk * 3.4); g.hole.rotation.y += .05;
+    const desc = Math.max(0, Math.min(1, (el - (T.pre - T.holeAt) - 20) / 70)), open = g.pre > 0 ? Math.max(0, Math.min(1, (el - (T.pre - 50)) / 50)) : 1;
+    g.mesh.visible = desc > 0; g.mesh.position.set(g.x, holeY - (holeY - g.y) * desc, g.z); g.mesh.rotation.y = g.yaw; const k = Math.min(.3 + desc * .7, g.t / 12); g.mesh.scale.setScalar(Math.max(.05, k));
+    g.mesh.userData.sw.scale.set(Math.max(.02, open), Math.max(.02, open), 1);
     g.mesh.userData.sw.rotation.z += .08; g.mesh.userData.sw.material.opacity = .65 + Math.sin(G.t * .4) * .25;
-    if (G.t % 2 === 0) for (let k2 = 0; k2 < 2; k2++) { const an = rnd(0, 6.28), r = rnd(5, ULT_TPL.gerbang.R); G.parts.push(mkPart(g.x + Math.cos(an) * r, rnd(.3, 3), g.z + Math.sin(an) * r, '#fff2b0', -Math.cos(an) * r * 1.4, (g.y - 1.5) * .8, -Math.sin(an) * r * 1.4, 36, .1)); }
+    if (!(g.pre > 0) && G.t % 2 === 0) for (let k2 = 0; k2 < 2; k2++) { const an = rnd(0, 6.28), r = rnd(5, ULT_TPL.gerbang.R); G.parts.push(mkPart(g.x + Math.cos(an) * r, rnd(.3, 3), g.z + Math.sin(an) * r, '#fff2b0', -Math.cos(an) * r * 1.4, (g.y - 1.5) * .8, -Math.sin(an) * r * 1.4, 36, .1)); }
   }
   for (const m of (G.gateMeshesOld || [])) scene.remove(m); G.gateMeshesOld = [];
 }
-function clearGates() { if (!G || !G.gates) return; for (const g of G.gates) if (g.mesh) scene.remove(g.mesh); G.gates = []; }
+function dropGateMeshes(g) { for (const m of [g.mesh, g.ring, g.disc, g.hole]) if (m) scene.remove(m); }
+function clearGates() { if (!G || !G.gates) return; for (const g of G.gates) dropGateMeshes(g); G.gates = []; }
 function updateShades() {
   if (!G.shades.length) return;
   const tp = TPL.lesat.shade;
@@ -2183,6 +2207,7 @@ function poseFor(f) {
   if (f.ko) { p.face = 'ko'; p.tilt = -1.3; p.armF = -1; p.armB = -2; p.legF = .8; p.legB = -.6; return p; }
   if (f.win) { p.face = 'senang'; p.armF = -Math.PI / 2 - .1 + Math.sin(T * .25) * .2; p.armB = -2.6; p.bob = Math.abs(Math.sin(T * .15)) * .25; return p; }
   if (f.hitstun > 0) { p.face = 'sakit'; p.tilt = -.35; p.armF = -1.9; p.armB = -2.2; p.legF = .4; p.legB = -.3; return p; }
+  if (f.ritualT > 0) { p.face = 'serang'; p.armF = -2.95; p.armB = -2.7; p.spreadF = -.1; p.spreadB = .15; p.tilt = -.08; p.bob = Math.sin(T * .3) * .04; return p; } // pedang diangkat ke langit
   if (f.guarding) { p.face = 'serang'; p.armF = -.2; p.armB = -.2; p.spreadF = -.5; p.spreadB = -.5; p.tilt = .05; return p; }
   const sp = Math.hypot(f.vel.x, f.vel.z);
   if (f.fairyT > 0 && !f.onGround) { p.legF = .25; p.legB = -.15; p.armF = .9; p.armB = 1.9; p.spreadB = .5; p.bob = Math.sin(T * .1) * .06; }
@@ -2309,6 +2334,9 @@ function syncVisuals() {
     if (f.frontT > 0 && !f.out && !hidden) { if (!f.frontMesh) { f.frontMesh = new THREE.Mesh(geo('frontWall', () => new THREE.SphereGeometry(1.25, 18, 10, -Math.PI / 2, Math.PI, 0, Math.PI)), new THREE.MeshBasicMaterial({ color: '#ffe58a', transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(f.frontMesh); }
       const sc2 = scaleOf(f); f.frontMesh.visible = true; f.frontMesh.position.set(f.pos.x + Math.sin(f.yaw) * .35, f.pos.y + 1.05 * sc2, f.pos.z + Math.cos(f.yaw) * .35); f.frontMesh.rotation.y = f.yaw; f.frontMesh.scale.setScalar(sc2 * (1 + Math.sin(G.t * .5) * .04)); }
     else if (f.frontMesh) f.frontMesh.visible = false;
+    if (f.ritualT > 0 && !f.out) { if (!f.pillar) { f.pillar = new THREE.Mesh(geo('pillar', () => new THREE.CylinderGeometry(1, 1, 1, 12, 1, true).translate(0, .5, 0)), new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(f.pillar); }
+      f.pillar.visible = true; const pw = .3 + Math.sin(G.t * 1.1) * .06; f.pillar.position.set(f.pos.x, f.pos.y + 1.6, f.pos.z); f.pillar.scale.set(pw, 30, pw); }
+    else if (f.pillar) f.pillar.visible = false;
     if (f.sucked) { P.root.visible = false; f.blob.visible = false; continue; }
     if (!P.blindAura && f.blindT > 0 && P.head) { const g = new THREE.Group(), mats = [pm('blindA', () => new THREE.MeshBasicMaterial({ color: '#1a0b2b', transparent: true, opacity: .82, depthWrite: false })), pm('blindB', () => new THREE.MeshBasicMaterial({ color: '#8a4dff', transparent: true, opacity: .6, depthWrite: false }))];
       for (let k = 0; k < 10; k++) { const b = new THREE.Mesh(geo('blindPuff', () => new THREE.SphereGeometry(.17, 8, 6)), mats[k % 2]); const ang = k / 10 * Math.PI * 2; b.position.set(Math.cos(ang) * .56, .4 + (k % 3) * .1, Math.sin(ang) * .56); b.position.y = .25 + (k % 3) * .1; b.scale.setScalar(1 + (k % 3) * .25); g.add(b); }
@@ -2410,7 +2438,7 @@ function drawHUD() {
       hc.fillText((f.slot === G.me ? 'KAMU' : f.isPlayer && f.pname ? f.pname : f.d.nama).slice(0, 10) + (f.mic ? ' 🎤' : ''), x + 39, y + 13);
       const hw = cw - 44, hpR = clamp(f.hp / f.maxHp, 0, 1);
       hc.fillStyle = '#3b1020'; rr2(hc, x + 39, y + 17, hw, 7, 3); hc.fill(); hc.fillStyle = hpR > .5 ? '#57d98a' : hpR > .25 ? '#ffcc33' : '#ff5a5a'; if (hpR > 0) { rr2(hc, x + 39, y + 17, Math.max(5, hw * hpR), 7, 3); hc.fill(); }
-      hc.fillStyle = f.energy >= 100 ? '#ffcc33' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 39, y + 27, Math.max(4, hw * .55 * f.energy / 100), 5, 2); hc.fill(); }
+      hc.fillStyle = f.energy >= 100 && !(f.ultCd > 0) ? '#ffcc33' : f.energy >= 100 ? '#9a8a5a' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 39, y + 27, Math.max(4, hw * .55 * f.energy / 100), 5, 2); hc.fill(); }
       hc.textAlign = 'right'; hc.font = '9px system-ui'; let hs = ''; for (let k = 0; k < 3; k++) hs += k < f.lives ? '❤️' : '🖤'; hc.fillText(hs, x + cw - 3, y + 33);
     });
   } else G.fighters.forEach((f, i) => {
@@ -2424,7 +2452,7 @@ function drawHUD() {
     hc.fillStyle = hpR > .5 ? '#57d98a' : hpR > .25 ? '#ffcc33' : '#ff5a5a'; if (hpR > 0) { rr2(hc, x + 56, y + 23, Math.max(8, hw * hpR), 11, 5); hc.fill(); }
     if (!f.dummy) { hc.textAlign = 'right'; hc.font = '13px system-ui'; let hs = ''; for (let k = 0; k < 3; k++) hs += k < f.lives ? '❤️' : '🖤'; hc.fillText(hs, x + w - 6, y + 18); hc.textAlign = 'left'; }
     if (f.dummy) { if (f.dmgShowT > 0) { hc.fillStyle = '#ffcc33'; hc.font = '800 12px "Baloo 2"'; hc.fillText('kombo ' + Math.round(f.dmgShow), x + 56, y + 49); } }
-    else { hc.fillStyle = '#2a1840'; rr2(hc, x + 56, y + 38, hw, 8, 4); hc.fill(); hc.fillStyle = f.energy >= 100 ? (G.t >> 3) % 2 ? '#fff3b0' : '#ffcc33' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 56, y + 38, Math.max(6, hw * f.energy / 100), 8, 4); hc.fill(); } }
+    else { hc.fillStyle = '#2a1840'; rr2(hc, x + 56, y + 38, hw, 8, 4); hc.fill(); hc.fillStyle = f.energy >= 100 && !(f.ultCd > 0) ? (G.t >> 3) % 2 ? '#fff3b0' : '#ffcc33' : f.energy >= 100 ? '#9a8a5a' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 56, y + 38, Math.max(6, hw * f.energy / 100), 8, 4); hc.fill(); } }
   });
   hc.globalAlpha = 1;
   if (G.timer >= 0) {
@@ -2585,7 +2613,8 @@ function updateTouchState() {
     if (!j) continue; const tot = cdOf(j);
     el.style.setProperty('--cdp', on ? (f.cd[i] / tot * 360).toFixed(0) + 'deg' : '0deg'); el.dataset.s = on ? Math.ceil(f.cd[i] / 60) : '';
   }
-  $('#tX').classList.toggle('rdy', f.energy >= 100); $('#tX').classList.toggle('cd', f.energy < 100);
+  const uOn = f.ultCd > 0; $('#tX').classList.toggle('rdy', f.energy >= 100 && !uOn); $('#tX').classList.toggle('cd', f.energy < 100 || uOn);
+  $('#tX').style.setProperty('--cdp', uOn ? (f.ultCd / ultCdOf(f) * 360).toFixed(0) + 'deg' : '0deg'); $('#tX').dataset.s = uOn ? Math.ceil(f.ultCd / 60) : '';
 }
 let isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 addEventListener('touchstart', () => { if (!isTouch) { isTouch = true; refreshTouchVis(); } }, { passive: true });
@@ -3059,14 +3088,14 @@ const R2 = v => Math.round(v * 100) / 100;
 const ACTK = ['', 'pukul', 'udara', 'jurus', 'ledakanBesar', 'tongkat'];
 function makeSnap() {
   const f = G.fighters.map(o => {
-    const a = o.act, fl = (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
-    return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives];
+    const a = o.act, fl = (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
+    return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives, Math.round(o.ultCd || 0)];
   });
   const D = G.domain;
   const ENVS = ENV ? { s: ENV.snow.map(S => [R2(S.x), R2(S.z), R2(S.y), ['diam', 'marah', 'bangun', 'pulang'].indexOf(S.state), R2(S.yaw), S.atkT]), t: ENV.trees.map(T => [['up', 'jatuh', 'tumbang', 'tumbuh', 'hisap', 'hilang'].indexOf(T.state), T.t, R2(T.dir)]), l: ENV.lake ? [ENV.lake.hits, ENV.lake.state === 'air' ? 1 : 0, ENV.lake.t] : 0 } : 0;
   return { k: 's', n: G.t, t: G.timer, env: ENVS, dm: D ? [R2(D.x1), R2(D.x2), R2(D.z1), R2(D.z2), R2(D.y), D.t, D.owner.slot] : 0, b: G.banner && G.banner.t > 0 ? [G.banner.text, G.banner.t] : 0, c: G.cutin ? [G.cutin.f.slot, G.cutin.t] : 0, o: G.over && G.winner ? G.winner.slot : -1,
     rl: (G.railVer || 0) !== G.railSent || G.t % 90 === 0 ? (G.railSent = G.railVer || 0, (G.rails || []).map(r => [r.id, r.closed ? 1 : 0, r.pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, Math.round(q[2] * 10) / 10])])) : 0,
-    gt: G.gates.map(g => [g.id, R2(g.x), R2(g.y), R2(g.z), R2(g.yaw), g.t]),
+    gt: G.gates.map(g => [g.id, R2(g.x), R2(g.y), R2(g.z), R2(g.yaw), g.t, g.pre || 0, R2(g.gy)]),
     sd: G.shades.map(sh => [sh.id, R2(sh.x), R2(sh.y), R2(sh.z), R2(sh.yaw), G.fighters.indexOf(sh.model || sh.tgt), (sh.moving ? 1 : 0) | (sh.punchT > 0 ? 2 : 0) | (sh.air ? 4 : 0) | (sh.shootT > 0 ? 8 : 0), sh.team, sh.kind === 'teror' ? 1 : sh.kind === 'klon' ? 2 : 0]),
     f, p: G.proj.filter(p => !(p.train && p.mesh && !p.mesh.visible)).map(p => [p.id, R2(p.pos.x), R2(p.pos.y), R2(p.pos.z), p.shape, p.col, R2(p.r), p.owner ? p.owner.slot : -1]), i: G.items.map(it => [it.id, it.k, R2(it.pos.x), R2(it.pos.y), R2(it.pos.z), it.mesh.visible ? 1 : 0]), e: G.evq.splice(0) };
 }
@@ -3113,8 +3142,8 @@ function clientStep() {
       }
       if (s.dm) { const m = s.dm; if (!G.domain || G.domain.x1 !== m[0] || G.domain.z1 !== m[2]) { const ow = G.fighters[m[6]]; G.domain = { x1: m[0], x2: m[1], z1: m[2], z2: m[3], y: m[4], t: m[5], owner: ow, trapped: [], walls: [] }; buildDomainMesh(G.domain, ow ? ow.d.pamungkas.warna : '#ff8a2a'); } else G.domain.t = m[5]; }
       else if (G.domain) endDomain();
-      { const ids = new Set((s.gt || []).map(a => a[0])); for (const g of G.gates) if (!ids.has(g.id) && g.mesh) scene.remove(g.mesh); G.gates = G.gates.filter(g => ids.has(g.id));
-        for (const a of s.gt || []) { let g = G.gates.find(x => x.id === a[0]); if (!g) { g = { id: a[0] }; G.gates.push(g); } g.x = a[1]; g.y = a[2]; g.z = a[3]; g.yaw = a[4]; g.t = a[5]; } }
+      { const ids = new Set((s.gt || []).map(a => a[0])); for (const g of G.gates) if (!ids.has(g.id)) dropGateMeshes(g); G.gates = G.gates.filter(g => ids.has(g.id));
+        for (const a of s.gt || []) { let g = G.gates.find(x => x.id === a[0]); if (!g) { g = { id: a[0] }; G.gates.push(g); } g.x = a[1]; g.y = a[2]; g.z = a[3]; g.yaw = a[4]; g.t = a[5]; g.pre = a[6] || 0; g.gy = a[7] != null ? a[7] : a[2] - 3.4; } }
       { const keep = new Set((s.sd || []).map(a => a[0]));
         for (const sh of G.shades) if (!keep.has(sh.id) && sh.P) { spark(sh.x, sh.y + 1, sh.z, '#2a2238', 8); scene.remove(sh.P.root); disposeModel(sh.P); sh.P = null; }
         G.shades = G.shades.filter(sh => keep.has(sh.id));
@@ -3126,11 +3155,11 @@ function clientStep() {
         f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
         if (!f.seen || f.tgt.distanceTo(f.pos) > 4) { f.pos.copy(f.tgt); f.yaw = a[3]; f.seen = true; }
         f.vel.set(a[4], 0, a[5]); const fl = a[6];
-        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
+        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
         f.hp = a[7]; f.energy = a[8];
         const aj = a[12] >= 0 ? f.d.jurus[a[12]] : null;
         f.act = a[9] && !(ACTK[a[9]] === 'jurus' && !aj) ? { kind: ACTK[a[9]], t: a[10], step: a[11], j: aj, slam: !!(fl & 1024), beam: !!(fl & 2048), hits: new Set() } : null;
-        f.cd = [a[13], a[14], a[15], a[16]]; f.anim = a[17]; f.guardSt = a[18]; f.dmgShow = a[19]; f.dmgShowT = a[19] > 0 ? 70 : 0; f.inv = a[20]; f.flash = a[21]; if (a[22] != null) f.lives = a[22];
+        f.cd = [a[13], a[14], a[15], a[16]]; f.anim = a[17]; f.guardSt = a[18]; f.dmgShow = a[19]; f.dmgShowT = a[19] > 0 ? 70 : 0; f.inv = a[20]; f.flash = a[21]; if (a[23] != null) f.ultCd = a[23]; if (a[22] != null) f.lives = a[22];
       });
       syncClientMeshes(s);
       for (const e of s.e || []) playEvent(e);
@@ -3268,7 +3297,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 51; // naikkan setiap update, sama dengan version.json
+const BUILD = 52; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
