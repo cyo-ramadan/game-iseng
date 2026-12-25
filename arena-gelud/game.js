@@ -2171,6 +2171,28 @@ function syncGates() {
   for (const m of (G.gateMeshesOld || [])) scene.remove(m); G.gateMeshesOld = [];
 }
 function dropGateMeshes(g) { for (const m of [g.mesh, g.ring, g.disc, g.hole]) if (m) scene.remove(m); }
+const RAY_X = new THREE.Vector3(-1, 0, 0), RAY_D = new THREE.Vector3();
+function makeRayFx() { // berkas sinar emas-putih: bidang tipis bersilang yang memancar ke belakang dari satu titik terang
+  const tex = canvasTex('rayStreak', 256, 32, (c, w, h) => { const g = c.createLinearGradient && c.createLinearGradient(0, 0, w, 0); if (g && g.addColorStop) { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,236,170,.9)'); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; } else c.fillStyle = '#fff2c0'; c.fillRect(0, h * .35, w, h * .3); c.globalAlpha = .45; c.fillRect(0, h * .2, w * .6, h * .6); });
+  const flareTex = canvasTex('rayFlare', 64, 64, (c, w, h) => { const g = c.createRadialGradient && c.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2); if (g && g.addColorStop) { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,235,160,.8)'); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; } else c.fillStyle = '#fff2c0'; c.fillRect(0, 0, w, h); });
+  const grp = new THREE.Group(), rays = [];
+  for (let k = 0; k < 14; k++) {
+    const mat = new THREE.MeshBasicMaterial({ map: tex, color: k % 3 === 0 ? '#ffffff' : k % 3 === 1 ? '#ffe9a6' : '#ffcf6b', transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const ray = new THREE.Group(); const len = 2.4 + (k % 5) * .7, wid = .2 + (k % 4) * .08;
+    for (const rz of [0, Math.PI / 2]) { const pl = new THREE.Mesh(geo('rayPlane', () => new THREE.PlaneGeometry(1, 1).translate(-.5, 0, 0)), mat); pl.scale.set(len, wid, 1); pl.rotation.x = rz; ray.add(pl); }
+    ray.userData = { mat, base: .55 + (k % 4) * .12, spin: (k * 2.4) % 6.28, tilt: .22 + (k % 5) * .11, len };
+    grp.add(ray); rays.push(ray);
+  }
+  const flare = new THREE.Mesh(geo('rayFlareP', () => new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: flareTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); flare.scale.setScalar(1.3); grp.add(flare);
+  grp.userData = { rays, flare }; scene.add(grp); return grp;
+}
+function updateRayFx(grp, f) {
+  const sc = scaleOf(f), Fx = Math.sin(f.yaw), Fz = Math.cos(f.yaw);
+  grp.position.set(f.pos.x + Fx * 1.5 * sc, f.pos.y + 1.05 * sc, f.pos.z + Fz * 1.5 * sc); grp.rotation.set(0, f.yaw - Math.PI / 2, 0); // sumbu -x lokal = ke belakang
+  for (const r of grp.userData.rays) { const u = r.userData, a = u.spin + G.t * .09, st = Math.sin(u.tilt); RAY_D.set(-Math.cos(u.tilt), st * Math.sin(a), st * Math.cos(a)); r.quaternion.setFromUnitVectors(RAY_X, RAY_D); r.rotateX(a * 2);
+    r.scale.x = .8 + Math.sin(G.t * .5 + u.spin) * .25; u.mat.opacity = u.base * (.7 + Math.sin(G.t * .7 + u.spin * 3) * .3); }
+  const fl = grp.userData.flare; fl.lookAt(camera.position); fl.scale.setScalar(1.1 + Math.sin(G.t * .8) * .25);
+}
 function spawnAfterimage(f) {
   const g = f.P.root.clone(true), mat = pm('afterImg' + (G.t % 6), () => new THREE.MeshBasicMaterial({ color: '#6a4cff', transparent: true, opacity: .45, depthWrite: false }));
   const m2 = mat.clone(); g.traverse(o => { if (o.isMesh) o.material = m2; }); g.position.copy(f.P.root.position); g.quaternion.copy(f.P.root.quaternion); g.scale.copy(f.P.root.scale);
@@ -2380,10 +2402,8 @@ function syncVisuals() {
     if (f.ritualT > 0 && !f.out) { if (!f.pillar) { f.pillar = new THREE.Mesh(geo('pillar', () => new THREE.CylinderGeometry(1, 1, 1, 12, 1, true).translate(0, .5, 0)), new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(f.pillar); }
       f.pillar.visible = true; const pw = .3 + Math.sin(G.t * 1.1) * .06; f.pillar.position.set(f.pos.x, f.pos.y + 1.6, f.pos.z); f.pillar.scale.set(pw, 30, pw); }
     else if (f.pillar) f.pillar.visible = false;
-    if (!hidden && f.act && f.act.j && f.act.j.jenis === 'tusuk' && Math.hypot(f.vel.x, f.vel.z) > 8) { // cahaya berputar menyelimuti tusukan
-      const sc3 = scaleOf(f), Fx = Math.sin(f.yaw), Fz = Math.cos(f.yaw);
-      for (let k = 0; k < 5; k++) { const an = G.t * .7 + k * 1.26, along = .4 + ((G.t * .35 + k * .6) % 2.2), r = .45 + along * .08, cx = Math.cos(an) * r, cy = Math.sin(an) * r;
-        G.parts.push(mkPart(f.pos.x + Fx * along + Fz * cx, f.pos.y + 1.05 * sc3 + cy, f.pos.z + Fz * along - Fx * cx, k % 2 ? '#ffffff' : '#ffe58a', -Fx * 2, 0, -Fz * 2, 14, .16)); } }
+    { const on = !hidden && !f.out && f.act && f.act.j && f.act.j.jenis === 'tusuk' && Math.hypot(f.vel.x, f.vel.z) > 6; // berkas sinar cahaya memancar dari ujung tusukan
+      if (on && !f.rayFx) f.rayFx = makeRayFx(); if (f.rayFx) { f.rayFx.visible = !!on; if (on) updateRayFx(f.rayFx, f); } }
     if (!hidden && ((f.act && f.act.j && f.act.j.jenis === 'lesat' && Math.hypot(f.vel.x, f.vel.z) > 8 && G.t % 3 === 0) || (f.terrorT > 0 && !G.gates.length && Math.hypot(f.vel.x, f.vel.z) > 2 && G.t % 5 === 0))) spawnAfterimage(f); // jejak bayangan Cyo saat melesat
     if (f.sucked) { P.root.visible = false; f.blob.visible = false; continue; }
     if (!P.blindAura && f.blindT > 0 && P.head) { const g = new THREE.Group(), mats = [pm('blindA', () => new THREE.MeshBasicMaterial({ color: '#1a0b2b', transparent: true, opacity: .82, depthWrite: false })), pm('blindB', () => new THREE.MeshBasicMaterial({ color: '#8a4dff', transparent: true, opacity: .6, depthWrite: false }))];
@@ -2394,7 +2414,7 @@ function syncVisuals() {
     if (P.fairy) { const on = f.fairyT > 0; P.fairy.wings.visible = on; P.fairy.wand.visible = on; if (on) P.fairy.wings.children.forEach(w => { w.rotation.y = w.userData.sx * (.3 + Math.sin(G.t * .7) * .45); }); }
     if (f.frozenT > 0 && !f.out && !hidden) { if (!f.iceMesh) { f.iceMesh = new THREE.Mesh(geo('iceBlock', () => new THREE.BoxGeometry(1.2, 2.3, 1.2)), pm('iceBlockM', () => new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: .38, depthWrite: false }))); fxGroup.add(f.iceMesh); } f.iceMesh.visible = true; f.iceMesh.position.set(f.pos.x, f.pos.y + 1.1, f.pos.z); } else if (f.iceMesh) f.iceMesh.visible = false;
     if (hidden) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; continue; }
-    if (f.out) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; if (f.beamMesh) f.beamMesh.visible = false; continue; }
+    if (f.out) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; if (f.beamMesh) f.beamMesh.visible = false; if (f.rayFx) f.rayFx.visible = false; if (f.pillar) f.pillar.visible = false; if (f.frontMesh) f.frontMesh.visible = false; continue; }
     P.root.position.copy(f.pos); P.root.rotation.y = f.yaw;
     const sc = scaleOf(f); P.root.scale.setScalar(sc);
     applyPose(P, poseFor(f));
@@ -2418,7 +2438,7 @@ function syncVisuals() {
     } else if (f.beamMesh) f.beamMesh.visible = false;
   }
 }
-function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); } }
+function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); for (const k of ['rayFx', 'pillar', 'frontMesh']) if (f[k]) scene.remove(f[k]); } }
 function updateCamera() {
   const L = G.fighters.filter(f => !f.out), bb = STAGE.bounds;
   const c = new THREE.Vector3(); let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, dist;
@@ -3348,7 +3368,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 58; // naikkan setiap update, sama dengan version.json
+const BUILD = 59; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
