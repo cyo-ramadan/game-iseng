@@ -459,7 +459,8 @@
         "senyum": "lebar",
         "senjata": "tongkat-sihir",
         "gemuk": true,
-        "chibi": true
+        "chibi": true,
+        "sprite": "sadara"
       },
       "status": {
         "cepat": 2,
