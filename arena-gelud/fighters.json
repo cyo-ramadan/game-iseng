@@ -350,7 +350,9 @@
         "nama": "Aura Penyembuh",
         "warna": "#7dffb0",
         "ket": "Selalu aktif tanpa ditekan. Lingkaran hijau di tanah sekitar Ruciken (jari-jari sekitar 7,5 m) menyembuhkan Ruciken dan teman di dalamnya 1,25 darah setiap detik. Menyembuhkan teman juga mengisi bar pamungkas sedikit."
-      }
+      },
+      "serang": "jarak",
+      "warnaSerang": "#ff9bd8"
     },
     {
       "id": "fatih",
@@ -495,7 +497,9 @@
         "warna": "#5dff8a",
         "hujan": "",
         "ket": "Petir hijau yang suram menyambar satu lawan di depan Sadara, atau yang terdekat kalau di depan kosong, dalam jarak 13 m. Kena 65 damage, dan kalau lawan belum kalah dia jadi batu 3 detik (tidak bisa bergerak, memukul, atau pakai jurus). Tidak bisa dipakai kalau tidak ada lawan dalam jangkauan. Cooldown 20 detik."
-      }
+      },
+      "serang": "jarak",
+      "warnaSerang": "#b77dff"
     }
   ]
 }

@@ -133,3 +133,4 @@ Di layar pilih jagoan dan di Bikin Karakter, setiap jagoan menampilkan empat ang
 Di HP, gameplay selalu menyamping: kalau HP dipegang tegak, tampilan game diputar 90 derajat (menu tetap tegak).
 
 - Jagoan bisa punya kemampuan pasif lewat `pasif` (sekarang baru `aura_pulih`: lingkaran hijau jari-jari 7,5 m yang menyembuhkan pemiliknya dan teman 1,25 darah tiap detik). Ruciken memakainya sebagai pengganti jurus Pelukan Penyembuh.
+- Jagoan jarak jauh (`serang: "jarak"`, sekarang Ruciken dan Sadara): serangan biasa berupa satu tembakan tongkat per detik tanpa kombo, jarak 5,5 m, 5 damage dasar, dan darah 60% dari jagoan biasa.
