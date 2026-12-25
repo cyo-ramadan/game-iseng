@@ -2451,6 +2451,15 @@ function syncBolts() { // petir hijau suram Ada Kadabra
     if (b.t >= ULT_TPL.kadabra.bolt) { scene.remove(b.line); scene.remove(b.ring); scene.remove(b.orb); b.dead = true; } }
   G.bolts = G.bolts.filter(b => !b.dead);
 }
+function makeDoveBird() { // burung dara putih kecil: badan, kepala, paruh, dua sayap
+  const wm = pm('doveW', () => toon('#ffffff')), bm = pm('doveB', () => toon('#e9eef5')), km = pm('doveK', () => toon('#f2a33a')), em = pm('doveE', () => new THREE.MeshBasicMaterial({ color: '#222222' }));
+  const g = new THREE.Group(), b = withOutline(new THREE.Mesh(geo('doveBody', () => new THREE.SphereGeometry(.14, 8, 6)), bm), 1.08); b.scale.set(.8, .8, 1.4); g.add(b);
+  const h = withOutline(new THREE.Mesh(geo('doveHead', () => new THREE.SphereGeometry(.085, 8, 6)), bm), 1.08); h.position.set(0, .08, .17); g.add(h);
+  const beak = new THREE.Mesh(geo('doveBeak', () => new THREE.ConeGeometry(.025, .07, 5).rotateX(Math.PI / 2)), km); beak.position.set(0, .07, .27); g.add(beak);
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('doveEye', () => new THREE.SphereGeometry(.014, 5, 4)), em); e.position.set(sx * .05, .11, .22); g.add(e); }
+  const tail = new THREE.Mesh(geo('doveTail', () => new THREE.ConeGeometry(.07, .16, 5).rotateX(-Math.PI / 2)), wm); tail.position.set(0, .02, -.22); g.add(tail);
+  const wings = []; for (const sx of [-1, 1]) { const w = new THREE.Mesh(geo('doveWing2', () => new THREE.PlaneGeometry(.34, .16).translate(.17, 0, 0)), pm('doveWD', () => toon('#ffffff', { side: THREE.DoubleSide }))); w.scale.x = sx; w.userData.sx = sx; w.position.y = .04; g.add(w); wings.push(w); }
+  g.userData.wings = wings; return g; }
 function syncDoves() {
   for (const d of G.doves) { d.t++;
     if (!d.birds) { d.birds = []; const wm = pm('doveW', () => toon('#ffffff')), bm = pm('doveB', () => toon('#e9eef5')); for (let k = 0; k < 7; k++) { const g = new THREE.Group(); const b = new THREE.Mesh(geo('doveBody', () => new THREE.SphereGeometry(.14, 8, 6)), bm); b.scale.set(.8, .8, 1.4); g.add(b);
@@ -2677,7 +2686,13 @@ function syncVisuals() {
     if (f.sheepT > 0 && !f.out && !hidden) { if (!f.sheepMesh) f.sheepMesh = sheepMesh(); const sm = f.sheepMesh, sc4 = scaleOf(f); sm.visible = true; P.root.visible = false;
       sm.position.set(f.pos.x, f.pos.y, f.pos.z); sm.rotation.y = f.yaw; sm.scale.setScalar(sc4); const butt = f.act ? Math.sin(Math.min(1, f.act.t / 8) * Math.PI) : 0; sm.userData.head.position.z = .55 + butt * .35; sm.userData.legs.forEach((l, k) => l.rotation.x = Math.sin(G.t * .5 + k * Math.PI) * Math.min(1, Math.hypot(f.vel.x, f.vel.z) / 3) * .6); }
     else if (f.sheepMesh) { f.sheepMesh.visible = false; }
-    if (f.doveT > 0 && !f.out && !hidden) { if (!f.doveRing) { f.doveRing = new THREE.Mesh(geo('doveRing', () => new THREE.TorusGeometry(.9, .04, 6, 28)), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .6, depthWrite: false })); scene.add(f.doveRing); }
+    if (f.doveT > 0 && !f.out && !hidden) { // dua burung dara terbang mengitari Sadara selama tameng aktif
+      if (!f.doveBuddies) { const grp = new THREE.Group(); for (let k = 0; k < 2; k++) grp.add(makeDoveBird()); scene.add(grp); f.doveBuddies = grp; }
+      const dg = f.doveBuddies, sc5 = scaleOf(f); dg.visible = true; dg.position.set(f.pos.x, f.pos.y, f.pos.z);
+      dg.children.forEach((b, k) => { const a = G.t * .055 + k * Math.PI, r = .95 * sc5, y = (1.55 + Math.sin(G.t * .09 + k * 2) * .25) * sc5; b.position.set(Math.cos(a) * r, y, Math.sin(a) * r); b.rotation.set(0, -a, 0); b.scale.setScalar(sc5);
+        b.userData.wings.forEach(w => { w.rotation.z = w.userData.sx * (Math.sin(G.t * .7 + k * 1.7) * .9 + .2); }); });
+    } else if (f.doveBuddies) f.doveBuddies.visible = false;
+    if (false) { if (!f.doveRing) { f.doveRing = new THREE.Mesh(geo('doveRing', () => new THREE.TorusGeometry(.9, .04, 6, 28)), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .6, depthWrite: false })); scene.add(f.doveRing); }
       f.doveRing.visible = true; f.doveRing.position.set(f.pos.x, f.pos.y + .9 + Math.sin(G.t * .1) * .3, f.pos.z); f.doveRing.rotation.x = Math.PI / 2 + Math.sin(G.t * .07) * .3; f.doveRing.rotation.z += .05; }
     else if (f.doveRing) f.doveRing.visible = false;
     if (f.stoneT > 0 && !f.out && !(f.sheepT > 0)) { if (!f.stoneMesh) { const g = P.root.clone(true), sm = pm('stoneMat2', () => toon('#cfc8bb', { emissive: '#2a2722' })); g.traverse(o2 => { if (o2.isMesh && o2.material !== OUTLINE) o2.material = sm; else if (o2.isSprite) { o2.material = o2.material.clone(); o2.material.color.set('#9b958a'); } }); scene.add(g); f.stoneMesh = g; }
@@ -2693,7 +2708,7 @@ function syncVisuals() {
     if (P.fairy) { const on = f.fairyT > 0; P.fairy.wings.visible = on; P.fairy.wand.visible = on; if (on) P.fairy.wings.children.forEach(w => { w.rotation.y = w.userData.sx * (.3 + Math.sin(G.t * .7) * .45); }); }
     if (f.frozenT > 0 && !f.out && !hidden) { if (!f.iceMesh) { f.iceMesh = new THREE.Mesh(geo('iceBlock', () => new THREE.BoxGeometry(1.2, 2.3, 1.2)), pm('iceBlockM', () => new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: .38, depthWrite: false }))); fxGroup.add(f.iceMesh); } f.iceMesh.visible = true; f.iceMesh.position.set(f.pos.x, f.pos.y + 1.1, f.pos.z); } else if (f.iceMesh) f.iceMesh.visible = false;
     if (hidden) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; continue; }
-    if (f.out) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; if (f.beamMesh) f.beamMesh.visible = false; if (f.rayFx) f.rayFx.visible = false; if (f.sheepMesh) f.sheepMesh.visible = false; if (f.doveRing) f.doveRing.visible = false; if (f.stoneMesh) f.stoneMesh.visible = false; if (f.pillar) f.pillar.visible = false; if (f.frontMesh) f.frontMesh.visible = false; continue; }
+    if (f.out) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; if (f.beamMesh) f.beamMesh.visible = false; if (f.rayFx) f.rayFx.visible = false; if (f.sheepMesh) f.sheepMesh.visible = false; if (f.doveRing) f.doveRing.visible = false; if (f.doveBuddies) f.doveBuddies.visible = false; if (f.stoneMesh) f.stoneMesh.visible = false; if (f.pillar) f.pillar.visible = false; if (f.frontMesh) f.frontMesh.visible = false; continue; }
     P.root.position.copy(f.pos); P.root.rotation.y = f.yaw;
     const sc = scaleOf(f); P.root.scale.setScalar(sc);
     applyPose(P, poseFor(f));
@@ -2718,7 +2733,7 @@ function syncVisuals() {
     } else if (f.beamMesh) f.beamMesh.visible = false;
   }
 }
-function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); for (const k of ['rayFx', 'pillar', 'frontMesh', 'sheepMesh', 'doveRing', 'stoneMesh']) if (f[k]) scene.remove(f[k]); } }
+function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); for (const k of ['rayFx', 'pillar', 'frontMesh', 'sheepMesh', 'doveRing', 'doveBuddies', 'stoneMesh']) if (f[k]) scene.remove(f[k]); } }
 function updateCamera() {
   const L = G.fighters.filter(f => !f.out), bb = STAGE.bounds;
   const c = new THREE.Vector3(); let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, dist;
@@ -3661,7 +3676,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 73; // naikkan setiap update, sama dengan version.json
+const BUILD = 74; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
