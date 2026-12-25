@@ -460,7 +460,7 @@
         "senjata": "tongkat-sihir",
         "gemuk": true,
         "chibi": true,
-        "sprite": "sadara"
+        "model": "penyihir"
       },
       "status": {
         "cepat": 2,
