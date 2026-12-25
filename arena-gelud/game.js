@@ -22,6 +22,7 @@ const TPL = {
   lokomotif: { cd: 600, speed: 5, life: 110, dmg: 8, kb: 7, hitEvery: 45, maxLife: 1800 },
   magnet:    { cd: 300, frames: 180, pullFrames: 90, radius: 7, pull: 7, throwV: 11, selfSpeed: 1.45, foeSlow: .85 },
   pulihtim:  { cd: 360, amount: 15, radius: 6 },
+  aura_pulih: { every: 60, amount: 2.5, radius: 8.5 },                    // pasif: tiap 1 detik menyembuhkan diri dan teman di dekatnya
   hilang:    { cd: 600, frames: 180 },
   kait:      { cd: 600, speed: 26, range: 11, dmg: 2, pull: 20 },
   beku:      { cd: 720, radius: 4.5, frames: 180, dmg: 2 },
@@ -103,6 +104,7 @@ function sanitize(o) {
   }
   if (!out.jurus.length) out.jurus.push({ nama: 'Lempar Bola', jenis: 'proyektil', bentuk: 'bola', warna: '#ffffff', ikon: '', ket: '', lengkung: false });
   const u = o.pamungkas || {};
+  { const ps = o.pasif || {}; out.pasif = ps.jenis === 'aura_pulih' ? { jenis: 'aura_pulih', nama: str(ps.nama, 22, 'Aura Penyembuh'), warna: isCol(ps.warna) ? ps.warna : '#7dffb0', ket: str(ps.ket, 220, '') } : null; }
   out.pamungkas = { nama: str(u.nama, 22, 'Jurus Pamungkas'), jenis: ULT_TPL[u.jenis] ? u.jenis : 'mode_super', warna: isCol(u.warna) ? u.warna : '#ffcc33', hujan: BENTUK.includes(u.hujan) ? u.hujan : '', ket: str(u.ket, 220, '') };
   return out;
 }
@@ -2387,6 +2389,12 @@ function updateRayFx(grp, f) {
 }
 function turnSheep(o, frames) { o.sheepT = Math.max(o.sheepT || 0, frames); o.act = null; o.guarding = false; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'MBEEEK!', '#ffffff'); for (let k = 0; k < 12; k++) G.parts.push(mkPart(o.pos.x, o.pos.y + 1, o.pos.z, k % 2 ? '#e6dcff' : '#ffffff', rnd(-3, 3), rnd(1, 4), rnd(-3, 3), 22, .2)); sfx('pop'); }
 function spawnSnake(f, j) { const tp = TPL.ular, F = fwd(f), sc = scaleOf(f); G.snakes.push({ id: ++G.uid, owner: f, team: f.team, ox: f.pos.x + F.x * .8, oz: f.pos.z + F.z * .8, y: f.pos.y + 1.1 * sc, dx: F.x, dz: F.z, t: 0, x: f.pos.x, z: f.pos.z, hits: new Set(), col: j.warna || '#5dff8a' }); sfx('energi'); }
+function updateAuras() { // aura penyembuh pasif (Ruciken): tiap detik menyembuhkan diri sendiri dan teman dalam jangkauan
+  const T = TPL.aura_pulih; if (G.t % T.every) return;
+  for (const f of G.fighters) { if (!f.d.pasif || f.d.pasif.jenis !== 'aura_pulih' || f.ko || f.out || f.sucked) continue;
+    for (const o of G.fighters) { if (o.ko || o.out || o.team !== f.team || o.hp >= o.maxHp) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z; if (dx * dx + dz * dz > T.radius * T.radius || Math.abs(o.pos.y - f.pos.y) > 4) continue;
+      const add = Math.min(T.amount, o.maxHp - o.hp); o.hp += add; o.healT = 20; if (o !== f) f.energy = Math.min(100, f.energy + add * .5 * chargeOf(f)); } }
+}
 function updateSnakes() {
   if (!G.snakes.length) return; const tp = TPL.ular;
   for (const n of G.snakes) {
@@ -2596,7 +2604,7 @@ function step() {
   for (const f of G.fighters) if (f.remote && !f.ko && !f.out) f.ctrl = remoteCtrl(f);
   for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; } }
   for (const f of G.fighters) if (!f.out) updateFighter(f);
-  separate(); updateRails(); updateProj(); updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); updateFx();
+  separate(); updateAuras(); updateRails(); updateProj(); updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); updateFx();
   if (G.shake > 0) G.shake *= .88;
   if (G.timer > 0 && !G.over) G.timer--;
   if (!G.over) {
@@ -2686,6 +2694,16 @@ function syncVisuals() {
     if (f.sheepT > 0 && !f.out && !hidden) { if (!f.sheepMesh) f.sheepMesh = sheepMesh(); const sm = f.sheepMesh, sc4 = scaleOf(f); sm.visible = true; P.root.visible = false;
       sm.position.set(f.pos.x, f.pos.y, f.pos.z); sm.rotation.y = f.yaw; sm.scale.setScalar(sc4); const butt = f.act ? Math.sin(Math.min(1, f.act.t / 8) * Math.PI) : 0; sm.userData.head.position.z = .55 + butt * .35; sm.userData.legs.forEach((l, k) => l.rotation.x = Math.sin(G.t * .5 + k * Math.PI) * Math.min(1, Math.hypot(f.vel.x, f.vel.z) / 3) * .6); }
     else if (f.sheepMesh) { f.sheepMesh.visible = false; }
+    if (f.d.pasif && f.d.pasif.jenis === 'aura_pulih' && !f.ko && !f.out && !hidden) { // lingkaran aura penyembuh di tanah
+      if (!f.auraRing) { const am = new THREE.MeshBasicMaterial({ color: f.d.pasif.warna, transparent: true, opacity: .32, depthWrite: false, side: THREE.DoubleSide }); const g = new THREE.Group();
+        const rim = new THREE.Mesh(geo('auraRim', () => new THREE.RingGeometry(.96, 1, 64).rotateX(-Math.PI / 2)), am); g.add(rim);
+        const fill = new THREE.Mesh(geo('auraFill', () => new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: f.d.pasif.warna, transparent: true, opacity: .07, depthWrite: false })); g.add(fill);
+        const pulse = new THREE.Mesh(geo('auraPulse', () => new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: f.d.pasif.warna, transparent: true, opacity: .4, depthWrite: false, side: THREE.DoubleSide })); g.add(pulse);
+        g.userData.pulse = pulse; scene.add(g); f.auraRing = g; }
+      const ar = f.auraRing, R = TPL.aura_pulih.radius, gy = groundAt(f.pos.x, f.pos.z, f.pos.y + .1); ar.visible = true; ar.position.set(f.pos.x, (gy > -Infinity ? gy : f.pos.y) + .04, f.pos.z); ar.scale.setScalar(R);
+      const q = (G.t % TPL.aura_pulih.every) / TPL.aura_pulih.every; ar.userData.pulse.scale.setScalar(.15 + q * .85); ar.userData.pulse.material.opacity = .45 * (1 - q);
+    } else if (f.auraRing) f.auraRing.visible = false;
+    if (f.healT > 0) { f.healT--; if (G.t % 4 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.4, .4), f.pos.y + rnd(.3, 1.8), f.pos.z + rnd(-.4, .4), '#7dffb0', 0, 1.6, 0, 22, .1)); }
     if (f.doveT > 0 && !f.out && !hidden) { // dua burung dara terbang mengitari Sadara selama tameng aktif
       if (!f.doveBuddies) { const grp = new THREE.Group(); for (let k = 0; k < 2; k++) grp.add(makeDoveBird()); scene.add(grp); f.doveBuddies = grp; }
       const dg = f.doveBuddies, sc5 = scaleOf(f); dg.visible = true; dg.position.set(f.pos.x, f.pos.y, f.pos.z);
@@ -2708,7 +2726,7 @@ function syncVisuals() {
     if (P.fairy) { const on = f.fairyT > 0; P.fairy.wings.visible = on; P.fairy.wand.visible = on; if (on) P.fairy.wings.children.forEach(w => { w.rotation.y = w.userData.sx * (.3 + Math.sin(G.t * .7) * .45); }); }
     if (f.frozenT > 0 && !f.out && !hidden) { if (!f.iceMesh) { f.iceMesh = new THREE.Mesh(geo('iceBlock', () => new THREE.BoxGeometry(1.2, 2.3, 1.2)), pm('iceBlockM', () => new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: .38, depthWrite: false }))); fxGroup.add(f.iceMesh); } f.iceMesh.visible = true; f.iceMesh.position.set(f.pos.x, f.pos.y + 1.1, f.pos.z); } else if (f.iceMesh) f.iceMesh.visible = false;
     if (hidden) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; continue; }
-    if (f.out) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; if (f.beamMesh) f.beamMesh.visible = false; if (f.rayFx) f.rayFx.visible = false; if (f.sheepMesh) f.sheepMesh.visible = false; if (f.doveRing) f.doveRing.visible = false; if (f.doveBuddies) f.doveBuddies.visible = false; if (f.stoneMesh) f.stoneMesh.visible = false; if (f.pillar) f.pillar.visible = false; if (f.frontMesh) f.frontMesh.visible = false; continue; }
+    if (f.out) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; if (f.beamMesh) f.beamMesh.visible = false; if (f.rayFx) f.rayFx.visible = false; if (f.sheepMesh) f.sheepMesh.visible = false; if (f.doveRing) f.doveRing.visible = false; if (f.doveBuddies) f.doveBuddies.visible = false; if (f.auraRing) f.auraRing.visible = false; if (f.stoneMesh) f.stoneMesh.visible = false; if (f.pillar) f.pillar.visible = false; if (f.frontMesh) f.frontMesh.visible = false; continue; }
     P.root.position.copy(f.pos); P.root.rotation.y = f.yaw;
     const sc = scaleOf(f); P.root.scale.setScalar(sc);
     applyPose(P, poseFor(f));
@@ -2733,7 +2751,7 @@ function syncVisuals() {
     } else if (f.beamMesh) f.beamMesh.visible = false;
   }
 }
-function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); for (const k of ['rayFx', 'pillar', 'frontMesh', 'sheepMesh', 'doveRing', 'doveBuddies', 'stoneMesh']) if (f[k]) scene.remove(f[k]); } }
+function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); for (const k of ['rayFx', 'pillar', 'frontMesh', 'sheepMesh', 'doveRing', 'doveBuddies', 'auraRing', 'stoneMesh']) if (f[k]) scene.remove(f[k]); } }
 function updateCamera() {
   const L = G.fighters.filter(f => !f.out), bb = STAGE.bounds;
   const c = new THREE.Vector3(); let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, dist;
@@ -3088,6 +3106,7 @@ function buildSelect() {
   const li = (ik, nm, kt) => { const l = document.createElement('li'); const b = document.createElement('b'); b.textContent = ik + ' ' + nm; l.append(b, document.createTextNode(' — ' + kt)); ul.append(l); };
   li('👊', d.pukulan + ' (A)', 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
   d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + skillKeys()[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(cdOf(j) / 6) / 10).replace('.', ',') + ' detik.'));
+  if (d.pasif) li('💚', d.pasif.nama + ' (pasif)', d.pasif.ket || 'Kemampuan pasif yang selalu aktif.');
   li('🌟', d.pamungkas.nama + ' (T)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
   const how = document.createElement('p'); how.className = 'statHow'; const t0 = statsOf(d); how.textContent = `Armor ${t0.armor} mengurangi ${t0.armor}% damage pukulan dan jurus. Kecepatan dalam meter per detik. Serangan adalah damage satu kombo 3 pukulan.`;
   box.append(ul, how);
@@ -3684,7 +3703,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 75; // naikkan setiap update, sama dengan version.json
+const BUILD = 76; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

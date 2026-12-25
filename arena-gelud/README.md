@@ -131,3 +131,5 @@ Di layar pilih jagoan dan di Bikin Karakter, setiap jagoan menampilkan empat ang
 - 👊 **Serangan** = damage satu kombo 3 pukulan = 15 × (0,8 + 0,1 × Kuat).
 
 Di HP, gameplay selalu menyamping: kalau HP dipegang tegak, tampilan game diputar 90 derajat (menu tetap tegak).
+
+- Jagoan bisa punya kemampuan pasif lewat `pasif` (sekarang baru `aura_pulih`: lingkaran hijau jari-jari 8,5 m yang menyembuhkan pemiliknya dan teman 2,5 darah tiap detik). Ruciken memakainya sebagai pengganti jurus Pelukan Penyembuh.

@@ -311,15 +311,6 @@
       },
       "jurus": [
         {
-          "nama": "Pelukan Penyembuh",
-          "jenis": "pulihtim",
-          "bentuk": "hati",
-          "lengkung": false,
-          "warna": "#7dff9b",
-          "ikon": "💚",
-          "ket": "Lingkaran hijau menyembuhkan Ruciken dan teman di dekatnya, masing-masing sampai 15 darah. Menyembuhkan teman juga mengisi bar pamungkas sedikit."
-        },
-        {
           "nama": "Menghilang",
           "jenis": "hilang",
           "bentuk": "bintang",
@@ -353,6 +344,12 @@
         "warna": "#ffb6e6",
         "hujan": "bintang",
         "ket": "Jadi peri bersayap, terbang dan lari 40% lebih cepat selama 15 detik. 25% serangan ke Ruciken meleset. Pukulannya jadi tembakan bintang yang damage-nya kecil tapi menahan lawan. Bar pamungkasnya terisi lebih lambat, jadi ambil kristal ungu di arena."
+      },
+      "pasif": {
+        "jenis": "aura_pulih",
+        "nama": "Aura Penyembuh",
+        "warna": "#7dffb0",
+        "ket": "Selalu aktif tanpa ditekan. Lingkaran hijau di tanah sekitar Ruciken (jari-jari sekitar 8,5 m) menyembuhkan Ruciken dan teman di dalamnya 2,5 darah setiap detik. Menyembuhkan teman juga mengisi bar pamungkas sedikit."
       }
     },
     {
