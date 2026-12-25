@@ -74,7 +74,7 @@ function sanitize(o) {
       celana: ['pendek', 'rok'].includes(t.celana) ? t.celana : 'panjang',
       kaosKaki: isCol(t.kaosKaki) ? t.kaosKaki : '',
       badan: ['halus', 'cewek'].includes(t.badan) ? t.badan : 'kotak',
-      lari: t.lari === 'ninja' ? 'ninja' : 'biasa', senjata: ['tameng-pedang', 'tongkat-sihir'].includes(t.senjata) ? t.senjata : '', gemuk: !!t.gemuk, helm: t.helm === 'ksatria' ? 'ksatria' : '',
+      lari: t.lari === 'ninja' ? 'ninja' : 'biasa', senjata: ['tameng-pedang', 'tongkat-sihir'].includes(t.senjata) ? t.senjata : '', gemuk: !!t.gemuk, chibi: !!t.chibi, helm: t.helm === 'ksatria' ? 'ksatria' : '',
       senyum: ['lebar', 'manis'].includes(t.senyum) ? t.senyum : 'biasa',
       warnaDalam: isCol(t.warnaDalam) ? t.warnaDalam : '#9caf88',
       uban: clamp(Math.round(+t.uban || 0), 0, 100),
@@ -212,7 +212,7 @@ function withOutline(mesh, k = 1.06) { const o = new THREE.Mesh(mesh.geometry, O
 /* Wajah digambar di tekstur kepala (bola: bagian depan ada di u=0.25) */
 function faceTex(d, expr, box) {
   const t = d.tampilan;
-  return canvasTex(['f', t.kulit, expr, box, t.aksesori.includes('kacamata'), t.senyum, t.badan].join('|'), box ? 128 : 256, 128, (c, w, h) => {
+  return canvasTex(['f', t.kulit, expr, box, t.aksesori.includes('kacamata'), t.senyum, t.badan, t.chibi ? 'chibi' : ''].join('|'), box ? 128 : 256, 128, (c, w, h) => {
     c.fillStyle = t.kulit; c.fillRect(0, 0, w, h);
     const cx = 64, cy = box ? 66 : 68, sx = box ? 1.4 : .55; // sx: rapatkan karena bola membungkus 360°
     const ex1 = cx - 13 * sx, ex2 = cx + 13 * sx, ey = cy - 4;
@@ -221,6 +221,11 @@ function faceTex(d, expr, box) {
     if (expr === 'ko') { for (const ex of [ex1, ex2]) { L(ex - 5 * sx, ey - 6, ex + 5 * sx, ey + 6); L(ex + 5 * sx, ey - 6, ex - 5 * sx, ey + 6); } }
     else if (expr === 'sakit') { L(ex1 - 6 * sx, ey - 6, ex1 + 4 * sx, ey); L(ex1 + 4 * sx, ey, ex1 - 6 * sx, ey + 6); L(ex2 + 6 * sx, ey - 6, ex2 - 4 * sx, ey); L(ex2 - 4 * sx, ey, ex2 + 6 * sx, ey + 6); }
     else if (expr === 'senang') { for (const ex of [ex1, ex2]) { c.beginPath(); c.ellipse(ex, ey + 3, 6 * sx, 6, 0, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); } }
+    else if (t.chibi) { // mata chibi besar berkilau
+      for (const ex of [ex1, ex2]) { c.fillStyle = '#1b1b1b'; c.beginPath(); c.ellipse(ex, ey - 1, 7.5 * sx, 11, 0, 0, 7); c.fill(); c.fillStyle = '#6a3fb5'; c.beginPath(); c.ellipse(ex, ey + 2, 5.5 * sx, 7, 0, 0, 7); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex + 2.2 * sx, ey - 5, 2.8 * sx, 3.4, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(ex - 2.4 * sx, ey + 4, 1.4 * sx, 1.6, 0, 0, 7); c.fill(); }
+      c.fillStyle = '#1b1b1b'; if (expr === 'serang') { L(ex1 - 9 * sx, ey - 16, ex1 + 6 * sx, ey - 12); L(ex2 - 6 * sx, ey - 12, ex2 + 9 * sx, ey - 16); }
+    }
     else {
       for (const ex of [ex1, ex2]) { c.beginPath(); c.ellipse(ex, ey, 4.5 * sx, 7.5, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex + 1.5 * sx, ey - 3, 1.8 * sx, 2, 0, 0, 7); c.fill(); c.fillStyle = '#1b1b1b'; }
       if (expr === 'serang') { L(ex1 - 7 * sx, ey - 13, ex1 + 5 * sx, ey - 9); L(ex2 - 5 * sx, ey - 9, ex2 + 7 * sx, ey - 13); }
@@ -383,7 +388,8 @@ function buildModel(d, opt = {}) {
   const aura = new THREE.Mesh(geo('aura', () => new THREE.SphereGeometry(1, 16, 12)), am);
   aura.scale.set(.75, 1.15, .75); aura.position.y = 1.05; aura.visible = false; root.add(aura); parts.aura = aura;
   parts.curFace = 'normal';
-  if (t.gemuk) { body.scale.set(1.18, .82, 1.18); head.scale.set(1 / 1.18 * 1.12, 1 / .82 * 1.04, 1 / 1.18 * 1.12); } // pendek dan chubby, kepala tetap bulat
+  if (t.chibi) { body.scale.set(1.12, .72, 1.12); head.scale.set(1.38 / 1.12, 1.38 / .72, 1.38 / 1.12); head.position.y = 2.12; } // gaya chibi: kepala besar, badan kecil pendek
+  else if (t.gemuk) { body.scale.set(1.18, .82, 1.18); head.scale.set(1 / 1.18 * 1.12, 1 / .82 * 1.04, 1 / 1.18 * 1.12); } // pendek dan chubby, kepala tetap bulat
   if (t.senjata === 'tongkat-sihir' && parts.armR) { // tongkat sihir kayu dengan kristal ungu
     const st = new THREE.Group(); const stick = new THREE.Mesh(geo('wStaff', () => new THREE.CylinderGeometry(.03, .035, 1.15, 8)), M('#7a4f2a')); st.add(stick);
     const orb = new THREE.Mesh(geo('wOrb', () => new THREE.IcosahedronGeometry(.11, 1)), M('#c77dff', { emissive: '#4b1c80' })); orb.position.y = .64; orb.scale.setScalar(1.3); st.add(orb);
@@ -3499,7 +3505,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 62; // naikkan setiap update, sama dengan version.json
+const BUILD = 63; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

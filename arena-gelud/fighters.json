@@ -433,7 +433,7 @@
       "nama": "Sadara",
       "julukan": "Penyihir Merpati",
       "pembuat": "Bos Cyo",
-      "cerita": "Penyihir cewek mungil dan chubby bertopi ungu lebar dengan tongkat kristal. Suka mengubah lawan jadi domba, menembakkan ular cahaya, dan kabur jadi kawanan burung merpati.",
+      "cerita": "Penyihir cewek mungil bergaya chibi: kepala besar, badan kecil pendek, mata besar berkilau, topi ungu lebar dan tongkat kristal. Suka mengubah lawan jadi domba, menembakkan ular cahaya, dan kabur jadi kawanan burung merpati.",
       "kataMenang": "Mbeeek! Eh, maksudnya aku menang!",
       "pukulan": "Ketuk Tongkat",
       "tampilan": {
@@ -456,9 +456,10 @@
         ],
         "celana": "rok",
         "badan": "cewek",
-        "senyum": "manis",
+        "senyum": "lebar",
         "senjata": "tongkat-sihir",
-        "gemuk": true
+        "gemuk": true,
+        "chibi": true
       },
       "status": {
         "cepat": 2,
