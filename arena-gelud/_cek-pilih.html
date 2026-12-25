@@ -1,0 +1,146 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cek</title><style>
+:root{--bg:#1d1238;--card:#2c1d55;--card2:#3a2870;--hi:#ffcc33;--ok:#57d98a;--txt:#fff6e6;--mut:#c9b9f0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Baloo 2',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;display:block;touch-action:none;width:100vw;height:100vh}
+canvas#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#kflash{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 50%,rgba(150,255,170,.95),rgba(40,160,70,.5));opacity:0;mix-blend-mode:screen}
+#shine{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 20%,rgba(255,240,190,.9),rgba(255,214,120,.35));opacity:0;mix-blend-mode:screen}
+#dawn{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 40%,rgba(40,50,95,.55),rgba(12,14,38,.9));opacity:0;mix-blend-mode:multiply}
+#loading{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--hi)}
+#joy{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35)}
+#joyK{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:rgba(255,204,51,.75);box-shadow:0 3px 8px #0006}
+.scr{position:fixed;inset:0;display:none;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 18px max(14px,env(safe-area-inset-left));background:rgba(18,10,36,.86);z-index:20}
+.scr.on{display:block}
+.in{max-width:980px;margin:0 auto}
+h1{font-size:clamp(38px,8vw,72px);line-height:.95;margin:10px 0 2px;letter-spacing:1px;color:var(--hi);text-shadow:0 5px 0 #a3501f,0 9px 18px #000a;transform:rotate(-2deg)}
+h2{margin:6px 0 10px;font-size:26px;color:var(--hi)}
+h3{margin:14px 0 6px;font-size:19px}
+p{margin:6px 0;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:12px 20px;margin:5px 6px 5px 0;font:800 19px 'Baloo 2',system-ui;color:#2a1640;background:var(--hi);box-shadow:0 5px 0 #b17c10;cursor:pointer;min-height:50px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b17c10}
+.btn.b2{background:#8fd3ff;box-shadow:0 5px 0 #3d86b3}
+.btn.b3{background:#e8dcff;box-shadow:0 5px 0 #8e79c4}
+.btn.sm{font-size:15px;padding:7px 12px;min-height:38px;border-radius:12px}
+.menu-box{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:4vh}
+.menu-box .btn{min-width:260px}
+#menuHero{width:min(420px,90vw);height:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.card{background:var(--card);border:3px solid transparent;border-radius:16px;padding:6px;text-align:center;cursor:pointer;position:relative}
+.card.sel{border-color:var(--hi);background:var(--card2)}
+.card.taken{opacity:.45;cursor:not-allowed}.card .takenby{display:block;font-size:11px;font-weight:800;color:#ff8a8a}
+.card.foe.sel{border-color:#ff6b6b}
+.card canvas{width:100%;height:auto;aspect-ratio:1/1;display:block}
+.card b{display:block;font-size:16px;line-height:1.1}
+.card small{display:block;color:var(--mut);font-size:12px;line-height:1.1}
+.card .del{position:absolute;top:2px;right:4px;font-size:13px;background:#0006;border-radius:8px;padding:0 6px;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:2px solid #6a55b0;background:transparent;color:var(--txt);border-radius:999px;padding:6px 14px;font:700 15px 'Baloo 2',system-ui;cursor:pointer}
+.chip.on{background:var(--hi);color:#2a1640;border-color:var(--hi)}
+.info{background:var(--card);border-radius:16px;padding:10px 14px;margin:10px 0}
+.info ul{margin:4px 0;padding-left:0;list-style:none}
+.info li{margin:5px 0;line-height:1.25}
+.info li b{color:var(--hi)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sticky{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(transparent,rgba(18,10,36,.98) 35%)}
+label{display:block;font-weight:700;margin:6px 0 2px;font-size:15px}
+input[type=text],select,textarea{width:100%;font:600 16px 'Baloo 2',system-ui;border-radius:10px;border:2px solid #5a4697;background:#160d2c;color:var(--txt);padding:7px 10px}
+input[type=color]{width:54px;height:38px;border:0;background:none;padding:0}
+input[type=range]{width:100%}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.form .full{grid-column:1/-1}
+.creator{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.pv{position:sticky;top:0;align-self:start;background:var(--card);border-radius:16px;padding:8px;text-align:center}
+.pv canvas{width:100%;aspect-ratio:1/1}
+.jr{background:#24174a;border-radius:12px;padding:8px;margin:6px 0;display:grid;grid-template-columns:1.6fr 1.3fr 1fr auto;gap:6px;align-items:end}
+.jr label{margin:0;font-size:13px}
+.pts{font-weight:800;color:var(--hi)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:60;display:none;max-width:90vw;text-align:center}
+html.forceLand,html.forceLand body{overflow:hidden}
+html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
+.statNums{font-weight:700;margin:8px 0 2px;line-height:1.6;word-spacing:2px}
+.statHow{font-size:12px;opacity:.75;margin:0}
+#sSelect{overflow:hidden}
+.selIn{display:flex;flex-direction:column;height:100%;gap:8px}
+.selHead{justify-content:space-between;flex:none}.selHead h2{margin:0}
+.strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;flex:none;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.strip .card{flex:0 0 84px;scroll-snap-align:start;padding:4px}.strip .card b{font-size:13px}.strip .card small{font-size:10px}
+.selMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,32%) 1fr;gap:10px}
+.selHero{background:var(--card);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
+.selHero canvas{width:100%;max-width:240px;min-height:0;flex:1 1 auto;object-fit:contain;aspect-ratio:1/1}
+.heroTxt{width:100%;text-align:center}.heroTxt b{display:block;font-size:19px;color:var(--hi)}.heroTxt small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px;font-weight:700}.statGrid span{background:var(--card2);border-radius:10px;padding:3px 6px;white-space:nowrap}
+#sSelect .info{margin:0;overflow-y:auto;min-height:0}
+#selOpts{flex:none;max-height:42%;overflow-y:auto;background:var(--card);border-radius:14px;padding:6px 12px}
+#selOpts summary{cursor:pointer;font-weight:800;padding:4px 0;list-style:none}#selOpts summary::-webkit-details-marker{display:none}
+#selOpts h3{margin:8px 0 4px;font-size:15px}
+.selGo{flex:none}
+@media (max-aspect-ratio:4/5){.selMain{grid-template-columns:1fr;grid-template-rows:auto 1fr}.selHero{flex-direction:row;gap:10px;align-items:center}.selHero canvas{width:120px;flex:0 0 120px}.heroTxt{text-align:left}}
+@media (max-height:430px){.strip .card{flex-basis:64px}.strip .card small{display:none}.heroTxt small{display:none}.selHead h2{font-size:18px}}
+#rot{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;flex-direction:column}
+#rot .ph{font-size:70px;animation:rt 1.6s infinite}
+@keyframes rt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* tombol sentuh */
+#touch{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+#touch.on{display:block}
+.tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:#fff;font:800 13px 'Baloo 2',system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center;text-shadow:0 1px 3px #000}
+.tb .e{font-size:22px;line-height:1.05}
+.tb.dn{background:rgba(255,204,51,.45)}
+.tb.cd{opacity:.75;background:conic-gradient(rgba(0,0,0,.6) var(--cdp,0deg),rgba(255,255,255,.12) 0)}
+.tb.cd .e,.tb.cd span{opacity:.45}
+.tb[data-s]:not([data-s=""])::after{content:attr(data-s);position:absolute;font:800 22px 'Baloo 2',system-ui;color:#fff;text-shadow:0 2px 3px #000}
+.tb.rdy{background:rgba(255,204,51,.55);border-color:#ffcc33;animation:pul .8s infinite alternate}
+@keyframes pul{from{box-shadow:0 0 0 0 #ffcc3388}to{box-shadow:0 0 0 10px #ffcc3300}}
+#micBtn{position:fixed;top:max(6px,env(safe-area-inset-top));left:calc(50% + 62px);z-index:12;display:none;background:#0007;color:#fff;border:0;border-radius:12px;font:800 15px 'Baloo 2',sans-serif;padding:2px 10px;cursor:pointer}
+.pslot{display:flex;align-items:center;gap:10px;background:#ffffff14;border:3px solid transparent;border-radius:14px;padding:6px 10px;margin:6px 0;min-height:60px;position:relative}
+.pslot canvas{width:52px;height:52px}
+.pslot b{display:block;line-height:1.1}
+.pslot small{opacity:.75}
+.pslot.empty{opacity:.55;justify-content:center}
+.cpubtn{display:flex;gap:6px}.cpubtn button{border:0;border-radius:10px;background:#ffffff26;color:#fff;font-size:18px;padding:6px 9px;cursor:pointer}
+.tcount{display:inline-block;color:#fff;font-weight:800;border-radius:10px;padding:4px 10px;margin-right:6px}
+.pst{position:absolute;right:10px;top:8px}
+.code{font-size:42px;font-weight:800;letter-spacing:6px;color:#ffd84a;line-height:1}
+
+#pauseBtn{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;display:none;background:#0007;color:#fff;border:0;border-radius:12px;font:800 16px 'Baloo 2';padding:2px 14px;cursor:pointer}
+@media (max-width:720px){.creator{grid-template-columns:1fr}.pv{position:relative}.jr{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
+.slotnote{margin:6px 0 4px;font-weight:700;font-size:14px}.slotnote.warn{color:#ff8a8a}
+</style></head><body style="background:#123"><section class="scr on" id="sSelect"><div class="in selIn">
+  <div class="row selHead"><h2>Pilih jagoanmu</h2><button class="btn b3 sm" data-go="sMenu">&larr; Kembali</button></div>
+  <div class="strip" id="gMine"><div class="card"><canvas width="160" height="160" style="background:#3a2870"></canvas><b>Cyo</b><small>Si Flanel Kotak Hijau</small></div><div class="card"><canvas width="160" height="160" style="background:#3a2870"></canvas><b>Robo Kardus</b><small>Teman Latihan</small></div><div class="card"><canvas width="160" height="160" style="background:#3a2870"></canvas><b>Langit</b><small></small></div><div class="card"><canvas width="160" height="160" style="background:#3a2870"></canvas><b>Kazuki</b><small>Si Raja Basket</small></div><div class="card"><canvas width="160" height="160" style="background:#3a2870"></canvas><b>Ruciken</b><small>Peri Penyembuh</small></div><div class="card"><canvas width="160" height="160" style="background:#3a2870"></canvas><b>Fatih</b><small>Robot Truk Penguasa Rel</small></div><div class="card sel"><canvas width="160" height="160" style="background:#3a2870"></canvas><b>Sadara</b><small>Penyihir Merpati</small></div></div>
+  <div class="selMain">
+    <div class="selHero"><canvas id="heroC" width="256" height="256"></canvas><div class="heroTxt"><b id="heroName">Sadara</b><small id="heroSub">Penyihir Chibi</small><div class="statGrid" id="heroStats"><span>&#10084;&#65039; HP 110</span><span>&#128737;&#65039; Armor 9</span><span>&#128095; Cepat 5,1</span><span>&#128074; Serang 15</span></div></div></div>
+    <div class="info" id="skillInfo"><ul><li><b>Pukulan (A)</b> &mdash; Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan.</li><li><b>Sihir Domba</b> &mdash; Satu lawan terdekat di depan Sadara, dalam jarak sekitar 6 m, berubah jadi domba selama 3 detik. Domba jalan 50% lebih lambat, tidak bisa pakai jurus atau pamungkas, cuma bisa menyeruduk satu-satu tanpa kombo dengan tenaga lemah, dan menerima 120% damage. Kalau tidak ada lawan dalam jangkauan, jurus tidak keluar dan tidak kena cooldown. Cooldown 12 detik.</li><li><b>Sinar Ular</b> &mdash; Menembakkan ular cahaya hijau yang meliuk zigzag sejauh sekitar 14 m dan menembus semua lawan yang dilewati, masing-masing kena 6 damage. Setiap lawan yang kena mengisi bar pamungkas cukup banyak. Cooldown 3 detik.</li><li><b>Tameng Merpati</b> &mdash; Tameng tetap aktif tanpa batas waktu. Dua serangan pertama yang mengenai Sadara tetap kena. Saat serangan ketiga datang, Sadara langsung pindah ke tempat acak sejauh 5 sampai 13 m (bukan jurang atau air), dan badannya yang tadi dipukul berubah jadi burung merpati yang beterbangan. Sesudah itu tameng bisa langsung dipasang lagi.</li><li><b>Ada Kadabra (T)</b> &mdash; Petir hijau yang suram menyambar satu lawan di depan Sadara, atau yang terdekat kalau di depan kosong, dalam jarak 13 m. Kena 65 damage, dan kalau lawan belum kalah dia jadi batu 3 detik (tidak bisa bergerak, memukul, atau pakai jurus). Tidak bisa dipakai kalau tidak ada lawan dalam jangkauan. Cooldown 20 detik.</li></ul><p class="statHow">Armor 9 mengurangi 9% damage pukulan dan jurus.</p></div>
+  </div>
+  <details id="selOpts"><summary id="optSum">&#9881;&#65039; 1 lawan 1 &middot; Lembah Salju &middot; Sedang &middot; Lawan: Acak (ketuk untuk ubah)</summary>
+  <h3>Mode</h3>
+  <div class="chips" id="cMode">
+    <button class="chip on" data-v="duel">&#129354; 1 lawan 1</button>
+    <button class="chip" data-v="rame">&#128074; Rame-rame (4 jagoan, 8 di Hutan, 10 di Padang Pasir)</button>
+    <button class="chip" data-v="tim">&#128101; 2 lawan 2</button>
+    <button class="chip" data-v="latihan">&#127919; Latihan</button>
+  </div>
+  <div id="stageBox">
+    <h3>Map</h3>
+    <div class="chips" id="cStage">
+      <button class="chip on" data-v="salju">&#10052;&#65039; Lembah Salju (luas)</button>
+      <button class="chip" data-v="gudang">&#127981; Atap Gudang (kecil)</button>
+      <button class="chip" data-v="hutan">&#127794; Hutan Air Terjun (4 lawan 4, 8 jagoan)</button>
+      <button class="chip" data-v="gurun">&#127964;&#65039; Padang Pasir (super luas, 10 jagoan)</button>
+    </div>
+  </div>
+  <div id="foeBox">
+    <h3>Lawan</h3>
+    <div class="strip" id="gFoe"></div>
+  </div>
+  <div id="diffBox">
+    <h3>Kesulitan komputer</h3>
+    <div class="chips" id="cDiff">
+      <button class="chip" data-v="0">&#128522; Gampang</button>
+      <button class="chip on" data-v="1">&#128528; Sedang</button>
+      <button class="chip" data-v="2">&#128520; Susah</button>
+    </div>
+  </div>
+  </details>
+  <div class="selGo"><button class="btn" id="bFight" style="width:100%">&#9876;&#65039; GELUD!</button></div>
+</div></section><script>document.querySelectorAll("canvas").forEach(c=>{const x=c.getContext("2d");x.fillStyle="#7b4fd0";x.beginPath();x.arc(c.width/2,c.height/2,c.width/3,0,7);x.fill();});</script></body></html>
