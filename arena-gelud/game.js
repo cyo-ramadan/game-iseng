@@ -25,8 +25,8 @@ const TPL = {
   aura_pulih: { every: 60, amount: 1.25, radius: 7.5 },
   tembak_tongkat: { every: 60, range: 5.5, dmg: 5, speed: 16, hpMul: .6 },   // serangan biasa jagoan jarak jauh: satu tembakan tongkat per detik, tanpa kombo                    // pasif: tiap 1 detik menyembuhkan diri dan teman di dekatnya
   hilang:    { cd: 600, frames: 180 },
-  kait:      { cd: 600, speed: 26, range: 11, dmg: 2, pull: 20 },
-  beku:      { cd: 720, radius: 6.5, frames: 180, dmg: 2 },
+  kait:      { cd: 600, speed: 26, range: 11, dmg: 30, pull: 20 },
+  beku:      { cd: 720, radius: 6.5, frames: 180, dmg: 2, iceLife: 900 },
   layup:     { cd: 540, frames: 72, speed: 7, jump: 9, slam: 14, dmg: 6, kb: 1.5, radius: 4.4, stun: 30 },
   terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
   lesat:     { cd: 360, dmg: 3, speed: 17, range: 12, minFrames: 5, slowT: 120, slowMul: .7, shade: { life: 360, hp: 10, dmg: 1, every: 40, speedMul: .9, reach: 1.3 } }, // tahan tombol = terus melesat, lepas = berhenti
@@ -997,9 +997,11 @@ function animateStage() {
   for (let i = 0; i < a.count; i++) { let y = a.getY(i) - .045; if (y < 0) y = 22; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t + i) * .006); }
   a.needsUpdate = true;
 }
-function inWater(f) { if (STAGE.water && STAGE.water.length && f.onGround && f.pos.y < .1) for (const r of STAGE.water) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true;
+const ICE_CELL = .6; const iceKey = (x, z) => Math.round(x / ICE_CELL) + ',' + Math.round(z / ICE_CELL);
+function frozenAt(x, z) { return !!(G && G.iceCells && G.iceCells.has(iceKey(x, z))); }
+function inWater(f) { if (STAGE.water && STAGE.water.length && f.onGround && f.pos.y < .1 && !frozenAt(f.pos.x, f.pos.z)) for (const r of STAGE.water) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true;
   const L = ENV && ENV.lake; if (!L || L.state !== 'air' || !f.onGround || f.pos.y > .1) return false; const r = L.r; return f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2; }
-function onIce(f) { if (ENV && ENV.lake && ENV.lake.state !== 'es') return false; if (!f.onGround || f.pos.y > .05) return false; for (const r of STAGE.ice) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true; return false; }
+function onIce(f) { if (f.onGround && f.pos.y < .1 && frozenAt(f.pos.x, f.pos.z)) return true; if (ENV && ENV.lake && ENV.lake.state !== 'es') return false; if (!f.onGround || f.pos.y > .05) return false; for (const r of STAGE.ice) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true; return false; }
 
 /* ================= KEADAAN PERTANDINGAN ================= */
 let G = null, paused = false;
@@ -1214,6 +1216,7 @@ function useSkill(f, i) {
 }
 function dombaTarget(f) { const tp = TPL.domba, sc = scaleOf(f), F = fwd(f); let best = null, bd = 1e9;
   for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0))) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.range * sc || (d > .4 && (dx * F.x + dz * F.z) / d < tp.dot)) continue; if (d < bd) { bd = d; best = o; } }
+  if (G.net !== 'client') for (const sh of enemyShades(f)) { const dx = sh.x - f.pos.x, dz = sh.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.range * sc || (d > .4 && (dx * F.x + dz * F.z) / d < tp.dot)) continue; if (d < bd) { bd = d; best = sh; } }
   return best; }
 function kadabraTarget(f) { // lawan di depan, kalau tidak ada yang terdekat, dalam 13 m
   const T = ULT_TPL.kadabra, F = fwd(f); let front = null, fd = 1e9, near = null, nd = 1e9;
@@ -1247,12 +1250,34 @@ function useUlt(f) {
 
 /* ---- lingkungan Lembah Salju: boneka salju, pohon, danau es ---- */
 const ENV_T = { marah: 120, bangun: 480, snowSpd: 4.2, snowDmg: 9, treeHp: 3, treeDmg: 12, treeStun: 120, treeBack: 600, lakeHits: 6, lakeWater: 900 };
+function shadeFx(sh, o) { // efek jurus ke bayangan: beku, tahan, pusing, gelap, lambat
+  if (!sh || sh.dead) return;
+  if (o.frozen) { sh.frozenT = Math.max(sh.frozenT || 0, o.frozen); pop(sh.x, sh.y + 2.6, sh.z, 'BEKU!', '#8fe3ff'); }
+  if (o.root) sh.rootT = Math.max(sh.rootT || 0, o.root);
+  if (o.stun) sh.stunT = Math.max(sh.stunT || 0, o.stun);
+  if (o.blind) sh.blindT = Math.max(sh.blindT || 0, o.blind);
+  if (o.slow) sh.slowT = Math.max(sh.slowT || 0, o.slow);
+  if (o.push) { const d = Math.hypot(o.push[0], o.push[1]) || 1, gx = sh.x + o.push[0] / d * o.pushD, gz = sh.z + o.push[1] / d * o.pushD; if (groundAt(gx, gz, sh.y + 1) > sh.y - 2.5) { sh.x = gx; sh.z = gz; } }
+}
+function shadeTick(sh) { // kembali true kalau bayangan tidak bisa bergerak dan memukul frame ini
+  if (sh.blindT > 0) sh.blindT--; if (sh.slowT > 0) sh.slowT--; if (sh.rootT > 0) sh.rootT--;
+  if (sh.frozenT > 0) { sh.frozenT--; sh.moving = false; return true; }
+  if (sh.stunT > 0) { sh.stunT--; sh.moving = false; return true; }
+  return false;
+}
+function shadeVisible(o, viewer) { return !(o.invisT > 0) || (viewer && viewer.eyeT > 0); }
+function sheepShade(sh) { // bayangan yang kena sihir domba langsung hilang
+  if (!sh || sh.dead) return; sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'BAYANGAN HILANG', '#c77dff');
+  for (let k = 0; k < 14; k++) G.parts.push(mkPart(sh.x + rnd(-.5, .5), sh.y + rnd(.3, 1.9), sh.z + rnd(-.5, .5), k % 2 ? '#ffffff' : '#c77dff', rnd(-2, 2), rnd(1, 3), rnd(-2, 2), 26, .14));
+}
+function enemyShades(f) { return G.shades.filter(sh => !sh.dead && sh.team !== f.team); }
 function hitShades(att, x, y, z, r, dd, w, dmg) { // bayangan bisa dipukul lawan pemiliknya
   if (!G || !att || G.net === 'client' || !G.shades.length) return false; let hit = false;
   for (const sh of G.shades) {
     if (sh.dead || sh.team === att.team || y > sh.y + 2.6 || y < sh.y - .6 || Math.hypot(x - sh.x, z - sh.z) > r + .5) continue;
     if (dd) { const m = dd.shadeAt || (dd.shadeAt = new Set()); if (m.has(sh.id)) continue; m.add(sh.id); }
-    const dd2 = dmg || (dd && dd.dmg) || 4 * (w || 1); sh.hp -= dd2; hit = true; pop(sh.x, sh.y + 2.3, sh.z, Math.round(dd2), '#cfc6e6'); spark(sh.x, sh.y + 1.2, sh.z, '#2a2238', 6); sfx('hit');
+    const dd2 = dmg || (dd && dd.dmg) || 4 * (w || 1); sh.hp -= dd2; hit = true;
+    if (dd && dd.pos && dd.vel) shadeFx(sh, { blind: dd.shape === 'gelap' ? TPL.proyektil.blindT || 240 : 0, root: dd.hold ? ULT_TPL.peri.rootT : 0, slow: dd.hold ? ULT_TPL.peri.holdT : 0, stun: dd.hold ? 0 : 10, push: [dd.vel.x, dd.vel.z], pushD: Math.min(1.2, (dd.kb || 2) * .25) }); pop(sh.x, sh.y + 2.3, sh.z, Math.round(dd2), '#cfc6e6'); spark(sh.x, sh.y + 1.2, sh.z, '#2a2238', 6); sfx('hit');
     if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'bayangan hilang', '#b9a6ff'); }
   }
   return hit;
@@ -1317,7 +1342,7 @@ function envStep() { // jalan di HP tuan rumah atau main sendiri
     if (S.atkT > 0) S.atkT--;
     if (S.state === 'marah' && --S.t <= 0) { S.state = 'bangun'; S.t = ENV_T.bangun; pop(S.x, S.y + 3.2, S.z, 'BANGUN!', '#ff5a5a'); }
     else if (S.state === 'bangun') {
-      let tgt = null, td = 14; for (const o of G.fighters) { if (o.ko || o.out) continue; const d = Math.hypot(o.pos.x - S.x, o.pos.z - S.z); if (d < td) { td = d; tgt = o; } }
+      let tgt = null, td = 14; for (const o of G.fighters) { if (o.ko || o.out || o.invisT > 0) continue; const d = Math.hypot(o.pos.x - S.x, o.pos.z - S.z); if (d < td) { td = d; tgt = o; } }
       if (tgt) {
         S.yaw = Math.atan2(tgt.pos.x - S.x, tgt.pos.z - S.z);
         if (td > 1.2) snowMove(S, Math.sin(S.yaw) * ENV_T.snowSpd * DT, Math.cos(S.yaw) * ENV_T.snowSpd * DT);
@@ -1686,7 +1711,7 @@ function updateHook(p) {
     const step = tp.speed * DT; p.pos.addScaledVector(p.vel, DT); p.dist += step;
     for (const o of enemiesOf(f)) {
       if (!hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r)) continue;
-      if (applyHit(f, o, p.dmg, p.vel.clone().normalize(), 0, 0)) { p.hook = 'tarik'; p.tgt = o; p.t = 0; o.hitstun = Math.max(o.hitstun, 40); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KENA KAIT!', p.col); }
+      if (applyHit(f, o, p.dmg, p.vel.clone().normalize(), 0, 0, { fixed: true })) { p.hook = 'tarik'; p.tgt = o; p.t = 0; o.hitstun = Math.max(o.hitstun, 40); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KENA KAIT!', p.col); }
       else p.hook = 'balik';
       break;
     }
@@ -1876,8 +1901,10 @@ function actUpdate(f) {
     else if (j.jenis === 'beku') {
       f.vel.x *= .6; f.vel.z *= .6;
       if (a.t === 10) { // setengah lingkaran di depan
-        sfx('block'); coldMist(f.pos.x, f.pos.y, f.pos.z, f.yaw, tp.radius);
+        sfx('block'); coldMist(f.pos.x, f.pos.y, f.pos.z, f.yaw, tp.radius); freezeWater(f, tp.radius);
         hitProps(f, f.pos.x + F.x * 2, f.pos.y + .5, f.pos.z + F.z * 2, 2.2, null, 2);
+        for (const sh of enemyShades(f)) { const dx = sh.x - f.pos.x, dz = sh.z - f.pos.z; if (Math.hypot(dx, dz) > tp.radius || Math.abs(sh.y - f.pos.y) > 2 || (dx * F.x + dz * F.z) < -.2) continue;
+          sh.hp -= tp.dmg; pop(sh.x, sh.y + 2.3, sh.z, tp.dmg, '#cfc6e6'); shadeFx(sh, { frozen: tp.frames }); if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'bayangan hilang', '#b9a6ff'); } }
         for (const o of enemiesOf(f)) {
           const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, dd = Math.hypot(dx, dz);
           if (dd > tp.radius || Math.abs(o.pos.y - f.pos.y) > 2 || (dx * F.x + dz * F.z) < -.2) continue;
@@ -1913,7 +1940,7 @@ function actUpdate(f) {
     else if (j.jenis === 'domba') { f.vel.x *= .5; f.vel.z *= .5;
       if (a.t === 8) { const best = dombaTarget(f);
         for (let k = 0; k < 10; k++) G.parts.push(mkPart(f.pos.x + F.x * 1, f.pos.y + 1.4, f.pos.z + F.z * 1, k % 2 ? '#c77dff' : '#ffffff', F.x * 9 + rnd(-1, 1), rnd(-1, 1), F.z * 9 + rnd(-1, 1), 16, .12));
-        if (best) turnSheep(best, tp.frames); else pop(f.pos.x, f.pos.y + 2.5, f.pos.z, 'meleset', '#c77dff'); }
+        if (best && best.pos) turnSheep(best, tp.frames); else if (best) sheepShade(best); else pop(f.pos.x, f.pos.y + 2.5, f.pos.z, 'meleset', '#c77dff'); }
     }
     else if (j.jenis === 'ular') { f.vel.x *= .6; f.vel.z *= .6; if (a.t === 5) spawnSnake(f, j); }
     else if (j.jenis === 'dara') { f.vel.x *= .7; f.vel.z *= .7; }
@@ -2241,6 +2268,38 @@ function mistTex() { // gumpalan kabut lembut: pinggiran memudar, tidak tampak s
   for (let k = 0; k < 6; k++) { const cx = 64 + Math.cos(k * 1.05) * 18, cy = 64 + Math.sin(k * 1.05) * 14, g = x.createRadialGradient && x.createRadialGradient(cx, cy, 0, cx, cy, 46); if (!g) continue; g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.6, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
   _mistTex = new THREE.CanvasTexture(c); return _mistTex;
 }
+function freezeWater(f, R) { // Napas Salju membekukan air di area setengah lingkaran (tuan rumah saja)
+  if (!G || G.net === 'client') return; const F = fwd(f), x0 = f.pos.x, z0 = f.pos.z;
+  const inArea = (x, z) => { const dx = x - x0, dz = z - z0, d = Math.hypot(dx, dz); return d <= R && (dx * F.x + dz * F.z) >= -.2 * (d || 1); };
+  const L = ENV && ENV.lake;
+  if (L && L.state === 'air') { const r = L.r; let hit = false; for (let gx = r.x1; gx <= r.x2 && !hit; gx += .8) for (let gz = r.z1; gz <= r.z2 && !hit; gz += .8) if (inArea(gx, gz)) hit = true;
+    if (hit) { L.state = 'es'; L.hits = 0; L.t = 0; pop((r.x1 + r.x2) / 2, 2, (r.z1 + r.z2) / 2, 'DANAU MEMBEKU', '#d6f1ff'); } } // danau aslinya es: tetap beku
+  if (!STAGE.water || !STAGE.water.length) return;
+  const cells = []; if (!G.iceCells) G.iceCells = new Map();
+  for (let i = Math.floor((x0 - R) / ICE_CELL); i <= Math.ceil((x0 + R) / ICE_CELL); i++) for (let k = Math.floor((z0 - R) / ICE_CELL); k <= Math.ceil((z0 + R) / ICE_CELL); k++) {
+    const x = i * ICE_CELL, z = k * ICE_CELL; if (!inArea(x, z)) continue;
+    if (!STAGE.water.some(r => x > r.x1 - .3 && x < r.x2 + .3 && z > r.z1 - .3 && z < r.z2 + .3)) continue; cells.push([i, k]); }
+  if (cells.length) { const id = (G.icePatchSeq = (G.icePatchSeq || 0) + 1); addIcePatch(id, cells, TPL.beku.iceLife); emit(['ip', id, cells.flat(), TPL.beku.iceLife]); pop(f.pos.x + F.x * 3, 2.2, f.pos.z + F.z * 3, 'AIR MEMBEKU', '#d6f1ff'); }
+}
+function addIcePatch(id, cells, life) { // es di atas air: bisa diinjak dan licin, mencair lagi setelah waktunya
+  if (!G.icePatches) G.icePatches = []; if (!G.iceCells) G.iceCells = new Map();
+  const pos = [], h = ICE_CELL / 2, y = .09;
+  for (const [i, k] of cells) { const x = i * ICE_CELL, z = k * ICE_CELL; G.iceCells.set(i + ',' + k, id); pos.push(x - h, y, z - h, x - h, y, z + h, x + h, y, z + h, x - h, y, z - h, x + h, y, z + h, x + h, y, z - h); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#dff3ff', transparent: true, opacity: .78, depthWrite: false }));
+  const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos.map((v, n) => n % 3 === 1 ? v + .01 : v), 3));
+  const cols = []; for (let n = 0; n < pos.length / 3; n++) { const x = pos[n * 3], z = pos[n * 3 + 2], v = .5 + .5 * Math.sin(x * 1.7 + z * 2.3) * Math.cos(x * .9 - z * 1.3); cols.push(.86 + .14 * v, .95 + .05 * v, 1); }
+  g2.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  const shine = new THREE.Mesh(g2, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false })); m.add(shine);
+  m.renderOrder = 3; shine.renderOrder = 4; fxGroup.add(m); G.icePatches.push({ id, cells, life, max: life, m });
+}
+function updateIcePatches() {
+  if (!G || !G.icePatches || !G.icePatches.length) return;
+  for (const P of G.icePatches) { P.life--; const k = Math.min(1, P.life / 90); P.m.material.opacity = .78 * k; P.m.children[0].material.opacity = .55 * k;
+    if (P.life === 90) pop(P.cells[0][0] * ICE_CELL, 1.6, P.cells[0][1] * ICE_CELL, 'es mulai mencair', '#bfe6ff');
+    if (P.life <= 0) { for (const [i, k] of P.cells) if (G.iceCells.get(i + ',' + k) === P.id) G.iceCells.delete(i + ',' + k); fxGroup.remove(P.m); P.m.geometry.dispose(); P.m.material.dispose(); } }
+  G.icePatches = G.icePatches.filter(P => P.life > 0);
+}
 function coldMist(x, y, z, yaw, R) { // hawa dingin: kabut putih setengah lingkaran + lapisan embun beku di tanah
   emit(['cm', R2(x), R2(y), R2(z), R2(yaw), R]);
   if (!G.mists) G.mists = [];
@@ -2281,7 +2340,7 @@ function layupWind() {
   }
 }
 function updateFx() {
-  layupWind(); envVisual(); updateMists();
+  layupWind(); envVisual(); updateMists(); updateIcePatches();
   for (const p of G.parts) { p.life--; p.m.position.x += p.vx * DT; p.m.position.y += p.vy * DT; p.m.position.z += p.vz * DT; p.vx *= .94; p.vy *= .94; p.vz *= .94; p.m.scale.setScalar(p.s * Math.max(.2, p.life / p.max)); if (p.life <= 0) fxGroup.remove(p.m); }
   G.parts = G.parts.filter(p => p.life > 0);
   for (const r of G.rings) { r.life--; const s = r.m.scale.x + (r.r - r.m.scale.x) * .25; r.m.scale.setScalar(s); r.m.material.opacity = (r.sphere ? .45 : .9) * r.life / 22; if (r.life <= 0) { fxGroup.remove(r.m); r.m.material.dispose(); } }
@@ -2327,16 +2386,18 @@ function cloneStep(sh) {
   const gy = groundAt(sh.x, sh.z, sh.y + .4);
   if (gy > -50 && sh.y <= gy) { sh.y = gy; sh.vy = 0; sh.air = false; } else sh.air = true;
   if (sh.y < -12) { sh.dead = true; return; }
-  let o = sh.tgt; if (!o || o.ko || o.out) { const es = enemiesOf(me); sh.tgt = o = es.length ? es[Math.random() * es.length | 0] : null; }
+  if (shadeTick(sh)) return;
+  let o = sh.tgt; if (!o || o.ko || o.out || !shadeVisible(o, me)) { const es = enemiesOf(me).filter(e => !e.ko && !e.out && shadeVisible(e, me)); sh.tgt = o = es.length ? es[Math.random() * es.length | 0] : null; }
   if (!o) { sh.moving = false; return; }
   const dx = o.pos.x - sh.x, dz = o.pos.z - sh.z, d = Math.hypot(dx, dz) || .001;
-  sh.yaw = Math.atan2(dx, dz); sh.moving = d > sh.reach * .8 && sh.shootT <= 0;
-  if (sh.moving) { const st = Math.min(d - sh.reach * .7, me.run * DT), nx = sh.x + dx / d * st, nz = sh.z + dz / d * st, ng = groundAt(nx, nz, sh.y + .4); // jangan jalan ke luar arena
+  sh.yaw = Math.atan2(dx, dz); sh.moving = d > sh.reach * .8 && sh.shootT <= 0 && !(sh.rootT > 0);
+  if (sh.moving) { const st = Math.min(d - sh.reach * .7, me.run * (sh.slowT > 0 ? .5 : 1) * DT), nx = sh.x + dx / d * st, nz = sh.z + dz / d * st, ng = groundAt(nx, nz, sh.y + .4); // jangan jalan ke luar arena
     if (ng > sh.y - 2.5) { sh.x = nx; sh.z = nz; } else sh.moving = false; }
   if (!sh.air && ((o.pos.y - sh.y > 1.2 && d < 6) || Math.random() < .006)) { sh.vy = T.jumpV; sh.air = true; }
   if (--sh.cd <= 0 && d < sh.reach && Math.abs(o.pos.y - sh.y) < 1.6) {
     sh.cd = T.punchEvery; sh.punchT = 10;
-    applyHit(me, o, sh.dmg, new THREE.Vector3(dx / d, 0, dz / d), 4, 3, { fixed: true, shade: true });
+    if (sh.blindT > 0 && Math.random() < TPL.proyektil.blindMiss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS (GELAP)', '#b48cff'); o.missT = 12; } }
+    else applyHit(me, o, sh.dmg, new THREE.Vector3(dx / d, 0, dz / d), 4, 3, { fixed: true, shade: true });
   } else if (d > 4 && d < 13 && sh.cdB <= 0 && !sh.air) { sh.cdB = T.orbEvery; sh.shootT = 14; cloneOrb(sh, dx / d, dz / d); }
 }
 function cloneOrb(sh, ux, uz) { // klon juga menembakkan bola hitam
@@ -2550,14 +2611,16 @@ function updateShades() {
     if (sh.kind === 'klon') { cloneStep(sh); continue; }
     const o = sh.tgt;
     if (sh.life <= 0 || o.out) { sh.dead = true; continue; }
-    if (o.ko || o.inv > 0) { sh.moving = false; continue; }
+    if (shadeTick(sh)) continue;
+    if (o.ko || o.inv > 0 || !shadeVisible(o, sh.owner)) { sh.moving = false; continue; } // lawan menghilang: bayangan diam, tidak bisa memukul
     const dx = o.pos.x - sh.x, dz = o.pos.z - sh.z, d = Math.hypot(dx, dz);
-    sh.yaw = Math.atan2(dx, dz); sh.moving = d > sh.reach * .8;
-    if (sh.moving) { const st = Math.min(d - sh.reach * .7, o.run * sh.speedMul * DT); sh.x += dx / d * st; sh.z += dz / d * st; }
+    sh.yaw = Math.atan2(dx, dz); sh.moving = d > sh.reach * .8 && !(sh.rootT > 0);
+    if (sh.moving) { const st = Math.min(d - sh.reach * .7, o.run * sh.speedMul * (sh.slowT > 0 ? .5 : 1) * DT); sh.x += dx / d * st; sh.z += dz / d * st; }
     const gy = groundAt(sh.x, sh.z, Math.max(sh.y, o.pos.y) + 1.2); sh.y = isFinite(gy) && gy > -5 ? gy : o.pos.y;
     if (--sh.cd <= 0 && d < sh.reach && Math.abs(o.pos.y - sh.y) < 1.8) {
       sh.cd = sh.every; sh.punchT = 10;
-      if (sh.kind === 'teror') { // pukulan bayangan teror: kena efek pukul + awan gelap 1,5 detik
+      if (sh.blindT > 0 && Math.random() < TPL.proyektil.blindMiss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS (GELAP)', '#b48cff'); o.missT = 12; } }
+      else if (sh.kind === 'teror') { // pukulan bayangan teror: kena efek pukul + awan gelap 1,5 detik
         const T = ULT_TPL.teror, dir = new THREE.Vector3(dx / (d || 1), 0, dz / (d || 1));
         applyHit(sh.owner, o, sh.dmg, dir, T.kb, 2, { fixed: true, shade: true, blindT: T.blindT });
       } else { // pukulan kecil: 1 damage, tanpa efek apa pun
@@ -2566,6 +2629,7 @@ function updateShades() {
       }
     }
   }
+  for (const sh of G.shades) if (sh.dead && sh.iceMesh) { fxGroup.remove(sh.iceMesh); sh.iceMesh = null; }
   for (const sh of G.shades) if (sh.dead && sh.P) { spark(sh.x, sh.y + 1, sh.z, '#2a2238', 8); scene.remove(sh.P.root); disposeModel(sh.P); sh.P = null; }
   G.shades = G.shades.filter(sh => !sh.dead);
 }
@@ -2577,6 +2641,7 @@ function syncShades() {
       if (sh.kind === 'teror' && sh.P.head) { const em = pm('terEye', () => new THREE.MeshBasicMaterial({ color: '#ff2a2a' })), gm = pm('terEyeG', () => new THREE.MeshBasicMaterial({ color: '#ff3030', transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
         for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('terEyeS', () => new THREE.SphereGeometry(.07, 8, 6)), em); e.position.set(sx * .13, .03, .31); const g = new THREE.Mesh(geo('terEyeS', () => new THREE.SphereGeometry(.07, 8, 6)), gm); g.scale.setScalar(1.6); e.add(g); sh.P.head.add(e); } } }
     const P = sh.P; P.root.position.set(sh.x, sh.y, sh.z); P.root.rotation.y = sh.yaw; P.root.scale.setScalar(scaleOf(mdl));
+    if (sh.frozenT > 0) { if (!sh.iceMesh) sh.iceMesh = makeIceBlock(); sh.iceMesh.visible = true; sh.iceMesh.position.set(sh.x, sh.y, sh.z); sh.iceMesh.rotation.y = sh.yaw; } else if (sh.iceMesh) sh.iceMesh.visible = false;
     const T = sh.anim, s = Math.sin(T * .3), p = { t: T, armF: Math.PI / 2 - .15, armB: Math.PI / 2 - .15, legF: 0, legB: 0, tilt: .1, face: 'normal', squash: 1, bob: 0 };
     if (sh.moving) { p.legF = s * .8; p.legB = -s * .8; p.armF = Math.PI / 2 - s * .9; p.armB = Math.PI / 2 + s * .9; p.tilt = .15; p.bob = Math.abs(s) * .05; }
     if (sh.punchT > 0) { p.armF = -.1; p.tilt = .25; }
@@ -2585,7 +2650,7 @@ function syncShades() {
     applyPose(P, p);
   }
 }
-function clearShades() { if (!G || !G.shades) return; for (const sh of G.shades) if (sh.P) { scene.remove(sh.P.root); disposeModel(sh.P); } G.shades = []; }
+function clearShades() { if (!G || !G.shades) return; for (const sh of G.shades) { if (sh.P) { scene.remove(sh.P.root); disposeModel(sh.P); } if (sh.iceMesh) fxGroup.remove(sh.iceMesh); } G.shades = []; }
 function poseFor(f) {
   const T = f.anim, a = f.act;
   const p = { t: T, armF: Math.PI / 2 - .15, armB: Math.PI / 2 - .15, legF: 0, legB: 0, tilt: 0, face: 'normal', squash: 1, bob: 0 };
@@ -3551,7 +3616,7 @@ function makeSnap() {
     sn: G.snakes.map(n => [n.id, R2(n.x), R2(n.y), R2(n.z), n.col]), dv: G.doves.map(d => [d.id, R2(d.x), R2(d.y), R2(d.z)]), zb: G.bolts.map(b => [b.id, ...b.a.map(R2), ...b.b.map(R2)]),
     gt: G.gates.map(g => [g.id, R2(g.x), R2(g.y), R2(g.z), R2(g.yaw), g.t, g.pre || 0, R2(g.gy)]),
     dk: G.dimT || 0,
-    sd: G.shades.map(sh => [sh.id, R2(sh.x), R2(sh.y), R2(sh.z), R2(sh.yaw), G.fighters.indexOf(sh.model || sh.tgt), (sh.moving ? 1 : 0) | (sh.punchT > 0 ? 2 : 0) | (sh.air ? 4 : 0) | (sh.shootT > 0 ? 8 : 0), sh.team, sh.kind === 'teror' ? 1 : sh.kind === 'klon' ? 2 : 0]),
+    sd: G.shades.map(sh => [sh.id, R2(sh.x), R2(sh.y), R2(sh.z), R2(sh.yaw), G.fighters.indexOf(sh.model || sh.tgt), (sh.moving ? 1 : 0) | (sh.punchT > 0 ? 2 : 0) | (sh.air ? 4 : 0) | (sh.shootT > 0 ? 8 : 0) | (sh.frozenT > 0 ? 16 : 0), sh.team, sh.kind === 'teror' ? 1 : sh.kind === 'klon' ? 2 : 0]),
     f, p: G.proj.filter(p => !(p.train && p.mesh && !p.mesh.visible)).map(p => [p.id, R2(p.pos.x), R2(p.pos.y), R2(p.pos.z), p.shape, p.col, R2(p.r), p.owner ? p.owner.slot : -1]), i: G.items.map(it => [it.id, it.k, R2(it.pos.x), R2(it.pos.y), R2(it.pos.z), it.mesh.visible ? 1 : 0]), e: G.evq.splice(0) };
 }
 function netTickHost() {
@@ -3604,11 +3669,12 @@ function clientStep() {
       { const ids = new Set((s.gt || []).map(a => a[0])); for (const g of G.gates) if (!ids.has(g.id)) dropGateMeshes(g); G.gates = G.gates.filter(g => ids.has(g.id));
         for (const a of s.gt || []) { let g = G.gates.find(x => x.id === a[0]); if (!g) { g = { id: a[0] }; G.gates.push(g); } g.x = a[1]; g.y = a[2]; g.z = a[3]; g.yaw = a[4]; g.t = a[5]; g.pre = a[6] || 0; g.gy = a[7] != null ? a[7] : a[2] - 3.4; } }
       { const keep = new Set((s.sd || []).map(a => a[0]));
+        for (const sh of G.shades) if (!keep.has(sh.id) && sh.iceMesh) { fxGroup.remove(sh.iceMesh); sh.iceMesh = null; }
         for (const sh of G.shades) if (!keep.has(sh.id) && sh.P) { spark(sh.x, sh.y + 1, sh.z, '#2a2238', 8); scene.remove(sh.P.root); disposeModel(sh.P); sh.P = null; }
         G.shades = G.shades.filter(sh => keep.has(sh.id));
         for (const a of s.sd || []) { const tg = G.fighters[a[5]]; if (!tg) continue; let sh = G.shades.find(x => x.id === a[0]);
           if (!sh) { sh = { id: a[0], tgt: tg, anim: 0, punchT: 0, kind: a[8] === 2 ? 'klon' : a[8] ? 'teror' : 'lesat' }; G.shades.push(sh); }
-          sh.x = a[1]; sh.y = a[2]; sh.z = a[3]; sh.yaw = a[4]; sh.team = a[7]; sh.moving = !!(a[6] & 1); sh.punchT = a[6] & 2 ? 5 : 0; sh.air = !!(a[6] & 4); sh.shootT = a[6] & 8 ? 5 : 0; sh.anim++; } }
+          sh.x = a[1]; sh.y = a[2]; sh.z = a[3]; sh.yaw = a[4]; sh.team = a[7]; sh.moving = !!(a[6] & 1); sh.punchT = a[6] & 2 ? 5 : 0; sh.air = !!(a[6] & 4); sh.shootT = a[6] & 8 ? 5 : 0; sh.frozenT = a[6] & 16 ? 2 : 0; sh.anim++; } }
       s.f.forEach((a, i) => {
         const f = G.fighters[i]; if (!f) return;
         f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
@@ -3658,6 +3724,7 @@ function playEvent(e) {
   if (e[0] === 'sp') spark(e[1], e[2], e[3], e[4], e[5]);
   else if (e[0] === 'rg') ring(e[1], e[2], e[3], e[4], e[5], e[6]);
   else if (e[0] === 'cm') coldMist(e[1], e[2], e[3], e[4], e[5]);
+  else if (e[0] === 'ip') { const c = []; for (let n = 0; n + 1 < e[2].length; n += 2) c.push([e[2][n], e[2][n + 1]]); addIcePatch(e[1], c, e[3]); }
   else if (e[0] === 'po') pop(e[1], e[2], e[3], e[4], e[5]);
   else if (e[0] === 'sf') sfx(e[1]);
   else if (e[0] === 'sh') G.shake = Math.max(G.shake, e[1]);
@@ -3757,7 +3824,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 79; // naikkan setiap update, sama dengan version.json
+const BUILD = 81; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

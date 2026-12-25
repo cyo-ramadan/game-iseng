@@ -326,7 +326,7 @@
           "lengkung": false,
           "warna": "#ff8fb8",
           "ikon": "🪝",
-          "ket": "Lempar kait lurus ke depan. Kalau kena lawan, lawan ditarik ke depan Ruciken. Kalau kena bangunan atau pohon, Ruciken yang ketarik ke sana."
+          "ket": "Lempar kait lurus ke depan. Kalau kena lawan, lawan ditarik ke depan Ruciken. Kalau kena bangunan atau pohon, Ruciken yang ketarik ke sana. Kait yang kena lawan memberi 30 damage."
         },
         {
           "nama": "Napas Salju",
