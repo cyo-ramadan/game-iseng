@@ -49,7 +49,7 @@
           "jenis": "lesat",
           "warna": "#6b5bd6",
           "ikon": "💨",
-          "ket": "Tahan tombolnya: Cyo terus melesat sampai jauh, lepas tombol untuk berhenti. Lawan yang ditabrak jadi lambat dan dikejar bayangan hitamnya sendiri."
+          "ket": "Tahan tombolnya: Cyo melesat jauh meninggalkan jejak bayangan ungu dan menembus badan siapa pun, lepas tombol untuk berhenti. Semua lawan yang dilewati jadi lambat dan dikejar bayangan hitamnya sendiri."
         },
         {
           "nama": "Klon Bayangan",
@@ -63,7 +63,7 @@
         "nama": "Dark Terror",
         "jenis": "teror",
         "warna": "#b048ff",
-        "ket": "Di dekat setiap lawan muncul bayangan hitam bermata merah menyala. Darah dan serangannya 40% dari lawan itu, larinya 10% lebih cepat, dan tiap pukulannya bikin lawan tersentak serta diselimuti awan gelap 1,5 detik (30% serangan meleset). Bayangan hilang sendiri sesudah 4 detik kalau tidak dikalahkan."
+        "ket": "Di dekat setiap lawan muncul bayangan hitam bermata merah menyala. Darah dan serangannya 40% dari lawan itu, larinya 10% lebih cepat, dan tiap pukulannya bikin lawan tersentak serta diselimuti awan gelap 1,5 detik (30% serangan meleset). Bayangan hilang sendiri sesudah 6 detik kalau tidak dikalahkan."
       },
       "kataMenang": "Paketnya sudah sampai!"
     },

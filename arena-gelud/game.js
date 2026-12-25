@@ -45,7 +45,7 @@ const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun'
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
 const ULT_CD = { gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
-const ULT_TPL = { gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 240, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus'];
 const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
@@ -875,7 +875,7 @@ const chargeOf = f => (ULT_TPL[f.d.pamungkas.jenis] || {}).charge || 1; // penga
 function clearWorld() {
   endDomain();
   if (!G) return;
-  clearShades(); clearGates();
+  clearShades(); clearGates(); if (G && G.afterimgs) { for (const a of G.afterimgs) scene.remove(a.g); G.afterimgs = []; }
   for (const f of G.fighters) { scene.remove(f.P.root); scene.remove(f.blob); disposeModel(f.P); }
   for (const o of [...fxGroup.children]) fxGroup.remove(o);
 }
@@ -1654,7 +1654,7 @@ function collide(f, prevY) {
 function separate() {
   const L = G.fighters.filter(f => !f.out && !f.ko);
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
-    const a = L[i], b = L[j], dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
+    const a = L[i], b = L[j]; if (a.phaseT > 0 || b.phaseT > 0) continue; const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
     if (d < .85 && Math.abs(a.pos.y - b.pos.y) < 1.4 && d > .0001) { const push = (.85 - d) / 2; a.pos.x -= dx / d * push; a.pos.z -= dz / d * push; b.pos.x += dx / d * push; b.pos.z += dz / d * push; }
   }
 }
@@ -1761,9 +1761,9 @@ function actUpdate(f) {
     }
     else if (j.jenis === 'lesat') {
       const c = f.ctrl || {}, ai = !f.human && !f.remote;
-      const hold = ai ? a.hits.size === 0 : !!(c.sh && c.sh[a.i]);
+      const hold = ai ? a.dist < tp.range * .85 : !!(c.sh && c.sh[a.i]);
       if (!a.end && (a.t <= tp.minFrames || hold) && a.dist < tp.range) {
-        const sp = tp.speed; f.vel.x = F.x * sp; f.vel.z = F.z * sp; f.vel.y = Math.max(f.vel.y, 0); a.dist += sp * DT; if (a.t < 6) f.inv = Math.max(f.inv, 2);
+        const sp = tp.speed; f.vel.x = F.x * sp; f.vel.z = F.z * sp; f.vel.y = Math.max(f.vel.y, 0); a.dist += sp * DT; f.inv = Math.max(f.inv, 2); f.phaseT = 3; // tembus: menembus badan jagoan lain
         const sc = scaleOf(f), hx = f.pos.x + F.x * .5, hy = f.pos.y + 1 * sc, hz = f.pos.z + F.z * .5;
         hitProps(f, hx, hy, hz, .8 * sc, a, 1);
         for (const o of enemiesOf(f)) {
@@ -1871,7 +1871,7 @@ function updateFighter(f) {
   if (f.sucked) { const g = f.sucked; f.pos.set(g.x, g.y - 1, g.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } // terhisap gerbang: menunggu gerbang tertutup
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
-  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--;
+  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--;
   if (f.layupT > 0 && !(f.act && f.act.j && f.act.j.jenis === 'layup')) f.layupT = 0; else if (f.layupT > 0) f.layupT--;
   if (f.missT > 0) f.missT--;
   if (f.shSlowT > 0) f.shSlowT--; if (f.blindT > 0) f.blindT--;
@@ -2155,6 +2155,16 @@ function syncGates() {
   for (const m of (G.gateMeshesOld || [])) scene.remove(m); G.gateMeshesOld = [];
 }
 function dropGateMeshes(g) { for (const m of [g.mesh, g.ring, g.disc, g.hole]) if (m) scene.remove(m); }
+function spawnAfterimage(f) {
+  const g = f.P.root.clone(true), mat = pm('afterImg' + (G.t % 6), () => new THREE.MeshBasicMaterial({ color: '#6a4cff', transparent: true, opacity: .45, depthWrite: false }));
+  const m2 = mat.clone(); g.traverse(o => { if (o.isMesh) o.material = m2; }); g.position.copy(f.P.root.position); g.quaternion.copy(f.P.root.quaternion); g.scale.copy(f.P.root.scale);
+  scene.add(g); (G.afterimgs || (G.afterimgs = [])).push({ g, m: m2, t: 20 });
+}
+function updateAfterimages() {
+  if (!G || !G.afterimgs) return;
+  for (const a of G.afterimgs) { a.t--; a.m.opacity = .45 * a.t / 20; a.m.color.setHSL(.72, .8, .35 + .25 * a.t / 20); if (a.t <= 0) { scene.remove(a.g); a.m.dispose(); } }
+  G.afterimgs = G.afterimgs.filter(a => a.t > 0);
+}
 function clearGates() { if (!G || !G.gates) return; for (const g of G.gates) dropGateMeshes(g); G.gates = []; }
 function updateShades() {
   if (!G.shades.length) return;
@@ -2296,7 +2306,7 @@ const camState = { init: false, pos: new THREE.Vector3(), look: new THREE.Vector
 function canSeeHidden(viewer, team) { return !!viewer && (viewer.team === team || viewer.eyeT > 0); }
 function syncHidden() { const vw = G.fighters[G.me]; for (const o of G.hiddenObjs) if (o.mesh) o.mesh.visible = canSeeHidden(vw, o.team); }
 function syncVisuals() {
-  syncHidden(); syncShades(); syncGates();
+  syncHidden(); syncShades(); syncGates(); updateAfterimages();
   for (const f of G.fighters) {
     const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0);
     const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
@@ -2337,6 +2347,7 @@ function syncVisuals() {
     if (f.ritualT > 0 && !f.out) { if (!f.pillar) { f.pillar = new THREE.Mesh(geo('pillar', () => new THREE.CylinderGeometry(1, 1, 1, 12, 1, true).translate(0, .5, 0)), new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(f.pillar); }
       f.pillar.visible = true; const pw = .3 + Math.sin(G.t * 1.1) * .06; f.pillar.position.set(f.pos.x, f.pos.y + 1.6, f.pos.z); f.pillar.scale.set(pw, 30, pw); }
     else if (f.pillar) f.pillar.visible = false;
+    if (f.act && f.act.j && f.act.j.jenis === 'lesat' && Math.hypot(f.vel.x, f.vel.z) > 8 && G.t % 3 === 0 && !hidden) spawnAfterimage(f); // jejak bayangan Cyo saat melesat
     if (f.sucked) { P.root.visible = false; f.blob.visible = false; continue; }
     if (!P.blindAura && f.blindT > 0 && P.head) { const g = new THREE.Group(), mats = [pm('blindA', () => new THREE.MeshBasicMaterial({ color: '#1a0b2b', transparent: true, opacity: .82, depthWrite: false })), pm('blindB', () => new THREE.MeshBasicMaterial({ color: '#8a4dff', transparent: true, opacity: .6, depthWrite: false }))];
       for (let k = 0; k < 10; k++) { const b = new THREE.Mesh(geo('blindPuff', () => new THREE.SphereGeometry(.17, 8, 6)), mats[k % 2]); const ang = k / 10 * Math.PI * 2; b.position.set(Math.cos(ang) * .56, .4 + (k % 3) * .1, Math.sin(ang) * .56); b.position.y = .25 + (k % 3) * .1; b.scale.setScalar(1 + (k % 3) * .25); g.add(b); }
@@ -3297,7 +3308,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 52; // naikkan setiap update, sama dengan version.json
+const BUILD = 53; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
