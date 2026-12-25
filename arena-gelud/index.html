@@ -15,6 +15,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Baloo 2',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;display:block;touch-action:none;width:100vw;height:100vh}
 canvas#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#kflash{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 50%,rgba(150,255,170,.95),rgba(40,160,70,.5));opacity:0;mix-blend-mode:screen}
 #shine{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 20%,rgba(255,240,190,.9),rgba(255,214,120,.35));opacity:0;mix-blend-mode:screen}
 #dawn{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 40%,rgba(40,50,95,.55),rgba(12,14,38,.9));opacity:0;mix-blend-mode:multiply}
 #loading{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--hi)}
@@ -97,7 +98,7 @@ input[type=range]{width:100%}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas><div id="dawn"></div><div id="shine"></div><canvas id="hud"></canvas>
+<canvas id="c"></canvas><div id="dawn"></div><div id="shine"></div><div id="kflash"></div><canvas id="hud"></canvas>
 <div id="loading">🥊 Menyiapkan arena 3D…<small style="font-size:14px;color:#c9b9f0;margin-top:6px">butuh internet untuk pertama kali</small></div>
 <button id="pauseBtn" aria-label="Jeda">⏸ Jeda</button>
 <button id="micBtn" aria-label="Mic">🔇 Mic mati</button>
@@ -341,6 +342,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=64"></script>
+<script type="module" src="game.js?v=65"></script>
 </body>
 </html>

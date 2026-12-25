@@ -574,7 +574,7 @@ const STAGES = {
   }
 };
 let STAGE = STAGES.gudang, SOLIDS = STAGE.solids, ONEWAY = STAGE.oneway;
-const DIM_COL = { sky: new THREE.Color('#7f8fd6'), ground: new THREE.Color('#1d1a33'), sun: new THREE.Color('#9fb2ff'), fog: new THREE.Color('#2b3352'), skyTint: new THREE.Color('#3c4670'), holy: new THREE.Color('#fff1c2'), holyFog: new THREE.Color('#fff6dc') };
+const DIM_COL = { sky: new THREE.Color('#7f8fd6'), ground: new THREE.Color('#1d1a33'), sun: new THREE.Color('#9fb2ff'), fog: new THREE.Color('#2b3352'), skyTint: new THREE.Color('#3c4670'), holy: new THREE.Color('#fff1c2'), green: new THREE.Color('#6dff86'), holyFog: new THREE.Color('#fff6dc') };
 let stageGroup = null, skyMesh = null, sunMesh = null, snowPts = null, TREES = [], ENV = null;
 function buildSky() {
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false }));
@@ -905,7 +905,7 @@ const chargeOf = f => (ULT_TPL[f.d.pamungkas.jenis] || {}).charge || 1; // penga
 function clearWorld() {
   endDomain();
   if (!G) return;
-  { const ov = $('#dawn'); if (ov) ov.style.opacity = '0'; const sh = $('#shine'); if (sh) sh.style.opacity = '0'; }
+  { const ov = $('#dawn'); if (ov) ov.style.opacity = '0'; const sh = $('#shine'); if (sh) sh.style.opacity = '0'; const gf = $('#kflash'); if (gf) gf.style.opacity = '0'; }
   clearShades(); clearGates(); clearSnakes(); if (G && G.afterimgs) { for (const a of G.afterimgs) scene.remove(a.g); G.afterimgs = []; }
   for (const f of G.fighters) { scene.remove(f.P.root); scene.remove(f.blob); disposeModel(f.P); }
   for (const o of [...fxGroup.children]) fxGroup.remove(o);
@@ -2276,18 +2276,21 @@ function updateSnakes() {
   for (const n of G.snakes) if (n.dead && n.mesh) { scene.remove(n.mesh); n.mesh = null; }
   G.snakes = G.snakes.filter(n => !n.dead);
 }
-function snakeMesh(col) { const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending });
-  const head = new THREE.Mesh(geo('snHead', () => new THREE.SphereGeometry(.26, 10, 8)), mat); head.scale.set(1, .8, 1.4); g.add(head); const segs = [];
-  for (let k = 0; k < 9; k++) { const m = new THREE.Mesh(geo('snSeg', () => new THREE.SphereGeometry(.2, 8, 6)), mat); m.scale.setScalar(1 - k * .08); scene.add(m); segs.push(m); }
+const glowTex = () => canvasTex('glowDot', 64, 64, (c, w, h) => { const g = c.createRadialGradient && c.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2); if (g && g.addColorStop) { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; } else c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); });
+function glowSprite(col, size) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.scale.setScalar(size); return sp; }
+function snakeMesh(col) { const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .95, depthWrite: false, blending: THREE.AdditiveBlending });
+  const head = new THREE.Mesh(geo('snHead', () => new THREE.SphereGeometry(.26, 10, 8)), mat); head.scale.set(1, .8, 1.4); g.add(head); g.add(glowSprite(col, 2.2)); const segs = [];
+  for (let k = 0; k < 9; k++) { const m = new THREE.Mesh(geo('snSeg', () => new THREE.SphereGeometry(.24, 8, 6)), mat); m.scale.setScalar(1 - k * .08); const halo = glowSprite(col, 1.5 / (1 - k * .08)); m.add(halo); scene.add(m); segs.push(m); }
   const eyeM = pm('snEye', () => new THREE.MeshBasicMaterial({ color: '#fff7a8' })); for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('snEyeG', () => new THREE.SphereGeometry(.05, 6, 4)), eyeM); e.position.set(sx * .12, .1, .25); g.add(e); }
   g.userData = { segs, trail: [] }; scene.add(g); return g; }
 function syncSnakes() {
   for (const n of G.snakes) { if (!n.mesh) n.mesh = snakeMesh(n.col || '#5dff8a'); const m = n.mesh, U = m.userData; const px = m.position.x, pz = m.position.z;
     m.position.set(n.x, n.y, n.z); if (U.trail.length) { const yaw = Math.atan2(n.x - px, n.z - pz); if (isFinite(yaw)) m.rotation.y = yaw; }
+    if (G.t % 2 === 0) G.parts.push(mkPart(n.x + rnd(-.2, .2), n.y + rnd(-.2, .2), n.z + rnd(-.2, .2), Math.random() < .5 ? '#b6ffc4' : (n.col || '#5dff8a'), rnd(-.6, .6), rnd(0, 1), rnd(-.6, .6), 22, .14));
     U.trail.unshift([n.x, n.y, n.z]); if (U.trail.length > 30) U.trail.pop(); U.segs.forEach((sg, k) => { const tr = U.trail[Math.min(U.trail.length - 1, (k + 1) * 3)]; sg.position.set(tr[0], tr[1], tr[2]); }); }
 }
 function dropSnake(n) { if (n.mesh) { for (const sg of n.mesh.userData.segs) scene.remove(sg); scene.remove(n.mesh); n.mesh = null; } }
-function clearSnakes() { if (!G || !G.snakes) return; for (const n of G.snakes) dropSnake(n); G.snakes = []; for (const d of (G.doves || [])) for (const b of d.birds || []) scene.remove(b.m); G.doves = []; for (const b of (G.bolts || [])) if (b.line) scene.remove(b.line); G.bolts = []; }
+function clearSnakes() { if (!G || !G.snakes) return; for (const n of G.snakes) dropSnake(n); G.snakes = []; for (const d of (G.doves || [])) for (const b of d.birds || []) scene.remove(b.m); G.doves = []; for (const b of (G.bolts || [])) { if (b.line) scene.remove(b.line); if (b.ring) scene.remove(b.ring); if (b.orb) scene.remove(b.orb); } G.bolts = []; G.greenFlash = 0; }
 function doveEscape(o) { // serangan ke-3: Sadara pindah acak, badan lama jadi burung merpati
   const T = TPL.dara, bb = STAGE.bounds, ox = o.pos.x, oy = o.pos.y, oz = o.pos.z; let spot = null;
   for (let k = 0; k < 50 && !spot; k++) { const an = rnd(0, 6.28), r = rnd(T.minR, T.radius), x = ox + Math.cos(an) * r, z = oz + Math.sin(an) * r; if (x < bb.x1 + 1 || x > bb.x2 - 1 || z < bb.z1 + 1 || z > bb.z2 - 1) continue;
@@ -2304,7 +2307,9 @@ function syncBolts() { // petir hijau suram Ada Kadabra
           const seg = new THREE.Mesh(geo('boltSeg', () => new THREE.CylinderGeometry(1, 1, 1, 5).translate(0, .5, 0).rotateX(Math.PI / 2)), mat); seg.position.copy(prev); seg.lookAt(q); seg.scale.set(w, w, len); b.line.add(seg); prev = q; } } }
     const k = Math.max(0, 1 - b.t / ULT_TPL.kadabra.bolt); b.mats[0].opacity = .95 * k; b.mats[1].opacity = .55 * k;
     if (b.t < 20 && b.t % 2 === 0) for (let q = 0; q < 3; q++) G.parts.push(mkPart(b.b[0], b.b[1], b.b[2], q % 2 ? '#1c2e1f' : '#5dff8a', rnd(-3, 3), rnd(0, 3), rnd(-3, 3), 26, .2));
-    if (b.t >= ULT_TPL.kadabra.bolt) { scene.remove(b.line); b.dead = true; } }
+    if (!b.ring) { b.ring = new THREE.Mesh(geo('kRing', () => new THREE.RingGeometry(.85, 1, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#7dff8a', transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); b.ring.position.set(b.b[0], b.b[1] - 1, b.b[2]); scene.add(b.ring); b.orb = glowSprite('#5dff8a', 1); b.orb.position.set(b.b[0], b.b[1], b.b[2]); scene.add(b.orb); G.greenFlash = 1; }
+    { const q = Math.min(1, b.t / 28); b.ring.scale.setScalar(1 + q * 22); b.ring.material.opacity = .9 * (1 - q); b.orb.scale.setScalar(2 + Math.sin(Math.min(1, b.t / 18) * Math.PI) * 9); b.orb.material.opacity = Math.max(0, 1 - b.t / 26); }
+    if (b.t >= ULT_TPL.kadabra.bolt) { scene.remove(b.line); scene.remove(b.ring); scene.remove(b.orb); b.dead = true; } }
   G.bolts = G.bolts.filter(b => !b.dead);
 }
 function syncDoves() {
@@ -2480,6 +2485,8 @@ function syncDim() { // redup subuh saat Dark Terror aktif, lalu berangsur norma
   if (sunMesh && sunMesh.material) sunMesh.material.opacity = 1 - .7 * k, sunMesh.material.transparent = true;
   const bk = G.brightK, BR = DIM_COL;
   if (bk > 0) { LIGHTS.hl.color.lerp(BR.holy, bk * .6); LIGHTS.hl.intensity *= 1 + .45 * bk; LIGHTS.dl.color.lerp(BR.holy, bk * .5); LIGHTS.dl.intensity *= 1 + .35 * bk; if (scene.fog) scene.fog.color.lerp(BR.holyFog, bk * .6); if (sunMesh && sunMesh.material) sunMesh.material.opacity = Math.min(1, sunMesh.material.opacity + bk); }
+  if (G.greenFlash > 0) { const gk = G.greenFlash; LIGHTS.hl.color.lerp(DIM_COL.green, gk * .7); LIGHTS.hl.intensity *= 1 + .6 * gk; LIGHTS.dl.color.lerp(DIM_COL.green, gk * .6); if (scene.fog) scene.fog.color.lerp(DIM_COL.green, gk * .5); G.greenFlash = Math.max(0, gk - .025); }
+  const gf = $('#kflash'); if (gf) { const o = ((G.greenFlash || 0) * .55).toFixed(3); if (gf.style.opacity !== o) gf.style.opacity = o; }
   const sh = $('#shine'); if (sh) { const o = (bk * .3).toFixed(3); if (sh.style.opacity !== o) sh.style.opacity = o; }
   const ov = $('#dawn'); if (ov) { const o = (k * .55).toFixed(3); if (ov.style.opacity !== o) ov.style.opacity = o; }
 }
@@ -3505,7 +3512,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 64; // naikkan setiap update, sama dengan version.json
+const BUILD = 65; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
