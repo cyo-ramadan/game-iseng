@@ -975,6 +975,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.inv > 0 && !o.dummy) return false;
   if (o.sucked) return false;
   if (o.stoneT > 0) { kbH = 0; kbV = 0; }
+  if (o.sheepT > 0) dmg *= 1.2; // domba lebih rapuh
   if (att && att !== o && att.sheepT > 0 && !opt.shade) { dmg *= .3; kbH *= .3; kbV *= .3; } // domba cuma menanduk lemah
   if (o.doveT > 0 && att && att !== o && !opt.beam) { o.doveHits = (o.doveHits || 0) + 1; if (o.doveHits >= TPL.dara.hits) { doveEscape(o); return false; } }
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
@@ -1033,13 +1034,16 @@ function startAttack(f) {
   f.invisT = 0;
   if (f.fairyT > 0) { autoAim(f, 16, 1.2); f.act = { kind: 'tongkat', t: 0, dur: 16, hits: new Set() }; return; }
   autoAim(f, 3, 1.4);
+  if (f.sheepT > 0) { f.comboStep = 1; f.comboT = 0; f.act = { kind: 'pukul', step: 1, t: 0, dur: 26, hits: new Set(), sheep: true }; return; } // domba: seruduk satu-satu, tanpa kombo
   if (f.onGround) { f.comboStep = f.comboT > 0 ? f.comboStep % 3 + 1 : 1; f.act = { kind: 'pukul', step: f.comboStep, t: 0, dur: f.comboStep === 3 ? 24 : 15, hits: new Set() }; }
   else f.act = { kind: 'udara', t: 0, dur: 20, hits: new Set() };
 }
 const cdOf = j => j && j.cd ? Math.round(j.cd * 60) : ((TPL[j && j.jenis] || {}).cd || 1); // cooldown jurus dalam frame (boleh diatur per jurus)
 function useSkill(f, i) {
   const j = f.d.jurus[i]; if (!j || f.cd[i] > 0 || f.sheepT > 0 || f.stoneT > 0) return;
-  const tp = TPL[j.jenis]; f.cd[i] = cdOf(j);
+  const tp = TPL[j.jenis];
+  if (j.jenis === 'domba') { autoAim(f, TPL.domba.range * scaleOf(f), 1.2); if (!dombaTarget(f)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada sasaran', '#c77dff'); f.ultMsgT = 40; } return; } }
+  f.cd[i] = cdOf(j);
   if (j.jenis !== 'hilang') f.invisT = 0;
   if (['domba', 'ular', 'proyektil', 'tusuk', 'sinarsuci', 'terjang', 'lesat', 'sinar', 'basket', 'kait', 'lokomotif', 'magnet'].includes(j.jenis)) autoAim(f, 16, 1.0);
   else if (j.jenis === 'beku') autoAim(f, 5, 1.4);
@@ -1073,6 +1077,9 @@ function useSkill(f, i) {
   }
   f.act = a;
 }
+function dombaTarget(f) { const tp = TPL.domba, sc = scaleOf(f), F = fwd(f); let best = null, bd = 1e9;
+  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0))) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.range * sc || (d > .4 && (dx * F.x + dz * F.z) / d < tp.dot)) continue; if (d < bd) { bd = d; best = o; } }
+  return best; }
 function kadabraTarget(f) { // lawan di depan, kalau tidak ada yang terdekat, dalam 13 m
   const T = ULT_TPL.kadabra, F = fwd(f); let front = null, fd = 1e9, near = null, nd = 1e9;
   for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0))) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > T.range) continue;
@@ -1765,8 +1772,7 @@ function actUpdate(f) {
       } else { f.vel.x *= .7; f.vel.z *= .7; }
     }
     else if (j.jenis === 'domba') { f.vel.x *= .5; f.vel.z *= .5;
-      if (a.t === 8) { const sc = scaleOf(f); let best = null, bd = 1e9;
-        for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.range * sc || (d > .4 && (dx * F.x + dz * F.z) / d < tp.dot)) continue; if (d < bd) { bd = d; best = o; } }
+      if (a.t === 8) { const best = dombaTarget(f);
         for (let k = 0; k < 10; k++) G.parts.push(mkPart(f.pos.x + F.x * 1, f.pos.y + 1.4, f.pos.z + F.z * 1, k % 2 ? '#c77dff' : '#ffffff', F.x * 9 + rnd(-1, 1), rnd(-1, 1), F.z * 9 + rnd(-1, 1), 16, .12));
         if (best) turnSheep(best, tp.frames); else pop(f.pos.x, f.pos.y + 2.5, f.pos.z, 'meleset', '#c77dff'); }
     }
@@ -1968,7 +1974,7 @@ function updateFighter(f) {
   f.guarding = canAct && !busy && !!c.guard && f.onGround && f.guardSt > 0;
   if (f.guarding) { f.guardSt -= .9; f.vel.x *= .7; f.vel.z *= .7; if (f.guardSt <= 0) { f.guardBreak = 70; f.guarding = false; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TANGKISAN PECAH', '#ff8a8a'); sfx('big'); } }
   else f.guardSt = Math.min(100, f.guardSt + .5);
-  const wet = inWater(f), spd = f.run * (f.terrorT > 0 && !G.gates.length ? ULT_TPL.teror.ownerSpeed : 1) * (f.holyT > 0 ? 1.5 : 1) * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (inOwnMagnet(f) ? TPL.magnet.selfSpeed : 1) * (inFoeMagnet(f) ? TPL.magnet.foeSlow : 1) * (f.railT > 0 ? TPL.rel.speedMul : 1) * (G.domain && G.domain.owner === f && inDomain(f.pos.x, f.pos.z) ? ULT_TPL.arena.ownerSpeed : 1) * (f.slowT > 0 ? .45 : 1) * (f.shSlowT > 0 ? TPL.lesat.slowMul : 1) * (wet ? .45 : 1);
+  const wet = inWater(f), spd = f.run * (f.sheepT > 0 ? .5 : 1) * (f.terrorT > 0 && !G.gates.length ? ULT_TPL.teror.ownerSpeed : 1) * (f.holyT > 0 ? 1.5 : 1) * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (inOwnMagnet(f) ? TPL.magnet.selfSpeed : 1) * (inFoeMagnet(f) ? TPL.magnet.foeSlow : 1) * (f.railT > 0 ? TPL.rel.speedMul : 1) * (G.domain && G.domain.owner === f && inDomain(f.pos.x, f.pos.z) ? ULT_TPL.arena.ownerSpeed : 1) * (f.slowT > 0 ? .45 : 1) * (f.shSlowT > 0 ? TPL.lesat.slowMul : 1) * (wet ? .45 : 1);
   if (canAct && !f.guarding) {
     if (!busy) {
       const froz = f.frozenT > 0 || f.rootT > 0; let mx = froz ? 0 : c.mx, mz = froz ? 0 : c.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
@@ -1983,7 +1989,7 @@ function updateFighter(f) {
       if (c.atk && !froz) startAttack(f);
       else if (c.ult && f.energy >= 100) useUlt(f);
       else for (let i = 0; i < 4; i++) if (c.s[i]) { useSkill(f, i); break; }
-    } else if (f.act.kind === 'pukul' && c.atk && f.act.t > 7 && f.comboStep < 3) { f.comboT = 1; startAttack(f); }
+    } else if (f.act.kind === 'pukul' && c.atk && f.act.t > 7 && f.comboStep < 3 && !f.act.sheep) { f.comboT = 1; startAttack(f); }
   } else if (f.onGround) { const fr = onIce(f) ? .985 : .82; f.vel.x *= fr; f.vel.z *= fr; }
   if (f.onGround && busy && f.act && f.act.kind !== 'jurus') { const fr = onIce(f) ? .97 : .85; f.vel.x *= fr; f.vel.z *= fr; }
   actUpdate(f);
@@ -3493,7 +3499,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 61; // naikkan setiap update, sama dengan version.json
+const BUILD = 62; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

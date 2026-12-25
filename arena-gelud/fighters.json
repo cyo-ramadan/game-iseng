@@ -472,7 +472,7 @@
           "jenis": "domba",
           "warna": "#c77dff",
           "ikon": "🐑",
-          "ket": "Satu lawan terdekat di depan Sadara, dalam jarak sekitar 6 m, berubah jadi domba selama 3 detik. Domba masih bisa jalan, tapi tidak bisa pakai jurus atau pamungkas dan cuma bisa menanduk lemah. Cooldown 12 detik."
+          "ket": "Satu lawan terdekat di depan Sadara, dalam jarak sekitar 6 m, berubah jadi domba selama 3 detik. Domba jalan 50% lebih lambat, tidak bisa pakai jurus atau pamungkas, cuma bisa menyeruduk satu-satu tanpa kombo dengan tenaga lemah, dan menerima 120% damage. Kalau tidak ada lawan dalam jangkauan, jurus tidak keluar dan tidak kena cooldown. Cooldown 12 detik."
         },
         {
           "nama": "Sinar Ular",
