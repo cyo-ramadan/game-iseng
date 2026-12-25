@@ -545,7 +545,7 @@ const STAGES = {
   }
 };
 let STAGE = STAGES.gudang, SOLIDS = STAGE.solids, ONEWAY = STAGE.oneway;
-const DIM_COL = { sky: new THREE.Color('#7f8fd6'), ground: new THREE.Color('#1d1a33'), sun: new THREE.Color('#9fb2ff'), fog: new THREE.Color('#2b3352'), skyTint: new THREE.Color('#3c4670') };
+const DIM_COL = { sky: new THREE.Color('#7f8fd6'), ground: new THREE.Color('#1d1a33'), sun: new THREE.Color('#9fb2ff'), fog: new THREE.Color('#2b3352'), skyTint: new THREE.Color('#3c4670'), holy: new THREE.Color('#fff1c2'), holyFog: new THREE.Color('#fff6dc') };
 let stageGroup = null, skyMesh = null, sunMesh = null, snowPts = null, TREES = [], ENV = null;
 function buildSky() {
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false }));
@@ -876,7 +876,7 @@ const chargeOf = f => (ULT_TPL[f.d.pamungkas.jenis] || {}).charge || 1; // penga
 function clearWorld() {
   endDomain();
   if (!G) return;
-  { const ov = $('#dawn'); if (ov) ov.style.opacity = '0'; }
+  { const ov = $('#dawn'); if (ov) ov.style.opacity = '0'; const sh = $('#shine'); if (sh) sh.style.opacity = '0'; }
   clearShades(); clearGates(); if (G && G.afterimgs) { for (const a of G.afterimgs) scene.remove(a.g); G.afterimgs = []; }
   for (const f of G.fighters) { scene.remove(f.P.root); scene.remove(f.blob); disposeModel(f.P); }
   for (const o of [...fxGroup.children]) fxGroup.remove(o);
@@ -2312,13 +2312,17 @@ function syncDim() { // redup subuh saat Dark Terror aktif, lalu berangsur norma
   if (!G) return;
   if (!G.litBase || G.litBase.stage !== STAGE) G.litBase = { stage: STAGE, hc: LIGHTS.hl.color.clone(), hg: LIGHTS.hl.groundColor.clone(), hi: LIGHTS.hl.intensity, dc: LIGHTS.dl.color.clone(), di: LIGHTS.dl.intensity, fog: scene.fog ? scene.fog.color.clone() : null };
   if (G.dimT > 0 && G.net !== 'client') G.dimT--;
-  const tgt = G.dimT > 0 ? 1 : 0, k0 = G.dimK || 0; G.dimK = k0 + (tgt - k0) * (tgt > k0 ? .05 : .015); if (G.dimK < .002 && !tgt) G.dimK = 0;
+  const holy = G.gates && G.gates.length > 0, b0 = G.brightK || 0; G.brightK = b0 + ((holy ? 1 : 0) - b0) * (holy ? .04 : .02); if (G.brightK < .002 && !holy) G.brightK = 0; // Gerbang Langit menerangi arena, menang dari redup Cyo
+  const tgt = G.dimT > 0 && !holy ? 1 : 0, k0 = G.dimK || 0; G.dimK = k0 + (tgt - k0) * (tgt > k0 ? .05 : .015); if (G.dimK < .002 && !tgt) G.dimK = 0;
   const k = G.dimK, B = G.litBase, dawn = DIM_COL;
   LIGHTS.hl.color.copy(B.hc).lerp(dawn.sky, k * .8); LIGHTS.hl.groundColor.copy(B.hg).lerp(dawn.ground, k * .8); LIGHTS.hl.intensity = B.hi * (1 - .5 * k);
   LIGHTS.dl.color.copy(B.dc).lerp(dawn.sun, k * .8); LIGHTS.dl.intensity = B.di * (1 - .75 * k);
   if (scene.fog && B.fog) scene.fog.color.copy(B.fog).lerp(dawn.fog, k * .85);
   if (skyMesh) skyMesh.material.color.setRGB(1, 1, 1).lerp(dawn.skyTint, k * .8);
   if (sunMesh && sunMesh.material) sunMesh.material.opacity = 1 - .7 * k, sunMesh.material.transparent = true;
+  const bk = G.brightK, BR = DIM_COL;
+  if (bk > 0) { LIGHTS.hl.color.lerp(BR.holy, bk * .6); LIGHTS.hl.intensity *= 1 + .45 * bk; LIGHTS.dl.color.lerp(BR.holy, bk * .5); LIGHTS.dl.intensity *= 1 + .35 * bk; if (scene.fog) scene.fog.color.lerp(BR.holyFog, bk * .6); if (sunMesh && sunMesh.material) sunMesh.material.opacity = Math.min(1, sunMesh.material.opacity + bk); }
+  const sh = $('#shine'); if (sh) { const o = (bk * .3).toFixed(3); if (sh.style.opacity !== o) sh.style.opacity = o; }
   const ov = $('#dawn'); if (ov) { const o = (k * .55).toFixed(3); if (ov.style.opacity !== o) ov.style.opacity = o; }
 }
 function syncVisuals() {
@@ -2660,7 +2664,7 @@ function resize() {
 }
 addEventListener('resize', resize);
 $('#bRotOk').onclick = () => { rotOk = true; resize(); };
-function showScreen(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); { const ov = $('#dawn'); if (ov && id) ov.style.opacity = '0'; } refreshTouchVis(); resize(); }
+function showScreen(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); { const ov = $('#dawn'), sh = $('#shine'); if (ov && id) ov.style.opacity = '0'; if (sh && id) sh.style.opacity = '0'; } refreshTouchVis(); resize(); }
 function togglePause() {
   if (!G || G.over) return;
   if (G.cfg.online) { const on = $('#sPause').classList.contains('on'); showScreen(on ? null : 'sPause'); $('#bRestart').style.display = 'none'; $('#bResume').textContent = '▶ Kembali ke game'; return; }
@@ -3326,7 +3330,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 54; // naikkan setiap update, sama dengan version.json
+const BUILD = 55; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
