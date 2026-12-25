@@ -116,3 +116,7 @@ Catatan: repo ini publik, jadi jangan masukkan nama lengkap, sekolah, atau foto 
 
 ## Cooldown pamungkas
 Pamungkas butuh dua syarat: bar kuning penuh dan cooldown sudah habis (dihitung sejak pamungkas dipakai). Gerbang Langit 45 detik, Wujud Peri 40, Mode Super 40, Dark Terror 35, Lapangan Kazuki 35, Sinkansen 30, Hujan 25, Ledakan Besar 25, jenis lain 30 (`ULT_CD` di game.js).
+
+
+## Sadara
+Jurus: `domba` (1 lawan terdekat di depan dalam 6 m jadi domba 3 detik, masih bisa jalan, cuma menanduk lemah, tanpa jurus), `ular` (sinar ular zigzag sekitar 14 m yang menembus lawan, 6 damage, cooldown 3 detik), `dara` (tameng 8 detik: serangan ke-3 membuat pemiliknya pindah acak 5 sampai 13 m, badannya jadi burung merpati). Pamungkas `padang_domba`: semua lawan dalam 9 m jadi domba 2,5 detik. Tampilan: `"gemuk": true` (pendek dan chubby), `"senjata": "tongkat-sihir"`, aksesori `topi_sihir`.

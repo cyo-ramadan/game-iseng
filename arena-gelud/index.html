@@ -216,7 +216,7 @@ input[type=range]{width:100%}
       <h3>Jurus pamungkas (kalau bar bintang penuh)</h3>
       <div class="jr" style="grid-template-columns:1.6fr 1.3fr 1fr auto">
         <div><label>Nama</label><input type="text" id="fUNama" maxlength="22"></div>
-        <div><label>Jenis</label><select id="fUJenis"><option value="mode_super">Mode Super (berubah kuat)</option><option value="hujan">Hujan dari langit</option><option value="ledakan_besar">Ledakan raksasa</option><option value="arena">Arena kurungan (lapangan basket)</option><option value="peri">Jadi peri terbang</option><option value="sinkansen">Sinkansen 5 gerbong</option><option value="teror">Bayangan teror di dekat tiap lawan</option><option value="gerbang">Gerbang cahaya penghisap</option></select></div>
+        <div><label>Jenis</label><select id="fUJenis"><option value="mode_super">Mode Super (berubah kuat)</option><option value="hujan">Hujan dari langit</option><option value="ledakan_besar">Ledakan raksasa</option><option value="arena">Arena kurungan (lapangan basket)</option><option value="peri">Jadi peri terbang</option><option value="sinkansen">Sinkansen 5 gerbong</option><option value="teror">Bayangan teror di dekat tiap lawan</option><option value="gerbang">Gerbang cahaya penghisap</option><option value="padang_domba">Semua lawan dekat jadi domba</option></select></div>
         <div><label>Hujan apa</label><select id="fUHujan"></select></div>
         <div><label>Warna</label><input type="color" id="fUWarna"></div>
       </div>
@@ -341,6 +341,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=59"></script>
+<script type="module" src="game.js?v=60"></script>
 </body>
 </html>

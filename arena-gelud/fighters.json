@@ -427,6 +427,75 @@
         "ket": "Sinkansen 8 gerbong meluncur lurus sangat jauh. Setiap gerbong bisa menabrak lawan. Kalau menyentuh rel, sinkansen ikut jalur rel."
       },
       "kataMenang": "Kereta Fatih tiba tepat waktu!"
+    },
+    {
+      "id": "sadara",
+      "nama": "Sadara",
+      "julukan": "Penyihir Merpati",
+      "pembuat": "Bos Cyo",
+      "cerita": "Penyihir cewek mungil dan chubby bertopi ungu lebar dengan tongkat kristal. Suka mengubah lawan jadi domba, menembakkan ular cahaya, dan kabur jadi kawanan burung merpati.",
+      "kataMenang": "Mbeeek! Eh, maksudnya aku menang!",
+      "pukulan": "Ketuk Tongkat",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#f1cfb4",
+        "rambut": "pendek",
+        "warnaRambut": "#4a2c1d",
+        "baju": "blus",
+        "lengan": "panjang",
+        "warnaDalam": "#f2c94c",
+        "uban": 0,
+        "sepatu": "biasa",
+        "warnaBaju": "#6c47b8",
+        "motif": "bintang",
+        "warnaMotif": "#f2c94c",
+        "warnaCelana": "#4b2f8a",
+        "warnaSepatu": "#3a2350",
+        "aksesori": [
+          "topi_sihir"
+        ],
+        "celana": "rok",
+        "badan": "cewek",
+        "senyum": "manis",
+        "senjata": "tongkat-sihir",
+        "gemuk": true
+      },
+      "status": {
+        "cepat": 2,
+        "kuat": 2,
+        "lompat": 2,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Sihir Domba",
+          "jenis": "domba",
+          "warna": "#c77dff",
+          "ikon": "🐑",
+          "ket": "Satu lawan terdekat di depan Sadara, dalam jarak sekitar 6 m, berubah jadi domba selama 3 detik. Domba masih bisa jalan, tapi tidak bisa pakai jurus atau pamungkas dan cuma bisa menanduk lemah. Cooldown 12 detik."
+        },
+        {
+          "nama": "Sinar Ular",
+          "jenis": "ular",
+          "warna": "#5dff8a",
+          "ikon": "🐍",
+          "ket": "Menembakkan ular cahaya hijau yang meliuk zigzag sejauh sekitar 14 m dan menembus semua lawan yang dilewati, masing-masing kena 6 damage. Cooldown 3 detik."
+        },
+        {
+          "nama": "Tameng Merpati",
+          "jenis": "dara",
+          "warna": "#ffffff",
+          "ikon": "🕊️",
+          "ket": "Selama 8 detik, dua serangan pertama yang mengenai Sadara tetap kena. Saat serangan ketiga datang, Sadara langsung pindah ke tempat acak sejauh 5 sampai 13 m (bukan jurang atau air), dan badannya yang tadi dipukul berubah jadi burung merpati yang beterbangan. Cooldown 14 detik."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Padang Domba",
+        "jenis": "padang_domba",
+        "warna": "#c77dff",
+        "hujan": "",
+        "ket": "Gelombang sihir ungu menyebar dari Sadara. Semua lawan dalam jarak 9 m berubah jadi domba selama 2,5 detik. Cooldown 40 detik."
+      }
     }
   ]
 }
