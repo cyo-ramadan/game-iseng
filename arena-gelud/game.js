@@ -1010,7 +1010,7 @@ function makeFighter(data, opt) {
   return {
     d: data, P, blob, team: opt.team ?? opt.slot, human: !!opt.human, ai: opt.ai || null, diff: opt.diff ?? 1, dummy: !!opt.dummy, alt: opt.alt || null, slot: opt.slot,
     pos: new THREE.Vector3(opt.x, opt.y, opt.z), vel: new THREE.Vector3(), yaw: opt.yaw || 0, onGround: false, jumps: 0, dropT: 0,
-    run: 4.0 + .55 * s.cepat, jumpV: 8.4 + .55 * s.lompat, dmgMul: .8 + .1 * s.kuat, weight: .8 + .1 * s.tahan,
+    run: 4.0 + .55 * s.cepat, jumpV: 8.4 + .55 * s.lompat, dmgMul: .8 + .1 * s.kuat, weight: .8 + .1 * s.tahan, armorPct: statsOf(data).armor,
     maxHp: 80 + 10 * s.tahan, hp: 80 + 10 * s.tahan, energy: 0, guardSt: 100, guarding: false, guardBreak: 0,
     act: null, cd: [0, 0, 0, 0], ultCd: 0, ritualT: 0, comboStep: 0, comboT: 0, hitstun: 0, inv: 60, shieldT: 0,
     superT: 0, rainT: 0, rainShape: 'kardus', speedT: 0, ko: false, out: false, koT: 0, win: false, lives: opt.dummy ? 1 : 3,
@@ -1092,6 +1092,9 @@ function radialHit(f, cx, cy, cz, radius, dyMax, dmg, kbH, kbV) {
     applyHit(f, o, dmg, dir, kbH, kbV);
   }
 }
+/* angka jagoan yang ditampilkan ke pemain, diambil dari rumus yang dipakai saat bertarung */
+function statsOf(d) { const s = d.status; return { hp: 80 + 10 * s.tahan, armor: 3 * s.tahan, speed: 4.0 + .55 * s.cepat, atk: Math.round((4 + 4 + 7) * (.8 + .1 * s.kuat)) }; }
+function statsText(d) { const t = statsOf(d); return `❤️ HP ${t.hp}   🛡️ Armor ${t.armor}   👟 Kecepatan ${String(t.speed.toFixed(1)).replace('.', ',')}   👊 Serangan ${t.atk}`; }
 function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (att && att !== o && att.blindT > 0 && !opt.shade && Math.random() < TPL.proyektil.blindMiss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS (GELAP)', '#b48cff'); o.missT = 12; } return false; }
   if (o.fairyT > 0 && att !== o && Math.random() < ULT_TPL.peri.miss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffd1f0'); o.missT = 12; } return false; }
@@ -1107,6 +1110,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
   if (o.frontT > 0 && att && att !== o && frontOf(o, att.pos)) { spark(o.pos.x + fwd(o).x * .8, o.pos.y + 1.1, o.pos.z + fwd(o).z * .8, '#ffe58a', 8); sfx('block'); if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'TERTAHAN', '#ffe58a'); o.missT = 12; } return false; }
   if (!opt.fixed) dmg *= att ? att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) * (att.swordT > 0 && !opt.proj ? ITEM_T.pedangDmg : 1) : 1;
+  if (!opt.fixed && o.armorPct) dmg *= 1 - o.armorPct / 100; // armor: kurangi damage pukulan, jurus, dan senjata (bukan damage tetap)
   if (att && att.swordT > 0 && !opt.proj) { kbH = Math.max(kbH, 4) * ITEM_T.pedangKb; kbV = Math.max(kbV, 3) * 1.3; }
   const F = fwd(o);
   const facingAtt = att ? (F.x * (att.pos.x - o.pos.x) + F.z * (att.pos.z - o.pos.z)) > 0 : false;
@@ -2759,7 +2763,7 @@ function toScreen(x, y, z) { _v.set(x, y, z).project(camera); return { x: (_v.x 
 function drawHUD() {
   hc.setTransform(1, 0, 0, 1, 0, 0); hc.clearRect(0, 0, hud.width, hud.height);
   if (!G) return;
-  const dpr = hud.width / innerWidth; hc.setTransform(HS * dpr, 0, 0, HS * dpr, 0, 0);
+  const dpr = hud.width / VW; hc.setTransform(HS * dpr, 0, 0, HS * dpr, 0, 0);
   hc.textAlign = 'center';
   for (const f of G.fighters) {
     const vw = G.fighters[G.me]; if (f.out || f.ko || (f.invisT > 0 && f.team !== vw.team && !(vw.eyeT > 0))) continue;
@@ -2907,7 +2911,7 @@ function setupTouch() {
   const base = $('#joy'), knob = $('#joyK');
   const move = e => {
     const r = base.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
-    let dx = (e.clientX - cx) / R, dy = (e.clientY - cy) / R; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+    let dx = (e.clientX - cx) / R, dy = (e.clientY - cy) / R; if (forceLand) [dx, dy] = [dy, -dx]; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
     const dz = Math.hypot(dx, dy) < .18; joy.x = dz ? 0 : dx; joy.y = dz ? 0 : dy;
     knob.style.transform = `translate(${dx * R * .55}px,${dy * R * .55}px)`;
   };
@@ -2924,7 +2928,7 @@ function setupTouchLabels(f) {
   }
 }
 function layoutTouch() {
-  const vw = innerWidth, vh = innerHeight, u = Math.min(vw, vh) / 100;
+  const vw = VW, vh = VH, u = Math.min(vw, vh) / 100;
   const S = clamp(u * 16, 50, 80), sm = S * .82;
   const set = (id, x, y, s) => { const el = $(id); el.style.left = (x - s / 2) + 'px'; el.style.top = (y - s / 2) + 'px'; el.style.width = el.style.height = s + 'px'; };
   const J = S * 2.1; set('#joy', 18 + J / 2, vh - 18 - J / 2, J);
@@ -2967,16 +2971,23 @@ function refreshTouchVis() { $('#touch').classList.toggle('on', !!(isTouch && G 
 
 /* ================= LAYAR ================= */
 let rotOk = false;
+let forceLand = false, VW = innerWidth, VH = innerHeight;
 function resize() {
-  const vw = innerWidth, vh = innerHeight;
+  // di HP, gameplay selalu menyamping: kalau HP dipegang tegak, tampilan game diputar 90 derajat
+  const portrait = innerHeight > innerWidth, fl = !!(isTouch && portrait && G && !document.querySelector('.scr.on'));
+  forceLand = fl; if (document.documentElement && document.documentElement.classList) document.documentElement.classList.toggle('forceLand', fl);
+  const bs = document.body ? document.body.style : {}; if (fl) { bs.width = innerHeight + 'px'; bs.height = innerWidth + 'px'; bs.transform = `translateX(${innerWidth}px) rotate(90deg)`; } else { bs.width = bs.height = bs.transform = ''; }
+  const vw = fl ? innerHeight : innerWidth, vh = fl ? innerWidth : innerHeight; VW = vw; VH = vh;
   renderer.setSize(vw, vh); camera.aspect = vw / vh; camera.fov = vw / vh < 1.2 ? 55 : 40; camera.updateProjectionMatrix();
   const dpr = Math.min(2, devicePixelRatio || 1);
   hud.width = Math.round(vw * dpr); hud.height = Math.round(vh * dpr); hud.style.width = vw + 'px'; hud.style.height = vh + 'px';
   HS = clamp(Math.min(vw / 960, vh / 540), .55, 1.6); HW = vw / HS; HH = vh / HS;
   layoutTouch();
-  $('#rot').style.display = (isTouch && vh > vw && G && !rotOk && !document.querySelector('.scr.on')) ? 'flex' : 'none';
+  $('#rot').style.display = 'none';
 }
 addEventListener('resize', resize);
+const resizeSoon = () => { resize(); setTimeout(resize, 150); setTimeout(resize, 500); }; // sebagian HP baru memberi ukuran layar yang benar sesaat setelah diputar
+addEventListener('orientationchange', resizeSoon); if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', resizeSoon); if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 $('#bRotOk').onclick = () => { rotOk = true; resize(); };
 function showScreen(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); { const ov = $('#dawn'), sh = $('#shine'); if (ov && id) ov.style.opacity = '0'; if (sh && id) sh.style.opacity = '0'; } refreshTouchVis(); resize(); }
 function togglePause() {
@@ -3055,8 +3066,9 @@ function buildSelect() {
   li('👊', d.pukulan + ' (A)', 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
   d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + skillKeys()[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(cdOf(j) / 6) / 10).replace('.', ',') + ' detik.'));
   li('🌟', d.pamungkas.nama + ' (T)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
-  const s = d.status, stat = document.createElement('p'); stat.textContent = `⚡ Cepat ${s.cepat}  💪 Kuat ${s.kuat}  🦘 Lompat ${s.lompat}  🛡️ Tahan ${s.tahan}`;
-  box.append(ul, stat);
+  const stat = document.createElement('p'); stat.className = 'statNums'; stat.textContent = statsText(d);
+  const how = document.createElement('p'); how.className = 'statHow'; const t0 = statsOf(d); how.textContent = `Armor ${t0.armor} mengurangi ${t0.armor}% damage pukulan dan jurus. Kecepatan dalam meter per detik. Serangan adalah damage satu kombo 3 pukulan.`;
+  box.append(ul, stat, how);
 }
 $$('#cMode .chip').forEach(b => b.onclick = () => { SEL.mode = b.dataset.v; $$('#cMode .chip').forEach(x => x.classList.toggle('on', x === b)); buildSelect(); });
 $$('#cDiff .chip').forEach(b => b.onclick = () => { SEL.diff = +b.dataset.v; $$('#cDiff .chip').forEach(x => x.classList.toggle('on', x === b)); });
@@ -3128,6 +3140,7 @@ function readForm() {
 }
 function updatePts() {
   let tot = 0; for (const k of ['Cepat', 'Kuat', 'Lompat', 'Tahan']) { const v = +$('#f' + k).value; tot += v; $('#v' + k).textContent = v; }
+  { const sn = $('#fStatNum'); if (sn) sn.textContent = statsText({ status: { cepat: +$('#fCepat').value, kuat: +$('#fKuat').value, lompat: +$('#fLompat').value, tahan: +$('#fTahan').value } }); }
   const left = MAX_POIN - tot; $('#ptsLeft').textContent = left >= 0 ? `(sisa poin: ${left})` : `(kelebihan ${-left} poin, kurangi ya)`; $('#ptsLeft').style.color = left >= 0 ? '' : '#ff6b6b';
   return left;
 }
@@ -3648,7 +3661,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 72; // naikkan setiap update, sama dengan version.json
+const BUILD = 73; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

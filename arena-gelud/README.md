@@ -122,3 +122,12 @@ Pamungkas butuh dua syarat: bar kuning penuh dan cooldown sudah habis (dihitung 
 Jurus: `domba` (1 lawan terdekat di depan dalam 6 m jadi domba 3 detik, masih bisa jalan, cuma menanduk lemah, tanpa jurus), `ular` (sinar ular zigzag sekitar 14 m yang menembus lawan, 6 damage, cooldown 3 detik), `dara` (tameng merpati tanpa batas waktu: serangan ke-3 membuat pemakainya pindah acak 5 sampai 13 m dan badannya jadi burung merpati; sesudah itu bisa langsung dipasang lagi). Pamungkas `kadabra` (Ada Kadabra): petir hijau ke lawan di depan atau terdekat dalam 13 m, 65 damage, yang selamat jadi batu 3 detik, tidak bisa dipakai tanpa sasaran, cooldown 20 detik. Sinar Ular yang kena lawan mengisi bar pamungkas +12 per lawan. (`padang_domba` tetap ada untuk karakter buatan sendiri.) Tampilan: `"chibi": true` (kepala besar, badan kecil pendek, mata besar), `"gemuk": true` (pendek dan chubby), `"senjata": "tongkat-sihir"`, aksesori `topi_sihir`.
 
 - Sadara memakai model 3D chibi halus khusus (`tampilan.model: "penyihir"`): rambut panjang hitam berponi rata, mata hijau besar, topi penyihir yang miring ke belakang, jubah pendek dan gaun berbintang dengan renda, sepatu bot, dan tongkat kayu melengkung berkristal. Gambar acuannya `img/sadara.png` (dibuat dengan Canva). Papan gambar 2D (`tampilan.sprite`) masih tersedia di kode tapi tidak dipakai.
+
+## Angka jagoan
+Di layar pilih jagoan dan di Bikin Karakter, setiap jagoan menampilkan empat angka yang diambil dari statusnya:
+- ❤️ **HP** = 80 + 10 × Tahan.
+- 🛡️ **Armor** = 3 × Tahan. Armor mengurangi damage pukulan, jurus, dan senjata sebanyak angka itu dalam persen (damage tetap seperti Ada Kadabra dan Sinar Ular tidak dikurangi).
+- 👟 **Kecepatan** = 4 + 0,55 × Cepat, dalam meter per detik.
+- 👊 **Serangan** = damage satu kombo 3 pukulan = 15 × (0,8 + 0,1 × Kuat).
+
+Di HP, gameplay selalu menyamping: kalau HP dipegang tegak, tampilan game diputar 90 derajat (menu tetap tegak).
