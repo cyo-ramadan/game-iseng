@@ -22,7 +22,7 @@ const TPL = {
   lokomotif: { cd: 600, speed: 5, life: 110, dmg: 8, kb: 7, hitEvery: 45, maxLife: 1800 },
   magnet:    { cd: 300, frames: 180, pullFrames: 90, radius: 7, pull: 7, throwV: 11, selfSpeed: 1.45, foeSlow: .85 },
   pulihtim:  { cd: 360, amount: 15, radius: 6 },
-  aura_pulih: { every: 60, amount: 2.5, radius: 8.5 },                    // pasif: tiap 1 detik menyembuhkan diri dan teman di dekatnya
+  aura_pulih: { every: 60, amount: 1.25, radius: 7.5 },                    // pasif: tiap 1 detik menyembuhkan diri dan teman di dekatnya
   hilang:    { cd: 600, frames: 180 },
   kait:      { cd: 600, speed: 26, range: 11, dmg: 2, pull: 20 },
   beku:      { cd: 720, radius: 6.5, frames: 180, dmg: 2 },
@@ -3750,7 +3750,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 77; // naikkan setiap update, sama dengan version.json
+const BUILD = 78; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
