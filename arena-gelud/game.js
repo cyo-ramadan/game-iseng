@@ -352,6 +352,13 @@ function buildModel(d, opt = {}) {
     else if (a === 'antena') { const rod = new THREE.Mesh(geo('rod', () => new THREE.CylinderGeometry(.015, .015, .3, 6)), M('#555555')); rod.position.set(.08, .43, 0); head.add(rod); const tm = M('#ff4d4d', { emissive: '#ff4d4d' }); const tip = new THREE.Mesh(geo('tip', () => new THREE.SphereGeometry(.05, 8, 8)), tm); tip.position.set(.08, .6, 0); head.add(tip); parts.tipMat = tm; }
     else if (a === 'pita') { const pm = M('#ff6fb1'); for (const s of [-1, 1]) { const c2 = new THREE.Mesh(geo('bow', () => new THREE.ConeGeometry(.08, .16, 8)), pm); c2.rotation.z = s * Math.PI / 2; c2.position.set(-.18 + s * .08, .3, -.05); head.add(c2); } }
   }
+  if (d.pamungkas.jenis === 'gerbang') { // sayap cahaya lebar di punggung (muncul selama Gerbang Langit)
+    const wm = new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }); parts.mats.push(wm);
+    const wings = new THREE.Group(); wings.position.set(0, 1.35, -.28); body.add(wings);
+    const feather = geo('holyFeather', () => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(.5, .25, 1.6, .55); sh.quadraticCurveTo(1.2, .1, 1.35, -.15); sh.quadraticCurveTo(.9, -.1, 1.0, -.45); sh.quadraticCurveTo(.6, -.3, .55, -.7); sh.quadraticCurveTo(.3, -.35, 0, 0); return new THREE.ShapeGeometry(sh, 6); });
+    for (const sx of [-1, 1]) { const w = new THREE.Group(); w.userData.sx = sx; const m = new THREE.Mesh(feather, wm); m.scale.set(sx * 1.25, 1.25, 1); w.add(m); const m2 = new THREE.Mesh(feather, wm); m2.scale.set(sx * .85, .85, 1); m2.position.set(0, -.15, .02); m2.rotation.z = sx * -.25; w.add(m2); wings.add(w); }
+    wings.visible = false; parts.holyWings = wings;
+  }
   if (d.pamungkas.jenis === 'peri') { // sayap dan tongkat peri (muncul saat pamungkas)
     const wm = new THREE.MeshBasicMaterial({ color: '#ffc4ec', transparent: true, opacity: .78, side: THREE.DoubleSide, depthWrite: false }); parts.mats.push(wm);
     const wings = new THREE.Group(); wings.position.set(0, 1.2, -.2); wings.scale.setScalar(1.3); body.add(wings);
@@ -1874,7 +1881,7 @@ function updateFighter(f) {
   if (f.sucked) { const g = f.sucked; f.pos.set(g.x, g.y - 1, g.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } // terhisap gerbang: menunggu gerbang tertutup
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
-  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.terrorT > 0) f.terrorT--;
+  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.terrorT > 0) f.terrorT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
   if (f.layupT > 0 && !(f.act && f.act.j && f.act.j.jenis === 'layup')) f.layupT = 0; else if (f.layupT > 0) f.layupT--;
   if (f.missT > 0) f.missT--;
   if (f.shSlowT > 0) f.shSlowT--; if (f.blindT > 0) f.blindT--;
@@ -1908,7 +1915,7 @@ function updateFighter(f) {
   f.guarding = canAct && !busy && !!c.guard && f.onGround && f.guardSt > 0;
   if (f.guarding) { f.guardSt -= .9; f.vel.x *= .7; f.vel.z *= .7; if (f.guardSt <= 0) { f.guardBreak = 70; f.guarding = false; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TANGKISAN PECAH', '#ff8a8a'); sfx('big'); } }
   else f.guardSt = Math.min(100, f.guardSt + .5);
-  const wet = inWater(f), spd = f.run * (f.terrorT > 0 ? ULT_TPL.teror.ownerSpeed : 1) * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (inOwnMagnet(f) ? TPL.magnet.selfSpeed : 1) * (inFoeMagnet(f) ? TPL.magnet.foeSlow : 1) * (f.railT > 0 ? TPL.rel.speedMul : 1) * (G.domain && G.domain.owner === f && inDomain(f.pos.x, f.pos.z) ? ULT_TPL.arena.ownerSpeed : 1) * (f.slowT > 0 ? .45 : 1) * (f.shSlowT > 0 ? TPL.lesat.slowMul : 1) * (wet ? .45 : 1);
+  const wet = inWater(f), spd = f.run * (f.terrorT > 0 && !G.gates.length ? ULT_TPL.teror.ownerSpeed : 1) * (f.holyT > 0 ? 1.5 : 1) * (f.superT > 0 ? ULT_TPL.mode_super.speedMul : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.fairyT > 0 ? ULT_TPL.peri.speedMul : 1) * (inOwnMagnet(f) ? TPL.magnet.selfSpeed : 1) * (inFoeMagnet(f) ? TPL.magnet.foeSlow : 1) * (f.railT > 0 ? TPL.rel.speedMul : 1) * (G.domain && G.domain.owner === f && inDomain(f.pos.x, f.pos.z) ? ULT_TPL.arena.ownerSpeed : 1) * (f.slowT > 0 ? .45 : 1) * (f.shSlowT > 0 ? TPL.lesat.slowMul : 1) * (wet ? .45 : 1);
   if (canAct && !f.guarding) {
     if (!busy) {
       const froz = f.frozenT > 0 || f.rootT > 0; let mx = froz ? 0 : c.mx, mz = froz ? 0 : c.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
@@ -2367,12 +2374,13 @@ function syncVisuals() {
     if (f.ritualT > 0 && !f.out) { if (!f.pillar) { f.pillar = new THREE.Mesh(geo('pillar', () => new THREE.CylinderGeometry(1, 1, 1, 12, 1, true).translate(0, .5, 0)), new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(f.pillar); }
       f.pillar.visible = true; const pw = .3 + Math.sin(G.t * 1.1) * .06; f.pillar.position.set(f.pos.x, f.pos.y + 1.6, f.pos.z); f.pillar.scale.set(pw, 30, pw); }
     else if (f.pillar) f.pillar.visible = false;
-    if (!hidden && ((f.act && f.act.j && f.act.j.jenis === 'lesat' && Math.hypot(f.vel.x, f.vel.z) > 8 && G.t % 3 === 0) || (f.terrorT > 0 && Math.hypot(f.vel.x, f.vel.z) > 2 && G.t % 5 === 0))) spawnAfterimage(f); // jejak bayangan Cyo saat melesat
+    if (!hidden && ((f.act && f.act.j && f.act.j.jenis === 'lesat' && Math.hypot(f.vel.x, f.vel.z) > 8 && G.t % 3 === 0) || (f.terrorT > 0 && !G.gates.length && Math.hypot(f.vel.x, f.vel.z) > 2 && G.t % 5 === 0))) spawnAfterimage(f); // jejak bayangan Cyo saat melesat
     if (f.sucked) { P.root.visible = false; f.blob.visible = false; continue; }
     if (!P.blindAura && f.blindT > 0 && P.head) { const g = new THREE.Group(), mats = [pm('blindA', () => new THREE.MeshBasicMaterial({ color: '#1a0b2b', transparent: true, opacity: .82, depthWrite: false })), pm('blindB', () => new THREE.MeshBasicMaterial({ color: '#8a4dff', transparent: true, opacity: .6, depthWrite: false }))];
       for (let k = 0; k < 10; k++) { const b = new THREE.Mesh(geo('blindPuff', () => new THREE.SphereGeometry(.17, 8, 6)), mats[k % 2]); const ang = k / 10 * Math.PI * 2; b.position.set(Math.cos(ang) * .56, .4 + (k % 3) * .1, Math.sin(ang) * .56); b.position.y = .25 + (k % 3) * .1; b.scale.setScalar(1 + (k % 3) * .25); g.add(b); }
       P.head.add(g); P.blindAura = g; }
     if (P.blindAura) { P.blindAura.visible = f.blindT > 0; if (f.blindT > 0) { P.blindAura.rotation.y = G.t * .08; P.blindAura.children.forEach((b, k) => { b.position.y = .25 + (k % 3) * .1 + Math.sin(G.t * .15 + k) * .06; }); } }
+    if (P.holyWings) { const on = f.holyT > 0; P.holyWings.visible = on; if (on) P.holyWings.children.forEach(w => { w.rotation.y = w.userData.sx * (.35 + Math.sin(G.t * .18) * .2); w.rotation.z = Math.sin(G.t * .18) * .08 * w.userData.sx; }); }
     if (P.fairy) { const on = f.fairyT > 0; P.fairy.wings.visible = on; P.fairy.wand.visible = on; if (on) P.fairy.wings.children.forEach(w => { w.rotation.y = w.userData.sx * (.3 + Math.sin(G.t * .7) * .45); }); }
     if (f.frozenT > 0 && !f.out && !hidden) { if (!f.iceMesh) { f.iceMesh = new THREE.Mesh(geo('iceBlock', () => new THREE.BoxGeometry(1.2, 2.3, 1.2)), pm('iceBlockM', () => new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: .38, depthWrite: false }))); fxGroup.add(f.iceMesh); } f.iceMesh.visible = true; f.iceMesh.position.set(f.pos.x, f.pos.y + 1.1, f.pos.z); } else if (f.iceMesh) f.iceMesh.visible = false;
     if (hidden) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; continue; }
@@ -3119,7 +3127,7 @@ const R2 = v => Math.round(v * 100) / 100;
 const ACTK = ['', 'pukul', 'udara', 'jurus', 'ledakanBesar', 'tongkat'];
 function makeSnap() {
   const f = G.fighters.map(o => {
-    const a = o.act, fl = (o.terrorT > 0 ? 4194304 : 0) | (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
+    const a = o.act, fl = (o.holyT > 0 ? 8388608 : 0) | (o.terrorT > 0 ? 4194304 : 0) | (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
     return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives, Math.round(o.ultCd || 0)];
   });
   const D = G.domain;
@@ -3188,7 +3196,7 @@ function clientStep() {
         f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
         if (!f.seen || f.tgt.distanceTo(f.pos) > 4) { f.pos.copy(f.tgt); f.yaw = a[3]; f.seen = true; }
         f.vel.set(a[4], 0, a[5]); const fl = a[6];
-        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.terrorT = fl & 4194304 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
+        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.terrorT = fl & 4194304 ? 5 : 0; f.holyT = fl & 8388608 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0;
         f.hp = a[7]; f.energy = a[8];
         const aj = a[12] >= 0 ? f.d.jurus[a[12]] : null;
         f.act = a[9] && !(ACTK[a[9]] === 'jurus' && !aj) ? { kind: ACTK[a[9]], t: a[10], step: a[11], j: aj, slam: !!(fl & 1024), beam: !!(fl & 2048), hits: new Set() } : null;
@@ -3330,7 +3338,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 56; // naikkan setiap update, sama dengan version.json
+const BUILD = 57; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
