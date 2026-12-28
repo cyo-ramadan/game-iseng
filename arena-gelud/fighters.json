@@ -564,6 +564,71 @@
       },
       "serang": "jarak",
       "warnaSerang": "#b77dff"
+    },
+    {
+      "id": "aqua",
+      "nama": "Aqua",
+      "julukan": "Arus Bening",
+      "pembuat": "Bos Cyo",
+      "cerita": "Jagoan dari air bening biru yang badannya terus mengalir. Bisa berubah jadi ombak, menembak bola air, dan meniru wujud jagoan terdekat.",
+      "kataMenang": "Byuur! Aku menang!",
+      "pukulan": "Tampar Air",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#6fd0ff",
+        "rambut": "jabrik",
+        "warnaRambut": "#c4f1ff",
+        "baju": "kaos",
+        "lengan": "pendek",
+        "warnaDalam": "#9fe0ff",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#2f9be0",
+        "motif": "garis",
+        "warnaMotif": "#bfefff",
+        "warnaCelana": "#1f74c2",
+        "warnaSepatu": "#1b5c9e",
+        "aksesori": [],
+        "celana": "panjang",
+        "badan": "halus",
+        "senyum": "lebar",
+        "air": true
+      },
+      "status": {
+        "cepat": 4,
+        "kuat": 3,
+        "lompat": 3,
+        "tahan": 2
+      },
+      "jurus": [
+        {
+          "nama": "Gelombang Air",
+          "jenis": "ombak",
+          "warna": "#4fb8ff",
+          "ikon": "🌊",
+          "ket": "Tahan tombolnya: Aqua berubah jadi ombak dan melesat sampai 12 m, tembus lawan dan pohon. Semua yang dilewati kena damage, jalurnya jadi air 8 detik."
+        },
+        {
+          "nama": "Bola Air",
+          "jenis": "bolaair",
+          "warna": "#7fd7ff",
+          "ikon": "💧",
+          "ket": "Tembak bola air, sakitnya seperti pukulan biasa. Pecah kalau kena lawan, bangunan, atau pohon, dan tempat pecahnya jadi genangan air 8 detik."
+        }
+      ],
+      "pasif": {
+        "jenis": "arus",
+        "nama": "Arus Bening",
+        "warna": "#59c8ff",
+        "ket": "Selalu aktif, hanya dalam wujud Aqua: di air Aqua tidak melambat dan darahnya bertambah 1 tiap detik."
+      },
+      "pamungkas": {
+        "nama": "Tiru Wujud",
+        "jenis": "tiru",
+        "warna": "#59c8ff",
+        "hujan": "",
+        "ket": "Berubah jadi jagoan terdekat selama 20 detik dan bisa pakai semua jurusnya kecuali pamungkas. Tekan lagi untuk ganti wujud (setengah detik). Jeda 30 detik mulai sesudah 20 detik habis."
+      }
     }
   ]
 }

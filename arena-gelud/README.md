@@ -85,7 +85,7 @@ Item jatuh acak di semua map (kecuali latihan):
 }
 ```
 
-- `jenis` jurus: `proyektil` (lempar), `terjang`, `klon` (bayangan Cyo yang ikut bertarung 15 detik: darah dan serangan 30%, bisa lompat, pukul, dan tembak bola hitam), `lesat` (tahan tombol = terus melesat sampai 12 m, lepas = berhenti; lawan yang ditabrak lambat 30% 2 detik dan dikejar bayangan hitamnya: darah 10, hidup 6 detik, pukulan 1 damage tanpa efek), `roket` (tinju ke atas), `hantam` (hantam tanah), `tameng`, `ledakan`, `pulih` (nambah darah), `sinar`, `basket`, `layup`, `pulihtim` (heal diri dan teman dekat), `hilang` (tidak kelihatan lawan 5 detik), `kait` (tarik lawan ke depan), `beku` (setengah lingkaran, lawan beku 3 detik), `rel` (jalan sambil memasang rel), `lokomotif` (lokomotif ikut jalur rel, bisa dinaiki), `magnet` (lawan tertarik ke tengah), `sinarfajar`, `hentak`, `gegas` (lihat bagian Atahiro).
+- `jenis` jurus: `proyektil` (lempar), `terjang`, `klon` (bayangan Cyo yang ikut bertarung 15 detik: darah dan serangan 30%, bisa lompat, pukul, dan tembak bola hitam), `lesat` (tahan tombol = terus melesat sampai 12 m, lepas = berhenti; lawan yang ditabrak lambat 30% 2 detik dan dikejar bayangan hitamnya: darah 10, hidup 6 detik, pukulan 1 damage tanpa efek), `roket` (tinju ke atas), `hantam` (hantam tanah), `tameng`, `ledakan`, `pulih` (nambah darah), `sinar`, `basket`, `layup`, `pulihtim` (heal diri dan teman dekat), `hilang` (tidak kelihatan lawan 5 detik), `kait` (tarik lawan ke depan), `beku` (setengah lingkaran, lawan beku 3 detik), `rel` (jalan sambil memasang rel), `lokomotif` (lokomotif ikut jalur rel, bisa dinaiki), `magnet` (lawan tertarik ke tengah), `sinarfajar`, `hentak`, `gegas` (lihat bagian Atahiro), `ombak`, `bolaair` (lihat bagian Aqua).
 - `cd` dan `dmg` (opsional, per jurus): cooldown dalam detik dan damage tetap, misalnya `"cd": 3.5` atau `"dmg": 5`.
 - `bentuk` (untuk proyektil dan hujan): `energi`, `gelap` (bola hitam: lawan yang kena meleset 30% selama 4 detik), `kardus`, `bola`, `bintang`, `daun`, `api`, `es`, `hati`, `petir`. `"lengkung": true` bikin lemparan melengkung.
 - Jurus Langit: `perisai` (tameng depan 1 detik, tembakan dari depan memantul, pukulan dari depan tertahan, lalu hentakan cahaya ke depan), `tusuk` (tusukan pedang yang melempar lawan), `sinarsuci` (tahan tombol: sinar tembus tanpa efek kena pukul, heal teman, damage lawan, tidak bisa jalan). Tampilan: `"senjata": "tameng-pedang"`, `"helm": "ksatria"`.
@@ -115,7 +115,7 @@ Catatan: repo ini publik, jadi jangan masukkan nama lengkap, sekolah, atau foto 
 
 
 ## Cooldown pamungkas
-Pamungkas butuh dua syarat: bar kuning penuh dan cooldown sudah habis (dihitung sejak pamungkas dipakai). Gerbang Langit 45 detik, Wujud Cahaya 40, Wujud Peri 40, Mode Super 40, Dark Terror 35, Lapangan Kazuki 35, Sinkansen 30, Hujan 25, Ledakan Besar 25, jenis lain 30 (`ULT_CD` di game.js).
+Pamungkas butuh dua syarat: bar kuning penuh dan cooldown sudah habis (dihitung sejak pamungkas dipakai). Gerbang Langit 45 detik, Wujud Cahaya 40, Wujud Peri 40, Mode Super 40, Dark Terror 35, Lapangan Kazuki 35, Sinkansen 30, Tiru Wujud 30 (mulai setelah 20 detik tiruan habis), Hujan 25, Ledakan Besar 25, jenis lain 30 (`ULT_CD` di game.js).
 
 
 ## Sadara
@@ -141,3 +141,11 @@ Pengembara Cahaya yang menunggang onta. Tampilannya mirip Langit (rambut poni, k
 - `hentak` (Hentakan Angin): tekan = lawan dalam lingkaran berjari-jari 7 m di sekitar titik 2,6 m di depan terpental menjauh dari titik itu dan jadi 25% lebih lambat selama 3 detik. Tahan = titik pusatnya bergeser sampai 11 m (lingkaran penanda kelihatan di tanah), lepas untuk menghentak. 9 damage, jeda 6 detik.
 - `gegas` (Restu Gesit): onta mengangkat lalu menghentakkan kaki depannya, Atahiro dan teman dalam 4,5 m lari 50% lebih cepat selama 3 detik. Jeda 12 detik.
 - Pamungkas `cahaya` (Wujud Cahaya): 12 detik badannya (dan ontanya) jadi putih tembus pandang tanpa tameng, lari 30% lebih cepat, jeda semua jurus jadi setengah (yang sedang berjalan juga dipotong setengah), dan 20% serangan lawan meleset. Selama itu menekan Sinar Fajar memanggil bayangan cahaya yang tinggal di tempat, terus mengarah ke satu lawan acak, dan mengisi sendiri sampai penuh (5 detik, tidak perlu ditahan), lalu menembak dan hilang. Atahiro bebas jalan, memukul, dan pakai jurus lain. Begitu jeda Sinar Fajar habis (4 detik dalam Wujud Cahaya) bayangan baru bisa dipanggil lagi, jadi bisa ada 2 bayangan sekaligus. Cooldown 40 detik.
+
+## Aqua
+Jagoan air bertubuh bening biru (`tampilan.air: true`): badannya tembus pandang, dengan arus air yang berputar mengelilingi tubuh dan tetesan air yang jatuh.
+- Genangan air: area yang kena ombak atau pecahan bola air jadi air selama 8 detik. Jagoan lain yang berdiri di genangan jalannya lambat, seperti di air map hutan.
+- `ombak` (Gelombang Air): tahan tombol seperti lesat Cyo, makin lama makin jauh (sampai 12 m). Aqua sendiri berubah jadi gelombang air yang melaju, menembus lawan dan pohon. Lawan yang dilewati kena damage 9 dan terdorong, dan jalurnya jadi genangan air. Jeda 7 detik.
+- `bolaair` (Bola Air): bola air dengan damage seperti pukulan biasa (6). Pecah saat kena lawan, bangunan, pohon, atau tanah, dan area pecahannya jadi genangan air. Jeda 4 detik.
+- Pasif `arus` (Arus Bening): selama di air (genangan atau air map), Aqua tidak melambat dan pulih 1 darah tiap detik. Hanya aktif dalam wujud Aqua.
+- Pamungkas `tiru` (Tiru Wujud): Aqua berubah jadi jagoan terdekat (lawan atau teman) selama 20 detik, dengan warna dicampur biru air. Dalam wujud tiruan ia bisa memakai semua jurus dan pasif jagoan itu kecuali pamungkasnya, dan pasif Arus Bening tidak aktif. Selama 20 detik itu tombol pamungkas dipakai untuk bolak-balik ganti wujud (Aqua ↔ tiruan), tiap ganti butuh 0,5 detik. Jeda jurus disimpan terpisah untuk tiap wujud. Setelah 20 detik habis (atau Aqua KO) ia kembali jadi Aqua, lalu cooldown 30 detik baru mulai.
