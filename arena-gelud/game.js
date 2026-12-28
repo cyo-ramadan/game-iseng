@@ -44,7 +44,7 @@ const TPL = {
   pulih:     { cd: 900, amount: 18 },
   sinar:     { cd: 420, dmg: 3, hits: 5, kb: 6, length: 8 },
   sinarfajar: { cd: 480, maxHold: 300, minHold: 10, base: 8, perSec: 8, speed: 26, range: 36, r0: .5, r1: 1.7, kb: 5, kbMax: 11 }, // Atahiro: tahan maks 5 detik, tiap detik +8 damage dan makin besar, lalu gelombang cahaya melesat jauh menembus semua lawan
-  hentak:    { cd: 360, maxHold: 75, near: 2.6, far: 11, radius: 5, dmg: 9, kb: 13, kbV: 6, slowT: 180, slowMul: .75 }, // Atahiro: tekan = hentakan langsung di depan, tahan = titik pusatnya bergeser menjauh, lepas = lawan terpental dari titik itu
+  hentak:    { cd: 360, maxHold: 75, near: 2.6, far: 11, radius: 7, dmg: 9, kb: 13, kbV: 6, slowT: 180, slowMul: .75 }, // Atahiro: tekan = hentakan langsung di depan, tahan = titik pusatnya bergeser menjauh, lepas = lawan terpental dari titik itu
   gegas:     { cd: 720, frames: 180, radius: 4.5, mul: 1.5 } // Atahiro: lari +50% selama 3 detik untuk diri sendiri dan teman di dekatnya
 };
 const JENIS_LABEL = { domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Gelombang cahaya (tahan)', hentak: 'Hentakan pental (tahan)', gegas: 'Lari cepat bareng tim' };
@@ -1591,7 +1591,7 @@ function projMesh(shape, col, r) {
     add(moon, glowM, 0, 0, 0, 1.08, 1, 1.25); add(moon, coreM, 0, .02, .05, .97, 1, .9);
     add(moon, glowM, 0, .18, -.05, 1, 1, 1); add(moon, glowM, 0, -.18, -.05, 1, 1, 1); // ketebalan sabit
     const t1 = add(tailG, plasmaM, 0, 0, 0, 1, 1, 1), t2 = add(tailG, plasmaM, 0, .12, -.15, .75, 1, 1.25), t3 = add(tailG, glowM, 0, -.1, -.1, .5, 1, .9);
-    m.userData.plasma = [t1, t2, t3];
+    m.userData.plasma = [t1, t2, t3]; m.scale.x = 2; // sabit dua kali lebih lebar
   } else if (shape === 'kardus') m = new THREE.Mesh(PGEO.kardus, pm('kardus', () => toon('#ffffff', { map: texCache.get('kardus') })));
   else if (shape === 'basket') m = new THREE.Mesh(PGEO.basket, basketMat());
   else if (shape === 'loko' || shape === 'sinkHead' || shape === 'sinkCar') { const g0 = new THREE.Group(); g0.add(trainMesh(shape, col)); fxGroup.add(g0); return g0; }
@@ -2027,7 +2027,8 @@ function updatePierce(p) { // gelombang tembus: mengenai setiap lawan di jalurny
   const dir = new THREE.Vector3(p.vel.x, 0, p.vel.z).normalize(), at = p.owner && !p.owner.out ? p.owner : null;
   for (const o of G.fighters) {
     if (o === p.owner || o.ko || o.out || p.pierce.has(o) || (p.owner && o.team === p.owner.team)) continue;
-    if (!hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r * 2)) continue; // sabit lebar: kena lebih lebar dari intinya
+    { const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z, along = dx * dir.x + dz * dir.z, side = Math.abs(dx * dir.z - dz * dir.x); // area kena sabit: tipis ke depan, sangat lebar ke samping
+      if (Math.abs(along) > p.r * .9 + .45 || side > p.r * 4 + .45 || p.pos.y < o.pos.y - .3 || p.pos.y > o.pos.y + 2.1 * scaleOf(o) + p.r * .3) continue; }
     p.pierce.add(o); applyHit(at, o, p.dmg, dir, p.kb, 3, { proj: true, fixed: true });
   }
   hitProps(p.owner, p.pos.x, p.pos.y, p.pos.z, p.r, p, 1);
@@ -4065,7 +4066,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 84; // naikkan setiap update, sama dengan version.json
+const BUILD = 85; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
