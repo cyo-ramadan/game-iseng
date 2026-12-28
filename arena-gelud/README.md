@@ -136,7 +136,7 @@ Di HP, gameplay selalu menyamping: kalau HP dipegang tegak, tampilan game diputa
 - Jagoan jarak jauh (`serang: "jarak"`, sekarang Ruciken dan Sadara): serangan biasa berupa satu tembakan tongkat per detik tanpa kombo, jarak 5,5 m, 5 damage dasar, dan darah 60% dari jagoan biasa.
 
 ## Atahiro
-Pengembara Cahaya yang menunggang onta. Tampilannya sama dengan Langit (helm ksatria, kemeja biru muda bergaris), tapi tanpa tameng dan pedang: ia duduk di pelana onta berpunuk satu dan memegang tongkat kayu panjang berkristal cahaya (`tampilan.tunggangan: "onta"`, `"senjata": "tongkat-panjang"`). Onta berjalan dengan langkah "pace" (kaki kiri depan dan kiri belakang bersamaan).
+Pengembara Cahaya yang menunggang onta. Tampilannya mirip Langit (rambut poni, kemeja biru muda bergaris), tapi tanpa helm, tameng, dan pedang: ia duduk di pelana onta berpunuk satu dan memegang tongkat kayu panjang berkristal cahaya (`tampilan.tunggangan: "onta"`, `"senjata": "tongkat-panjang"`). Onta berjalan dengan langkah "pace" (kaki kiri depan dan kiri belakang bersamaan).
 - `sinarfajar` (Sinar Fajar): tahan tombol sampai 5 detik, cahaya terkumpul di ujung tongkat dan makin besar. Damage 8 ditambah 8 tiap detik ditahan (maks 48, damage tetap). Lepas = gelombang cahaya melesat sekitar 36 m dan menembus semua lawan di jalurnya. Jeda 8 detik dihitung sejak dilepas.
 - `hentak` (Hentakan Angin): tekan = lawan di sekitar titik 2,6 m di depan terpental menjauh dari titik itu. Tahan = titik pusatnya bergeser sampai 11 m (lingkaran penanda kelihatan di tanah), lepas untuk menghentak. 9 damage, jeda 6 detik.
 - `gegas` (Restu Gesit): Atahiro dan teman dalam 4,5 m lari 50% lebih cepat selama 3 detik. Jeda 12 detik.
