@@ -652,8 +652,11 @@ function applyPose(P, p) {
     const Mo = P.mount, sw = clamp(p.legF || 0, -1, 1) * .7;
     P.legR.rotation.set(-.45, 0, .8); P.legL.rotation.set(-.45, 0, -.8);
     Mo.legs.forEach((l, k) => { const a = k % 2 ? -sw : sw; l.rotation.x = a; l.userData.knee.rotation.x = Math.max(0, -a) * 1.3; });
-    Mo.g.position.y = Math.abs(sw) * .05; Mo.head.rotation.x = .12 + sw * .1; Mo.tail.rotation.z = Math.sin((p.t || 0) * .07) * .25;
-    if (P.seat) P.seat.position.y = SEAT_Y + Math.abs(sw) * .05;
+    const st = p.stomp, lift = st == null ? 0 : st < 14 ? st / 14 : st < 18 ? 1 - (st - 14) / 4 : 0; // Restu Gesit: kaki depan terangkat lalu menghentak tanah
+    if (lift > 0) for (const k of [0, 1]) { Mo.legs[k].rotation.x = -1.15 * lift; Mo.legs[k].userData.knee.rotation.x = 1.4 * lift; }
+    Mo.g.rotation.x = -.2 * lift;
+    Mo.g.position.y = Math.abs(sw) * .05 + lift * .2; Mo.head.rotation.x = .12 + sw * .1; Mo.tail.rotation.z = Math.sin((p.t || 0) * .07) * .25;
+    if (P.seat) { P.seat.position.y = SEAT_Y + Math.abs(sw) * .05 + lift * .35; P.seat.rotation.x = -.2 * lift; } // penunggang ikut terangkat bersama onta
   }
 }
 function setGhost(P, on) { // setengah tembus pandang untuk diri sendiri dan teman setim saat menghilang
@@ -1275,7 +1278,7 @@ function useSkill(f, i) {
     case 'sinarsuci': a.dur = 9999; a.i = i; sfx('energi'); break;
     case 'sinarfajar': a.dur = 9999; a.i = i; a.aiHold = 50 + Math.random() * (60 + 60 * f.diff); sfx('energi'); break;
     case 'hentak': a.dur = 9999; a.i = i; break;
-    case 'gegas': a.dur = 24; break;
+    case 'gegas': a.dur = 32; break;
     case 'lesat': a.dur = 9999; a.i = i; a.dist = 0; sfx('dash'); break;
     case 'roket': a.dur = 28; break;
     case 'hantam': a.dur = 70; break;
@@ -1997,23 +2000,24 @@ function casterFoe(f, C) { // bayangan memilih satu lawan acak yang kelihatan da
   const list = enemiesOf(f).filter(o => !o.sucked && !(o.invisT > 0 && !(f.eyeT > 0)) && Math.hypot(o.pos.x - C.x, o.pos.z - C.z) < TPL.sinarfajar.range);
   return list.length ? pick(list) : null;
 }
-function startCaster(f, j, i) { // Wujud Cahaya: bayangan cahaya tinggal di tempat dan mengisi Sinar Fajar, Atahiro bebas bergerak
-  const ai = !f.human && !f.remote, C = { x: f.pos.x, y: f.pos.y, z: f.pos.z, yaw: f.yaw, t: 0, i, j, aiHold: ai ? 50 + Math.random() * (60 + 60 * f.diff) : 0 };
-  C.tg = casterFoe(f, C); f.caster = C; sfx('energi'); pop(f.pos.x, f.pos.y + 3 + mountY(f), f.pos.z, 'BAYANGAN CAHAYA', j.warna);
+function startCaster(f, j, i) { // Wujud Cahaya: bayangan cahaya tinggal di tempat dan mengisi Sinar Fajar sendiri sampai penuh, Atahiro bebas bergerak
+  const C = { id: ++G.uid, x: f.pos.x, y: f.pos.y, z: f.pos.z, yaw: f.yaw, t: 0, i, j };
+  C.tg = casterFoe(f, C); (f.casters || (f.casters = [])).push(C); sfx('energi'); pop(f.pos.x, f.pos.y + 3 + mountY(f), f.pos.z, 'BAYANGAN CAHAYA', j.warna);
 }
-function updateCaster(f) {
-  const C = f.caster; if (!C) return;
-  if (f.ko || f.out || !(f.glowT > 0) && C.t > TPL.sinarfajar.maxHold) { f.caster = null; return; }
-  const tp = TPL.sinarfajar, ai = !f.human && !f.remote, c = f.ctrl || {}; C.t++;
-  if (!C.tg || C.tg.ko || C.tg.out || C.tg.sucked) C.tg = casterFoe(f, C);
-  if (C.tg) { let d = Math.atan2(C.tg.pos.x - C.x, C.tg.pos.z - C.z) - C.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); C.yaw += clamp(d, -.12, .12); } // terus mengarah ke lawan pilihannya
-  if (C.t % 60 === 0) pop(C.x, C.y + 3.3 + mountY(f), C.z, fajarPower(C.t).dmg + '', C.j.warna);
-  const hold = ai ? C.t < C.aiHold : !!(c.sh && c.sh[C.i]);
-  if ((C.t > tp.minHold && !hold) || C.t >= tp.maxHold) { // lepas: bayangan menembak lalu hilang
-    fireFajarFrom(f, C.j, C.t, C.x, C.y, C.z, C.yaw); f.cd[C.i] = Math.round(cdOf(C.j) * (f.glowT > 0 ? ULT_TPL.cahaya.cdMul : 1));
+function updateCaster(f) { // tiap bayangan mengarah ke lawan acaknya, mengisi 5 detik penuh, menembak, lalu hilang
+  if (!f.casters || !f.casters.length) return;
+  if (f.ko || f.out) { f.casters = []; return; }
+  const tp = TPL.sinarfajar;
+  f.casters = f.casters.filter(C => {
+    C.t++;
+    if (!C.tg || C.tg.ko || C.tg.out || C.tg.sucked) C.tg = casterFoe(f, C);
+    if (C.tg) { let d = Math.atan2(C.tg.pos.x - C.x, C.tg.pos.z - C.z) - C.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); C.yaw += clamp(d, -.12, .12); }
+    if (C.t % 60 === 0) pop(C.x, C.y + 3.3 + mountY(f), C.z, fajarPower(C.t).dmg + '', C.j.warna);
+    if (C.t < tp.maxHold) return true;
+    fireFajarFrom(f, C.j, C.t, C.x, C.y, C.z, C.yaw);
     for (let k = 0; k < 14; k++) G.parts.push(mkPart(C.x + rnd(-.8, .8), C.y + rnd(.5, 3), C.z + rnd(-.8, .8), '#ffffff', rnd(-1, 1), rnd(0, 2), rnd(-1, 1), 22, .12));
-    f.caster = null;
-  }
+    return false;
+  });
 }
 function hentakCenter(f, t) { // titik pusat Hentakan Pental: makin lama ditahan makin jauh di depan
   const tp = TPL.hentak, F = fwd(f), d = tp.near + (tp.far - tp.near) * clamp((t - 4) / tp.maxHold, 0, 1);
@@ -2030,6 +2034,12 @@ function updatePierce(p) { // gelombang tembus: mengenai setiap lawan di jalurny
     { const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z, along = dx * dir.x + dz * dir.z, side = Math.abs(dx * dir.z - dz * dir.x); // area kena sabit: tipis ke depan, sangat lebar ke samping
       if (Math.abs(along) > p.r * .9 + .45 || side > p.r * 4 + .45 || p.pos.y < o.pos.y - .3 || p.pos.y > o.pos.y + 2.1 * scaleOf(o) + p.r * .3) continue; }
     p.pierce.add(o); applyHit(at, o, p.dmg, dir, p.kb, 3, { proj: true, fixed: true });
+  }
+  if (p.owner) for (const o of G.fighters) { // kena teman (dan Atahiro sendiri): sembuh setengah dari damage sabit
+    if (o.ko || o.out || o.team !== p.owner.team || (p.healed || (p.healed = new Set())).has(o)) continue;
+    const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z, along = dx * dir.x + dz * dir.z, side = Math.abs(dx * dir.z - dz * dir.x);
+    if (Math.abs(along) > p.r * .9 + .45 || side > p.r * 4 + .45 || p.pos.y < o.pos.y - .3 || p.pos.y > o.pos.y + 2.1 * scaleOf(o) + p.r * .3) continue;
+    p.healed.add(o); const add = Math.min(Math.round(p.dmg / 2), o.maxHp - o.hp); if (add > 0) { o.hp += add; o.healT = 40; pop(o.pos.x, o.pos.y + 2.5 + mountY(o), o.pos.z, '+' + add, '#7dff9b'); }
   }
   hitProps(p.owner, p.pos.x, p.pos.y, p.pos.z, p.r, p, 1);
   if (groundAt(p.pos.x, p.pos.z, p.pos.y + .6) > p.pos.y + p.r * .5 || p.pos.y < -15) p.dead = true;
@@ -2173,7 +2183,7 @@ function actUpdate(f) {
     }
     else if (j.jenis === 'gegas') { // lari +50% 3 detik untuk diri sendiri dan teman di dekatnya
       f.vel.x *= .7; f.vel.z *= .7;
-      if (a.t === 8) { ring(f.pos.x, f.pos.y + .08, f.pos.z, tp.radius, j.warna); sfx('dash');
+      if (a.t === 18) { ring(f.pos.x, f.pos.y + .08, f.pos.z, tp.radius, j.warna); sfx('boom'); G.shake = Math.max(G.shake, .2); if (mountY(f)) for (let k = 0; k < 12; k++) G.parts.push(mkPart(f.pos.x + F.x * 1.3 + rnd(-.5, .5), f.pos.y + .1, f.pos.z + F.z * 1.3 + rnd(-.5, .5), '#d9c19a', rnd(-3, 3), rnd(1, 3), rnd(-3, 3), 20, .14));
         for (const o of G.fighters) { if (o.ko || o.out || o.team !== f.team || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > tp.radius) continue; o.hasteT = tp.frames; pop(o.pos.x, o.pos.y + 2.6 + mountY(o), o.pos.z, 'LARI +50%', j.warna); }
         for (let k = 0; k < 14; k++) { const an = k / 14 * Math.PI * 2; G.parts.push(mkPart(f.pos.x + Math.cos(an) * tp.radius * .3, f.pos.y + .3, f.pos.z + Math.sin(an) * tp.radius * .3, k % 2 ? '#ffffff' : j.warna, Math.cos(an) * 8, .6, Math.sin(an) * 8, 16, .12)); } }
     }
@@ -2322,7 +2332,7 @@ function updateFighter(f) {
   if (f.ride && (f.ko || f.ride.dead)) f.ride = null;
   if (f.pullT > 0 && !f.ko) { f.pullT--; f.pos.addScaledVector(f.vel, DT); collide(f, prevY); if (f.pos.y < -10) ringOut(f); return; }
   if (f.ko) {
-    f.caster = null;
+    f.casters = [];
     f.koT--; f.vel.y -= GRAV * DT; f.pos.addScaledVector(f.vel, DT); collide(f, prevY);
     if (f.onGround) { f.vel.x *= .85; f.vel.z *= .85; }
     if (f.koT <= 0 || f.pos.y < -14) { if (f.lives > 1) reviveFighter(f); else { f.lives = 0; f.out = true; } }
@@ -2906,7 +2916,7 @@ function poseFor(f) {
       else if (je === 'sinar') { p.armF = 0; p.armB = 0; p.spreadF = -.25; p.spreadB = -.25; p.tilt = -.05; }
       else if (je === 'sinarfajar') { p.armF = -.3; p.armB = .15; p.spreadB = -.35; p.tilt = .06; p.staffLean = a.beam ? 1.35 : .7; } // tongkat diacungkan ke depan, cahaya terkumpul di ujungnya
       else if (je === 'hentak') { if (a.beam) { p.armF = -2.5; p.armB = .3; p.staffLean = -.2; } else { p.armF = .05; p.armB = .4; p.tilt = .18; p.staffLean = 1.0; } }
-      else if (je === 'gegas') { p.armF = -2.7; p.armB = -2.5; p.spreadB = .4; p.face = 'senang'; p.staffLean = 0; }
+      else if (je === 'gegas') { p.armF = -2.7; p.armB = -2.5; p.spreadB = .4; p.face = 'senang'; p.staffLean = 0; p.stomp = tt; } // onta mengangkat kaki depan lalu menghentak
     } else if (k === 'ledakanBesar') { p.armF = -2.4; p.armB = -2.4; p.spreadF = .5; p.spreadB = .5; }
   }
   return p;
@@ -2973,22 +2983,26 @@ function setGlowForm(P, on) { // Wujud Cahaya: badan setengah tembus pandang dan
   for (const m of P.mats) if (m.color && !m.map && m.emissive) { if (m.userData.col0 == null) m.userData.col0 = m.color.getHex(); m.color.setHex(on ? 0xffffff : m.userData.col0); } // jadi putih
 }
 const _tipV = new THREE.Vector3();
-function hideAtahiroFx(f) { for (const k of ['chargeOrb', 'hentakMark']) if (f[k]) f[k].visible = false; if (f.casterGhost) f.casterGhost.root.visible = !!f.caster && !f.out; }
+function chargeOrbAt(o, P, t, col, f, sc) { // bola cahaya yang membesar di ujung tongkat selama Sinar Fajar diisi
+  const P0 = fajarPower(t); o.visible = true;
+  if (P.staffTip) { P.root.updateMatrixWorld(true); P.staffTip.getWorldPosition(_tipV); } else _tipV.set(f.pos.x + Math.sin(f.yaw) * 1.2, f.pos.y + 1.6 * sc, f.pos.z + Math.cos(f.yaw) * 1.2);
+  o.position.copy(_tipV); o.scale.setScalar((.25 + P0.r * .55) * sc * (1 + Math.sin(G.t * .9) * .1));
+  if (G.t % 2 === 0) { const an = rnd(0, 6.28), rr = 1.2 + P0.q; G.parts.push(mkPart(_tipV.x + Math.cos(an) * rr, _tipV.y + rnd(-.6, .6), _tipV.z + Math.sin(an) * rr, G.t % 4 ? col : '#ffffff', -Math.cos(an) * rr * 3, 0, -Math.sin(an) * rr * 3, 14, .08)); }
+}
+function hideAtahiroFx(f) { for (const k of ['chargeOrb', 'hentakMark']) if (f[k]) f[k].visible = false; if (f.out && f.casterGhosts) for (const P2 of f.casterGhosts.values()) { P2.root.visible = false; P2.orb.visible = false; } }
 function atahiroFx(f, P, sc) { // isi Sinar Fajar di ujung tongkat, penanda Hentakan Pental, kilau Wujud Cahaya, angin lari cepat
   const a = f.act, je = a && a.j ? a.j.jenis : '';
-  if (f.caster) { // bayangan cahaya putih tembus pandang yang mengisi Sinar Fajar
-    const C = f.caster; if (!f.casterGhost) { const P2 = buildModel(f.d, {}); setGlowForm(P2, true); for (const m of P2.mats) { if (m.emissive) m.emissive.setHex(0xe8e8e8); m.opacity = Math.min(m.opacity, .38); } scene.add(P2.root); f.casterGhost = P2; }
-    const P2 = f.casterGhost; P2.root.visible = true; P2.root.position.set(C.x, C.y, C.z); P2.root.rotation.y = C.yaw; P2.root.scale.setScalar(sc);
-    applyPose(P2, { t: G.t, armF: -.3, armB: .15, spreadB: -.35, tilt: .06, staffLean: 1.35, legF: 0, legB: 0, face: 'serang' });
-  } else if (f.casterGhost) { scene.remove(f.casterGhost.root); disposeModel(f.casterGhost); f.casterGhost = null; }
-  const chg = je === 'sinarfajar' && a.beam ? { t: a.t, P, col: a.j.warna } : f.caster && f.casterGhost ? { t: f.caster.t, P: f.casterGhost, col: (f.caster.j || f.d.jurus[0]).warna } : null;
-  if (chg) {
-    if (!f.chargeOrb) f.chargeOrb = projMesh('energi', chg.col, 1);
-    const P0 = fajarPower(chg.t), o = f.chargeOrb; o.visible = true;
-    if (chg.P.staffTip) { chg.P.root.updateMatrixWorld(true); chg.P.staffTip.getWorldPosition(_tipV); } else _tipV.set(f.pos.x + Math.sin(f.yaw) * 1.2, f.pos.y + 1.6 * sc, f.pos.z + Math.cos(f.yaw) * 1.2);
-    o.position.copy(_tipV); o.scale.setScalar((.25 + P0.r * .55) * sc * (1 + Math.sin(G.t * .9) * .1)); 
-    if (G.t % 2 === 0) { const an = rnd(0, 6.28), rr = 1.2 + P0.q; G.parts.push(mkPart(_tipV.x + Math.cos(an) * rr, _tipV.y + rnd(-.6, .6), _tipV.z + Math.sin(an) * rr, G.t % 4 ? chg.col : '#ffffff', -Math.cos(an) * rr * 3, 0, -Math.sin(an) * rr * 3, 14, .08)); }
-  } else if (f.chargeOrb) f.chargeOrb.visible = false;
+  { // bayangan cahaya (bisa lebih dari satu sekaligus) yang mengisi Sinar Fajar sendiri
+    const cs = f.casters || [], gh = f.casterGhosts || (f.casterGhosts = new Map());
+    for (const C of cs) { let P2 = gh.get(C.id); const col = (C.j || f.d.jurus[0]).warna;
+      if (!P2) { P2 = buildModel(f.d, {}); setGlowForm(P2, true); for (const m of P2.mats) { if (m.emissive) m.emissive.setHex(0xe8e8e8); m.opacity = Math.min(m.opacity, .38); } scene.add(P2.root); P2.orb = projMesh('energi', col, 1); gh.set(C.id, P2); }
+      P2.root.visible = !f.out; P2.root.position.set(C.x, C.y, C.z); P2.root.rotation.y = C.yaw; P2.root.scale.setScalar(sc);
+      applyPose(P2, { t: G.t, armF: -.3, armB: .15, spreadB: -.35, tilt: .06, staffLean: 1.35, legF: 0, legB: 0, face: 'serang' });
+      chargeOrbAt(P2.orb, P2, C.t, col, f, sc); }
+    for (const [id, P2] of gh) if (!cs.some(C => C.id === id)) { scene.remove(P2.root); fxGroup.remove(P2.orb); disposeModel(P2); gh.delete(id); }
+  }
+  if (je === 'sinarfajar' && a.beam) { if (!f.chargeOrb) f.chargeOrb = projMesh('energi', a.j.warna, 1); chargeOrbAt(f.chargeOrb, P, a.t, a.j.warna, f, sc); }
+  else if (f.chargeOrb) f.chargeOrb.visible = false;
   if (je === 'hentak' && a.beam) {
     if (!f.hentakMark) { const g = new THREE.Group(), col = a.j.warna;
       g.add(new THREE.Mesh(geo('hmRing', () => new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide })));
@@ -3109,7 +3123,7 @@ function syncVisuals() {
     } else if (f.beamMesh) f.beamMesh.visible = false;
   }
 }
-function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); for (const k of ['rayFx', 'pillar', 'frontMesh', 'sheepMesh', 'doveRing', 'doveBuddies', 'auraRing', 'stoneMesh', 'hentakMark']) if (f[k]) scene.remove(f[k]); if (f.chargeOrb) fxGroup.remove(f.chargeOrb); if (f.casterGhost) { scene.remove(f.casterGhost.root); f.casterGhost = null; } } }
+function cleanupFighterExtras() { if (!G) return; for (const f of G.fighters) { if (f.shieldMesh) scene.remove(f.shieldMesh); if (f.beamMesh) scene.remove(f.beamMesh); for (const k of ['rayFx', 'pillar', 'frontMesh', 'sheepMesh', 'doveRing', 'doveBuddies', 'auraRing', 'stoneMesh', 'hentakMark']) if (f[k]) scene.remove(f[k]); if (f.chargeOrb) fxGroup.remove(f.chargeOrb); if (f.casterGhosts) { for (const P2 of f.casterGhosts.values()) { scene.remove(P2.root); fxGroup.remove(P2.orb); } f.casterGhosts = null; } } }
 function updateCamera() {
   const L = G.fighters.filter(f => !f.out), bb = STAGE.bounds;
   const c = new THREE.Vector3(); let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, dist;
@@ -3848,7 +3862,7 @@ const ACTK = ['', 'pukul', 'udara', 'jurus', 'ledakanBesar', 'tongkat'];
 function makeSnap() {
   const f = G.fighters.map(o => {
     const a = o.act, fl = (o.stoneT > 0 ? 67108864 : 0) | (o.sheepT > 0 ? 16777216 : 0) | (o.doveT > 0 ? 33554432 : 0) | (o.holyT > 0 ? 8388608 : 0) | (o.terrorT > 0 ? 4194304 : 0) | (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (o.glowT > 0 ? 256 : 0) | (o.hasteT > 0 ? 512 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
-    return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives, Math.round(o.ultCd || 0), o.caster ? [R2(o.caster.x), R2(o.caster.y), R2(o.caster.z), R2(o.caster.yaw), o.caster.t, o.d.jurus.indexOf(o.caster.j)] : 0];
+    return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives, Math.round(o.ultCd || 0), o.casters && o.casters.length ? o.casters.map(C => [C.id, R2(C.x), R2(C.y), R2(C.z), R2(C.yaw), C.t, o.d.jurus.indexOf(C.j)]) : 0];
   });
   const D = G.domain;
   const ENVS = ENV ? { s: ENV.snow.map(S => [R2(S.x), R2(S.z), R2(S.y), ['diam', 'marah', 'bangun', 'pulang'].indexOf(S.state), R2(S.yaw), S.atkT]), t: ENV.trees.map(T => [['up', 'jatuh', 'tumbang', 'tumbuh', 'hisap', 'hilang'].indexOf(T.state), T.t, R2(T.dir)]), l: ENV.lake ? [ENV.lake.hits, ENV.lake.state === 'air' ? 1 : 0, ENV.lake.t] : 0 } : 0;
@@ -3925,7 +3939,7 @@ function clientStep() {
         f.hp = a[7]; f.energy = a[8];
         const aj = a[12] >= 0 ? f.d.jurus[a[12]] : null;
         f.act = a[9] && !(ACTK[a[9]] === 'jurus' && !aj) ? { kind: ACTK[a[9]], t: a[10], step: a[11], j: aj, slam: !!(fl & 1024), beam: !!(fl & 2048), hits: new Set() } : null;
-        f.cd = [a[13], a[14], a[15], a[16]]; f.anim = a[17]; f.guardSt = a[18]; f.dmgShow = a[19]; f.dmgShowT = a[19] > 0 ? 70 : 0; f.inv = a[20]; f.flash = a[21]; if (a[23] != null) f.ultCd = a[23]; f.caster = a[24] ? { x: a[24][0], y: a[24][1], z: a[24][2], yaw: a[24][3], t: a[24][4], j: f.d.jurus[a[24][5]] || f.d.jurus[0] } : null; if (a[22] != null) f.lives = a[22];
+        f.cd = [a[13], a[14], a[15], a[16]]; f.anim = a[17]; f.guardSt = a[18]; f.dmgShow = a[19]; f.dmgShowT = a[19] > 0 ? 70 : 0; f.inv = a[20]; f.flash = a[21]; if (a[23] != null) f.ultCd = a[23]; f.casters = a[24] ? a[24].map(q => ({ id: q[0], x: q[1], y: q[2], z: q[3], yaw: q[4], t: q[5], j: f.d.jurus[q[6]] || f.d.jurus[0] })) : []; if (a[22] != null) f.lives = a[22];
       });
       syncClientMeshes(s);
       for (const e of s.e || []) playEvent(e);
@@ -4066,7 +4080,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 85; // naikkan setiap update, sama dengan version.json
+const BUILD = 86; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
