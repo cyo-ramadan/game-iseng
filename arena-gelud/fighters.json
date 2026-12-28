@@ -199,6 +199,71 @@
       }
     },
     {
+      "id": "atahiro",
+      "nama": "Atahiro",
+      "julukan": "Pengembara Cahaya",
+      "pembuat": "Bos Cyo",
+      "cerita": "Pengembara padang pasir yang menunggang onta setia dan membawa tongkat kayu panjang berkristal. Cahaya fajar dikumpulkannya di ujung tongkat.",
+      "kataMenang": "Fajar selalu datang!",
+      "pukulan": "Pukulan Tongkat",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#b9835a",
+        "rambut": "poni",
+        "warnaRambut": "#141414",
+        "baju": "kemeja",
+        "lengan": "pendek",
+        "warnaDalam": "#9caf88",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#a8d0ea",
+        "motif": "tegak",
+        "warnaMotif": "#a2652c",
+        "warnaCelana": "#4f78ad",
+        "warnaSepatu": "#1c1c1c",
+        "aksesori": [],
+        "senjata": "tongkat-panjang",
+        "helm": "ksatria",
+        "tunggangan": "onta"
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 3,
+        "lompat": 2,
+        "tahan": 4
+      },
+      "jurus": [
+        {
+          "nama": "Sinar Fajar",
+          "jenis": "sinarfajar",
+          "warna": "#ffd76a",
+          "ikon": "🌅",
+          "ket": "Tahan sampai 5 detik: cahaya terkumpul di ujung tongkat, makin besar dan tiap detik +8 damage. Lepas: gelombang cahaya melesat jauh menembus semua lawan."
+        },
+        {
+          "nama": "Hentakan Angin",
+          "jenis": "hentak",
+          "warna": "#bfe9ff",
+          "ikon": "🌀",
+          "ket": "Tekan: lawan di depan langsung terpental. Tahan: titik pusat hentakan bergeser makin jauh (sampai 11 m), lepas untuk menghentak di titik itu."
+        },
+        {
+          "nama": "Restu Gesit",
+          "jenis": "gegas",
+          "warna": "#9ff5d0",
+          "ikon": "💨",
+          "ket": "Atahiro dan teman di dekatnya (4,5 m) lari 50% lebih cepat selama 3 detik."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Wujud Cahaya",
+        "jenis": "cahaya",
+        "warna": "#fff1a8",
+        "hujan": "",
+        "ket": "Atahiro dan ontanya jadi tembus pandang dan bercahaya 12 detik: lari 30% lebih cepat, jeda semua jurus jadi setengah, 20% serangan lawan meleset, Sinar Fajar bisa diisi sambil jalan."
+      }
+    },
+    {
       "id": "kazuki",
       "nama": "Kazuki",
       "julukan": "Si Raja Basket",

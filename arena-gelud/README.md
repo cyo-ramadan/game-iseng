@@ -85,7 +85,7 @@ Item jatuh acak di semua map (kecuali latihan):
 }
 ```
 
-- `jenis` jurus: `proyektil` (lempar), `terjang`, `klon` (bayangan Cyo yang ikut bertarung 15 detik: darah dan serangan 30%, bisa lompat, pukul, dan tembak bola hitam), `lesat` (tahan tombol = terus melesat sampai 12 m, lepas = berhenti; lawan yang ditabrak lambat 30% 2 detik dan dikejar bayangan hitamnya: darah 10, hidup 6 detik, pukulan 1 damage tanpa efek), `roket` (tinju ke atas), `hantam` (hantam tanah), `tameng`, `ledakan`, `pulih` (nambah darah), `sinar`, `basket`, `layup`, `pulihtim` (heal diri dan teman dekat), `hilang` (tidak kelihatan lawan 5 detik), `kait` (tarik lawan ke depan), `beku` (setengah lingkaran, lawan beku 3 detik), `rel` (jalan sambil memasang rel), `lokomotif` (lokomotif ikut jalur rel, bisa dinaiki), `magnet` (lawan tertarik ke tengah).
+- `jenis` jurus: `proyektil` (lempar), `terjang`, `klon` (bayangan Cyo yang ikut bertarung 15 detik: darah dan serangan 30%, bisa lompat, pukul, dan tembak bola hitam), `lesat` (tahan tombol = terus melesat sampai 12 m, lepas = berhenti; lawan yang ditabrak lambat 30% 2 detik dan dikejar bayangan hitamnya: darah 10, hidup 6 detik, pukulan 1 damage tanpa efek), `roket` (tinju ke atas), `hantam` (hantam tanah), `tameng`, `ledakan`, `pulih` (nambah darah), `sinar`, `basket`, `layup`, `pulihtim` (heal diri dan teman dekat), `hilang` (tidak kelihatan lawan 5 detik), `kait` (tarik lawan ke depan), `beku` (setengah lingkaran, lawan beku 3 detik), `rel` (jalan sambil memasang rel), `lokomotif` (lokomotif ikut jalur rel, bisa dinaiki), `magnet` (lawan tertarik ke tengah), `sinarfajar`, `hentak`, `gegas` (lihat bagian Atahiro).
 - `cd` dan `dmg` (opsional, per jurus): cooldown dalam detik dan damage tetap, misalnya `"cd": 3.5` atau `"dmg": 5`.
 - `bentuk` (untuk proyektil dan hujan): `energi`, `gelap` (bola hitam: lawan yang kena meleset 30% selama 4 detik), `kardus`, `bola`, `bintang`, `daun`, `api`, `es`, `hati`, `petir`. `"lengkung": true` bikin lemparan melengkung.
 - Jurus Langit: `perisai` (tameng depan 1 detik, tembakan dari depan memantul, pukulan dari depan tertahan, lalu hentakan cahaya ke depan), `tusuk` (tusukan pedang yang melempar lawan), `sinarsuci` (tahan tombol: sinar tembus tanpa efek kena pukul, heal teman, damage lawan, tidak bisa jalan). Tampilan: `"senjata": "tameng-pedang"`, `"helm": "ksatria"`.
@@ -115,7 +115,7 @@ Catatan: repo ini publik, jadi jangan masukkan nama lengkap, sekolah, atau foto 
 
 
 ## Cooldown pamungkas
-Pamungkas butuh dua syarat: bar kuning penuh dan cooldown sudah habis (dihitung sejak pamungkas dipakai). Gerbang Langit 45 detik, Wujud Peri 40, Mode Super 40, Dark Terror 35, Lapangan Kazuki 35, Sinkansen 30, Hujan 25, Ledakan Besar 25, jenis lain 30 (`ULT_CD` di game.js).
+Pamungkas butuh dua syarat: bar kuning penuh dan cooldown sudah habis (dihitung sejak pamungkas dipakai). Gerbang Langit 45 detik, Wujud Cahaya 40, Wujud Peri 40, Mode Super 40, Dark Terror 35, Lapangan Kazuki 35, Sinkansen 30, Hujan 25, Ledakan Besar 25, jenis lain 30 (`ULT_CD` di game.js).
 
 
 ## Sadara
@@ -134,3 +134,10 @@ Di HP, gameplay selalu menyamping: kalau HP dipegang tegak, tampilan game diputa
 
 - Jagoan bisa punya kemampuan pasif lewat `pasif` (sekarang baru `aura_pulih`: lingkaran hijau jari-jari 7,5 m yang menyembuhkan pemiliknya dan teman 1,25 darah tiap detik). Ruciken memakainya sebagai pengganti jurus Pelukan Penyembuh.
 - Jagoan jarak jauh (`serang: "jarak"`, sekarang Ruciken dan Sadara): serangan biasa berupa satu tembakan tongkat per detik tanpa kombo, jarak 5,5 m, 5 damage dasar, dan darah 60% dari jagoan biasa.
+
+## Atahiro
+Pengembara Cahaya yang menunggang onta. Tampilannya sama dengan Langit (helm ksatria, kemeja biru muda bergaris), tapi tanpa tameng dan pedang: ia duduk di pelana onta berpunuk satu dan memegang tongkat kayu panjang berkristal cahaya (`tampilan.tunggangan: "onta"`, `"senjata": "tongkat-panjang"`). Onta berjalan dengan langkah "pace" (kaki kiri depan dan kiri belakang bersamaan).
+- `sinarfajar` (Sinar Fajar): tahan tombol sampai 5 detik, cahaya terkumpul di ujung tongkat dan makin besar. Damage 8 ditambah 8 tiap detik ditahan (maks 48, damage tetap). Lepas = gelombang cahaya melesat sekitar 36 m dan menembus semua lawan di jalurnya. Jeda 8 detik dihitung sejak dilepas.
+- `hentak` (Hentakan Angin): tekan = lawan di sekitar titik 2,6 m di depan terpental menjauh dari titik itu. Tahan = titik pusatnya bergeser sampai 11 m (lingkaran penanda kelihatan di tanah), lepas untuk menghentak. 9 damage, jeda 6 detik.
+- `gegas` (Restu Gesit): Atahiro dan teman dalam 4,5 m lari 50% lebih cepat selama 3 detik. Jeda 12 detik.
+- Pamungkas `cahaya` (Wujud Cahaya): 12 detik tembus pandang dan bercahaya, lari 30% lebih cepat, jeda semua jurus jadi setengah (yang sedang berjalan juga dipotong setengah), 20% serangan lawan meleset, dan Sinar Fajar bisa diisi sambil berjalan. Cooldown 40 detik.
