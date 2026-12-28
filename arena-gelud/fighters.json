@@ -407,13 +407,13 @@
         "jenis": "peri",
         "warna": "#ffb6e6",
         "hujan": "bintang",
-        "ket": "Jadi peri bersayap, terbang dan lari 40% lebih cepat selama 15 detik. 25% serangan ke Ruciken meleset. Pukulannya jadi tembakan bintang yang damage-nya kecil tapi menahan lawan. Bar pamungkasnya terisi lebih lambat, jadi ambil kristal ungu di arena."
+        "ket": "Jadi peri bersayap 15 detik: terbang, lari 40% lebih cepat, 25% serangan meleset, pukulan jadi tembakan bintang. Setelah pertama kali dipakai, Aura Penyembuh aktif terus."
       },
       "pasif": {
         "jenis": "aura_pulih",
         "nama": "Aura Penyembuh",
         "warna": "#7dffb0",
-        "ket": "Selalu aktif tanpa ditekan. Lingkaran hijau di tanah sekitar Ruciken (jari-jari sekitar 7,5 m) menyembuhkan Ruciken dan teman di dalamnya 1,25 darah setiap detik. Menyembuhkan teman juga mengisi bar pamungkas sedikit."
+        "ket": "Bagian dari Wujud Peri: terkunci di awal, lalu aktif terus setelah Wujud Peri pertama. Lingkaran hijau (sekitar 7,5 m) menyembuhkan Ruciken dan teman 1,25 darah tiap detik."
       },
       "serang": "jarak",
       "warnaSerang": "#ff9bd8"

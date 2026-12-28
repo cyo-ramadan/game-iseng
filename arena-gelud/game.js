@@ -523,6 +523,16 @@ function buildWaterBody(P) { // Aqua: badan air bening biru dengan arus air yang
   for (let k = 0; k < 3; k++) { const pts = []; for (let i = 0; i <= 40; i++) { const u = i / 40, a = u * Math.PI * 3 + k * 2.1, r = .42 + Math.sin(u * 6 + k) * .05; pts.push(new THREE.Vector3(Math.cos(a) * r, .15 + u * 1.85, Math.sin(a) * r)); }
     const tube = new THREE.Mesh(geo('aquaStream' + k, () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .028, 5, false)), sm); g.add(tube); }
   P.body.add(g); P.waterFx = g;
+  // tanpa kaki: dari pinggang ke bawah tubuhnya pusaran air yang mengalir sampai ke tanah
+  P.legL.visible = false; P.legR.visible = false;
+  const flowT = canvasTex('aquaFlow', 64, 128, (c, w, h) => { c.fillStyle = '#3fa9f5'; c.fillRect(0, 0, w, h); for (let i = 0; i < 14; i++) { c.strokeStyle = i % 3 ? 'rgba(190,240,255,.55)' : 'rgba(255,255,255,.85)'; c.lineWidth = 2 + (i % 3); c.beginPath(); const x = (i * 23) % w; c.moveTo(x, 0); c.bezierCurveTo(x + 10, h * .33, x - 10, h * .66, x, h); c.stroke(); } });
+  const tex = flowT.clone(); tex.needsUpdate = true; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 1);
+  const cm = new THREE.MeshBasicMaterial({ map: tex, color: '#9fdcff', transparent: true, opacity: .74, side: THREE.DoubleSide, depthWrite: false }); P.mats.push(cm);
+  const col = new THREE.Mesh(geo('aquaCol', () => new THREE.LatheGeometry([[.62, 0], [.5, .04], [.36, .12], [.27, .3], [.25, .5], [.29, .7], [.33, .86], [.31, .92]].map(([r, y]) => new THREE.Vector2(r, y)), 28)), cm);
+  const core = new THREE.Mesh(geo('aquaCore', () => new THREE.CylinderGeometry(.15, .25, .88, 14, 1, true).translate(0, .44, 0)), new THREE.MeshBasicMaterial({ color: '#e6f8ff', transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false })); P.mats.push(core.material);
+  const foam = new THREE.Mesh(geo('aquaFoam', () => new THREE.TorusGeometry(.56, .055, 6, 28).rotateX(Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .7, depthWrite: false })); foam.position.y = .03; P.mats.push(foam.material);
+  const pool = new THREE.Mesh(geo('aquaPool', () => new THREE.CircleGeometry(.85, 28).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#3fa9f5', transparent: true, opacity: .4, depthWrite: false })); pool.position.y = .02; P.mats.push(pool.material);
+  const lower = new THREE.Group(); lower.add(col, core, foam, pool); P.root.add(lower); P.waterLower = lower; P.waterTex = tex; P.waterFoam = foam;
 }
 function buildLongStaff(P, M) { // tongkat kayu panjang pengembara: batang berbonggol, ujung melengkung memegang kristal cahaya
   const wood = M('#6b4a2b'), dark = M('#4a3019'), cry = new THREE.MeshBasicMaterial({ color: '#fff4d2' }); P.mats.push(cry);
@@ -1089,22 +1099,25 @@ function frozenAt(x, z) { return !!(G && G.iceCells && G.iceCells.has(iceKey(x, 
 function addPuddle(x, z, r, yHint) { // genangan air sementara (8 detik); dekat genangan lain = gabung dan diperbarui
   if (!G || G.net === 'client') return; G.puddles = G.puddles || [];
   const y = groundAt(x, z, (yHint ?? 0) + 2); if (y === -Infinity) return;
-  for (const p of G.puddles) if (Math.abs(p.y - y) < .3 && Math.hypot(p.x - x, p.z - z) < Math.min(p.r, r) * .6) { p.life = PUDDLE_LIFE; p.r = Math.max(p.r, r); return; }
+  for (const p of G.puddles) if (!p.ice && Math.abs(p.y - y) < .3 && Math.hypot(p.x - x, p.z - z) < Math.min(p.r, r) * .6) { p.life = PUDDLE_LIFE; p.r = Math.max(p.r, r); return; }
   G.puddles.push({ id: ++G.uid, x, z, y, r, life: PUDDLE_LIFE }); if (G.puddles.length > 70) G.puddles.shift();
 }
-function inPuddle(f) { if (!G || !G.puddles || !G.puddles.length || !f.onGround) return false; for (const p of G.puddles) if (Math.abs(f.pos.y - p.y) < .45 && (f.pos.x - p.x) ** 2 + (f.pos.z - p.z) ** 2 < p.r * p.r) return true; return false; }
+function inPuddle(f) { if (!G || !G.puddles || !G.puddles.length || !f.onGround) return false; for (const p of G.puddles) if (!p.ice && Math.abs(f.pos.y - p.y) < .45 && (f.pos.x - p.x) ** 2 + (f.pos.z - p.z) ** 2 < p.r * p.r) return true; return false; }
+function onIcePuddle(f) { if (!G || !G.puddles || !f.onGround) return false; for (const p of G.puddles) if (p.ice && Math.abs(f.pos.y - p.y) < .45 && (f.pos.x - p.x) ** 2 + (f.pos.z - p.z) ** 2 < p.r * p.r) return true; return false; }
 function syncPuddles() { // tampilan genangan: air biru bening dengan riak putih, memudar di detik terakhir
   if (!G) return; const L = G.puddles || [], M = G.pdMesh || (G.pdMesh = new Map());
   for (const p of L) { let m = M.get(p.id);
     if (!m) { m = new THREE.Group(); const w = new THREE.Mesh(geo('pdDisc', () => new THREE.CircleGeometry(1, 32).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#3fa9f5', transparent: true, opacity: .5, depthWrite: false }));
       const rp = new THREE.Mesh(geo('pdRipple', () => new THREE.RingGeometry(.82, .9, 40).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#e6f8ff', transparent: true, opacity: .6, depthWrite: false })); m.add(w, rp); m.userData = { w, rp, ph: Math.random() * 6 }; fxGroup.add(m); M.set(p.id, m); }
     const fade = Math.min(1, p.life / 60); m.position.set(p.x, p.y + .03 + (p.id % 7) * .002, p.z); m.scale.setScalar(p.r);
+    if (!!p.ice !== !!m.userData.ice) { m.userData.ice = !!p.ice; m.userData.w.material.color.set(p.ice ? '#dff3ff' : '#3fa9f5'); }
+    if (p.ice) { m.userData.w.material.opacity = .82 * fade; m.userData.rp.scale.setScalar(.96); m.userData.rp.material.opacity = .5 * fade; continue; }
     m.userData.w.material.opacity = .5 * fade; const q = ((G.t * .02 + m.userData.ph) % 1); m.userData.rp.scale.setScalar(.35 + q * .65); m.userData.rp.material.opacity = .6 * (1 - q) * fade; }
   for (const [id, m] of M) if (!L.some(p => p.id === id)) { fxGroup.remove(m); M.delete(id); }
 }
 function inWater(f) { if (inPuddle(f)) return true; if (STAGE.water && STAGE.water.length && f.onGround && f.pos.y < .1 && !frozenAt(f.pos.x, f.pos.z)) for (const r of STAGE.water) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true;
   const L = ENV && ENV.lake; if (!L || L.state !== 'air' || !f.onGround || f.pos.y > .1) return false; const r = L.r; return f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2; }
-function onIce(f) { if (f.onGround && f.pos.y < .1 && frozenAt(f.pos.x, f.pos.z)) return true; if (ENV && ENV.lake && ENV.lake.state !== 'es') return false; if (!f.onGround || f.pos.y > .05) return false; for (const r of STAGE.ice) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true; return false; }
+function onIce(f) { if (f.onGround && f.pos.y < .1 && frozenAt(f.pos.x, f.pos.z)) return true; if (onIcePuddle(f)) return true; if (ENV && ENV.lake && ENV.lake.state !== 'es') return false; if (!f.onGround || f.pos.y > .05) return false; for (const r of STAGE.ice) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true; return false; }
 
 /* ================= KEADAAN PERTANDINGAN ================= */
 let G = null, paused = false;
@@ -1382,7 +1395,7 @@ function useUlt(f) {
   else if (u.jenis === 'tiru') { const tg = nearestHero(f); f.ultCd = 0; f.copyT = ULT_TPL.tiru.frames; f.copyOf = tg; startMorph(f, 'copy'); pop(f.pos.x, f.pos.y + 3, f.pos.z, 'TIRU WUJUD: ' + (tg.baseD || tg.d).nama.toUpperCase(), u.warna); } // jeda pamungkas baru mulai setelah 20 detik habis
   else if (u.jenis === 'cahaya') { const T = ULT_TPL.cahaya; f.glowT = T.frames; for (let k = 0; k < 4; k++) f.cd[k] = Math.ceil(f.cd[k] * T.cdMul);
     ring(f.pos.x, f.pos.y + .08, f.pos.z, 4, '#ffffff'); G.shake = Math.max(G.shake, .25); pop(f.pos.x, f.pos.y + 3.2, f.pos.z, 'WUJUD CAHAYA!', u.warna); }
-  else if (u.jenis === 'peri') { f.fairyT = ULT_TPL.peri.frames; f.fairyUp = 0; f.vel.y = 7; f.onGround = false; f.act = null; pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'JADI PERI!', u.warna); }
+  else if (u.jenis === 'peri') { if (!f.auraOn && f.d.pasif && f.d.pasif.jenis === 'aura_pulih') pop(f.pos.x, f.pos.y + 3.4, f.pos.z, 'AURA PENYEMBUH AKTIF', f.d.pasif.warna); f.auraOn = true; f.fairyT = ULT_TPL.peri.frames; f.fairyUp = 0; f.vel.y = 7; f.onGround = false; f.act = null; pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'JADI PERI!', u.warna); }
   else f.act = { kind: 'ledakanBesar', t: 0, dur: 44, hits: new Set() };
 }
 
@@ -2390,6 +2403,7 @@ function updateFighter(f) {
   if (f.sucked) { const g = f.sucked; f.pos.set(g.x, g.y - 1, g.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } // terhisap gerbang: menunggu gerbang tertutup
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
+  if (f.cdForm) for (const k in f.cdForm) if (k !== (f.form || 'asli')) { const C = f.cdForm[k]; for (let i = 0; i < 4; i++) if (C[i] > 0) C[i]--; } // jeda wujud lain tetap berjalan
   if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.terrorT > 0) f.terrorT--; if (f.sheepT > 0) f.sheepT--; if (f.stoneT > 0) f.stoneT--; if (f.doveT > 0) f.doveT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
   if (f.layupT > 0 && !(f.act && f.act.j && f.act.j.jenis === 'layup')) f.layupT = 0; else if (f.layupT > 0) f.layupT--;
   if (f.missT > 0) f.missT--;
@@ -2565,6 +2579,9 @@ function freezeWater(f, R) { // Napas Salju membekukan air di area setengah ling
   const L = ENV && ENV.lake;
   if (L && L.state === 'air') { const r = L.r; let hit = false; for (let gx = r.x1; gx <= r.x2 && !hit; gx += .8) for (let gz = r.z1; gz <= r.z2 && !hit; gz += .8) if (inArea(gx, gz)) hit = true;
     if (hit) { L.state = 'es'; L.hits = 0; L.t = 0; pop((r.x1 + r.x2) / 2, 2, (r.z1 + r.z2) / 2, 'DANAU MEMBEKU', '#d6f1ff'); } } // danau aslinya es: tetap beku
+  let np = 0; for (const p of G.puddles || []) { if (p.ice) continue; const dx = p.x - x0, dz = p.z - z0, d = Math.hypot(dx, dz), near = Math.max(0, d - p.r * .7);
+    if (near <= R && (d <= p.r || (dx * F.x + dz * F.z) >= -.2 * d)) { p.ice = 1; p.life = Math.max(p.life, TPL.beku.iceLife); np++; } } // genangan Aqua ikut jadi es licin
+  if (np) pop(f.pos.x + F.x * 3, 2.4, f.pos.z + F.z * 3, 'GENANGAN MEMBEKU', '#d6f1ff');
   if (!STAGE.water || !STAGE.water.length) return;
   const cells = []; if (!G.iceCells) G.iceCells = new Map();
   for (let i = Math.floor((x0 - R) / ICE_CELL); i <= Math.ceil((x0 + R) / ICE_CELL); i++) for (let k = Math.floor((z0 - R) / ICE_CELL); k <= Math.ceil((z0 + R) / ICE_CELL); k++) {
@@ -2794,9 +2811,10 @@ function updateRayFx(grp, f) {
 }
 function turnSheep(o, frames) { o.sheepT = Math.max(o.sheepT || 0, frames); o.act = null; o.guarding = false; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'MBEEEK!', '#ffffff'); for (let k = 0; k < 12; k++) G.parts.push(mkPart(o.pos.x, o.pos.y + 1, o.pos.z, k % 2 ? '#e6dcff' : '#ffffff', rnd(-3, 3), rnd(1, 4), rnd(-3, 3), 22, .2)); sfx('pop'); }
 function spawnSnake(f, j) { const tp = TPL.ular, F = fwd(f), sc = scaleOf(f); G.snakes.push({ id: ++G.uid, owner: f, team: f.team, ox: f.pos.x + F.x * .8, oz: f.pos.z + F.z * .8, y: f.pos.y + 1.1 * sc, dx: F.x, dz: F.z, t: 0, x: f.pos.x, z: f.pos.z, hits: new Set(), col: j.warna || '#5dff8a' }); sfx('energi'); }
+const auraLive = f => f.d.pasif && f.d.pasif.jenis === 'aura_pulih' && (f.d.pamungkas.jenis !== 'peri' || f.auraOn); // Ruciken: aura baru menyala setelah Wujud Peri pertama, lalu aktif terus
 function updateAuras() { // aura penyembuh pasif (Ruciken): tiap detik menyembuhkan diri sendiri dan teman dalam jangkauan
   const T = TPL.aura_pulih; if (G.t % T.every) return;
-  for (const f of G.fighters) { if (!f.d.pasif || f.d.pasif.jenis !== 'aura_pulih' || f.ko || f.out || f.sucked) continue;
+  for (const f of G.fighters) { if (!auraLive(f) || f.ko || f.out || f.sucked) continue;
     for (const o of G.fighters) { if (o.ko || o.out || o.team !== f.team || o.hp >= o.maxHp) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z; if (dx * dx + dz * dz > T.radius * T.radius || Math.abs(o.pos.y - f.pos.y) > 4) continue;
       const add = Math.min(T.amount, o.maxHp - o.hp); o.hp += add; o.healT = 20; if (o !== f) f.energy = Math.min(100, f.energy + add * .5 * chargeOf(f)); } }
 }
@@ -3090,6 +3108,7 @@ function aquaFx(f, P, sc) { // ombak saat Gelombang Air, putaran air saat ganti 
     if (G.t % 2 === 0) for (let k = 0; k < 2; k++) G.parts.push(mkPart(f.pos.x + rnd(-1.4, 1.4), f.pos.y + rnd(1, 2), f.pos.z + rnd(-1.4, 1.4), k ? '#ffffff' : '#7fd0ff', rnd(-1, 1), rnd(1.5, 3), rnd(-1, 1), 16, .12));
   } else if (f.waveMesh) f.waveMesh.visible = false;
   if (P.waterFx) P.waterFx.rotation.y += .06;
+  if (P.waterTex) { P.waterTex.offset.y = (P.waterTex.offset.y + .025) % 1; P.waterTex.offset.x = (P.waterTex.offset.x + .006) % 1; P.waterLower.rotation.y += .04; const q = (G.t * .03) % 1; P.waterFoam.scale.setScalar(.85 + q * .5); P.waterFoam.material.opacity = .75 * (1 - q); const gr = f.onGround; P.waterFoam.visible = gr; P.waterLower.children[3].visible = gr; }
   if ((P.waterFx || P.waterTint) && !wave && G.t % 9 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.35, .35), f.pos.y + rnd(.4, 1.9) * sc, f.pos.z + rnd(-.35, .35), '#7fd0ff', 0, -1.2, 0, 22, .07));
   if (f.morphT > 0) { P.root.scale.multiplyScalar(1 - Math.abs(Math.sin(G.t * .35)) * .25); for (let k = 0; k < 3; k++) { const an = G.t * .4 + k * 2.1, r = .9 * sc; G.parts.push(mkPart(f.pos.x + Math.cos(an) * r, f.pos.y + rnd(.2, 2.4) * sc, f.pos.z + Math.sin(an) * r, k % 2 ? '#ffffff' : '#3fa9f5', -Math.sin(an) * 2, 1, Math.cos(an) * 2, 18, .12)); } }
 }
@@ -3168,7 +3187,7 @@ function syncVisuals() {
     if (f.sheepT > 0 && !f.out && !hidden) { if (!f.sheepMesh) f.sheepMesh = sheepMesh(); const sm = f.sheepMesh, sc4 = scaleOf(f); sm.visible = true; P.root.visible = false;
       sm.position.set(f.pos.x, f.pos.y, f.pos.z); sm.rotation.y = f.yaw; sm.scale.setScalar(sc4); const butt = f.act ? Math.sin(Math.min(1, f.act.t / 8) * Math.PI) : 0; sm.userData.head.position.z = .55 + butt * .35; sm.userData.legs.forEach((l, k) => l.rotation.x = Math.sin(G.t * .5 + k * Math.PI) * Math.min(1, Math.hypot(f.vel.x, f.vel.z) / 3) * .6); }
     else if (f.sheepMesh) { f.sheepMesh.visible = false; }
-    if (f.d.pasif && f.d.pasif.jenis === 'aura_pulih' && !f.ko && !f.out && !hidden) { // lingkaran aura penyembuh di tanah
+    if (auraLive(f) && !f.ko && !f.out && !hidden) { // lingkaran aura penyembuh di tanah
       if (!f.auraRing) { const am = new THREE.MeshBasicMaterial({ color: f.d.pasif.warna, transparent: true, opacity: .32, depthWrite: false, side: THREE.DoubleSide }); const g = new THREE.Group();
         const rim = new THREE.Mesh(geo('auraRim', () => new THREE.RingGeometry(.96, 1, 64).rotateX(-Math.PI / 2)), am); g.add(rim);
         const fill = new THREE.Mesh(geo('auraFill', () => new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: f.d.pasif.warna, transparent: true, opacity: .07, depthWrite: false })); g.add(fill);
@@ -3220,7 +3239,7 @@ function syncVisuals() {
       f.shieldMesh.scale.setScalar(1.25 * sc * (f.guarding ? .6 + .4 * f.guardSt / 100 : 1));
     } else if (f.shieldMesh) f.shieldMesh.visible = false;
     atahiroFx(f, P, sc); aquaFx(f, P, sc);
-    if (f.act && f.act.beam && !(f.act.j && (f.act.j.jenis === 'sinarfajar' || f.act.j.jenis === 'hentak'))) {
+    if (f.act && f.act.beam && !(f.act.j && (f.act.j.jenis === 'sinarfajar' || f.act.j.jenis === 'hentak' || f.act.j.jenis === 'ombak'))) {
       if (!f.beamMesh) { f.beamMesh = new THREE.Mesh(geo('beam', () => new THREE.CylinderGeometry(1, 1, 1, 12, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5)), new THREE.MeshBasicMaterial({ color: f.act.j.warna, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); scene.add(f.beamMesh); }
       f.beamMesh.visible = true; f.beamMesh.position.set(f.pos.x + Math.sin(f.yaw) * .5, f.pos.y + 1.2 * sc, f.pos.z + Math.cos(f.yaw) * .5); f.beamMesh.rotation.y = f.yaw;
       const holy = f.act.j && f.act.j.jenis === 'sinarsuci', w = (holy ? .36 : .28) * sc * (1 + Math.sin(G.t * 1.3) * .15); f.beamMesh.scale.set(w, w, (holy ? TPL.sinarsuci.length : TPL.sinar.length) * (holy ? sc : 1));
@@ -3436,7 +3455,14 @@ function setupTouchLabels(f) {
     const e = document.createElement('span'); e.className = 'e'; e.textContent = j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]);
     const l = document.createElement('span'); l.textContent = j.nama.split(' ')[0].slice(0, 9); el.append(e, l);
   }
+  for (let i = 0; i < 4; i++) $('#tS' + i).classList.remove('pasif', 'on', 'lock');
+  const ps = f.d.pasif, n = f.d.jurus.length; if (ps && n < 4) { // tombol pasif ikut tampil (tidak bisa ditekan, menyala saat aktif)
+    const el = $('#tS' + n); el.style.display = 'flex'; el.classList.add('pasif');
+    const e = document.createElement('span'); e.className = 'e'; e.textContent = PASIF_IKON[ps.jenis] || '✨';
+    const l = document.createElement('span'); l.textContent = ps.nama.split(' ')[0].slice(0, 9); el.append(e, l); }
 }
+const PASIF_IKON = { arus: '🌀', aura_pulih: '💚' };
+function pasifState(f) { const ps = f.d.pasif; if (!ps) return ''; if (ps.jenis === 'arus') return inWater(f) ? 'on' : ''; if (ps.jenis === 'aura_pulih') return auraLive(f) ? 'on' : 'lock'; return 'on'; }
 function layoutTouch() {
   const vw = VW, vh = VH, u = Math.min(vw, vh) / 100;
   const S = clamp(u * 16, 50, 80), sm = S * .82;
@@ -3451,7 +3477,13 @@ function layoutTouch() {
 function drawSkillBar() { // laptop: kotak jurus dengan sisa detik cooldown
   if (!G || isTouch || document.querySelector('.scr.on')) return;
   const f = G.fighters[G.me]; if (!f || f.out) return;
-  const n = f.d.jurus.length, W = 58, gap = 8, x0 = HW / 2 - (n * (W + gap) - gap) / 2, y0 = HH - W - 12;
+  const ps = f.d.pasif, n = f.d.jurus.length + (ps ? 1 : 0), W = 58, gap = 8, x0 = HW / 2 - (n * (W + gap) - gap) / 2, y0 = HH - W - 12;
+  if (ps) { const x = x0 + (n - 1) * (W + gap), st = pasifState(f); // kotak pasif: menyala saat aktif, terkunci sebelum syaratnya terpenuhi
+    hc.fillStyle = st === 'on' ? 'rgba(89,200,255,.38)' : 'rgba(0,0,0,.3)'; hc.beginPath(); hc.roundRect ? hc.roundRect(x, y0, W, W, 12) : hc.rect(x, y0, W, W); hc.fill();
+    hc.setLineDash([5, 4]); hc.lineWidth = 2; hc.strokeStyle = st === 'on' ? '#9fe4ff' : 'rgba(255,255,255,.45)'; hc.stroke(); hc.setLineDash([]);
+    hc.textAlign = 'center'; hc.font = '26px system-ui'; hc.globalAlpha = st === 'lock' ? .35 : 1; hc.fillText(PASIF_IKON[ps.jenis] || '✨', x + W / 2, y0 + 34); hc.globalAlpha = 1;
+    if (st === 'lock') { hc.font = '16px system-ui'; hc.fillText('🔒', x + W - 12, y0 + 18); }
+    hc.font = '800 11px "Baloo 2",system-ui'; hc.fillStyle = '#ffd84a'; hc.fillText('pasif', x + W / 2, y0 + W - 5); }
   f.d.jurus.forEach((j, i) => {
     const x = x0 + i * (W + gap), tot = (TPL[j.jenis] || {}).cd || 1, left = f.cd[i];
     hc.fillStyle = 'rgba(0,0,0,.45)'; hc.beginPath(); hc.roundRect ? hc.roundRect(x, y0, W, W, 12) : hc.rect(x, y0, W, W); hc.fill();
@@ -3469,7 +3501,7 @@ function updateTouchState() {
   if (!G) return; const f = G.fighters[G.me];
   for (let i = 0; i < 4; i++) {
     const el = $('#tS' + i), j = f.d.jurus[i], on = f.cd[i] > 0; el.classList.toggle('cd', on);
-    if (!j) continue; const tot = cdOf(j);
+    if (!j) { if (el.classList.contains('pasif')) { const st = pasifState(f); el.classList.toggle('on', st === 'on'); el.classList.toggle('lock', st === 'lock'); el.dataset.s = st === 'lock' ? '🔒' : ''; } continue; } const tot = cdOf(j);
     el.style.setProperty('--cdp', on ? (f.cd[i] / tot * 360).toFixed(0) + 'deg' : '0deg'); el.dataset.s = on ? Math.ceil(f.cd[i] / 60) : '';
   }
   const uOn = f.ultCd > 0, cp = f.copyT > 0; $('#tX').classList.toggle('rdy', (f.energy >= 100 && !uOn) || cp); $('#tX').classList.toggle('cd', !cp && (f.energy < 100 || uOn));
@@ -3965,7 +3997,7 @@ const R2 = v => Math.round(v * 100) / 100;
 const ACTK = ['', 'pukul', 'udara', 'jurus', 'ledakanBesar', 'tongkat'];
 function makeSnap() {
   const f = G.fighters.map(o => {
-    const a = o.act, fl = (o.stoneT > 0 ? 67108864 : 0) | (o.sheepT > 0 ? 16777216 : 0) | (o.doveT > 0 ? 33554432 : 0) | (o.holyT > 0 ? 8388608 : 0) | (o.terrorT > 0 ? 4194304 : 0) | (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (o.glowT > 0 ? 256 : 0) | (o.hasteT > 0 ? 512 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
+    const a = o.act, fl = (o.auraOn ? 134217728 : 0) | (o.stoneT > 0 ? 67108864 : 0) | (o.sheepT > 0 ? 16777216 : 0) | (o.doveT > 0 ? 33554432 : 0) | (o.holyT > 0 ? 8388608 : 0) | (o.terrorT > 0 ? 4194304 : 0) | (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (o.glowT > 0 ? 256 : 0) | (o.hasteT > 0 ? 512 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
     return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives, Math.round(o.ultCd || 0), o.casters && o.casters.length ? o.casters.map(C => [C.id, R2(C.x), R2(C.y), R2(C.z), R2(C.yaw), C.t, o.d.jurus.indexOf(C.j)]) : 0, o.form === 'copy' && o.copyOf ? o.copyOf.slot : -1, o.copyT || 0, o.morphT > 0 ? 1 : 0];
   });
   const D = G.domain;
@@ -3974,7 +4006,7 @@ function makeSnap() {
     rl: (G.railVer || 0) !== G.railSent || G.t % 90 === 0 ? (G.railSent = G.railVer || 0, (G.rails || []).map(r => [r.id, r.closed ? 1 : 0, r.pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, Math.round(q[2] * 10) / 10])])) : 0,
     sn: G.snakes.map(n => [n.id, R2(n.x), R2(n.y), R2(n.z), n.col]), dv: G.doves.map(d => [d.id, R2(d.x), R2(d.y), R2(d.z)]), zb: G.bolts.map(b => [b.id, ...b.a.map(R2), ...b.b.map(R2)]),
     gt: G.gates.map(g => [g.id, R2(g.x), R2(g.y), R2(g.z), R2(g.yaw), g.t, g.pre || 0, R2(g.gy)]),
-    dk: G.dimT || 0, pd: (G.puddles || []).map(p => [p.id, R2(p.x), R2(p.z), R2(p.y), R2(p.r), p.life]),
+    dk: G.dimT || 0, pd: (G.puddles || []).map(p => [p.id, R2(p.x), R2(p.z), R2(p.y), R2(p.r), p.life, p.ice ? 1 : 0]),
     sd: G.shades.map(sh => [sh.id, R2(sh.x), R2(sh.y), R2(sh.z), R2(sh.yaw), G.fighters.indexOf(sh.model || sh.tgt), (sh.moving ? 1 : 0) | (sh.punchT > 0 ? 2 : 0) | (sh.air ? 4 : 0) | (sh.shootT > 0 ? 8 : 0) | (sh.frozenT > 0 ? 16 : 0), sh.team, sh.kind === 'teror' ? 1 : sh.kind === 'klon' ? 2 : 0]),
     f, p: G.proj.filter(p => !(p.train && p.mesh && !p.mesh.visible)).map(p => [p.id, R2(p.pos.x), R2(p.pos.y), R2(p.pos.z), p.shape, p.col, R2(p.r), p.owner ? p.owner.slot : -1]), i: G.items.map(it => [it.id, it.k, R2(it.pos.x), R2(it.pos.y), R2(it.pos.z), it.mesh.visible ? 1 : 0]), e: G.evq.splice(0) };
 }
@@ -4019,7 +4051,7 @@ function clientStep() {
         for (const a of s.rl) { let r = G.rails.find(x => x.id === a[0]); if (!r) { r = { id: a[0], pts: [], segs: [], closed: false }; G.rails.push(r); }
           if (r.pts.length !== a[2].length || r.closed !== !!a[1]) { railRemove(r); r.pts = []; r.closed = false; for (const q of a[2]) { const n = r.pts.length; r.pts.push(q); if (n) r.segs.push(railSegMesh(r.pts[n - 1], q)); } if (a[1] && r.pts.length > 2) { r.closed = true; r.segs.push(railSegMesh(r.pts[r.pts.length - 1], r.pts[0])); } } }
       }
-      G.dimT = s.dk || 0; G.puddles = (s.pd || []).map(a => ({ id: a[0], x: a[1], z: a[2], y: a[3], r: a[4], life: a[5] }));
+      G.dimT = s.dk || 0; G.puddles = (s.pd || []).map(a => ({ id: a[0], x: a[1], z: a[2], y: a[3], r: a[4], life: a[5], ice: a[6] || 0 }));
       { const ids = new Set((s.sn || []).map(a => a[0])); for (const n of G.snakes) if (!ids.has(n.id)) dropSnake(n); G.snakes = G.snakes.filter(n => ids.has(n.id)); for (const a of s.sn || []) { let n = G.snakes.find(x => x.id === a[0]); if (!n) { n = { id: a[0], col: a[4] }; G.snakes.push(n); } n.x = a[1]; n.y = a[2]; n.z = a[3]; } }
       for (const a of s.zb || []) if (!(G.boltSeen || (G.boltSeen = new Set())).has(a[0])) { G.boltSeen.add(a[0]); G.bolts.push({ id: a[0], a: a.slice(1, 4), b: a.slice(4, 7), t: 0 }); }
       for (const a of s.dv || []) if (!G.doves.some(d => d.id === a[0]) && !(G.doveSeen || (G.doveSeen = new Set())).has(a[0])) { G.doveSeen.add(a[0]); G.doves.push({ id: a[0], x: a[1], y: a[2], z: a[3], t: 0 }); }
@@ -4040,7 +4072,7 @@ function clientStep() {
         f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
         if (!f.seen || f.tgt.distanceTo(f.pos) > 4) { f.pos.copy(f.tgt); f.yaw = a[3]; f.seen = true; }
         f.vel.set(a[4], 0, a[5]); const fl = a[6];
-        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.terrorT = fl & 4194304 ? 5 : 0; f.holyT = fl & 8388608 ? 5 : 0; f.sheepT = fl & 16777216 ? 5 : 0; f.stoneT = fl & 67108864 ? 5 : 0; f.doveT = fl & 33554432 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0; f.glowT = fl & 256 ? 5 : 0; f.hasteT = fl & 512 ? 5 : 0;
+        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.terrorT = fl & 4194304 ? 5 : 0; f.holyT = fl & 8388608 ? 5 : 0; f.sheepT = fl & 16777216 ? 5 : 0; f.stoneT = fl & 67108864 ? 5 : 0; f.auraOn = !!(fl & 134217728); f.doveT = fl & 33554432 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0; f.glowT = fl & 256 ? 5 : 0; f.hasteT = fl & 512 ? 5 : 0;
         f.hp = a[7]; f.energy = a[8];
         const aj = a[12] >= 0 ? f.d.jurus[a[12]] : null;
         f.act = a[9] && !(ACTK[a[9]] === 'jurus' && !aj) ? { kind: ACTK[a[9]], t: a[10], step: a[11], j: aj, slam: !!(fl & 1024), beam: !!(fl & 2048), hits: new Set() } : null;
@@ -4185,7 +4217,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 87; // naikkan setiap update, sama dengan version.json
+const BUILD = 88; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
