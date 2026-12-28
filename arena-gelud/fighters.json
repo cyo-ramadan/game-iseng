@@ -237,14 +237,14 @@
           "jenis": "sinarfajar",
           "warna": "#ffd76a",
           "ikon": "🌅",
-          "ket": "Tahan sampai 5 detik: cahaya terkumpul di ujung tongkat, makin besar dan tiap detik +8 damage. Lepas: gelombang cahaya melesat jauh menembus semua lawan."
+          "ket": "Tahan sampai 5 detik: cahaya terkumpul di ujung tongkat, tiap detik +8 damage. Lepas: sabit cahaya lebar berekor plasma melesat jauh menembus semua lawan."
         },
         {
           "nama": "Hentakan Angin",
           "jenis": "hentak",
           "warna": "#bfe9ff",
           "ikon": "🌀",
-          "ket": "Tekan: lawan di depan langsung terpental. Tahan: titik pusat hentakan bergeser makin jauh (sampai 11 m), lepas untuk menghentak di titik itu."
+          "ket": "Tekan: lawan di depan terpental dan lambat 25% 3 detik. Tahan: titik pusat hentakan (lingkaran 5 m) bergeser sampai 11 m, lepas untuk menghentak."
         },
         {
           "nama": "Restu Gesit",
@@ -259,7 +259,7 @@
         "jenis": "cahaya",
         "warna": "#fff1a8",
         "hujan": "",
-        "ket": "Atahiro dan ontanya jadi tembus pandang dan bercahaya 12 detik: lari 30% lebih cepat, jeda semua jurus jadi setengah, 20% serangan lawan meleset, Sinar Fajar bisa diisi sambil jalan."
+        "ket": "Selama 12 detik Atahiro dan ontanya jadi putih tembus pandang: lari 30% lebih cepat, jeda semua jurus jadi setengah, 20% serangan lawan meleset, Sinar Fajar bisa diisi sambil jalan."
       }
     },
     {
