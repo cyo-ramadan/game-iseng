@@ -1191,6 +1191,7 @@ function hitsCyl(o, px, py, pz, r) {
 }
 function meleeHit(f, reach, r, yOff, dmg, kbH, kbV) {
   const F = fwd(f), sc = scaleOf(f), wr = f.railT > 0 && f.act && (f.act.kind === 'pukul' || f.act.kind === 'udara'); // kunci pas saat Rel Jalan: jangkauan pukulan +75%
+  const nrm = !!(f.act && (f.act.kind === 'pukul' || f.act.kind === 'udara')); // pukulan biasa (bukan jurus)
   if (wr) { reach *= TPL.rel.reachMul; r *= 1.3; }
   const px = f.pos.x + F.x * reach * sc, pz = f.pos.z + F.z * reach * sc, py = f.pos.y + yOff * sc;
   if (f.act) { hitShades(f, px, py, pz, r * sc, f.act, 1, dmg * f.dmgMul * (f.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1)); hitProps(f, px, py, pz, r * sc, f.act, 1); }
@@ -1201,10 +1202,10 @@ function meleeHit(f, reach, r, yOff, dmg, kbH, kbV) {
     if (wr) for (const q of enemiesOf(f)) { // pukulan kunci pas: splash 50% ke lawan di sekitar sasaran
       if (q === o || f.act.hits.has(q) || Math.hypot(q.pos.x - o.pos.x, q.pos.z - o.pos.z) > TPL.rel.splashR || Math.abs(q.pos.y - o.pos.y) > 1.6) continue;
       f.act.hits.add(q); const sd = new THREE.Vector3(q.pos.x - o.pos.x, 0, q.pos.z - o.pos.z); if (sd.lengthSq() < .001) sd.copy(dir); sd.normalize();
-      applyHit(f, q, dmg * TPL.rel.splash, sd, kbH * .6, kbV * .6); spark(q.pos.x, q.pos.y + 1.1, q.pos.z, '#cfd8e3', 6);
+      applyHit(f, q, dmg * TPL.rel.splash, sd, kbH * .6, kbV * .6, { normal: nrm }); spark(q.pos.x, q.pos.y + 1.1, q.pos.z, '#cfd8e3', 6);
     }
-    if (wr && Math.random() < TPL.rel.kbChance) { applyHit(f, o, dmg, dir, Math.max(kbH, 6) * 1.6, Math.max(kbV, 4), {}); pop(o.pos.x, o.pos.y + 2.8, o.pos.z, 'TERPENTAL!', '#ffd23f'); }
-    else applyHit(f, o, dmg, dir, kbH, kbV);
+    if (wr && Math.random() < TPL.rel.kbChance) { applyHit(f, o, dmg, dir, Math.max(kbH, 6) * 1.6, Math.max(kbV, 4), { normal: nrm }); pop(o.pos.x, o.pos.y + 2.8, o.pos.z, 'TERPENTAL!', '#ffd23f'); }
+    else applyHit(f, o, dmg, dir, kbH, kbV, { normal: nrm });
   }
 }
 function radialHit(f, cx, cy, cz, radius, dyMax, dmg, kbH, kbV) {
@@ -1248,7 +1249,8 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (att) { if (!opt.shade) att.energy = Math.min(100, att.energy + dmg * 1.3 * chargeOf(att)); o.lastHitBy = att; }
   o.energy = Math.min(100, o.energy + dmg * .7 * chargeOf(o));
   const low = 1 + .7 * (1 - Math.max(0, o.hp) / o.maxHp);
-  const armor = (o.superT > 0 && dmg < 14) || opt.soft;
+  const charging = opt.normal && o.act && o.act.j && o.act.j.jenis === 'sinarfajar' && o.act.beam && !o.act.end; // menahan Sinar Fajar: serangan biasa cuma damage, tidak terdorong dan isian tetap jalan
+  const armor = (o.superT > 0 && dmg < 14) || opt.soft || charging;
   if (!armor) {
     o.vel.x = dir.x * kbH * low / o.weight; o.vel.z = dir.z * kbH * low / o.weight; o.vel.y = kbV * low / o.weight;
     if (kbV > 2) o.onGround = false;
@@ -1924,7 +1926,7 @@ function spawnWandShot(f) { // pukulan peri: bintang dari tongkat, mengarah ke l
   const basic = !(f.fairyT > 0), T = TPL.tembak_tongkat;
   if (basic && best && bd > T.range + .6) best = null; // tembakan biasa: jarak pendek
   const dir2 = basic && !best ? new THREE.Vector3(F.x, -.08, F.z).normalize() : dir;
-  const p = basic ? { pos: from, vel: dir2.multiplyScalar(T.speed), g: 0, r: .22, dmg: T.dmg, kb: .4, shape: 'bintang', col: f.d.warnaSerang, owner: f, life: Math.round(T.range / T.speed * 60), spin: 10 }
+  const p = basic ? { pos: from, vel: dir2.multiplyScalar(T.speed), g: 0, r: .22, dmg: T.dmg, kb: .4, shape: 'bintang', col: f.d.warnaSerang, owner: f, life: Math.round(T.range / T.speed * 60), spin: 10, normal: true }
     : { pos: from, vel: dir.multiplyScalar(22), g: 0, r: .28, dmg: ULT_TPL.peri.shotDmg, kb: 0, shape: 'bintang', col: f.d.pamungkas.warna, owner: f, life: 60, spin: 8, hold: true };
   p.id = ++G.uid; p.mesh = projMesh('bintang', p.col, p.r); p.mesh.position.copy(p.pos); G.proj.push(p); sfx('throw');
 }
@@ -1974,7 +1976,7 @@ function updateProj() {
             p.hitAt.set(o, G.t);
             if (o.shieldT > 0 || (o.frontT > 0 && frontOf(o, p.pos))) { p.vel.x *= -1; p.vel.z *= -1; p.owner = o; p.hitAt.clear(); sfx('block'); break; }
             const dir = new THREE.Vector3(p.vel.x, 0, p.vel.z); if (dir.lengthSq() < .01) dir.set(o.pos.x - p.pos.x, 0, o.pos.z - p.pos.z); if (dir.lengthSq() < .0001) dir.set(1, 0, 0); dir.normalize();
-            applyHit(p.owner && !p.owner.out ? p.owner : null, o, p.dmg, dir, p.kb, 4, { proj: true, blind: p.shape === 'gelap', fixed: !!p.fixedDmg });
+            applyHit(p.owner && !p.owner.out ? p.owner : null, o, p.dmg, dir, p.kb, 4, { proj: true, blind: p.shape === 'gelap', fixed: !!p.fixedDmg, normal: !!p.normal });
             break;
           }
         }
@@ -2003,7 +2005,7 @@ function updateProj() {
         if (o.shieldT > 0 || (o.frontT > 0 && frontOf(o, p.pos))) { p.vel.x *= -1.1; p.vel.z *= -1.1; p.owner = o; sfx('block'); spark(p.pos.x, p.pos.y, p.pos.z, o.frontT > 0 ? '#ffe58a' : '#9be7ff', 6); if (o.frontT > 0) pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MEMANTUL!', '#ffe58a'); break; }
         const at = p.owner && !p.owner.out ? p.owner : null;
         const dir = new THREE.Vector3(p.vel.x, 0, p.vel.z); if (dir.lengthSq() < .01) dir.set(o.pos.x - p.pos.x, 0, o.pos.z - p.pos.z); if (dir.lengthSq() < .0001) dir.set(1, 0, 0); dir.normalize();
-        const ok = applyHit(at, o, p.dmg, dir, p.kb, p.hold ? 0 : 4, { proj: true, blind: p.shape === 'gelap', fixed: !!p.fixedDmg });
+        const ok = applyHit(at, o, p.dmg, dir, p.kb, p.hold ? 0 : 4, { proj: true, blind: p.shape === 'gelap', fixed: !!p.fixedDmg, normal: !!p.normal });
         if (ok && p.hold) { o.slowT = ULT_TPL.peri.holdT; o.rootT = ULT_TPL.peri.rootT; o.vel.x = o.vel.z = 0; pop(o.pos.x, o.pos.y + 2.4, o.pos.z, 'TERTAHAN', '#ffb6e6'); }
         p.dead = true; break;
       }
@@ -2236,7 +2238,7 @@ function actUpdate(f) {
       const c = f.ctrl || {}, ai = !f.human && !f.remote;
       const hold = ai ? a.t < a.aiHold : !!(c.sh && c.sh[a.i]);
       if (!a.end && (a.t <= tp.minHold || hold) && a.t < tp.maxHold) {
-        a.beam = true; holdAim(f, c, ai); a.aimYaw = f.yaw; f.fajarAct = a; // dicatat: kalau tertahan/terkena stun, isian ini langsung ditembakkan
+        a.beam = true; if (a.aimYaw === undefined) a.aimYaw = f.yaw; f.yaw = a.aimYaw; f.vel.x = 0; f.vel.z = 0; if (!f.onGround) f.vel.y = Math.max(f.vel.y, -1); f.fajarAct = a; // arah dikunci di bidikan awal sampai dilepas // dicatat: kalau tertahan/terkena stun, isian ini langsung ditembakkan
         if (a.t % 60 === 0) pop(f.pos.x, f.pos.y + 3.3 + mountY(f), f.pos.z, fajarPower(a.t).dmg + '', j.warna);
       } else if (!a.end) { a.end = a.t; a.beam = false; a.dur = a.t + 14; f.fajarAct = null; fireFajar(f, j, a.t); f.cd[a.i] = Math.round(cdOf(j) * (f.glowT > 0 ? ULT_TPL.cahaya.cdMul : 1)); } // jeda dihitung sejak cahaya dilepas
       else { f.vel.x *= .6; f.vel.z *= .6; }
