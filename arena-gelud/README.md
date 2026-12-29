@@ -29,7 +29,7 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 
 ## Item acak
 Item jatuh acak di semua map (kecuali latihan). Tiap jagoan punya **2 slot item**:
-- Bintang dan kristal langsung terpakai saat dipungut. Item lain (es teh, sepatu, petasan, pedang, tameng, mata, roket, bola tenis) masuk ke slot kosong dan baru bekerja saat slotnya ditekan: tombol kotak di atas joystick di HP, tombol **1** dan **2** di laptop.
+- Bintang dan kristal langsung terpakai saat dipungut. Item lain (es teh, sepatu, petasan, pedang, tameng, mata, roket, bola tenis) masuk ke slot kosong dan baru bekerja saat slotnya ditekan: tombol kotak di kanan, sebaris di kiri tombol pamungkas, di HP, tombol **1** dan **2** di laptop.
 - Tidak bisa menyimpan dua item yang sama sekaligus (setelah pedang dipakai, pedang baru bisa dipungut lagi), dan tidak bisa memungut apa pun kalau kedua slot penuh; item itu tetap di tanah. Item di tanah bisa dihancurkan dengan 2 kali serangan biasa (pukulan, atau tembakan tongkat jagoan jarak jauh).
 - Jagoan yang KO menjatuhkan item di slotnya ke tanah, jadi bisa dipungut orang lain.
 - Pemain komputer memakai aturan yang sama: mengambil item terdekat saat tidak melihat lawan, dan memakainya kalau cocok (es teh saat darah di bawah 55%, roket saat lawan dekat, mata saat tidak melihat lawan, dan seterusnya).

@@ -3628,7 +3628,7 @@ function layoutTouch() {
   set('#tS0', rx - S * .1, ry - S * 1.28, sm); set('#tS1', rx - S * 1.15, ry - S * 1.12, sm);
   set('#tS2', rx - S * 2.2, ry - S * .85, sm); set('#tS3', rx - S * 2.65, ry + S * .2, sm);
   set('#tG', rx - S * 3.55, ry + S * .25, sm * .85); set('#tX', rx - S * .6, ry - S * 2.35, sm);
-  const iy = vh - 18 - J - sm * .55; set('#tI0', 18 + sm * .45, iy, sm * .78); set('#tI1', 18 + sm * 1.35, iy, sm * .78); // 2 slot item di atas joystick
+  set('#tI0', rx - S * 1.8, ry - S * 2.35, sm * .78); set('#tI1', rx - S * 2.65, ry - S * 2.35, sm * .78); // 2 slot item di kanan, sebaris di kiri tombol pamungkas
 }
 function drawSkillBar() { // laptop: kotak jurus dengan sisa detik cooldown
   if (!G || isTouch || document.querySelector('.scr.on')) return;
@@ -4380,7 +4380,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 93; // naikkan setiap update, sama dengan version.json
+const BUILD = 94; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
