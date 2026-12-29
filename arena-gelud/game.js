@@ -2236,9 +2236,9 @@ function actUpdate(f) {
       const c = f.ctrl || {}, ai = !f.human && !f.remote;
       const hold = ai ? a.t < a.aiHold : !!(c.sh && c.sh[a.i]);
       if (!a.end && (a.t <= tp.minHold || hold) && a.t < tp.maxHold) {
-        a.beam = true; holdAim(f, c, ai);
+        a.beam = true; holdAim(f, c, ai); a.aimYaw = f.yaw; f.fajarAct = a; // dicatat: kalau tertahan/terkena stun, isian ini langsung ditembakkan
         if (a.t % 60 === 0) pop(f.pos.x, f.pos.y + 3.3 + mountY(f), f.pos.z, fajarPower(a.t).dmg + '', j.warna);
-      } else if (!a.end) { a.end = a.t; a.beam = false; a.dur = a.t + 14; fireFajar(f, j, a.t); f.cd[a.i] = Math.round(cdOf(j) * (f.glowT > 0 ? ULT_TPL.cahaya.cdMul : 1)); } // jeda dihitung sejak cahaya dilepas
+      } else if (!a.end) { a.end = a.t; a.beam = false; a.dur = a.t + 14; f.fajarAct = null; fireFajar(f, j, a.t); f.cd[a.i] = Math.round(cdOf(j) * (f.glowT > 0 ? ULT_TPL.cahaya.cdMul : 1)); } // jeda dihitung sejak cahaya dilepas
       else { f.vel.x *= .6; f.vel.z *= .6; }
     }
     else if (j.jenis === 'hentak') { // tekan = hentakan langsung di depan; tahan = titik pusatnya bergeser menjauh
@@ -2400,6 +2400,8 @@ function aiThink(f) {
 /* ---- update petarung ---- */
 function updateFighter(f) {
   f.anim++;
+  if (f.fajarAct && f.act !== f.fajarAct) { const a = f.fajarAct; f.fajarAct = null; // Sinar Fajar terputus (stun, beku, domba, dll): isian yang sudah ditahan langsung lepas, tidak hangus
+    if (!a.end && !f.ko && !f.out && !f.sucked && f.d.jurus[a.i] === a.j) { a.end = a.t; fireFajarFrom(f, a.j, a.t, f.pos.x, f.pos.y, f.pos.z, a.aimYaw ?? f.yaw); f.cd[a.i] = Math.round(cdOf(a.j) * (f.glowT > 0 ? ULT_TPL.cahaya.cdMul : 1)); pop(f.pos.x, f.pos.y + 3.3 + mountY(f), f.pos.z, 'LEPAS!', a.j.warna); } }
   if (f.sucked) { const g = f.sucked; f.pos.set(g.x, g.y - 1, g.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } // terhisap gerbang: menunggu gerbang tertutup
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
@@ -4217,7 +4219,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 88; // naikkan setiap update, sama dengan version.json
+const BUILD = 89; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
