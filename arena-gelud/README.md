@@ -28,11 +28,18 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 - **Atap Gudang** (`gudang`): map kecil awal, waktu 99 detik.
 
 ## Item acak
-Item jatuh acak di semua map (kecuali latihan):
+Item jatuh acak di semua map (kecuali latihan). Tiap jagoan punya **2 slot item**:
+- Bintang dan kristal langsung terpakai saat dipungut. Item lain (es teh, sepatu, petasan, pedang, tameng, mata, roket, bola tenis) masuk ke slot kosong dan baru bekerja saat slotnya ditekan: tombol kotak di atas joystick di HP, tombol **1** dan **2** di laptop.
+- Tidak bisa menyimpan dua item yang sama sekaligus (setelah pedang dipakai, pedang baru bisa dipungut lagi), dan tidak bisa memungut apa pun kalau kedua slot penuh; item itu tetap di tanah. Item di tanah bisa dihancurkan dengan 2 kali serangan biasa (pukulan, atau tembakan tongkat jagoan jarak jauh).
+- Jagoan yang KO menjatuhkan item di slotnya ke tanah, jadi bisa dipungut orang lain.
+- Pemain komputer memakai aturan yang sama: mengambil item terdekat saat tidak melihat lawan, dan memakainya kalau cocok (es teh saat darah di bawah 55%, roket saat lawan dekat, mata saat tidak melihat lawan, dan seterusnya).
+
+Efek tiap item:
 - 🧋 **Es teh**: +20 darah. ⭐ **Bintang**: +50 pamungkas. 💜 **Kristal**: +35 pamungkas. 👟 **Sepatu**: lari kencang 8 detik. 🧨 **Petasan**: ledakan di sekitar.
 - ⚔️ **Pedang** (10 detik): pukulan dan jurus jarak dekat 1,4x lebih sakit dan lawan terpental jauh.
 - 🛡️ **Tameng** (6 detik): menolak semua serangan dan memantulkan lemparan.
 - 👁️ **Mata** (20 detik): +25 darah untuk yang mengambil, semua lawan kelihatan termasuk yang sedang menghilang, darah lawan tampil di atas kepala, dan benda tersembunyi (mis. ranjau, lewat `G.hiddenObjs`) ikut kelihatan.
+- 🎾 **Bola Tenis**: dilempar lurus ke depan (bidik otomatis) dan mantul di bangunan seperti bola basket Kazuki, 6 damage.
 - 🚀 **Roket**: 3 roket pengejar terbang rendah ke lawan terdekat. Roket meledak kalau kena bangunan, dan kehilangan sasaran kalau lawan sembunyi di balik bangunan.
 
 ## Main online (sampai 10 HP)
