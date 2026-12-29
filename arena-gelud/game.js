@@ -1122,7 +1122,7 @@ function onIce(f) { if (f.onGround && f.pos.y < .1 && frozenAt(f.pos.x, f.pos.z)
 /* ================= PANDANGAN (KABUT ALA DOTA) =================
    Tiap tim melihat sejauh VISION.radius dari setiap anggotanya. Bangunan, pohon, batu dan tebing menghalangi garis pandang.
    Dataran tinggi: dari bawah, lawan di atas hanya kelihatan kalau ia berdiri di pinggir; dari atas, yang di bawah kelihatan. */
-const VISION = { radius: 27, every: 4, eye: 1.5, chest: 1.0, highStep: 1.0, edge: 1.4, cell: 2, fogEvery: 10 };
+const VISION = { radius: 27, every: 4, eye: 1.5, chest: 1.0, highStep: 1.0, edge: .6, cell: 2, fogEvery: 10 }; // edge: lawan di atas harus berdiri sejauh ini dari tepi supaya kelihatan dari bawah
 const THIN_KIND = { pohon: 1, kaktus: 1, tiang: 1 };
 function fogOn() { return !!(G && G.fog); }
 function segBlocked(ax, ay, az, bx, by, bz, ga, gb) { // garis pandang terhalang benda padat? (lantai dasar dan benda yang sedang dipijak diabaikan)
@@ -1174,7 +1174,7 @@ function buildFog() { // lapisan kabut gelap yang mengikuti tinggi tanah; terang
   const B = STAGE.bounds, C = VISION.cell, cols = Math.ceil((B.x2 - B.x1) / C), rows = Math.ceil((B.z2 - B.z1) / C);
   const cg = new Float32Array(cols * rows), edge = new Uint8Array(cols * rows), cur = new Float32Array(cols * rows).fill(1);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cg[r * cols + c] = staticGround(B.x1 + (c + .5) * C, B.z1 + (r + .5) * C);
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const h = cg[r * cols + c]; for (let dr = -1; dr <= 1 && !edge[r * cols + c]; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= rows || cc >= cols) continue; if (cg[rr * cols + cc] < h - .5) { edge[r * cols + c] = 1; break; } } }
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const h = cg[r * cols + c], x = B.x1 + (c + .5) * C, z = B.z1 + (r + .5) * C, e = C / 2 + VISION.edge * .5; if (h > .5 && [[e, 0], [-e, 0], [0, e], [0, -e]].some(([ox, oz]) => staticGround(x + ox, z + oz) < h - .5)) edge[r * cols + c] = 1; } // kotak kabut yang memuat tepi dataran tinggi
   const cv = document.createElement('canvas'); cv.width = cols; cv.height = rows; const ctx = cv.getContext('2d'), img = ctx.createImageData(cols, rows);
   const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter;
   const geoF = new THREE.PlaneGeometry(B.x2 - B.x1, B.z2 - B.z1, cols * 2, rows * 2).rotateX(-Math.PI / 2); const p = geoF.attributes.position;
@@ -4380,7 +4380,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 94; // naikkan setiap update, sama dengan version.json
+const BUILD = 95; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
