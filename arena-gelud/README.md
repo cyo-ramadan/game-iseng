@@ -114,6 +114,15 @@ Catatan: repo ini publik, jadi jangan masukkan nama lengkap, sekolah, atau foto 
 - Tuan rumah mengirim keadaan permainan 15 kali per detik (ruang kecil 20 kali).
 
 
+## Pandangan (kabut ala Dota)
+Di semua mode kecuali Latihan, tiap tim hanya melihat lawan yang ada di pandangan salah satu anggotanya (`VISION` di game.js).
+- Jarak pandang 36 m dari tiap jagoan (sekitar 6,5 detik lari, sedikit lebih jauh dari Dota). Di Atap Gudang dan Lembah Salju hampir seluruh arena masuk jarak ini, jadi yang menentukan adalah halangan.
+- Bangunan, pohon, kaktus, tiang, tembok, batu dan tebing menghalangi garis pandang (dihitung dari mata 1,5 m ke dada lawan 1 m). Pohon yang sudah tumbang tidak menghalangi.
+- Dataran tinggi: lawan yang berdiri 1 m atau lebih di atasmu hanya kelihatan kalau ia di pinggir (sekitar 1,4 m dari tepi). Dari dataran tinggi, yang di bawah kelihatan seperti biasa.
+- Lawan di luar pandangan hilang dari layar, nama dan darahnya tidak tampil, dan tidak muncul di peta kecil. Tanah yang tidak kelihatan tertutup kabut gelap, di layar maupun di peta kecil.
+- Bidik otomatis, tembakan yang mengejar sasaran, dan pemain komputer hanya memakai lawan yang kelihatan timnya. Komputer yang tidak melihat lawan mengejar tempat lawan terakhir terlihat, lalu menjelajah arena.
+- Item Mata Elang memperlihatkan semua lawan. Pemain yang sudah gugur menonton tanpa kabut.
+
 ## Cooldown pamungkas
 Pamungkas butuh dua syarat: bar kuning penuh dan cooldown sudah habis (dihitung sejak pamungkas dipakai). Gerbang Langit 45 detik, Wujud Cahaya 40, Wujud Peri 40, Mode Super 40, Dark Terror 35, Lapangan Kazuki 35, Sinkansen 30, Tiru Wujud 30 (mulai setelah 20 detik tiruan habis), Hujan 25, Ledakan Besar 25, jenis lain 30 (`ULT_CD` di game.js).
 

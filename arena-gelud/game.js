@@ -1119,6 +1119,77 @@ function inWater(f) { if (inPuddle(f)) return true; if (STAGE.water && STAGE.wat
   const L = ENV && ENV.lake; if (!L || L.state !== 'air' || !f.onGround || f.pos.y > .1) return false; const r = L.r; return f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2; }
 function onIce(f) { if (f.onGround && f.pos.y < .1 && frozenAt(f.pos.x, f.pos.z)) return true; if (onIcePuddle(f)) return true; if (ENV && ENV.lake && ENV.lake.state !== 'es') return false; if (!f.onGround || f.pos.y > .05) return false; for (const r of STAGE.ice) if (f.pos.x > r.x1 && f.pos.x < r.x2 && f.pos.z > r.z1 && f.pos.z < r.z2) return true; return false; }
 
+/* ================= PANDANGAN (KABUT ALA DOTA) =================
+   Tiap tim melihat sejauh VISION.radius dari setiap anggotanya. Bangunan, pohon, batu dan tebing menghalangi garis pandang.
+   Dataran tinggi: dari bawah, lawan di atas hanya kelihatan kalau ia berdiri di pinggir; dari atas, yang di bawah kelihatan. */
+const VISION = { radius: 36, every: 4, eye: 1.5, chest: 1.0, highStep: 1.0, edge: 1.4, cell: 2, fogEvery: 10 };
+const THIN_KIND = { pohon: 1, kaktus: 1, tiang: 1 };
+function fogOn() { return !!(G && G.fog); }
+function segBlocked(ax, ay, az, bx, by, bz, ga, gb) { // garis pandang terhalang benda padat? (lantai dasar dan benda yang sedang dipijak diabaikan)
+  const S = SOLIDS, mnx = Math.min(ax, bx), mxx = Math.max(ax, bx), mnz = Math.min(az, bz), mxz = Math.max(az, bz), mny = Math.min(ay, by), dx = bx - ax, dy = by - ay, dz = bz - az;
+  for (let i = 1; i < S.length; i++) { const s = S[i];
+    if (s.off || s.x2 < mnx || s.x1 > mxx || s.z2 < mnz || s.z1 > mxz || s.top < mny) continue;
+    if ((s.top <= ga + .05 && ax > s.x1 && ax < s.x2 && az > s.z1 && az < s.z2) || (s.top <= gb + .05 && bx > s.x1 && bx < s.x2 && bz > s.z1 && bz < s.z2)) continue;
+    let t0 = 0, t1 = 1, ok = true;
+    for (const [o, d, lo, hi] of [[ax, dx, s.x1, s.x2], [ay, dy, s.bottom, s.top], [az, dz, s.z1, s.z2]]) {
+      if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) { ok = false; break; } continue; }
+      let ta = (lo - o) / d, tb = (hi - o) / d; if (ta > tb) { const q = ta; ta = tb; tb = q; }
+      if (ta > t0) t0 = ta; if (tb < t1) t1 = tb; if (t0 > t1) { ok = false; break; } }
+    if (ok) return true; }
+  return false;
+}
+function levelOf(f) { const g = groundAt(f.pos.x, f.pos.z, f.pos.y + .1); return g > -Infinity ? g : f.pos.y; }
+function visSources(team) { return G.fighters.filter(a => a.team === team && !a.out && !a.ko && !a.sucked).map(a => ({ x: a.pos.x, y: a.pos.y + VISION.eye * scaleOf(a), z: a.pos.z, g: levelOf(a), eye: a.eyeT > 0 })); }
+function canSeeAt(src, x, y, z, g, edgeFn) { // src melihat titik (x, dada y, z) yang berdiri di ketinggian g?
+  const dx = x - src.x, dz = z - src.z, d = Math.hypot(dx, dz); if (d > VISION.radius) return false;
+  if (g - src.g >= VISION.highStep && !edgeFn(d)) return false; // dataran tinggi: dari bawah hanya pinggirnya yang kelihatan
+  return !segBlocked(src.x, src.y, src.z, x, y, z, src.g, g);
+}
+function canSeeFighter(src, o) {
+  if (src.eye) return true; // Mata Elang: semua kelihatan
+  const og = levelOf(o), ox = o.pos.x, oz = o.pos.z;
+  return canSeeAt(src, ox, o.pos.y + VISION.chest, oz, og, d => { const k = VISION.edge / (d || 1), ex = ox + (src.x - ox) * k, ez = oz + (src.z - oz) * k; return groundAt(ex, ez, og + .1) < og - .5; });
+}
+function ensureVision() {
+  const key = G.t - G.t % VISION.every; if (G.visKey === key && G.vis) return; G.visKey = key; G.vis = new Map();
+  const teams = [...new Set(G.fighters.map(f => f.team))];
+  for (const t of teams) { const src = visSources(t), seen = new Set();
+    for (const o of G.fighters) { if (o.team === t || o.out) continue; if (src.some(s => canSeeFighter(s, o))) seen.add(o); }
+    G.vis.set(t, seen); }
+}
+function teamSees(team, o) { if (!fogOn() || !o || o.team === team) return true; ensureVision(); const s = G.vis.get(team); return !s || s.has(o); }
+function viewerSees(o) { const v = G.fighters[G.me]; if (!v || v.out) return true; return teamSees(v.team, o); } // pemain yang sudah gugur menonton tanpa kabut
+function viewerSeesPoint(x, y, z) { if (!fogOn()) return true; const v = G.fighters[G.me]; if (!v || v.out) return true;
+  const g0 = groundAt(x, z, y + .1), g = g0 > -Infinity ? g0 : y;
+  return visSources(v.team).some(s => s.eye || canSeeAt(s, x, y + VISION.chest, z, g, d => { const k = VISION.edge / (d || 1); return groundAt(x + (s.x - x) * k, z + (s.z - z) * k, g + .1) < g - .5; })); }
+function staticGround(x, z) { let best = 0; for (const s of SOLIDS) if (!THIN_KIND[s.kind] && x > s.x1 && x < s.x2 && z > s.z1 && z < s.z2 && s.top > best) best = s.top; return best; }
+function buildFog() { // lapisan kabut gelap yang mengikuti tinggi tanah; terang di daerah yang kelihatan oleh timmu
+  if (G.fogMesh) { fxGroup.remove(G.fogMesh); G.fogMesh = null; } if (!fogOn()) return;
+  const B = STAGE.bounds, C = VISION.cell, cols = Math.ceil((B.x2 - B.x1) / C), rows = Math.ceil((B.z2 - B.z1) / C);
+  const cg = new Float32Array(cols * rows), edge = new Uint8Array(cols * rows), cur = new Float32Array(cols * rows).fill(1);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cg[r * cols + c] = staticGround(B.x1 + (c + .5) * C, B.z1 + (r + .5) * C);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const h = cg[r * cols + c]; for (let dr = -1; dr <= 1 && !edge[r * cols + c]; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= rows || cc >= cols) continue; if (cg[rr * cols + cc] < h - .5) { edge[r * cols + c] = 1; break; } } }
+  const cv = document.createElement('canvas'); cv.width = cols; cv.height = rows; const ctx = cv.getContext('2d'), img = ctx.createImageData(cols, rows);
+  const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter;
+  const geoF = new THREE.PlaneGeometry(B.x2 - B.x1, B.z2 - B.z1, cols * 2, rows * 2).rotateX(-Math.PI / 2); const p = geoF.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (B.x1 + B.x2) / 2, z = p.getZ(i) + (B.z1 + B.z2) / 2; p.setX(i, x); p.setZ(i, z); p.setY(i, staticGround(x, z) + .09); }
+  geoF.computeBoundingSphere();
+  const m = new THREE.Mesh(geoF, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); m.renderOrder = 2; fxGroup.add(m);
+  G.fogMesh = m; G.fog2 = { cols, rows, C, cg, edge, cur, ctx, img, tex, want: new Uint8Array(cols * rows) };
+}
+function updateFog() {
+  const F = G.fog2; if (!F || !G.fogMesh) return; const v = G.fighters[G.me];
+  if (!v || v.out) { G.fogMesh.visible = false; return; } G.fogMesh.visible = true;
+  if (G.t % VISION.fogEvery === 0) { const B = STAGE.bounds, { cols, rows, C, cg, edge, want } = F; want.fill(0); const R = VISION.radius;
+    for (const s of visSources(v.team)) { if (s.eye) { want.fill(1); break; }
+      const c0 = Math.max(0, Math.floor((s.x - R - B.x1) / C)), c1 = Math.min(cols - 1, Math.floor((s.x + R - B.x1) / C)), r0 = Math.max(0, Math.floor((s.z - R - B.z1) / C)), r1 = Math.min(rows - 1, Math.floor((s.z + R - B.z1) / C));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const i = r * cols + c; if (want[i]) continue; const x = B.x1 + (c + .5) * C, z = B.z1 + (r + .5) * C, g = cg[i];
+        if (canSeeAt(s, x, g + VISION.chest, z, g, () => !!edge[i])) want[i] = 1; } } }
+  const { cur, want, img, ctx, tex } = F, d = img.data; let ch = false;
+  for (let i = 0; i < cur.length; i++) { const t = want[i] ? 0 : 1, nv = cur[i] + (t - cur[i]) * .2; if (Math.abs(nv - cur[i]) > .002 || G.t < 3) { cur[i] = nv; ch = true; } const k = i * 4; d[k] = 8; d[k + 1] = 12; d[k + 2] = 30; d[k + 3] = Math.round(cur[i] * 185); }
+  if (ch) { ctx.putImageData(img, 0, 0); tex.needsUpdate = true; }
+}
+
 /* ================= KEADAAN PERTANDINGAN ================= */
 let G = null, paused = false;
 const GRAV = 24;
@@ -1176,6 +1247,7 @@ function startMatch(cfg, asClient) {
     G.fighters.push(f);
   });
   G.fighters.forEach(f => { f.portrait = snapshotChar(f.d, f.alt, 'portrait'); });
+  G.fog = cfg.mode !== 'latihan'; buildFog(); // kabut pandangan ala Dota (mati di mode latihan)
   setupTouchLabels(G.fighters[G.me]);
   $('#pauseBtn').style.display = 'block'; $('#pauseBtn').textContent = cfg.online ? '☰ Menu' : '⏸ Jeda';
   $('#micBtn').style.display = cfg.online ? 'block' : 'none'; updateMicBtn();
@@ -1282,7 +1354,7 @@ function autoAim(f, maxD, maxAng) {
   let best = null, bd = 1e9; const F = fwd(f);
   for (const o of enemiesOf(f)) {
     const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz);
-    if (d > maxD || Math.abs(o.pos.y - f.pos.y) > 3 || (o.invisT > 0 && !(f.eyeT > 0))) continue;
+    if (d > maxD || Math.abs(o.pos.y - f.pos.y) > 3 || (o.invisT > 0 && !(f.eyeT > 0)) || !teamSees(f.team, o)) continue;
     const ang = Math.acos(clamp((dx * F.x + dz * F.z) / (d || 1), -1, 1));
     if (ang > maxAng) continue;
     if (d < bd) { bd = d; best = o; }
@@ -1345,12 +1417,12 @@ function useSkill(f, i) {
   f.act = a;
 }
 function dombaTarget(f) { const tp = TPL.domba, sc = scaleOf(f), F = fwd(f); let best = null, bd = 1e9;
-  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0))) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.range * sc || (d > .4 && (dx * F.x + dz * F.z) / d < tp.dot)) continue; if (d < bd) { bd = d; best = o; } }
+  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0)) || !teamSees(f.team, o)) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.range * sc || (d > .4 && (dx * F.x + dz * F.z) / d < tp.dot)) continue; if (d < bd) { bd = d; best = o; } }
   if (G.net !== 'client') for (const sh of enemyShades(f)) { const dx = sh.x - f.pos.x, dz = sh.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.range * sc || (d > .4 && (dx * F.x + dz * F.z) / d < tp.dot)) continue; if (d < bd) { bd = d; best = sh; } }
   return best; }
 function kadabraTarget(f) { // lawan di depan, kalau tidak ada yang terdekat, dalam 13 m
   const T = ULT_TPL.kadabra, F = fwd(f); let front = null, fd = 1e9, near = null, nd = 1e9;
-  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0))) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > T.range) continue;
+  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0)) || !teamSees(f.team, o)) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > T.range) continue;
     if (d < nd) { nd = d; near = o; } if ((d < .5 || (dx * F.x + dz * F.z) / d > T.dot) && d < fd) { fd = d; front = o; } }
   return front || near;
 }
@@ -1706,7 +1778,7 @@ function spawnProj(f, j) {
 }
 function basketMat() { return pm('basket', () => toon('#ffffff', { map: canvasTex('basket', 128, 64, (c, w, h) => { c.fillStyle = '#ee7a24'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1c120c'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); for (const x of [w / 4, w * 3 / 4]) { c.moveTo(x, 0); c.lineTo(x, h); } c.stroke(); for (const cx of [0, w / 2, w]) { c.beginPath(); c.ellipse(cx, h / 2, w * .14, h * .5, 0, 0, 7); c.stroke(); } }) })); }
 function spawnMissiles(f) {
-  const foes = enemiesOf(f).filter(o => !o.ko && !o.out && (!(o.invisT > 0) || f.eyeT > 0)).sort((a, b) => a.pos.distanceTo(f.pos) - b.pos.distanceTo(f.pos));
+  const foes = enemiesOf(f).filter(o => !o.ko && !o.out && (!(o.invisT > 0) || f.eyeT > 0) && teamSees(f.team, o)).sort((a, b) => a.pos.distanceTo(f.pos) - b.pos.distanceTo(f.pos));
   for (let i = 0; i < ITEM_T.roket; i++) {
     const tg = foes.length ? foes[i % foes.length] : false, a = f.yaw + (i - 1) * .35;
     const p = { pos: new THREE.Vector3(f.pos.x + Math.sin(a) * .6, f.pos.y + 1.3, f.pos.z + Math.cos(a) * .6), vel: new THREE.Vector3(Math.sin(a) * 9, .6, Math.cos(a) * 9), g: 0, r: .3, dmg: ITEM_T.roketDmg, kb: 6, shape: 'misil', col: '#e63946', owner: f, life: ITEM_T.roketLife, spin: 0, homing: tg, delay: 12 + i * 6 };
@@ -1722,7 +1794,7 @@ function missileBoom(p) { p.dead = true; spark(p.pos.x, p.pos.y, p.pos.z, '#ff9a
 function updateMissile(p) {
   const f = p.owner; let tg = p.homing;
   if (tg && (tg.ko || tg.out || (tg.invisT > 0 && !(f && f.eyeT > 0)))) tg = p.homing = null;
-  if (p.homing === null && f) { const c = enemiesOf(f).filter(o => !o.ko && !o.out && !(o.invisT > 0 && !(f.eyeT > 0))); tg = p.homing = c.sort((a, b) => a.pos.distanceTo(p.pos) - b.pos.distanceTo(p.pos))[0] || false; }
+  if (p.homing === null && f) { const c = enemiesOf(f).filter(o => !o.ko && !o.out && !(o.invisT > 0 && !(f.eyeT > 0)) && teamSees(f.team, o)); tg = p.homing = c.sort((a, b) => a.pos.distanceTo(p.pos) - b.pos.distanceTo(p.pos))[0] || false; }
   if (p.delay > 0) { p.delay--; p.vel.y *= .9; }
   else if (tg && G.t % 4 === 0 && !lineClear(p.pos, tg.pos.x, tg.pos.y + 1, tg.pos.z)) { tg = p.homing = false; } // lawan sembunyi di balik bangunan: roket kehilangan sasaran dan terbang lurus
   if (p.delay <= 0 && tg) { const want = new THREE.Vector3(tg.pos.x - p.pos.x, 0, tg.pos.z - p.pos.z).normalize().multiplyScalar(ITEM_T.roketSpd); p.vel.lerp(want, .08); p.vel.y = clamp((tg.pos.y + 1 - p.pos.y) * 2, -3, 3); const hv = Math.hypot(p.vel.x, p.vel.z) || 1; p.vel.x *= ITEM_T.roketSpd / hv; p.vel.z *= ITEM_T.roketSpd / hv; } // terbang rendah, tidak melompati bangunan
@@ -1927,7 +1999,7 @@ function drawChain(holder, a, b) {
 }
 function spawnWandShot(f) { // pukulan peri: bintang dari tongkat, mengarah ke lawan terdekat di depan
   const F = fwd(f), from = new THREE.Vector3(f.pos.x + F.x * .6, f.pos.y + 1.3, f.pos.z + F.z * .6);
-  let best = null, bd = 18; for (const o of enemiesOf(f)) { if (o.invisT > 0) continue; const d = o.pos.distanceTo(f.pos), dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z; if (d < bd && (dx * F.x + dz * F.z) / (Math.hypot(dx, dz) || 1) > .3) { bd = d; best = o; } }
+  let best = null, bd = 18; for (const o of enemiesOf(f)) { if (o.invisT > 0 || !teamSees(f.team, o)) continue; const d = o.pos.distanceTo(f.pos), dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z; if (d < bd && (dx * F.x + dz * F.z) / (Math.hypot(dx, dz) || 1) > .3) { bd = d; best = o; } }
   const dir = best ? new THREE.Vector3(best.pos.x, best.pos.y + 1, best.pos.z).sub(from).normalize() : new THREE.Vector3(F.x, -.25, F.z).normalize();
   const basic = !(f.fairyT > 0), T = TPL.tembak_tongkat;
   if (basic && best && bd > T.range + .6) best = null; // tembakan biasa: jarak pendek
@@ -2342,12 +2414,23 @@ function actUpdate(f) {
 }
 
 /* ---- AI komputer ---- */
+function aiRoam(f, c) { // tidak ada lawan yang kelihatan: kejar tempat terakhir lawan terlihat, kalau tidak ada jelajahi arena
+  const P = f.aiPlan, B = STAGE.bounds;
+  if (groundAt(f.pos.x, f.pos.z, f.pos.y + .1) === -Infinity) { const rp = STAGE.respawn, l = Math.hypot(f.pos.x - rp[0], f.pos.z - rp[2]) || 1; c.mx = (rp[0] - f.pos.x) / l; c.mz = (rp[2] - f.pos.z) / l; if (f.vel.y < 0 && f.jumps < 2) c.jump = 1; return; } // jatuh: balik ke tengah
+  if (P.tg && !P.tg.out && !P.tg.ko) { P.last = { x: P.tg.pos.x, z: P.tg.pos.z, t: G.t }; P.tg = null; }
+  let go = P.last && G.t - P.last.t < 300 ? P.last : null;
+  if (!go) { if (!P.roam || G.t > P.roamT || Math.hypot(P.roam.x - f.pos.x, P.roam.z - f.pos.z) < 2) { P.roam = { x: B.x1 + (B.x2 - B.x1) * (.15 + Math.random() * .7), z: B.z1 + (B.z2 - B.z1) * (.15 + Math.random() * .7) }; P.roamT = G.t + 240; } go = P.roam; }
+  const dx = go.x - f.pos.x, dz = go.z - f.pos.z, d = Math.hypot(dx, dz); if (d < 1.5) { if (go === P.last) P.last = null; return; }
+  const under = groundAt(f.pos.x + dx / d * .9, f.pos.z + dz / d * .9, f.pos.y + .1); if (under === -Infinity) { P.roamT = 0; return; } // jangan jalan ke luar arena
+  c.mx = dx / d; c.mz = dz / d; if (Math.hypot(f.vel.x, f.vel.z) < .4 && G.t % 40 === 0 && f.onGround) c.jump = 1;
+}
 function aiThink(f) {
   const c = f.ctrl; Object.assign(c, blankCtrl()); if (f.ai === 'diam') return;
   const D = [{ react: .3, aggr: .45, skill: .015, guard: .08 }, { react: .6, aggr: .7, skill: .03, guard: .22 }, { react: .9, aggr: .9, skill: .055, guard: .45 }][f.diff];
-  const foes = enemiesOf(f).filter(o => !(o.invisT > 0) || f.eyeT > 0); if (!foes.length) return;
+  const foes = enemiesOf(f).filter(o => (!(o.invisT > 0) || f.eyeT > 0) && teamSees(f.team, o)); // komputer juga hanya tahu lawan yang kelihatan timnya
+  if (!foes.length) { aiRoam(f, c); return; }
   let tg = f.aiPlan.tg;
-  if (!tg || tg.ko || tg.out || (tg.invisT > 0 && !(f.eyeT > 0)) || Math.random() < .01) { tg = foes.reduce((a, b) => b.pos.distanceTo(f.pos) < a.pos.distanceTo(f.pos) ? b : a); f.aiPlan.tg = tg; }
+  if (!tg || tg.ko || tg.out || (tg.invisT > 0 && !(f.eyeT > 0)) || !foes.includes(tg) || Math.random() < .01) { tg = foes.reduce((a, b) => b.pos.distanceTo(f.pos) < a.pos.distanceTo(f.pos) ? b : a); f.aiPlan.tg = tg; }
   const dx = tg.pos.x - f.pos.x, dz = tg.pos.z - f.pos.z, dy = tg.pos.y - f.pos.y, dist = Math.hypot(dx, dz) || .001;
   const under = groundAt(f.pos.x, f.pos.z, f.pos.y + .1);
   if (under === -Infinity) { // jatuh: balik ke tengah
@@ -3162,9 +3245,9 @@ function atahiroFx(f, P, sc) { // isi Sinar Fajar di ujung tongkat, penanda Hent
   if (f.hasteT > 0 && Math.hypot(f.vel.x, f.vel.z) > 2 && G.t % 3 === 0) { const b = Math.atan2(f.vel.x, f.vel.z); G.parts.push(mkPart(f.pos.x - Math.sin(b) * .6 + rnd(-.3, .3), f.pos.y + rnd(.2, 1.4), f.pos.z - Math.cos(b) * .6 + rnd(-.3, .3), '#dff7ff', -Math.sin(b) * 3, .2, -Math.cos(b) * 3, 14, .08)); }
 }
 function syncVisuals() {
-  syncPuddles(); syncDim(); syncHidden(); syncSnakes(); syncDoves(); syncBolts(); syncShades(); syncGates(); updateAfterimages();
+  syncPuddles(); syncDim(); syncHidden(); updateFog(); syncSnakes(); syncDoves(); syncBolts(); syncShades(); syncGates(); updateAfterimages();
   for (const f of G.fighters) {
-    const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0);
+    const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = (f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0)) || (!friendly && !viewerSees(f)); // tak terlihat: menghilang atau tertutup kabut
     const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
     P.root.visible = vis; setGhost(P, f.invisT > 0 && friendly); setGlowForm(P, f.glowT > 0 && !(f.invisT > 0));
     if (!P.sword && f.swordT > 0) { const sw = new THREE.Group(); const bl = new THREE.Mesh(geo('hBlade', () => new THREE.BoxGeometry(.07, .75, .025)), pm('iBladeM', () => toon('#e6edf5', { emissive: '#334455' }))); bl.position.y = -.42; const gd = new THREE.Mesh(geo('hGuard', () => new THREE.BoxGeometry(.24, .05, .06)), pm('iGuardM', () => toon('#ffcc33'))); gd.position.y = -.05; sw.add(bl, gd); sw.position.set(0, -.68, .1); sw.rotation.x = -Math.PI / 2; P.armR.add(sw); P.sword = sw; }
@@ -3316,7 +3399,7 @@ function drawHUD() {
   const dpr = hud.width / VW; hc.setTransform(HS * dpr, 0, 0, HS * dpr, 0, 0);
   hc.textAlign = 'center';
   for (const f of G.fighters) {
-    const vw = G.fighters[G.me]; if (f.out || f.ko || (f.invisT > 0 && f.team !== vw.team && !(vw.eyeT > 0))) continue;
+    const vw = G.fighters[G.me]; if (f.out || f.ko || (f.invisT > 0 && f.team !== vw.team && !(vw.eyeT > 0)) || !viewerSees(f)) continue;
     const s = toScreen(f.pos.x, f.pos.y + (2.55 + mountY(f)) * scaleOf(f), f.pos.z); if (!s.ok) continue;
     if (vw.eyeT > 0 && f.team !== vw.team) { const bw = 46, fr = Math.max(0, f.hp) / f.maxHp; hc.fillStyle = 'rgba(20,10,40,.8)'; hc.fillRect(s.x - bw / 2, s.y - 24, bw, 7); hc.fillStyle = fr > .5 ? '#7dff9b' : fr > .25 ? '#ffd23f' : '#ff6b6b'; hc.fillRect(s.x - bw / 2 + 1, s.y - 23, (bw - 2) * fr, 5); if (f.invisT > 0) { hc.font = '800 12px "Baloo 2",system-ui'; hc.fillStyle = '#c9a8ff'; hc.fillText('👁 menghilang', s.x, s.y - 28); } }
     hc.fillStyle = colOf(f); hc.font = '800 14px "Baloo 2",system-ui';
@@ -3364,7 +3447,8 @@ function drawHUD() {
     hc.globalAlpha = .85; hc.fillStyle = 'rgba(20,30,60,.55)'; rr2(hc, mx0 - 3, my0 - 3, mw + 6, mh + 6, 8); hc.fill();
     hc.fillStyle = 'rgba(255,255,255,.35)'; for (const s2 of SOLIDS.slice(1)) hc.fillRect(X(s2.x1), Z(s2.z1), Math.max(2, X(s2.x2) - X(s2.x1)), Math.max(2, Z(s2.z2) - Z(s2.z1)));
     hc.fillStyle = ENV && ENV.lake && ENV.lake.state === 'air' ? 'rgba(40,120,220,.6)' : 'rgba(140,210,255,.45)'; for (const r of STAGE.ice) hc.fillRect(X(r.x1), Z(r.z1), X(r.x2) - X(r.x1), Z(r.z2) - Z(r.z1));
-    for (const f of G.fighters) { if (f.out || f.ko || (f.invisT > 0 && f.team !== G.fighters[G.me].team && !(G.fighters[G.me].eyeT > 0))) continue; hc.fillStyle = colOf(f); hc.beginPath(); hc.arc(X(f.pos.x), Z(f.pos.z), f.slot === G.me ? 5 : 4, 0, 7); hc.fill(); if (f.slot === G.me) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.stroke(); } }
+    if (G.fog2 && G.fogMesh && G.fogMesh.visible) { const F2 = G.fog2, B2 = STAGE.bounds; hc.fillStyle = 'rgba(5,8,22,.6)'; for (let r = 0; r < F2.rows; r++) for (let c = 0; c < F2.cols; c++) if (F2.cur[r * F2.cols + c] > .5) { const x = B2.x1 + c * F2.C, z = B2.z1 + r * F2.C; hc.fillRect(X(x), Z(z), X(x + F2.C) - X(x) + .5, Z(z + F2.C) - Z(z) + .5); } } // kabut di peta kecil
+    for (const f of G.fighters) { if (f.out || f.ko || (f.invisT > 0 && f.team !== G.fighters[G.me].team && !(G.fighters[G.me].eyeT > 0)) || !viewerSees(f)) continue; hc.fillStyle = colOf(f); hc.beginPath(); hc.arc(X(f.pos.x), Z(f.pos.z), f.slot === G.me ? 5 : 4, 0, 7); hc.fill(); if (f.slot === G.me) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.stroke(); } }
     hc.globalAlpha = 1;
   }
   if (G.cutin) {
@@ -4241,7 +4325,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 90; // naikkan setiap update, sama dengan version.json
+const BUILD = 91; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
