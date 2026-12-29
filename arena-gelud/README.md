@@ -7,6 +7,13 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 - Semua karakter, arena, dan efek dibuat dari bentuk dasar lewat kode. Tidak ada gambar, musik, atau karakter dari game lain.
 - Karakter = data JSON. Jagoan bawaan ada di `fighters.json`; karakter buatan sendiri disimpan di HP masing-masing dan bisa dibagikan lewat link.
 
+## Pasang di layar utama (seperti aplikasi)
+
+- **iPhone (Safari):** ketuk Bagikan, pilih Tambahkan ke Layar Utama, lalu Tambah.
+- **Android (Chrome):** ketuk menu titik tiga, pilih Instal aplikasi atau Tambahkan ke layar utama.
+
+Dari ikon itu game terbuka layar penuh tanpa bilah alamat, menyamping, dan tidak bisa ter-zoom karena cubit atau ketuk dua kali. File game disimpan di HP (`sw.js`), tapi saat ada internet file terbaru selalu diambil dulu, jadi versi baru tetap langsung terpakai. Tanpa internet, mode lawan komputer masih bisa dibuka. Ikon ada di folder `ikon/`, pengaturannya di `manifest.webmanifest`.
+
 ## Kontrol
 
 | | HP | Laptop |

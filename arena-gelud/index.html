@@ -2,7 +2,15 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arena Gelud">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#1d1238">
 <title>Arena Gelud</title>
 <meta name="description" content="Game gelut arena rame-rame di HP. Jagoannya bisa dibikin sendiri.">
@@ -12,7 +20,10 @@
 <style>
 :root{--bg:#1d1238;--card:#2c1d55;--card2:#3a2870;--hi:#ffcc33;--ok:#57d98a;--txt:#fff6e6;--mut:#c9b9f0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Baloo 2',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Baloo 2',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{position:fixed;inset:0} /* layar tidak bisa digeser, dicubit atau diperbesar */
+.scr,.scr *{touch-action:pan-x pan-y} /* menu boleh digulir, tapi tidak bisa dicubit atau diketuk dua kali untuk zoom */
+input,textarea,select{user-select:text;-webkit-user-select:text;touch-action:manipulation;font-size:16px}
 canvas#c{position:fixed;inset:0;display:block;touch-action:none;width:100vw;height:100vh}
 canvas#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 #kflash{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 50%,rgba(150,255,170,.95),rgba(40,160,70,.5));opacity:0;mix-blend-mode:screen}
@@ -378,6 +389,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=95"></script>
+<script type="module" src="game.js?v=96"></script>
 </body>
 </html>

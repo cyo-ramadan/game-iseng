@@ -1,0 +1,19 @@
+{
+  "name": "Arena Gelud",
+  "short_name": "Arena Gelud",
+  "description": "Game gelut arena rame-rame di HP. Jagoannya bisa dibikin sendiri.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#1d1238",
+  "theme_color": "#1d1238",
+  "lang": "id",
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

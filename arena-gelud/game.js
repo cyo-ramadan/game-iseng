@@ -3690,6 +3690,15 @@ function resize() {
 }
 addEventListener('resize', resize);
 const resizeSoon = () => { resize(); setTimeout(resize, 150); setTimeout(resize, 500); }; // sebagian HP baru memberi ukuran layar yang benar sesaat setelah diputar
+{ // kunci zoom: Safari di iPhone mengabaikan user-scalable=no, jadi cubit dan ketuk dua kali dicegah di sini
+  const stop = e => { if (e.cancelable) e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stop, { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) stop(e); }, { passive: false });
+  document.addEventListener('dblclick', stop, { passive: false });
+  let lastEnd = 0; document.addEventListener('touchend', e => { const t = performance.now(), tg = e.target; if (t - lastEnd < 320 && !(tg && tg.closest && tg.closest('input,textarea,select,a,button,.btn,.card,.tb,#joy'))) stop(e); lastEnd = t; }, { passive: false });
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (visualViewport.scale > 1.01) { window.scrollTo(0, 0); } }); // kalau sempat ter-zoom, layar dikembalikan
+  addEventListener('scroll', () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }, { passive: true }); // layar tidak ikut bergeser saat bilah alamat muncul/hilang
+}
 addEventListener('orientationchange', resizeSoon); if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', resizeSoon); if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 $('#bRotOk').onclick = () => { rotOk = true; resize(); };
 function showScreen(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); { const ov = $('#dawn'), sh = $('#shine'); if (ov && id) ov.style.opacity = '0'; if (sh && id) sh.style.opacity = '0'; } refreshTouchVis(); resize(); }
@@ -4380,7 +4389,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 95; // naikkan setiap update, sama dengan version.json
+const BUILD = 96; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -4389,8 +4398,11 @@ async function checkUpdate() { // kalau browser masih memakai halaman lama, muat
     }
   } catch (e) { }
 }
+function registerSW() { // simpan file game di HP; file selalu dicoba ambil terbaru dulu, simpanan hanya dipakai kalau tidak ada sinyal
+  try { if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { }
+}
 async function boot() {
-  checkUpdate();
+  checkUpdate(); registerSW();
   initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); setKeysLabel(); resize();
   try { const r = await fetch('fighters.json?v=' + BUILD, { cache: 'no-cache' }); const j = await r.json(); ROSTER = (j.jagoan || []).map(sanitize); } catch (e) { ROSTER = []; }
   if (!ROSTER.length) ROSTER = [sanitize({ id: 'cyo', nama: 'Cyo' })];
