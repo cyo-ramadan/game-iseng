@@ -1122,7 +1122,7 @@ function onIce(f) { if (f.onGround && f.pos.y < .1 && frozenAt(f.pos.x, f.pos.z)
 /* ================= PANDANGAN (KABUT ALA DOTA) =================
    Tiap tim melihat sejauh VISION.radius dari setiap anggotanya. Bangunan, pohon, batu dan tebing menghalangi garis pandang.
    Dataran tinggi: dari bawah, lawan di atas hanya kelihatan kalau ia berdiri di pinggir; dari atas, yang di bawah kelihatan. */
-const VISION = { radius: 36, every: 4, eye: 1.5, chest: 1.0, highStep: 1.0, edge: 1.4, cell: 2, fogEvery: 10 };
+const VISION = { radius: 27, every: 4, eye: 1.5, chest: 1.0, highStep: 1.0, edge: 1.4, cell: 2, fogEvery: 10 };
 const THIN_KIND = { pohon: 1, kaktus: 1, tiang: 1 };
 function fogOn() { return !!(G && G.fog); }
 function segBlocked(ax, ay, az, bx, by, bz, ga, gb) { // garis pandang terhalang benda padat? (lantai dasar dan benda yang sedang dipijak diabaikan)
@@ -1139,7 +1139,13 @@ function segBlocked(ax, ay, az, bx, by, bz, ga, gb) { // garis pandang terhalang
   return false;
 }
 function levelOf(f) { const g = groundAt(f.pos.x, f.pos.z, f.pos.y + .1); return g > -Infinity ? g : f.pos.y; }
-function visSources(team) { return G.fighters.filter(a => a.team === team && !a.out && !a.ko && !a.sucked).map(a => ({ x: a.pos.x, y: a.pos.y + VISION.eye * scaleOf(a), z: a.pos.z, g: levelOf(a), eye: a.eyeT > 0 })); }
+function visSources(team) { // sumber pandangan tim: jagoan dan teman, bayangan/klon Cyo, bayangan cahaya Atahiro
+  const out = G.fighters.filter(a => a.team === team && !a.out && !a.ko && !a.sucked).map(a => ({ x: a.pos.x, y: a.pos.y + VISION.eye * scaleOf(a), z: a.pos.z, g: levelOf(a), eye: a.eyeT > 0 }));
+  const lv = (x, y, z) => { const g = groundAt(x, z, y + .1); return g > -Infinity ? g : y; };
+  for (const sh of G.shades || []) if (!sh.dead && sh.team === team && sh.x !== undefined) out.push({ x: sh.x, y: sh.y + VISION.eye, z: sh.z, g: lv(sh.x, sh.y, sh.z), eye: false });
+  for (const f of G.fighters) if (f.team === team && !f.out && f.casters) for (const C of f.casters) out.push({ x: C.x, y: C.y + VISION.eye + mountY(f), z: C.z, g: lv(C.x, C.y, C.z), eye: false });
+  return out;
+}
 function canSeeAt(src, x, y, z, g, edgeFn) { // src melihat titik (x, dada y, z) yang berdiri di ketinggian g?
   const dx = x - src.x, dz = z - src.z, d = Math.hypot(dx, dz); if (d > VISION.radius) return false;
   if (g - src.g >= VISION.highStep && !edgeFn(d)) return false; // dataran tinggi: dari bawah hanya pinggirnya yang kelihatan
@@ -2419,7 +2425,8 @@ function aiRoam(f, c) { // tidak ada lawan yang kelihatan: kejar tempat terakhir
   if (groundAt(f.pos.x, f.pos.z, f.pos.y + .1) === -Infinity) { const rp = STAGE.respawn, l = Math.hypot(f.pos.x - rp[0], f.pos.z - rp[2]) || 1; c.mx = (rp[0] - f.pos.x) / l; c.mz = (rp[2] - f.pos.z) / l; if (f.vel.y < 0 && f.jumps < 2) c.jump = 1; return; } // jatuh: balik ke tengah
   if (P.tg && !P.tg.out && !P.tg.ko) { P.last = { x: P.tg.pos.x, z: P.tg.pos.z, t: G.t }; P.tg = null; }
   let go = P.last && G.t - P.last.t < 300 ? P.last : null;
-  if (!go) { if (!P.roam || G.t > P.roamT || Math.hypot(P.roam.x - f.pos.x, P.roam.z - f.pos.z) < 2) { P.roam = { x: B.x1 + (B.x2 - B.x1) * (.15 + Math.random() * .7), z: B.z1 + (B.z2 - B.z1) * (.15 + Math.random() * .7) }; P.roamT = G.t + 240; } go = P.roam; }
+  if (!go) { if (!P.roam || G.t > P.roamT || Math.hypot(P.roam.x - f.pos.x, P.roam.z - f.pos.z) < 2) { const near = enemiesOf(f).sort((p, q) => p.pos.distanceTo(f.pos) - q.pos.distanceTo(f.pos))[0]; // kira-kira arah lawan (meleset sampai 12 m), supaya map besar tidak kosong terlalu lama
+      P.roam = near && Math.random() < .65 ? { x: clamp(near.pos.x + rnd(-12, 12), B.x1 + (B.x2 - B.x1) * .1, B.x2 - (B.x2 - B.x1) * .1), z: clamp(near.pos.z + rnd(-12, 12), B.z1 + (B.z2 - B.z1) * .1, B.z2 - (B.z2 - B.z1) * .1) } : { x: B.x1 + (B.x2 - B.x1) * (.15 + Math.random() * .7), z: B.z1 + (B.z2 - B.z1) * (.15 + Math.random() * .7) }; P.roamT = G.t + 240; } go = P.roam; }
   const dx = go.x - f.pos.x, dz = go.z - f.pos.z, d = Math.hypot(dx, dz); if (d < 1.5) { if (go === P.last) P.last = null; return; }
   const under = groundAt(f.pos.x + dx / d * .9, f.pos.z + dz / d * .9, f.pos.y + .1); if (under === -Infinity) { P.roamT = 0; return; } // jangan jalan ke luar arena
   c.mx = dx / d; c.mz = dz / d; if (Math.hypot(f.vel.x, f.vel.z) < .4 && G.t % 40 === 0 && f.onGround) c.jump = 1;
@@ -4325,7 +4332,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 91; // naikkan setiap update, sama dengan version.json
+const BUILD = 92; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
