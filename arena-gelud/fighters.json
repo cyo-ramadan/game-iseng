@@ -233,25 +233,25 @@
       },
       "jurus": [
         {
-          "nama": "Sinar Fajar",
+          "nama": "Wind Shoot",
           "jenis": "sinarfajar",
-          "warna": "#ffd76a",
-          "ikon": "🌅",
-          "ket": "Tahan sampai 5 detik, tiap detik +8 damage. Lepas: sabit cahaya sangat lebar berekor plasma menembus lawan. Teman yang kena sembuh setengah dari damage-nya."
+          "warna": "#9ff0d8",
+          "ikon": "🌪️",
+          "ket": "Tahan sampai 5 detik, tiap detik +8 damage, arah dikunci. Lepas: sabit angin sangat lebar berpusaran menembus lawan. Teman yang kena sembuh setengah dari damage-nya."
         },
         {
-          "nama": "Hentakan Angin",
+          "nama": "Air Bomb",
           "jenis": "hentak",
           "warna": "#bfe9ff",
-          "ikon": "🌀",
-          "ket": "Tekan: lawan di depan terpental dan lambat 25% 3 detik. Tahan: titik pusat hentakan (lingkaran 7 m) bergeser sampai 11 m, lepas untuk menghentak."
+          "ikon": "💥",
+          "ket": "Bom angin tanpa damage dan stun: lawan dalam lingkaran 7 m terpental mundur dan lambat 25% 3 detik. Tekan = di depan, tahan = titik pusat bergeser sampai 11 m."
         },
         {
           "nama": "Restu Gesit",
           "jenis": "gegas",
           "warna": "#9ff5d0",
           "ikon": "💨",
-          "ket": "Onta menghentakkan kaki depan: Atahiro dan teman di dekatnya (4,5 m) lari 50% lebih cepat selama 3 detik."
+          "ket": "Onta menghentakkan kaki depan: lawan di depan kakinya pusing 0,75 detik, Atahiro dan teman di dekatnya (4,5 m) lari 50% lebih cepat selama 3 detik."
         }
       ],
       "pamungkas": {
@@ -259,7 +259,7 @@
         "jenis": "cahaya",
         "warna": "#fff1a8",
         "hujan": "",
-        "ket": "12 detik jadi putih tembus pandang: lari 30% lebih cepat, jeda jurus setengah, 20% serangan lawan meleset. Sinar Fajar dipanggil jadi bayangan yang mengisi sendiri 5 detik ke lawan acak."
+        "ket": "12 detik jadi putih tembus pandang: lari 30% lebih cepat, jeda jurus jadi 45%, 20% serangan lawan meleset. Wind Shoot dipanggil jadi bayangan yang mengisi sendiri 5 detik ke arah bidikanmu."
       }
     },
     {
