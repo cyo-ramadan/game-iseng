@@ -175,3 +175,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Buku: Ruciken, Sadara, Atahiro, Kinan.
 - Jagoan buatan sendiri yang belum punya tipe jadi Tameng (bisa diganti di pembuat jagoan).
 - Di layar pilih jagoan (dan pilih lawan), 11 jagoan asli tampil di depan. Robo Kardus dan jagoan buatan sendiri ada di belakang sekat bertuliskan "Jagoan lain".
+
+## v119: Robo Kardus kembali di depan
+
+- Robo Kardus (tetap Tameng) tampil bersama jagoan asli di depan. Di belakang sekat "Jagoan lain" sekarang hanya jagoan buatan sendiri, dan sekatnya hanya muncul kalau ada jagoan buatan sendiri.

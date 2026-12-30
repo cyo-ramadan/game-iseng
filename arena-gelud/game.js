@@ -76,7 +76,7 @@ const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
   buku: { nama: 'Buku', ikon: '📖', vision: 32, magic: .85, flinch: 1, ket: 'Pukulan jarak jauh, otomatis ke lawan dalam jangkauan. Damage jurus lawan berkurang 15%. Jarak pandang 32 m.' }
 };
 const tipeOf = d => TIPE[(d && (d.baseD || d).tipe)] ? (d.baseD || d).tipe : 'tameng';
-const ORI = ['cyo', 'kazuki', 'lintang', 'zynx-id', 'bara', 'aqua', 'fatih', 'ruciken', 'sadara', 'atahiro', 'kinan']; // jagoan asli buatan sini, tampil di depan; sisanya di belakang sekat
+const ORI = ['cyo', 'kazuki', 'lintang', 'zynx-id', 'bara', 'aqua', 'fatih', 'ruciken', 'sadara', 'atahiro', 'kinan', 'robo-kardus']; // jagoan asli buatan sini, tampil di depan; sisanya di belakang sekat
 function stripSep() { const e = document.createElement('div'); e.className = 'stripSep'; const t = document.createElement('span'); t.textContent = 'Jagoan lain'; e.append(t); return e; }
 const oriSort = list => [...list.filter(d => ORI.includes(d.id)).sort((a, b) => ORI.indexOf(a.id) - ORI.indexOf(b.id)), ...list.filter(d => !ORI.includes(d.id))];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus', 'telanjang'];
@@ -5686,7 +5686,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 118; // naikkan setiap update, sama dengan version.json
+const BUILD = 119; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
