@@ -629,6 +629,72 @@
         "hujan": "",
         "ket": "Berubah jadi jagoan terdekat selama 20 detik dan bisa pakai semua jurusnya kecuali pamungkas. Tekan lagi untuk ganti wujud (setengah detik). Jeda 30 detik mulai sesudah 20 detik habis."
       }
+    },
+    {
+      "id": "kinan",
+      "nama": "Kinan",
+      "julukan": "Juara Yoyo",
+      "pembuat": "Bos Cyo",
+      "cerita": "Juara lomba yoyo dari kampung sebelah. Yoyonya bisa menempel ke lawan, ia lincah meloncat dari satu lawan ke lawan lain, dan benang yoyonya bisa mengikat dua lawan sekaligus.",
+      "kataMenang": "Yoyo-ku juara!",
+      "pukulan": "Sabet Yoyo",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#e9b98a",
+        "rambut": "kuncir",
+        "warnaRambut": "#2b1a12",
+        "baju": "jaket",
+        "lengan": "pendek",
+        "warnaDalam": "#fff0fa",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#ff5aa8",
+        "motif": "bintang",
+        "warnaMotif": "#ffe14d",
+        "warnaCelana": "#3a3f8f",
+        "warnaSepatu": "#ffffff",
+        "aksesori": [
+          "pita"
+        ],
+        "celana": "panjang",
+        "badan": "halus",
+        "senyum": "lebar"
+      },
+      "status": {
+        "cepat": 4,
+        "kuat": 3,
+        "lompat": 3,
+        "tahan": 2
+      },
+      "jurus": [
+        {
+          "nama": "Yoyo Lekat",
+          "jenis": "yoyo",
+          "warna": "#ff5aa8",
+          "ikon": "🪀",
+          "ket": "Lempar yoyo ke lawan terdekat (9 m). Yoyo menempel 4 detik dan memukul tiap 0,5 detik, sementara Kinan tetap bisa jalan dan pakai jurus lain."
+        },
+        {
+          "nama": "Loncat Pantul",
+          "jenis": "pantul",
+          "warna": "#ffb347",
+          "ikon": "💫",
+          "ket": "Loncat ke lawan terdekat (8 m) dan menghentak saat mendarat. Dalam 3 detik tekan lagi untuk loncat ke lawan yang lain."
+        }
+      ],
+      "pasif": {
+        "jenis": "gayabebas",
+        "nama": "Gaya Bebas",
+        "warna": "#ff7ac8",
+        "ket": "Tiap serangan yoyo yang kena menambah kecepatan lari 6% selama 3 detik, menumpuk sampai 5 kali (paling cepat +30%)."
+      },
+      "pamungkas": {
+        "nama": "Benang Kembar",
+        "jenis": "benang",
+        "warna": "#ff7ac8",
+        "hujan": "",
+        "ket": "Ikat dua lawan terdekat (10 m) dengan benang yoyo selama 4 detik: keduanya saling tertarik, melambat, kena damage tiap detik, lalu benang putus dengan hentakan. Lawan sendirian diikat ke tanah."
+      }
     }
   ]
 }

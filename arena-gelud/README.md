@@ -170,6 +170,15 @@ Di HP, gameplay selalu menyamping: kalau HP dipegang tegak, tampilan game diputa
 - Jagoan bisa punya kemampuan pasif lewat `pasif`: `aura_pulih` (lingkaran hijau jari-jari 7,5 m yang menyembuhkan pemiliknya dan teman 1,25 darah tiap detik) dan `arus` (Aqua). Kalau pamungkasnya Wujud Peri (`peri`, seperti Ruciken), aura ini terkunci di awal pertandingan dan baru aktif terus setelah Wujud Peri pertama kali dipakai. Di HP, pasif tampil sebagai tombol bergaris putus-putus di samping jurus: menyala saat aktif, bergembok saat masih terkunci (di laptop sebagai kotak "pasif" di bilah jurus).
 - Jagoan jarak jauh (`serang: "jarak"`, sekarang Ruciken dan Sadara): serangan biasa berupa satu tembakan tongkat per detik tanpa kombo, jarak 5,5 m, 5 damage dasar, dan darah 60% dari jagoan biasa.
 
+## Kinan
+
+Jagoan yoyo, si Juara Yoyo.
+
+- **Yoyo Lekat (Q):** yoyo dilempar ke lawan terdekat (9 m), menempel 4 detik dan memukul tiap 0,5 detik (2,5 damage). Kinan tetap bisa jalan dan pakai jurus lain. Yoyo balik kalau lawan lebih dari 12 m. Di Perang Menara, kalau tidak ada jagoan, yoyo menempel ke pasukan atau bangunan.
+- **Loncat Pantul (W):** loncat ke lawan terdekat (8 m), menghentak saat mendarat (8 damage). Dalam 3 detik bisa loncat lagi ke lawan yang lain tanpa menunggu jeda.
+- **Gaya Bebas (pasif):** tiap serangan yoyo yang kena menambah kecepatan lari 6% selama 3 detik, menumpuk sampai 5 kali.
+- **Benang Kembar (pamungkas):** dua lawan terdekat (10 m) diikat benang yoyo 4 detik: saling tertarik, melambat 30%, kena 4 damage tiap detik, lalu benang putus dengan 10 damage. Lawan sendirian diikat ke tempat Kinan berdiri. Jeda 35 detik.
+
 ## Atahiro
 Pengembara Cahaya yang menunggang onta. Tampilannya mirip Langit (rambut poni, kemeja biru muda bergaris), tapi tanpa helm, tameng, dan pedang: ia duduk di pelana onta berpunuk satu dan memegang tongkat kayu panjang berkristal cahaya (`tampilan.tunggangan: "onta"`, `"senjata": "tongkat-panjang"`). Onta berjalan dengan langkah "pace" (kaki kiri depan dan kiri belakang bersamaan).
 - `sinarfajar` (Wind Shoot): tahan tombol sampai 5 detik, pusaran angin hijau muda terkumpul di ujung tongkat dan makin besar. Damage 8 ditambah 8 tiap detik ditahan (maks 48, damage tetap). Lepas = sabit angin sangat lebar dengan pusaran garis angin berputar di belakangnya melesat sekitar 36 m dan menembus semua lawan di jalurnya. Teman (termasuk Atahiro sendiri) yang dilewati sabit sembuh setengah dari damage-nya. Jeda 8 detik dihitung sejak dilepas. Selama menahan, arah bidikan dikunci di arah awal dan Atahiro tidak bisa berputar. Kalau dipukul biasa (pukulan atau tembakan tongkat biasa) ia hanya kena damage, tidak terdorong, dan tetap menahan. Kalau kena stun, beku, jadi domba, jadi batu, atau serangan jurus yang menghentikannya, isian yang sudah terkumpul langsung ditembakkan ke arah bidikan, tidak hangus.
