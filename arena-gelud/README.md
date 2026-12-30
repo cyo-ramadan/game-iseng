@@ -77,3 +77,4 @@ Gaya pukulan tiap jagoan dari Perang Menara kini dipakai di semua mode: badan ik
 - Layar tidak lagi bergetar saat jagoan kena pukul, kena tembakan, atau KO. Ledakan besar dan pamungkas masih boleh mengguncang layar.
 - Jagoan yang kena pukul tersentak ke belakang lalu pulih pelan, tanpa tangan bergetar. Warna merahnya memudar halus, tidak berkedip.
 - Jeda saat pukulan kena dibuat singkat (paling lama 3 frame) supaya gerakan tidak tersendat. Di Perang Menara, serangan biasa tidak memberi jeda sama sekali.
+- Versi 106: tangan Cyo saat lari ninja kembali lurus ke belakang. Sikut hanya menekuk bila gerakannya memang perlu (lari biasa, pukulan, lompat); saat diam dan pose lain lengan hampir lurus.

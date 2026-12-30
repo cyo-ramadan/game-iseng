@@ -684,7 +684,7 @@ function applyPose(P, p) {
   P.armR.rotation.x = p.armF - Math.PI / 2; P.armL.rotation.x = p.armB - Math.PI / 2;
   P.armR.rotation.z = p.spreadF ?? .12; P.armL.rotation.z = -(p.spreadB ?? .12);
   P.legR.rotation.x = -p.legF; P.legL.rotation.x = -p.legB;
-  if (P.elbR) { const sw = Math.min(1, Math.abs(p.legF || 0)) * .9; P.elbR.rotation.x = -(p.elbF ?? .35 + sw); P.elbL.rotation.x = -(p.elbB ?? .35 + sw); } // sikut menekuk, lebih dalam saat berlari
+  if (P.elbR) { P.elbR.rotation.x = -(p.elbF ?? .12); P.elbL.rotation.x = -(p.elbB ?? .12); } // sikut hanya menekuk bila pose memintanya; selain itu hampir lurus
   if (P.kneeR) { P.kneeR.rotation.x = p.kneeF ?? .06 + Math.max(0, -(p.legF || 0)) * 1.15; P.kneeL.rotation.x = p.kneeB ?? .06 + Math.max(0, -(p.legB || 0)) * 1.15; } // lutut menekuk saat kaki terayun ke belakang
   if (P.kunai) P.kunai.visible = !!p.kunai;
   P.body.rotation.x = p.tilt || 0; P.body.rotation.y = p.twist || 0; P.body.position.y = p.bob || 0; P.body.scale.y = p.squash || 1;
@@ -3772,9 +3772,9 @@ function poseFor(f) {
   if (f.guarding) { p.face = 'serang'; p.armF = -.2; p.armB = -.2; p.spreadF = -.5; p.spreadB = -.5; p.tilt = .05; return p; }
   const sp = Math.hypot(f.vel.x, f.vel.z);
   if (f.fairyT > 0 && !f.onGround) { p.legF = .25; p.legB = -.15; p.armF = .9; p.armB = 1.9; p.spreadB = .5; p.bob = Math.sin(T * .1) * .06; }
-  else if (!f.onGround) { p.legF = -.7; p.legB = .4; p.armF = -.4; p.armB = -2.3; }
-  else if (sp > .8 && f.d.tampilan.lari === 'ninja') { const s = Math.sin(T * .34); p.legF = s * 1.0; p.legB = -s * 1.0; p.armF = Math.PI / 2 + 1.35 + s * .06; p.armB = Math.PI / 2 + 1.35 - s * .06; p.spreadF = .18; p.spreadB = .18; p.tilt = .5; p.bob = Math.abs(s) * .05 - .06; } // lari condong, kedua tangan lurus ke belakang
-  else if (sp > .8) { const s = Math.sin(T * .3); p.legF = s * .8; p.legB = -s * .8; p.armF = Math.PI / 2 - s * .9; p.armB = Math.PI / 2 + s * .9; p.tilt = .12; p.bob = Math.abs(s) * .05; }
+  else if (!f.onGround) { p.legF = -.7; p.legB = .4; p.armF = -.4; p.armB = -2.3; p.elbF = p.elbB = .3; }
+  else if (sp > .8 && f.d.tampilan.lari === 'ninja') { const s = Math.sin(T * .34); p.legF = s * 1.0; p.legB = -s * 1.0; p.armF = Math.PI / 2 + 1.35 + s * .06; p.armB = Math.PI / 2 + 1.35 - s * .06; p.spreadF = .18; p.spreadB = .18; p.elbF = p.elbB = 0; p.tilt = .5; p.bob = Math.abs(s) * .05 - .06; } // lari condong, kedua tangan lurus ke belakang (sikut tidak menekuk)
+  else if (sp > .8) { const s = Math.sin(T * .3); p.legF = s * .8; p.legB = -s * .8; p.armF = Math.PI / 2 - s * .9; p.armB = Math.PI / 2 + s * .9; p.elbF = .45 + Math.max(0, s) * .6; p.elbB = .45 + Math.max(0, -s) * .6; p.tilt = .12; p.bob = Math.abs(s) * .05; } // sikut lebih menekuk saat tangan terayun ke depan
   else { const b = Math.sin(T * .08) * .06; p.armF += b; p.armB -= b; p.bob = b * .3; }
   if (f.d.tampilan.tunggangan === 'onta' && f.onGround && !f.fairyT) { // di atas onta: tangan memegang tali dan tongkat, tidak berayun seperti lari
     if (sp > .8) { const s = Math.sin(T * .3); p.armF = .55 + s * .06; p.armB = .45 - s * .06; p.tilt = .06; p.bob = Math.abs(s) * .02; } else { p.armB = Math.PI / 2 - .5; }
@@ -5047,7 +5047,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 105; // naikkan setiap update, sama dengan version.json
+const BUILD = 106; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
