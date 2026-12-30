@@ -179,3 +179,13 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v119: Robo Kardus kembali di depan
 
 - Robo Kardus (tetap Tameng) tampil bersama jagoan asli di depan. Di belakang sekat "Jagoan lain" sekarang hanya jagoan buatan sendiri, dan sekatnya hanya muncul kalau ada jagoan buatan sendiri.
+
+## v120: jeda pukulan menurut kecepatan serang, Tameng tahan efek magic
+
+- **Jeda pukulan** sekarang ikut kecepatan serang (status Cepat) di semua tipe, dan menekan tombol terus tidak bisa lebih cepat. Jeda dekat = 60 / (1,25 + 0,08 × Cepat) frame (Cepat 3: sekitar 0,67 detik); jeda jarak jauh = 60 / (0,85 + 0,05 × Cepat) frame (Cepat 3: 1 detik).
+  - Pedang: kombo 3 pukulan, lalu jeda sebelum kombo berikutnya (sekitar 2 pukulan per detik kalau ditekan terus).
+  - Tameng: setiap pukulan menunggu jeda (sekitar 1,4 pukulan per detik).
+  - Buku: satu tembakan per jeda (sekitar 1 tembakan per detik).
+  - Perang Menara tetap memakai aturan tahan tombol yang sama dengan jedanya sendiri.
+- **Tameng tahan efek magic:** pusing dari jurus, kutukan, bungkam, domba, beku, kaki tertahan, gelap, lambat, dan batu berlangsung 10% lebih singkat (selain damage jurus yang sudah -10%). Buku tetap hanya pengurangan damage jurus 15%.
+- Ikon tipe di kartu pindah ke pojok kiri supaya tidak menumpuk dengan tombol ubah ✏️ pada jagoan buatan sendiri, yang tetap tampil di belakang sekat "Jagoan lain".
