@@ -51,16 +51,19 @@ const TPL = {
   arus:      { regenEvery: 60, regen: 1 }, // Aqua (pasif): di air tidak melambat dan darah +1 tiap detik
   yoyo:      { cd: 420, range: 9, speed: 24, life: 240, every: 30, dmg: 2.5, leash: 12 }, // Kinan: yoyo menempel ke lawan terdekat 4 detik, kena tiap 0,5 detik
   pantul:    { cd: 360, range: 8, frames: 30, dmg: 8, kb: 4, radius: 1.9, recast: 180, fwd: 5 }, // Kinan: loncat ke lawan, 3 detik untuk loncat lagi ke lawan lain
+  kunang:    { cd: 540, speed: 7, range: 14, dmg: 6, r: .9 }, // Lintang: bola kunang terbang pelan 2 detik, tekan lagi untuk pindah ke bola
+  sunyi:     { cd: 600, radius: 3.6, dmg: 7, frames: 120 }, // Lintang: ledakan sekitar, lawan dibungkam 2 detik (tidak bisa pakai jurus)
+  bayang:    { cd: 720, frames: 75 }, // Lintang: lolos dari semua serangan 1,25 detik tapi diam di tempat
   gayabebas: { mul: .06, max: 5, frames: 180 } // Kinan (pasif): tiap serangan yoyo kena, lari +6% selama 3 detik, menumpuk sampai 5 kali
 };
 const PUDDLE_LIFE = 480; // genangan air dari jurus Aqua: 8 detik
-const JENIS_LABEL = { yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
-const JENIS_IKON = { yoyo: '🪀', pantul: '💫', domba: '🐑', ular: '🐍', dara: '🕊️', perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆', sinarfajar: '🌪️', hentak: '💥', gegas: '💨', ombak: '🌊', bolaair: '💧' };
+const JENIS_LABEL = { kunang: 'Bola kunang, tekan lagi untuk pindah', sunyi: 'Ledakan yang membungkam jurus lawan', bayang: 'Lolos dari serangan sesaat', yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
+const JENIS_IKON = { kunang: '🔮', sunyi: '🔇', bayang: '👻', yoyo: '🪀', pantul: '💫', domba: '🐑', ular: '🐍', dara: '🕊️', perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆', sinarfajar: '🌪️', hentak: '💥', gegas: '💨', ombak: '🌊', bolaair: '💧' };
 const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
-const ULT_CD = { benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
+const ULT_CD = { jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
-const ULT_TPL = { benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 65, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 65, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus'];
 const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
@@ -1223,6 +1226,69 @@ function updateFog() {
   if (ch) { ctx.putImageData(img, 0, 0); tex.needsUpdate = true; }
 }
 
+/* ---- Lintang, Penjaga Kunang: Bola Kunang (bisa teleport), Gema Sunyi (membungkam), Geser Bayang (lolos sesaat), pamungkas Jaring Kunang ---- */
+function enemyUnitsOf(f) { return G.units ? G.units.filter(u => !u.dead && u.team !== f.team && (u.kind === 'creep' || u.kind === 'neutral' || u.kind === 'tower' || u.kind === 'core')) : []; }
+function kunangMesh(col) {
+  const g = new THREE.Group(), core = new THREE.Mesh(geo('kunangCore', () => new THREE.IcosahedronGeometry(.26, 1)), new THREE.MeshBasicMaterial({ color: col })); g.add(core);
+  const shell = new THREE.Mesh(geo('kunangShell', () => new THREE.IcosahedronGeometry(.42, 0)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .35, wireframe: true })); g.add(shell); g.userData.shell = shell;
+  if (THREE.Sprite) { const gl = glowSprite(col, 1.6); g.add(gl); }
+  return g;
+}
+function spawnKunang(f, j) {
+  const T = TPL.kunang, F = fwd(f), sc = scaleOf(f); if (!G.orbs) G.orbs = [];
+  if (f.orb && !f.orb.dead) { f.orb.dead = true; fxGroup.remove(f.orb.m); }
+  const m = kunangMesh(j.warna); fxGroup.add(m);
+  const o = { owner: f, x: f.pos.x + F.x * .8, y: f.pos.y + 1.1 * sc, z: f.pos.z + F.z * .8, hx: F.x, hz: F.z, t: 0, life: Math.round(T.range / T.speed * 60), m, hits: new Set(), col: j.warna };
+  m.position.set(o.x, o.y, o.z); G.orbs.push(o); f.orb = o; sfx('energi');
+}
+function kunangJump(f, j) { // tekan lagi: pindah ke tempat bola kunang
+  const o = f.orb; if (!o || o.dead) return false;
+  ring(f.pos.x, f.pos.y + .1, f.pos.z, 1.2, o.col); spark(f.pos.x, f.pos.y + 1, f.pos.z, o.col, 12);
+  const gy = groundAt(o.x, o.z, o.y + .5); f.pos.set(o.x, gy > -Infinity ? Math.max(gy, o.y - 1.1) : o.y - 1.1, o.z); f.vel.set(0, 0, 0); f.onGround = gy > -Infinity && f.pos.y - gy < .2; f.act = null;
+  ring(f.pos.x, f.pos.y + .1, f.pos.z, 1.4, o.col); spark(f.pos.x, f.pos.y + 1, f.pos.z, o.col, 16); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'PINDAH!', o.col); sfx('dash');
+  o.dead = true; fxGroup.remove(o.m); f.orb = null; return true;
+}
+function gemaSunyi(f, j) { // ledakan di sekitar Lintang: damage dan membungkam jurus lawan
+  const T = TPL.sunyi, R = T.radius * scaleOf(f); ring(f.pos.x, f.pos.y + .1, f.pos.z, R, j.warna); ring(f.pos.x, f.pos.y + .6, f.pos.z, R * .6, '#ffffff'); spark(f.pos.x, f.pos.y + 1, f.pos.z, j.warna, 18); sfx('boom');
+  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > R + .3 || Math.abs(o.pos.y - f.pos.y) > 2) continue;
+    if (applyHit(f, o, T.dmg, new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize(), 2, 2)) { o.silT = Math.max(o.silT || 0, T.frames); pop(o.pos.x, o.pos.y + 2.7 + mountY(o), o.pos.z, 'DIBUNGKAM!', j.warna); } }
+  for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - f.pos.x, u.z - f.pos.z) < R + u.r) yoyoHit(f, u, T.dmg);
+}
+function geserBayang(f, j) { f.bayangT = TPL.bayang.frames; f.rootT = Math.max(f.rootT || 0, TPL.bayang.frames); f.vel.x = f.vel.z = 0; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'GESER BAYANG', j.warna); spark(f.pos.x, f.pos.y + 1, f.pos.z, j.warna, 10); sfx('dash'); }
+function netTargets(f) { const T = ULT_TPL.jaring, R = T.radius * scaleOf(f); return enemiesOf(f).filter(o => !o.ko && !o.out && !o.sucked && (!(o.invisT > 0) || f.eyeT > 0) && teamSees(f.team, o) && Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) < R && Math.abs(o.pos.y - f.pos.y) < 2.5); }
+function startNet(f) { // pamungkas Jaring Kunang: lawan di dalam lingkaran terikat; yang lari keluar kena hentakan dan terpaku
+  const T = ULT_TPL.jaring, col = f.d.pamungkas.warna, tg = netTargets(f); if (!G.nets) G.nets = [];
+  const gy = groundAt(f.pos.x, f.pos.z, f.pos.y + .5), y = gy > -Infinity ? gy : f.pos.y;
+  const ringM = new THREE.Mesh(geo('netRing', () => new THREE.TorusGeometry(1, .05, 6, 40).rotateX(Math.PI / 2)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .85 })); ringM.position.set(f.pos.x, y + .15, f.pos.z); ringM.scale.setScalar(T.radius * scaleOf(f)); fxGroup.add(ringM);
+  const core = kunangMesh(col); core.position.set(f.pos.x, y + 1.4, f.pos.z); fxGroup.add(core);
+  const net = { owner: f, x: f.pos.x, y, z: f.pos.z, t: 0, R: T.radius * scaleOf(f), tg: tg.map(o => ({ o, l: stringLine(col) })), ringM, core, col };
+  for (const q of net.tg) { fxGroup.add(q.l); applyHit(f, q.o, T.dmg, new THREE.Vector3(q.o.pos.x - f.pos.x, 0, q.o.pos.z - f.pos.z).normalize(), 0, 0, { soft: true }); pop(q.o.pos.x, q.o.pos.y + 2.7, q.o.pos.z, 'TERJARING!', col); }
+  G.nets.push(net); sfx('ult'); ring(f.pos.x, y + .1, f.pos.z, net.R, col);
+}
+function updateLintang() {
+  for (const f of G.fighters) { if (f.silT > 0) f.silT--; if (f.bayangT > 0) f.bayangT--; }
+  if (G.orbs && G.orbs.length) { const T = TPL.kunang;
+    for (const o of G.orbs) { if (o.dead) continue; const f = o.owner; o.t++;
+      const st = T.speed * DT; o.x += o.hx * st; o.z += o.hz * st; o.m.position.set(o.x, o.y + Math.sin(o.t * .2) * .08, o.z); if (o.m.userData.shell) { o.m.userData.shell.rotation.y += .12; o.m.userData.shell.rotation.x += .07; }
+      if (o.t % 3 === 0) G.parts.push(mkPart(o.x, o.y, o.z, o.col, rnd(-.5, .5), rnd(-.3, .6), rnd(-.5, .5), 18, .07));
+      for (const q of enemiesOf(f)) { if (o.hits.has(q) || q.ko || q.out || q.sucked || !hitsCyl(q, o.x, o.y, o.z, T.r)) continue; o.hits.add(q); applyHit(f, q, T.dmg, new THREE.Vector3(o.hx, 0, o.hz), 2, 1, { proj: true }); spark(o.x, o.y, o.z, o.col, 8); }
+      for (const u of enemyUnitsOf(f)) { if (o.hits.has(u) || Math.hypot(u.x - o.x, u.z - o.z) > T.r + (u.r || .5)) continue; o.hits.add(u); yoyoHit(f, u, T.dmg); }
+      const wall = SOLIDS.some(b => !b.off && b !== SOLIDS[0] && o.x > b.x1 && o.x < b.x2 && o.z > b.z1 && o.z < b.z2 && o.y < b.top && o.y > (b.bot ?? -1) && b.kind !== 'pohon') || (STAGE.bounds && (o.x < STAGE.bounds.x1 || o.x > STAGE.bounds.x2 || o.z < STAGE.bounds.z1 || o.z > STAGE.bounds.z2));
+      if (o.t >= o.life || wall || !f || f.out || f.ko) { o.dead = true; fxGroup.remove(o.m); if (f && f.orb === o) f.orb = null; }
+    }
+    G.orbs = G.orbs.filter(o => !o.dead); }
+  if (G.nets && G.nets.length) { const T = ULT_TPL.jaring;
+    for (const n of G.nets) { n.t++; n.core.position.y = n.y + 1.4 + Math.sin(n.t * .1) * .15; n.ringM.material.opacity = .55 + .3 * Math.sin(n.t * .2);
+      for (const q of n.tg) { const o = q.o; if (q.done) continue;
+        if (o.ko || o.out || o.sucked) { q.done = true; fxGroup.remove(q.l); continue; }
+        const d = Math.hypot(o.pos.x - n.x, o.pos.z - n.z);
+        if (d > n.R + T.snap) { q.done = true; fxGroup.remove(q.l); o.hitstun = Math.max(o.hitstun, T.stun); o.act = null; applyHit(n.owner, o, T.snapDmg, new THREE.Vector3(n.x - o.pos.x, 0, n.z - o.pos.z).normalize(), 3, 3, { fixed: true }); o.hitstun = Math.max(o.hitstun, T.stun); pop(o.pos.x, o.pos.y + 2.7, o.pos.z, 'JARING PUTUS! TERPAKU', n.col); spark(o.pos.x, o.pos.y + 1, o.pos.z, n.col, 16); continue; }
+        const a = new THREE.Vector3(n.x, n.y + 1.4, n.z), b = new THREE.Vector3(o.pos.x, o.pos.y + 1, o.pos.z), L = a.distanceTo(b); q.l.position.copy(a); q.l.lookAt(b); q.l.scale.set(1, 1, Math.max(.01, L));
+      }
+      if (n.t >= T.frames || !n.owner || n.owner.out) { n.dead = true; fxGroup.remove(n.ringM); fxGroup.remove(n.core); for (const q of n.tg) if (!q.done) fxGroup.remove(q.l); }
+    }
+    G.nets = G.nets.filter(n => !n.dead); }
+}
 /* ---- Kinan, jagoan yoyo: Yoyo Lekat, Loncat Pantul, pamungkas Benang Kembar, pasif Gaya Bebas ---- */
 function heroOrUnitPos(t) { return t.pos ? [t.pos.x, t.pos.y + 1.1, t.pos.z] : [t.x, t.y + Math.min(1.1, t.h * .5), t.z]; }
 function targetGone(t) { return !t || (t.pos ? (t.ko || t.out || t.sucked) : t.dead); }
@@ -1922,6 +1988,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (G.domain && G.domain.owner === o && att && att !== o && inDomain(o.pos.x, o.pos.z) && Math.random() < ULT_TPL.arena.ownerMiss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffb36b'); o.missT = 12; } return false; }
   if (o.layupT > 0 && att !== o) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS', '#ffffff'); o.missT = 12; } return false; }
   if (o.inv > 0 && !o.dummy) return false;
+  if (o.bayangT > 0 && att !== o) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'LOLOS', '#9ff5d6'); o.missT = 20; } return false; } // Geser Bayang
   if (o.sucked) return false;
   if (o.stoneT > 0) { kbH = 0; kbV = 0; }
   if (o.sheepT > 0) dmg *= 1.2; // domba lebih rapuh
@@ -1999,6 +2066,8 @@ function startAttack(f) {
 const cdOf = j => j && j.cd ? Math.round(j.cd * 60) : ((TPL[j && j.jenis] || {}).cd || 1); // cooldown jurus dalam frame (boleh diatur per jurus)
 function useSkill(f, i) {
   const j = f.d.jurus[i]; const recast = !!(j && j.jenis === 'pantul' && f.pantulT > 0 && f.cd[i] > 0); // Loncat Pantul: loncatan kedua tanpa menunggu jeda
+  if (j && f.silT > 0) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Dibungkam!', '#b48cff'); f.ultMsgT = 40; } return; } // Gema Sunyi: tidak bisa pakai jurus
+  if (j && j.jenis === 'kunang' && f.orb && !f.orb.dead && f.cd[i] > 0) { kunangJump(f, j); return; } // Bola Kunang: tekan lagi untuk pindah
   if (!j || (f.cd[i] > 0 && !recast) || f.sheepT > 0 || f.stoneT > 0) return;
   if (G.units && f.sk && !(f.sk[i] > 0)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Jurus belum dipelajari', '#cfd8e3'); f.ultMsgT = 40; } return; } // Perang Menara: jurus dibuka lewat poin level
   const skLv = G.units && f.sk ? f.sk[i] : 1;
@@ -2030,6 +2099,9 @@ function useSkill(f, i) {
     case 'ombak': a.dur = 9999; a.i = i; a.dist = 0; sfx('dash'); break;
     case 'bolaair': a.dur = 20; break;
     case 'yoyo': a.dur = 14; spawnYoyo(f, j); break;
+    case 'kunang': a.dur = 14; spawnKunang(f, j); break;
+    case 'sunyi': a.dur = 18; gemaSunyi(f, j); break;
+    case 'bayang': a.dur = 6; geserBayang(f, j); break;
     case 'pantul': a.dur = 80; startPantul(f, a); f.pantulT = recast ? 0 : tp.recast; break;
     case 'lesat': a.dur = 9999; a.i = i; a.dist = 0; sfx('dash'); break;
     case 'roket': a.dur = 28; break;
@@ -2084,6 +2156,8 @@ function useUlt(f) {
   if (f.d.pamungkas.jenis === 'tiru' && f.energy >= 100 && !(f.ultCd > 0) && !nearestHero(f)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada jagoan untuk ditiru', '#7fd7ff'); f.ultMsgT = 40; } return; }
   if (G.units && f.sk && !(f.ultLv > 0)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Pamungkas terbuka di level 4', '#ffcc33'); f.ultMsgT = 40; } return; }
   if ((f.maxMana ? f.mana < MOBA.mana.ult : f.energy < 100) || f.sheepT > 0 || f.stoneT > 0) { if (f.maxMana && f.mana < MOBA.mana.ult && !f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Mana kurang', '#7fb8ff'); f.ultMsgT = 40; } return; }
+  if (f.silT > 0 && f.energy >= 100) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Dibungkam!', '#b48cff'); f.ultMsgT = 40; } return; }
+  if (f.d.pamungkas.jenis === 'jaring' && !netTargets(f).length) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada lawan dekat', '#9ff5d6'); f.ultMsgT = 40; } return; }
   if (f.d.pamungkas.jenis === 'benang' && !tieTargets(f).length) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada lawan dekat', '#ff7ac8'); f.ultMsgT = 40; } return; }
   if (f.d.pamungkas.jenis === 'kadabra' && !kadabraTarget(f)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada sasaran', '#7dff8a'); f.ultMsgT = 40; } return; }
   if (f.ultCd > 0) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Pamungkas siap ' + Math.ceil(f.ultCd / 60) + ' detik lagi', '#ffcc33'); f.ultMsgT = 40; } return; }
@@ -2104,6 +2178,7 @@ function useUlt(f) {
   else if (u.jenis === 'teror') { G.dimT = Math.max(G.dimT || 0, ULT_TPL.teror.life); f.terrorT = ULT_TPL.teror.life; // Cyo lari 50% lebih cepat dengan jejak bayangan // seluruh map meredup seperti subuh
  let n = 0; for (const o of enemiesOf(f)) { if (o.ko || o.out) continue; spawnShade(f, o, 'teror'); n++; } pop(f.pos.x, f.pos.y + 2.9, f.pos.z, n ? 'DARK TERROR!' : 'tidak ada lawan', u.warna); G.shake = Math.max(G.shake, .3); }
   else if (u.jenis === 'benang') startTie(f);
+  else if (u.jenis === 'jaring') startNet(f);
   else if (u.jenis === 'sinkansen') { autoAim(f, 30, 1.2); spawnTrain(f, 'sinkansen', u.warna); }
   else if (u.jenis === 'tiru') { const tg = nearestHero(f); f.ultCd = 0; f.copyT = ULT_TPL.tiru.frames; f.copyOf = tg; startMorph(f, 'copy'); pop(f.pos.x, f.pos.y + 3, f.pos.z, 'TIRU WUJUD: ' + (tg.baseD || tg.d).nama.toUpperCase(), u.warna); } // jeda pamungkas baru mulai setelah 20 detik habis
   else if (u.jenis === 'cahaya') { const T = ULT_TPL.cahaya; f.glowT = T.frames; for (let k = 0; k < 4; k++) f.cd[k] = Math.ceil(f.cd[k] * T.cdMul);
@@ -3174,6 +3249,7 @@ function aiThink(f) {
   if (!f.onGround && dy > .5 && f.vel.y < 0 && f.jumps < 2) c.jump = 1;
   if (tg.act && dist < 2 && Math.abs(dy) < 1 && Math.random() < D.guard) { c.guard = 1; c.mx = c.mz = 0; }
   else if ((f.d.serang === 'jarak' && !(f.fairyT > 0) && !(f.sheepT > 0) ? dist < TPL.tembak_tongkat.range && !(f.atkCd > 0) : dist < 1.4) && Math.abs(dy) < 1 && Math.random() < D.aggr) c.atk = 1;
+  f.d.jurus.forEach((j, i) => { if (j.jenis === 'kunang' && f.orb && !f.orb.dead && Math.random() < .25 && (Math.hypot(f.orb.x - tg.pos.x, f.orb.z - tg.pos.z) < 2.2 || (f.hp < f.maxHp * .35 && f.orb.t > 40))) c.s[i] = 1; }); // pindah ke bola kunang: mengejar atau kabur
   f.d.jurus.forEach((j, i) => {
     if (f.cd[i] > 0 || Math.random() > D.skill * 6) return;
     const level = Math.abs(dy) < 1;
@@ -3206,6 +3282,9 @@ function aiThink(f) {
     if (j.jenis === 'ombak' && dist > 2 && dist < 11 && level) c.s[i] = 1;
     if (j.jenis === 'bolaair' && dist > 2.5 && dist < 13 && level) c.s[i] = 1;
     if (j.jenis === 'yoyo' && dist < 8.5) c.s[i] = 1;
+    if (j.jenis === 'kunang' && !f.orb && dist > 3 && dist < 13 && level) c.s[i] = 1;
+    if (j.jenis === 'sunyi' && dist < 3.3 && level) c.s[i] = 1;
+    if (j.jenis === 'bayang' && dist < 3 && (tg.act || f.hp < f.maxHp * .35)) c.s[i] = 1;
     if (j.jenis === 'pantul' && (f.pantulT > 0 || (dist > 2 && dist < 7.5)) && level) c.s[i] = 1;
     if (j.jenis === 'gegas' && (dist > 8 || f.hp < f.maxHp * .4 || G.fighters.some(o => o !== f && o.team === f.team && !o.ko && !o.out && o.pos.distanceTo(f.pos) < TPL.gegas.radius))) c.s[i] = 1;
   });
@@ -3827,6 +3906,7 @@ function poseFor(f) {
   if (f.win) { p.face = 'senang'; p.armF = -Math.PI / 2 - .1 + Math.sin(T * .25) * .2; p.armB = -2.6; p.bob = Math.abs(Math.sin(T * .15)) * .25; return p; }
   if (f.hitstun > 0) { const hs = Math.min(1, f.hitstun / 12); p.face = 'sakit'; p.tilt = -.25 - hs * .3; p.armF = -1.6 - hs * .4; p.armB = -1.9 - hs * .4; p.elbF = p.elbB = .5; p.spreadF = p.spreadB = .25 + .25 * hs; p.legF = .3 + hs * .2; p.legB = -.2; p.kneeF = .3; p.kneeB = .5; return p; } // kena pukul: badan tersentak ke belakang lalu pulih pelan, tanpa getaran
   if (f.ritualT > 0) { p.face = 'serang'; p.armF = -2.95; p.armB = -2.7; p.spreadF = -.1; p.spreadB = .15; p.tilt = -.08; p.bob = Math.sin(T * .3) * .04; return p; } // pedang diangkat ke langit
+  if (f.bayangT > 0 && !f.act) { p.face = 'normal'; p.armF = p.armB = 1.9; p.elbF = p.elbB = 1.6; p.spreadF = p.spreadB = -.4; p.squash = .85; p.kneeF = p.kneeB = 1; p.legF = p.legB = -.4; p.bob = Math.sin(T * .15) * .05 + .1; return p; } // Geser Bayang: meringkuk transparan
   if (f.guarding) { p.face = 'serang'; p.armF = -.2; p.armB = -.2; p.spreadF = -.5; p.spreadB = -.5; p.tilt = .05; return p; }
   const sp = Math.hypot(f.vel.x, f.vel.z);
   if (f.fairyT > 0 && !f.onGround) { p.legF = .25; p.legB = -.15; p.armF = .9; p.armB = 1.9; p.spreadB = .5; p.bob = Math.sin(T * .1) * .06; }
@@ -3871,6 +3951,9 @@ function poseFor(f) {
       else if (je === 'klon') { p.armF = .35; p.armB = .35; p.spreadF = -.45; p.spreadB = -.45; p.tilt = -.05; p.face = 'serang'; p.legF = .15; p.legB = -.15; }
       else if (je === 'terjang' || je === 'lesat') { p.armF = 0; p.armB = Math.PI * .9; p.tilt = .45; p.legF = .7; p.legB = -.9; }
       else if (je === 'yoyo') { p.armF = tt < 6 ? -2.4 : -1.4; p.tilt = .1; }
+      else if (je === 'kunang') { p.armF = tt < 5 ? -2.2 : .05; p.elbF = tt < 5 ? 1.2 : .05; p.spreadF = .1; p.armB = 1.3; p.tilt = .2; p.legF = .5; p.legB = -.4; p.kneeB = .5; }
+      else if (je === 'sunyi') { p.armF = p.armB = tt < 6 ? -2.8 : -1.6; p.spreadF = p.spreadB = tt < 6 ? .2 : 1.3; p.bob = tt < 6 ? .25 : 0; p.kneeF = p.kneeB = tt < 6 ? .9 : .2; p.squash = tt >= 6 && tt < 10 ? .9 : 1; }
+      else if (je === 'bayang') { p.armF = p.armB = 1.9; p.elbF = p.elbB = 1.6; p.spreadF = p.spreadB = -.4; p.squash = .85; p.kneeF = p.kneeB = 1; p.legF = p.legB = -.4; }
       else if (je === 'pantul') { p.armF = -2.6; p.armB = -2.6; p.spreadF = .5; p.spreadB = .5; p.legF = -1.2; p.legB = -.6; p.tilt = .2; }
       else if (je === 'roket') { p.armF = -Math.PI / 2 + .1; p.armB = Math.PI / 2; p.legF = .3; p.legB = -.5; }
       else if (je === 'hantam') { p.armF = -2.6; p.armB = -2.6; if (a.slam) { p.armF = 1.4; p.armB = 1.4; } }
@@ -3903,7 +3986,7 @@ function step() {
   for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { if (G.units) aiMoba(f); else aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; c.it = [0, 0]; } }
   for (const f of G.fighters) if (!f.out) updateFighter(f);
   if (G.puddles) { for (const p of G.puddles) p.life--; G.puddles = G.puddles.filter(p => p.life > 0); }
-  separate(); updateAuras(); updateRails(); updateProj(); updateYoyos(); updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); mobaStep(); updateFx();
+  separate(); updateAuras(); updateRails(); updateProj(); updateYoyos(); updateLintang(); updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); mobaStep(); updateFx();
   if (G.shake > 0) G.shake *= .88;
   if (G.timer > 0 && !G.over) G.timer--;
   if (!G.over) {
@@ -4007,7 +4090,7 @@ function syncVisuals() {
   for (const f of G.fighters) {
     const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = (f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0)) || (!friendly && !viewerSees(f)); // tak terlihat: menghilang atau tertutup kabut
     const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
-    P.root.visible = vis; setGhost(P, f.invisT > 0 && friendly); setGlowForm(P, f.glowT > 0 && !(f.invisT > 0));
+    P.root.visible = vis; setGhost(P, (f.invisT > 0 && friendly) || f.bayangT > 0); setGlowForm(P, f.glowT > 0 && !(f.invisT > 0));
     if (!P.sword && f.swordT > 0) { const sw = new THREE.Group(); const bl = new THREE.Mesh(geo('hBlade', () => new THREE.BoxGeometry(.07, .75, .025)), pm('iBladeM', () => toon('#e6edf5', { emissive: '#334455' }))); bl.position.y = -.42; const gd = new THREE.Mesh(geo('hGuard', () => new THREE.BoxGeometry(.24, .05, .06)), pm('iGuardM', () => toon('#ffcc33'))); gd.position.y = -.05; sw.add(bl, gd); sw.position.set(0, -.68, .1); sw.rotation.x = -Math.PI / 2; handAdd(P, sw); P.sword = sw; }
     if (P.sword) P.sword.visible = f.swordT > 0;
     if (!P.wrench && (f.railT > 0 || f.d.jurus.some(j => j.jenis === 'rel'))) { const w = new THREE.Group(), wm = toon('#c9d1db', { emissive: '#2a3038' }); P.wrM = wm; // kunci pas selalu dibawa Fatih
@@ -5106,7 +5189,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 107; // naikkan setiap update, sama dengan version.json
+const BUILD = 108; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

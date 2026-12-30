@@ -88,3 +88,14 @@ Gaya pukulan tiap jagoan dari Perang Menara kini dipakai di semua mode: badan ik
 - Selama naik di atas rel, tombol arah mengendalikan kereta: searah rel untuk maju, berlawanan untuk mundur, dan ke arah rel lain untuk belok. Tanpa tombol, kereta berhenti. Kalau tidak ada rel, kereta tidak bisa dikendalikan dan meluncur lurus seperti biasa.
 - Naik kereta sambil jurus Rel Jalan: kereta bisa ke mana saja mengikuti tombol arah, dan rel muncul di belakangnya. Setelah jurus habis, kereta bisa dikendarai lagi di rel itu.
 - Pengendalian ini hanya untuk pemain; komputer tetap memakai lokomotif seperti sebelumnya.
+
+## Lintang, Penjaga Kunang (versi 108)
+
+Jagoan asli yang gaya mainnya terinspirasi penyihir lincah: menyerang dari jauh, pindah tempat, dan mengunci lawan. Nama, tampilan, dan jurusnya buatan sendiri.
+
+- **Serangan biasa:** Kilau Kunang, tembakan dari jauh.
+- **Bola Kunang:** bola kunang terbang pelan lurus 14 m dan melukai lawan yang dilewati. Tekan lagi selagi bola terbang untuk pindah ke tempat bola.
+- **Gema Sunyi:** ledakan cahaya 3,6 m di sekitar Lintang. Lawan kena damage dan dibungkam 2 detik, tidak bisa pakai jurus atau pamungkas.
+- **Geser Bayang:** Lintang meringkuk jadi bayangan 1,25 detik. Semua serangan lewat, tapi dia diam di tempat. Bisa sambil pindah ke Bola Kunang.
+- **Pamungkas Jaring Kunang:** lingkaran jaring 4,5 m selama 4 detik. Lawan di dalamnya kena damage dan terikat ke tengah. Yang lari keluar kena hentakan besar dan terpaku 1,5 detik.
+- Bisa dipakai di semua mode, termasuk Perang Menara.

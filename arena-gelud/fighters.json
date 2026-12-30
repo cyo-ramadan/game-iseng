@@ -695,6 +695,75 @@
         "hujan": "",
         "ket": "Ikat dua lawan terdekat (10 m) dengan benang yoyo selama 4 detik: keduanya saling tertarik, melambat, kena damage tiap detik, lalu benang putus dengan hentakan. Lawan sendirian diikat ke tanah."
       }
+    },
+    {
+      "id": "lintang",
+      "nama": "Lintang",
+      "julukan": "Penjaga Kunang",
+      "pembuat": "Bos Cyo",
+      "cerita": "Anak penjaga hutan yang berteman dengan kunang-kunang. Bola kunangnya terbang pelan dan bisa jadi tempat dia berpindah, gemanya membungkam jurus lawan, dan jaring kunangnya mengikat siapa pun yang ada di dekatnya.",
+      "kataMenang": "Kunang-kunang menang lagi!",
+      "pukulan": "Kilau Kunang",
+      "serang": "jarak",
+      "warnaSerang": "#9ff5d6",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#f1c7a0",
+        "rambut": "jabrik",
+        "warnaRambut": "#e8eef8",
+        "baju": "kaos",
+        "lengan": "pendek",
+        "warnaDalam": "#ffffff",
+        "uban": 0,
+        "sepatu": "sneaker",
+        "warnaBaju": "#1fb89a",
+        "motif": "bintang",
+        "warnaMotif": "#ffe27a",
+        "warnaCelana": "#3b2a6b",
+        "warnaSepatu": "#7a5cff",
+        "aksesori": [
+          "ikat"
+        ],
+        "celana": "panjang",
+        "badan": "halus",
+        "senyum": "lebar"
+      },
+      "status": {
+        "cepat": 4,
+        "kuat": 2,
+        "lompat": 3,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Bola Kunang",
+          "jenis": "kunang",
+          "warna": "#9ff5d6",
+          "ikon": "🔮",
+          "ket": "Bola kunang terbang pelan lurus 14 m dan melukai lawan yang dilewati. Tekan lagi selagi bola terbang untuk pindah ke tempat bola."
+        },
+        {
+          "nama": "Gema Sunyi",
+          "jenis": "sunyi",
+          "warna": "#b48cff",
+          "ikon": "🔇",
+          "ket": "Ledakan cahaya di sekitar Lintang (3,6 m): lawan kena damage dan dibungkam 2 detik, tidak bisa pakai jurus atau pamungkas."
+        },
+        {
+          "nama": "Geser Bayang",
+          "jenis": "bayang",
+          "warna": "#7fd7ff",
+          "ikon": "👻",
+          "ket": "Lintang meringkuk jadi bayangan 1,25 detik: semua serangan lewat begitu saja, tapi dia diam di tempat. Bisa sambil pindah ke Bola Kunang."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Jaring Kunang",
+        "jenis": "jaring",
+        "warna": "#9ff5d6",
+        "hujan": "",
+        "ket": "Lingkaran jaring kunang (4,5 m) selama 4 detik. Lawan di dalamnya kena damage dan terikat ke tengah. Yang lari keluar lingkaran kena hentakan besar dan terpaku 1,5 detik."
+      }
     }
   ]
 }
