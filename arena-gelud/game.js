@@ -1299,12 +1299,16 @@ function updateTethers() {
    Menang kalau markas lawan hancur. Jagoan naik level dari membunuh pasukan, creep netral, dan jagoan lawan. */
 const MOBA = {
   half: 42, cell: 2, firstWave: 4 * 60, wave: 30 * 60, maxCreeps: 60, laneOf: [1, 0, 1, 2, 'hutan'],
-  creep: { hp: [60, 42], dmg: [4, 5], range: [1.8, 6.5], cd: 60, speed: 3.3, aggro: 7, vision: 12, bldDmg: [7, 8], r: .45, h: 1.3 },
-  tower: { hp: [450, 550], core: 900, range: 9.5, cd: 60, dmgHero: 14, dmgCreep: 22, vision: 16, guard: .25, guardR: 12 },
-  fountain: { range: 8, cd: 30, dmg: 40, heal: .006 },
-  neutral: { small: { hp: 55, dmg: 2.5, n: 3, r: .5, h: 1.1, xp: 30 }, big: { hp: 220, dmg: 6, n: 1, r: 1, h: 2.2, xp: 90 }, cd: 60, leash: 9, respawn: 60 * 60 },
+  creep: { hp: [40, 30], dmg: [4, 5], range: [1.8, 6.5], cd: 60, speed: 3.3, aggro: 7, vision: 12, bldDmg: [7, 8], r: .45, h: 1.3 },
+  tower: { hp: [450, 550], core: 900, range: 9.5, cd: 60, dmgHero: 25, dmgCreep: 22, vision: 16, guard: .25, guardR: 12 },
+  fountain: { range: 8, cd: 30, dmg: .15, heal: .006 },
+  neutral: { small: { hp: 55, dmg: 4, n: 3, r: .5, h: 1.1, xp: 30 }, big: { hp: 220, dmg: 9, n: 1, r: 1, h: 2.2, xp: 90 }, cd: 60, leash: 9, respawn: 60 * 60 },
   xp: { creep: [26, 22], hero: 100, perLv: 15, tower: 60, share: 12, trickle: 1 }, maxLv: 15, lvHp: .07, lvDmg: .05,
-  respawn: { base: 300, perMin: 60, max: 900 }, river: .85
+  respawn: { base: 6, perLv: 1.5, max: 30 }, river: .85,
+  // angka ala ML: darah jagoan x2,5, pukulan biasa x1,6, jurus x2,2, armor 10% + 4% per Tahan (paling besar 40%)
+  hpMul: 2.5, normMul: 1.6, skillMul: 2.2, armor0: 10, armorPer: 4, armorMax: 40,
+  mana: { base: 300, perLv: 20, regen: 4, skill: 40, perSk: 8, ult: 100 }, // mana ala ML menggantikan bintang: jurus 40 + 8 per level jurus, pamungkas 100, pulih 4 per detik
+  skMax: 5, skDmg: .15, skCd: .06, ultLv: [4, 8, 12], ultDmg: .25 // jurus naik sampai level 5 (paling tinggi setengah level jagoan dibulatkan ke atas), pamungkas terbuka di level 4, naik di 8 dan 12
 };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const BASE0 = { x: -26, z: 26 }; // markas Merah: x < -26 dan z > 26; markas Biru: cerminnya
@@ -1464,7 +1468,23 @@ function mobaSetup() {
     u.maxHp = u.hp; u.mesh = towerMesh(t, core); u.mesh.position.set(x, u.y, z); fxGroup.add(u.mesh); G.units.push(u); }
   for (const t of [0, 1]) { const [x, z] = FOUNT[t]; G.units.push({ id: ++G.uid, kind: 'fountain', team: t, x, z, y: 2, hp: 1, maxHp: 1, r: 2.4, h: 2, cd: 0, vision: 14 }); }
   for (const s of [1, -1]) for (const [x, z, k] of CAMPS0) { const c = { x: x * s, z: z * s, k, t: 0 }; G.camps.push(c); spawnCamp(c); }
-  for (const f of G.fighters) { f.lv = 1; f.xp = 0; f.lvMul = 1; f.baseMaxHp = f.maxHp; }
+  for (const f of G.fighters) { f.lv = 1; f.xp = 0; f.lvMul = 1; f.baseMaxHp = Math.round(f.maxHp * MOBA.hpMul); f.maxHp = f.hp = f.baseMaxHp; f.armorPct = Math.min(MOBA.armorMax, MOBA.armor0 + MOBA.armorPer * ((f.d.status && f.d.status.tahan) || 0));
+    f.sk = f.d.jurus.map(() => 0); f.ultLv = 0; f.sp = 1; f.maxMana = f.mana = MOBA.mana.base; f.energy = 100; if (!f.human) autoSkill(f); }
+  G.banner = { text: 'PILIH JURUS PERTAMA: TEKAN +', t: 200 };
+}
+function canUpSkill(f, i) { // i = 0..3 jurus, 4 = pamungkas
+  if (!f.sk || !(f.sp > 0)) return false;
+  if (i === 4) return f.ultLv < 3 && f.lv >= MOBA.ultLv[f.ultLv];
+  return i < f.sk.length && f.sk[i] < MOBA.skMax && f.sk[i] < Math.ceil(f.lv / 2);
+}
+function upSkill(f, i) {
+  if (!canUpSkill(f, i)) return false; f.sp--;
+  if (i === 4) { f.ultLv++; pop(f.pos.x, f.pos.y + 3.1, f.pos.z, (f.ultLv === 1 ? 'PAMUNGKAS TERBUKA' : 'PAMUNGKAS LEVEL ' + f.ultLv), '#ffcc33'); }
+  else { f.sk[i]++; pop(f.pos.x, f.pos.y + 3.1, f.pos.z, f.d.jurus[i].nama + (f.sk[i] === 1 ? ' TERBUKA' : ' LEVEL ' + f.sk[i]), '#ffcc33'); }
+  if (f.slot === G.me) sfx('heal'); return true;
+}
+function autoSkill(f) { // komputer: pamungkas kalau bisa, kalau tidak jurus dengan level paling rendah
+  while (f.sp > 0) { if (canUpSkill(f, 4)) { upSkill(f, 4); continue; } let best = -1; f.sk.forEach((l, i) => { if (canUpSkill(f, i) && (best < 0 || l < f.sk[best])) best = i; }); if (best < 0) break; upSkill(f, best); }
 }
 function spawnCamp(c) {
   const T = MOBA.neutral[c.k]; c.units = [];
@@ -1494,6 +1514,7 @@ function addXp(f, n) {
   if (!f.lv || f.lv >= MOBA.maxLv) return; f.xp += n;
   while (f.lv < MOBA.maxLv && f.xp >= xpNeed(f.lv)) { f.xp -= xpNeed(f.lv); f.lv++;
     const old = f.maxHp; f.maxHp = Math.round(f.baseMaxHp * (1 + MOBA.lvHp * (f.lv - 1))); f.hp = Math.min(f.maxHp, f.hp + (f.maxHp - old) + f.maxHp * .1); f.lvMul = 1 + MOBA.lvDmg * (f.lv - 1);
+    f.sp = (f.sp || 0) + 1; if (f.maxMana) { f.maxMana += MOBA.mana.perLv; f.mana += MOBA.mana.perLv; } if (!f.human) autoSkill(f);
     pop(f.pos.x, f.pos.y + 3, f.pos.z, 'LEVEL ' + f.lv + '!', '#ffd23f'); ring(f.pos.x, f.pos.y + .1, f.pos.z, 1.6, '#ffd23f'); if (f.slot === G.me) sfx('heal'); }
   if (f.lv >= MOBA.maxLv) f.xp = 0;
 }
@@ -1529,6 +1550,7 @@ function hitUnits(att, x, y, z, r, dd, w, dmg) { // serangan jagoan mengenai pas
     if (u.dead || u.team === att.team || u.kind === 'fountain' || y > u.y + u.h + .4 || y < u.y - 1 || Math.hypot(x - u.x, z - u.z) > r + u.r) continue;
     if (dd) { const m = dd.unitAt || (dd.unitAt = new Set()); if (m.has(u.id)) continue; m.add(u.id); }
     let d2 = dmg || (dd && dd.dmg) || 4 * (w || 1); if (!dmg && att.dmgMul) d2 *= att.dmgMul; d2 *= att.lvMul || 1;
+    d2 *= dd && (dd.kind === 'pukul' || dd.kind === 'udara' || dd.kind === 'tongkat' || dd.normal) ? MOBA.normMul : MOBA.skillMul * (att.skMulT > 0 ? att.skMulNow : 1);
     damageUnit(u, d2, att); spark(u.x, u.y + .9, u.z, '#fff3b0', 5); hit = true;
   }
   if (hit) sfx('hit');
@@ -1580,14 +1602,14 @@ function towerStep(u) {
   const R = u.kind === 'fountain' ? MOBA.fountain.range : MOBA.tower.range;
   if (u.tg && (u.tg.dead || (u.tg.pos && (u.tg.ko || u.tg.out)) || Math.hypot(unitPos(u.tg)[0] - u.x, unitPos(u.tg)[2] - u.z) > R)) u.tg = null;
   const hs = heroesNear(u.team, u.x, u.z, R);
-  if (u.kind === 'fountain') { if (hs.length) { u.cd = MOBA.fountain.cd; mobaShot(u, hs[0], MOBA.fountain.dmg, u.team ? '#8fd0ff' : '#ff9a8a'); } return; } // mata air menembak jagoan lawan yang masuk
+  if (u.kind === 'fountain') { if (hs.length) { u.cd = MOBA.fountain.cd; mobaShot(u, hs[0], hs[0].maxHp * MOBA.fountain.dmg, u.team ? '#8fd0ff' : '#ff9a8a'); } return; } // mata air menembak jagoan lawan yang masuk
   const angry = hs.find(f => f.mobaAggroT > G.t && f.mobaAggroAt && Math.hypot(f.mobaAggroAt[0] - u.x, f.mobaAggroAt[1] - u.z) < R + 2); // jagoan yang memukul jagoan kami di dekat menara jadi sasaran
   if (angry) u.tg = angry;
   if (!u.tg) { let bd = R; for (const o of G.units) if (!o.dead && o.kind === 'creep' && o.team !== u.team) { const d = Math.hypot(o.x - u.x, o.z - u.z); if (d < bd) { bd = d; u.tg = o; } } }
   if (!u.tg && hs.length) u.tg = hs.reduce((a, b) => Math.hypot(b.pos.x - u.x, b.pos.z - u.z) < Math.hypot(a.pos.x - u.x, a.pos.z - u.z) ? b : a);
   if (u.tg) { u.cd = MOBA.tower.cd; mobaShot(u, u.tg, u.tg.pos ? MOBA.tower.dmgHero * (u.kind === 'core' ? 1.3 : 1) * (1 + Math.min(1, G.t / 36000)) : MOBA.tower.dmgCreep, u.team ? '#8fd0ff' : '#ff9a8a'); sfx('energi'); }
 }
-function mobaRespawnT() { const R = MOBA.respawn; return Math.min(R.max, R.base + Math.floor(G.t / 3600) * R.perMin); }
+function mobaRespawnT(o) { const R = MOBA.respawn; return Math.round(Math.min(R.max, R.base + R.perLv * ((o && o.lv) || 1)) * 60); } // hidup lagi 7,5 detik di level 1 sampai 28,5 detik di level 15
 function mobaStep() {
   if (!G || !G.units || G.net === 'client') return;
   G.mobaT++;
@@ -1603,7 +1625,8 @@ function mobaStep() {
   for (const s of G.mobaShots) if (s.done) fxGroup.remove(s.m);
   G.mobaShots = G.mobaShots.filter(s => !s.done);
   if (G.t % 120 === 0) G.units = G.units.filter(u => !u.dead || u.solid);
-  for (const f of G.fighters) { if (f.ko || f.out) continue;
+  for (const f of G.fighters) { if (f.skMulT > 0) f.skMulT--; if (f.maxMana) { if (!f.ko) f.mana = Math.min(f.maxMana, f.mana + MOBA.mana.regen / 60 + (inBaseOf(f.team, f.pos.x, f.pos.z) ? f.maxMana * MOBA.fountain.heal : 0)); f.energy = 100 * f.mana / f.maxMana; } if (f.ko || f.out) continue;
+    if (f.human && f.sp > 0) for (let i = 0; i < 5; i++) if (pressed.has('u' + i)) upSkill(f, i);
     if (G.t % 60 === 0) addXp(f, MOBA.xp.trickle);
     if (inBaseOf(f.team, f.pos.x, f.pos.z) && Math.hypot(f.pos.x - FOUNT[f.team][0], f.pos.z - FOUNT[f.team][1]) < 9 && f.hp < f.maxHp) { f.hp = Math.min(f.maxHp, f.hp + f.maxHp * MOBA.fountain.heal); f.energy = Math.min(100, f.energy + .15); if (G.t % 20 === 0) f.healT = 20; } } // mata air: cepat pulih
 }
@@ -1633,7 +1656,9 @@ function mobaHud(hc) { // bar darah pasukan, creep netral, dan bangunan
     hc.fillStyle = 'rgba(15,10,30,.8)'; hc.fillRect(s.x - bw / 2 - 1, s.y - 1, bw + 2, bh + 2); hc.fillStyle = u.kind === 'neutral' ? '#ffd23f' : u.team === vt ? '#57d98a' : '#ff5a5a'; hc.fillRect(s.x - bw / 2, s.y, bw * fr, bh);
     if (isBld(u) && unitGuarded(u)) { hc.font = '11px system-ui'; hc.fillText('🛡️', s.x + bw / 2 + 8, s.y + 7); } }
   if (v && v.lv) { const need = xpNeed(v.lv), w = 120, x0 = 12, y0 = HH - 18; hc.fillStyle = 'rgba(15,10,30,.7)'; hc.fillRect(x0, y0, w, 8); hc.fillStyle = '#ffd23f'; hc.fillRect(x0, y0, v.lv >= MOBA.maxLv ? w : w * v.xp / need, 8); // bar pengalaman
-    hc.textAlign = 'left'; hc.font = '800 13px "Baloo 2",system-ui'; hc.fillStyle = '#fff6e6'; hc.fillText('Level ' + v.lv, x0, y0 - 4); hc.textAlign = 'center'; }
+    hc.textAlign = 'left'; hc.font = '800 13px "Baloo 2",system-ui'; hc.fillStyle = '#fff6e6'; hc.fillText('Level ' + v.lv + (v.sp > 0 ? '  (+' + v.sp + ' poin jurus)' : ''), x0, y0 - 4);
+    if (v.maxMana) { hc.fillStyle = 'rgba(15,10,30,.7)'; hc.fillRect(x0 + w + 8, y0, 80, 8); hc.fillStyle = '#4aa8ff'; hc.fillRect(x0 + w + 8, y0, 80 * v.mana / v.maxMana, 8); hc.fillStyle = '#cfe6ff'; hc.font = '700 11px system-ui'; hc.fillText('Mana ' + Math.floor(v.mana), x0 + w + 8, y0 - 4); }
+    hc.textAlign = 'center'; }
 }
 function mobaMinimap(hc, X, Z) {
   if (!G || !G.units) return; const v = G.fighters[G.me], vt = v ? v.team : 0, H = MOBA.half, w = 4 * Math.SQRT2;
@@ -1648,16 +1673,18 @@ function mobaMinimap(hc, X, Z) {
 function atkInterval(f) { const s = (f.d.status && f.d.status.cepat) || 3; return Math.round(60 / (f.d.serang === 'jarak' ? .85 + .05 * s : 1.25 + .08 * s)); } // serangan per detik dari status Cepat
 function mobaAttackCtrl(f, c) {
   if (f.mAtkCd > 0) f.mAtkCd--;
-  const want = c.atk; c.atk = 0; if (want) f.autoT = 150; else if (f.autoT > 0) f.autoT--;
-  if (f.act || f.hitstun > 0 || f.ko || f.sheepT > 0) return;
-  const moving = Math.hypot(c.mx, c.mz) > .2, far = f.d.serang === 'jarak' || f.fairyT > 0, reach = far ? 6.5 : 2.2;
-  if (moving && !want) return; // sedang jalan: tidak menyerang
-  const look = f.autoT > 0 ? 7 : reach; let tg = null, bd = look; // sasaran: jagoan lawan dulu, lalu pasukan dan creep netral, lalu bangunan
+  // seperti ML: menyerang hanya selama tombol pukul ditahan (atau ditekan), mengincar lawan terdekat; komputer dianggap menahan tombol selama 2,5 detik setelah memutuskan menyerang
+  const tap = c.atk; c.atk = 0; if (!f.human && tap) f.autoT = 150; else if (f.autoT > 0) f.autoT--;
+  const want = tap || !!c.atkHeld || (!f.human && f.autoT > 0);
+  if (!want || f.act || f.hitstun > 0 || f.ko || f.sheepT > 0) return;
+  const moving = Math.hypot(c.mx, c.mz) > .2, far = f.d.serang === 'jarak' || f.fairyT > 0, reach = far ? 5.5 : 1.0;
+  if (moving && f.human) return; // sedang jalan: jalan dulu
+  const look = 7; let tg = null, bd = look; // sasaran: jagoan lawan dulu, lalu pasukan dan creep netral, lalu bangunan
   for (const o of enemiesOf(f)) { if (o.sucked || (o.invisT > 0 && !(f.eyeT > 0)) || !teamSees(f.team, o)) continue; const d = Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z); if (d < bd) { bd = d; tg = o; } }
   if (!tg) for (const u of G.units) { if (u.dead || u.team === f.team || u.kind === 'fountain' || (isBld(u) && unitGuarded(u)) || ((u.kind === 'creep' || u.kind === 'neutral') && !unitSeen(f.team, u))) continue; const d = Math.hypot(u.x - f.pos.x, u.z - f.pos.z) - u.r; if (d < bd) { bd = d; tg = u; } }
   if (!tg) return;
   const [tx, , tz] = unitPos(tg), dd = Math.hypot(tx - f.pos.x, tz - f.pos.z) || .01, d = dd - (tg.pos ? .4 : tg.r);
-  if (d > reach) { if (f.autoT > 0 && !moving) { c.mx = (tx - f.pos.x) / dd; c.mz = (tz - f.pos.z) / dd; } return; } // dekati sasaran
+  if (d > reach) { if (!moving) { c.mx = (tx - f.pos.x) / dd; c.mz = (tz - f.pos.z) / dd; } return; } // dekati sasaran
   if (f.mAtkCd > 0) return;
   f.yaw = Math.atan2(tx - f.pos.x, tz - f.pos.z); f.atkCd = 0; c.atk = 1; f.mAtkCd = atkInterval(f);
 }
@@ -1830,6 +1857,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.doveT > 0 && att && att !== o && !opt.beam) { o.doveHits = (o.doveHits || 0) + 1; if (o.doveHits >= TPL.dara.hits) { doveEscape(o); return false; } }
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
   if (o.frontT > 0 && att && att !== o && frontOf(o, att.pos)) { spark(o.pos.x + fwd(o).x * .8, o.pos.y + 1.1, o.pos.z + fwd(o).z * .8, '#ffe58a', 8); sfx('block'); if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'TERTAHAN', '#ffe58a'); o.missT = 12; } return false; }
+  if (G.units && att && att !== o) dmg *= opt.normal ? MOBA.normMul : MOBA.skillMul * (att.skMulT > 0 ? att.skMulNow : 1); // Perang Menara: angka ala ML
   if (!opt.fixed) dmg *= att ? (att.lvMul || 1) * att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) * (att.swordT > 0 && !opt.proj ? ITEM_T.pedangDmg : 1) : 1;
   if (!opt.fixed && o.armorPct) dmg *= 1 - o.armorPct / 100; // armor: kurangi damage pukulan, jurus, dan senjata (bukan damage tetap)
   if (att && att.swordT > 0 && !opt.proj) { kbH = Math.max(kbH, 4) * ITEM_T.pedangKb; kbV = Math.max(kbV, 3) * 1.3; }
@@ -1872,7 +1900,7 @@ function checkKO(o, att) {
     const d = att ? new THREE.Vector3(o.pos.x - att.pos.x, 0, o.pos.z - att.pos.z).normalize() : new THREE.Vector3(1, 0, 0);
     o.vel.x = d.x * 7; o.vel.z = d.z * 7;
     G.banner = { text: 'KO!', t: 70 }; G.shake = .6; sfx('ko');
-    if (G.units) { mobaHeroKO(o, att); o.koT = mobaRespawnT(); if (o.slot === G.me) G.banner = { text: 'HIDUP LAGI ' + Math.ceil(o.koT / 60) + ' DETIK', t: 120 }; } // Perang Menara: hidup lagi di markas
+    if (G.units) { mobaHeroKO(o, att); o.koT = mobaRespawnT(o); if (o.slot === G.me) G.banner = { text: 'HIDUP LAGI ' + Math.ceil(o.koT / 60) + ' DETIK', t: 120 }; } // Perang Menara: hidup lagi di markas
   }
 }
 /* bantu bidik: hadapkan ke lawan terdekat di depan (biar gampang buat anak-anak) */
@@ -1900,9 +1928,13 @@ const cdOf = j => j && j.cd ? Math.round(j.cd * 60) : ((TPL[j && j.jenis] || {})
 function useSkill(f, i) {
   const j = f.d.jurus[i]; const recast = !!(j && j.jenis === 'pantul' && f.pantulT > 0 && f.cd[i] > 0); // Loncat Pantul: loncatan kedua tanpa menunggu jeda
   if (!j || (f.cd[i] > 0 && !recast) || f.sheepT > 0 || f.stoneT > 0) return;
+  if (G.units && f.sk && !(f.sk[i] > 0)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Jurus belum dipelajari', '#cfd8e3'); f.ultMsgT = 40; } return; } // Perang Menara: jurus dibuka lewat poin level
+  const skLv = G.units && f.sk ? f.sk[i] : 1;
+  if (G.units && f.maxMana && !recast) { const cost = MOBA.mana.skill + MOBA.mana.perSk * (skLv - 1); if (f.mana < cost) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Mana kurang', '#7fb8ff'); f.ultMsgT = 40; } return; } f.mana -= cost; }
   const tp = TPL[j.jenis];
   if (j.jenis === 'domba') { autoAim(f, TPL.domba.range * scaleOf(f), 1.2); if (!dombaTarget(f)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada sasaran', '#c77dff'); f.ultMsgT = 40; } return; } }
-  if (!recast) f.cd[i] = Math.round(cdOf(j) * (f.glowT > 0 ? ULT_TPL.cahaya.cdMul : 1)); // Wujud Cahaya: semua jeda jurus jadi 45%
+  if (!recast) f.cd[i] = Math.round(cdOf(j) * (f.glowT > 0 ? ULT_TPL.cahaya.cdMul : 1) * (1 - MOBA.skCd * (skLv - 1)));
+  if (G.units) { f.skMulNow = 1 + MOBA.skDmg * (skLv - 1); f.skMulT = 300; } // level jurus: damage +15% dan jeda -6% tiap level // Wujud Cahaya: semua jeda jurus jadi 45%
   if (j.jenis !== 'hilang') f.invisT = 0;
   if (['domba', 'ular', 'proyektil', 'tusuk', 'sinarsuci', 'terjang', 'lesat', 'sinar', 'basket', 'kait', 'lokomotif', 'magnet', 'hentak', 'ombak', 'bolaair'].includes(j.jenis)) autoAim(f, 16, 1.0);
   else if (j.jenis === 'sinarfajar') autoAim(f, 30, 1.0);
@@ -1978,11 +2010,13 @@ function startMorph(f, form) { f.morphT = ULT_TPL.tiru.morph; f.morphTo = form; 
 function useUlt(f) {
   if (f.copyT > 0) { if (!(f.morphT > 0)) { startMorph(f, f.form === 'copy' ? 'asli' : 'copy'); pop(f.pos.x, f.pos.y + 2.8 + mountY(f), f.pos.z, f.form === 'copy' ? 'KEMBALI JADI AQUA' : 'JADI ' + (f.copyOf.baseD || f.copyOf.d).nama.toUpperCase(), '#7fd7ff'); } return; } // selama tiruan aktif, tombol pamungkas = ganti wujud
   if (f.d.pamungkas.jenis === 'tiru' && f.energy >= 100 && !(f.ultCd > 0) && !nearestHero(f)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada jagoan untuk ditiru', '#7fd7ff'); f.ultMsgT = 40; } return; }
-  if (f.energy < 100 || f.sheepT > 0 || f.stoneT > 0) return;
+  if (G.units && f.sk && !(f.ultLv > 0)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Pamungkas terbuka di level 4', '#ffcc33'); f.ultMsgT = 40; } return; }
+  if ((f.maxMana ? f.mana < MOBA.mana.ult : f.energy < 100) || f.sheepT > 0 || f.stoneT > 0) { if (f.maxMana && f.mana < MOBA.mana.ult && !f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Mana kurang', '#7fb8ff'); f.ultMsgT = 40; } return; }
   if (f.d.pamungkas.jenis === 'benang' && !tieTargets(f).length) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada lawan dekat', '#ff7ac8'); f.ultMsgT = 40; } return; }
   if (f.d.pamungkas.jenis === 'kadabra' && !kadabraTarget(f)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada sasaran', '#7dff8a'); f.ultMsgT = 40; } return; }
   if (f.ultCd > 0) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Pamungkas siap ' + Math.ceil(f.ultCd / 60) + ' detik lagi', '#ffcc33'); f.ultMsgT = 40; } return; }
-  f.energy = 0; f.ultCd = ultCdOf(f); f.invisT = 0; const u = f.d.pamungkas;
+  f.energy = 0; if (f.maxMana) f.mana -= MOBA.mana.ult; f.ultCd = ultCdOf(f); f.invisT = 0; const u = f.d.pamungkas;
+  if (G.units && f.ultLv) { f.skMulNow = 1 + MOBA.ultDmg * (f.ultLv - 1); f.skMulT = 600; }
   G.cutin = { f, t: 120, name: u.nama, col: u.warna, img: f.heroImg || (f.heroImg = snapshotChar(f.d, f.alt, 'hero')) };
   sfx('ult'); f.inv = Math.max(f.inv, 30);
   if (u.jenis === 'mode_super') { f.superT = ULT_TPL.mode_super.frames; if (u.hujan) { f.rainT = 170; f.rainShape = u.hujan; } }
@@ -3040,7 +3074,7 @@ function aiThink(f) {
     if (j.jenis === 'pantul' && (f.pantulT > 0 || (dist > 2 && dist < 7.5)) && level) c.s[i] = 1;
     if (j.jenis === 'gegas' && (dist > 8 || f.hp < f.maxHp * .4 || G.fighters.some(o => o !== f && o.team === f.team && !o.ko && !o.out && o.pos.distanceTo(f.pos) < TPL.gegas.radius))) c.s[i] = 1;
   });
-  if (f.energy >= 100 && !(f.ultCd > 0) && Math.random() < .05 + .05 * f.diff) c.ult = 1;
+  if ((f.maxMana ? f.ultLv > 0 && f.mana >= MOBA.mana.ult : f.energy >= 100) && !(f.ultCd > 0) && Math.random() < .05 + .05 * f.diff) c.ult = 1;
   f.aiPlan.mx = c.mx; f.aiPlan.mz = c.mz;
 }
 
@@ -3434,7 +3468,7 @@ function updateGates() {
       if (d < T.capR && Math.abs(o.pos.y - (g.y - 1)) < 3) { o.sucked = g; g.caught.push(o); o.act = null; pop(g.x, g.y + 2, g.z, 'TERHISAP!', '#ffe58a'); sfx('big'); }
     }
     if (g.t <= 0) { // gerbang tertutup: yang terhisap kalah serentak
-      for (const o of g.caught) { o.sucked = null; const F2 = { x: Math.sin(g.yaw), z: Math.cos(g.yaw) }; o.pos.set(g.x + F2.x * 1.5, g.y - 1, g.z + F2.z * 1.5); o.inv = 0; o.shieldT = 0; o.hp = 0; checkKO(o, g.owner); }
+      for (const o of g.caught) { o.sucked = null; const F2 = { x: Math.sin(g.yaw), z: Math.cos(g.yaw) }; o.pos.set(g.x + F2.x * 1.5, g.y - 1, g.z + F2.z * 1.5); o.inv = 0; o.shieldT = 0; if (G.units) { const dmg = o.maxHp * (.3 + .1 * ((g.owner.ultLv || 1) - 1)) * (1 - (o.armorPct || 0) / 200); o.hp -= dmg; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, Math.round(dmg), '#ffe58a'); o.hitstun = Math.max(o.hitstun || 0, 45); o.act = null; } else o.hp = 0; checkKO(o, g.owner); } // Perang Menara: bukan langsung kalah, tapi kena 30% darah (+10% per level pamungkas)
       if (g.caught.length) { G.banner = { text: g.caught.length + ' TERHISAP!', t: 80 }; G.shake = .6; }
       g.dead = true;
     }
@@ -4009,7 +4043,7 @@ function drawHUD() {
       hc.fillText((f.slot === G.me ? 'KAMU' : f.isPlayer && f.pname ? f.pname : f.d.nama).slice(0, 10) + (f.mic ? ' 🎤' : ''), x + 39, y + 13);
       const hw = cw - 44, hpR = clamp(f.hp / f.maxHp, 0, 1);
       hc.fillStyle = '#3b1020'; rr2(hc, x + 39, y + 17, hw, 7, 3); hc.fill(); hc.fillStyle = hpR > .5 ? '#57d98a' : hpR > .25 ? '#ffcc33' : '#ff5a5a'; if (hpR > 0) { rr2(hc, x + 39, y + 17, Math.max(5, hw * hpR), 7, 3); hc.fill(); }
-      hc.fillStyle = f.energy >= 100 && !(f.ultCd > 0) ? '#ffcc33' : f.energy >= 100 ? '#9a8a5a' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 39, y + 27, Math.max(4, hw * .55 * f.energy / 100), 5, 2); hc.fill(); }
+      hc.fillStyle = f.maxMana ? '#4aa8ff' : f.energy >= 100 && !(f.ultCd > 0) ? '#ffcc33' : f.energy >= 100 ? '#9a8a5a' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 39, y + 27, Math.max(4, hw * .55 * f.energy / 100), 5, 2); hc.fill(); }
       hc.textAlign = 'right'; hc.font = '9px system-ui'; let hs = ''; if (f.lv) hs = 'Lv ' + f.lv; else for (let k = 0; k < 3; k++) hs += k < f.lives ? '❤️' : '🖤'; hc.fillText(hs, x + cw - 3, y + 33);
     });
   } else G.fighters.forEach((f, i) => {
@@ -4023,7 +4057,7 @@ function drawHUD() {
     hc.fillStyle = hpR > .5 ? '#57d98a' : hpR > .25 ? '#ffcc33' : '#ff5a5a'; if (hpR > 0) { rr2(hc, x + 56, y + 23, Math.max(8, hw * hpR), 11, 5); hc.fill(); }
     if (!f.dummy) { hc.textAlign = 'right'; hc.font = '13px system-ui'; let hs = ''; if (f.lv) hs = 'Lv ' + f.lv; else for (let k = 0; k < 3; k++) hs += k < f.lives ? '❤️' : '🖤'; hc.fillText(hs, x + w - 6, y + 18); hc.textAlign = 'left'; }
     if (f.dummy) { if (f.dmgShowT > 0) { hc.fillStyle = '#ffcc33'; hc.font = '800 12px "Baloo 2"'; hc.fillText('kombo ' + Math.round(f.dmgShow), x + 56, y + 49); } }
-    else { hc.fillStyle = '#2a1840'; rr2(hc, x + 56, y + 38, hw, 8, 4); hc.fill(); hc.fillStyle = f.energy >= 100 && !(f.ultCd > 0) ? (G.t >> 3) % 2 ? '#fff3b0' : '#ffcc33' : f.energy >= 100 ? '#9a8a5a' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 56, y + 38, Math.max(6, hw * f.energy / 100), 8, 4); hc.fill(); } }
+    else { hc.fillStyle = '#2a1840'; rr2(hc, x + 56, y + 38, hw, 8, 4); hc.fill(); hc.fillStyle = f.maxMana ? '#4aa8ff' : f.energy >= 100 && !(f.ultCd > 0) ? (G.t >> 3) % 2 ? '#fff3b0' : '#ffcc33' : f.energy >= 100 ? '#9a8a5a' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 56, y + 38, Math.max(6, hw * f.energy / 100), 8, 4); hc.fill(); } }
   });
   hc.globalAlpha = 1;
   if (G.timer >= 0) {
@@ -4105,8 +4139,8 @@ let pgInit = false; function initPGeoOnce() { if (!pgInit) { initPGeo(); pgInit 
 /* ================= KENDALI ================= */
 const keys = new Set(), pressed = new Set();
 const KEYMAPS = { // pilihan tombol laptop di menu, disimpan di perangkat masing-masing
-  qwer: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Space: 'jump', KeyD: 'jump', KeyA: 'atk', KeyS: 'guard', KeyQ: 's0', KeyW: 's1', KeyE: 's2', KeyR: 's3', KeyT: 'ult', Digit1: 'i0', Digit2: 'i1' }, // jalan pakai panah, jurus Q W E R
-  wasd: { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyJ: 'atk', KeyK: 's0', KeyL: 's1', KeyI: 's2', KeyO: 's3', KeyU: 'guard', KeyP: 'ult', Digit1: 'i0', Digit2: 'i1' } // jalan pakai W A S D, jurus K L I O
+  qwer: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Space: 'jump', KeyD: 'jump', KeyA: 'atk', KeyS: 'guard', KeyQ: 's0', KeyW: 's1', KeyE: 's2', KeyR: 's3', KeyT: 'ult', Digit1: 'i0', Digit2: 'i1', Digit3: 'u0', Digit4: 'u1', Digit5: 'u2', Digit6: 'u3', Digit7: 'u4' }, // jalan pakai panah, jurus Q W E R
+  wasd: { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyJ: 'atk', KeyK: 's0', KeyL: 's1', KeyI: 's2', KeyO: 's3', KeyU: 'guard', KeyP: 'ult', Digit1: 'i0', Digit2: 'i1', Digit3: 'u0', Digit4: 'u1', Digit5: 'u2', Digit6: 'u3', Digit7: 'u4' } // jalan pakai W A S D, jurus K L I O
 };
 let keyMode = localStorage.getItem('ag_keys') === 'wasd' ? 'wasd' : 'qwer', KEYMAP = KEYMAPS[keyMode];
 const skillKeys = () => keyMode === 'wasd' ? 'KLIO' : 'QWER';
@@ -4123,9 +4157,10 @@ const joy = { x: 0, y: 0, id: null };
 function readHuman() {
   let mx = (held('right') ? 1 : 0) - (held('left') ? 1 : 0), mz = (held('down') ? 1 : 0) - (held('up') ? 1 : 0);
   if (joy.id !== null) { mx = joy.x; mz = joy.y; }
-  return { mx, mz, jump: pressed.has('jump'), atk: pressed.has('atk'), s: [0, 1, 2, 3].map(i => pressed.has('s' + i)), sh: [0, 1, 2, 3].map(i => held('s' + i) ? 1 : 0), guard: held('guard'), ult: pressed.has('ult'), it: [pressed.has('i0'), pressed.has('i1')] };
+  return { mx, mz, jump: pressed.has('jump'), atk: pressed.has('atk'), atkHeld: held('atk'), s: [0, 1, 2, 3].map(i => pressed.has('s' + i)), sh: [0, 1, 2, 3].map(i => held('s' + i) ? 1 : 0), guard: held('guard'), ult: pressed.has('ult'), it: [pressed.has('i0'), pressed.has('i1')] };
 }
 function setupTouch() {
+  $$('.tbUp').forEach(el => { el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pressed.add('u' + el.dataset.i); }); el.addEventListener('contextmenu', e => e.preventDefault()); }); // tombol + jurus Perang Menara
   $$('.tb').forEach(el => {
     const k = el.dataset.k;
     el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); if (!keys.has('t' + e.pointerId + ':' + k)) pressed.add(k); keys.add('t' + e.pointerId + ':' + k); el.classList.add('dn'); });
@@ -4205,9 +4240,12 @@ function updateTouchState() {
     const el = $('#tS' + i), j = f.d.jurus[i], on = f.cd[i] > 0; el.classList.toggle('cd', on);
     if (!j) { if (el.classList.contains('pasif')) { const st = pasifState(f); el.classList.toggle('on', st === 'on'); el.classList.toggle('lock', st === 'lock'); el.dataset.s = st === 'lock' ? '🔒' : ''; } continue; } const tot = cdOf(j);
     el.style.setProperty('--cdp', on ? (f.cd[i] / tot * 360).toFixed(0) + 'deg' : '0deg'); el.dataset.s = on ? Math.ceil(f.cd[i] / 60) : '';
+    if (f.sk) { const lk = !(f.sk[i] > 0); el.classList.toggle('locked', lk); if (lk) el.dataset.s = '🔒'; el.dataset.lv = f.sk[i] > 0 ? '●'.repeat(f.sk[i]) : ''; } else { el.classList.remove('locked'); el.dataset.lv = ''; }
   }
   for (let k = 0; k < 2; k++) { const el = $('#tI' + k), it = f.slots && f.slots[k], key = it || ''; if (el.dataset.it !== key) { el.dataset.it = key; el.innerHTML = ''; const e = document.createElement('span'); e.className = 'e'; e.textContent = it ? ITEM_IKON[it] : '＋'; const l = document.createElement('span'); l.textContent = it ? ({ tenis: 'Tenis', esteh: 'Es Teh' }[it] || ITEM_NM[it].split(' ')[0]) : 'kosong'; el.append(e, l); } el.classList.toggle('kosong', !it); }
-  const uOn = f.ultCd > 0, cp = f.copyT > 0; $('#tX').classList.toggle('rdy', (f.energy >= 100 && !uOn) || cp); $('#tX').classList.toggle('cd', !cp && (f.energy < 100 || uOn));
+  for (let i = 0; i < 5; i++) { const up = $('#tUp' + i), b = $(i === 4 ? '#tX' : '#tS' + i); if (!up || !b) continue; const ok = !!(f.sk && canUpSkill(f, i) && !f.ko); up.style.display = ok ? 'block' : 'none'; if (ok) { up.style.left = (parseFloat(b.style.left) + parseFloat(b.style.width) - 22) + 'px'; up.style.top = (parseFloat(b.style.top) - 10) + 'px'; } } // tombol + untuk buka atau naikkan jurus
+  { const x = $('#tX'); if (f.sk) { x.classList.toggle('locked', !(f.ultLv > 0)); x.dataset.lv = f.ultLv > 0 ? '●'.repeat(f.ultLv) : ''; } else { x.classList.remove('locked'); x.dataset.lv = ''; } }
+  const uOn = f.ultCd > 0, cp = f.copyT > 0, uRdy = f.maxMana ? f.ultLv > 0 && f.mana >= MOBA.mana.ult : f.energy >= 100; $('#tX').classList.toggle('rdy', (uRdy && !uOn) || cp); $('#tX').classList.toggle('cd', !cp && (!uRdy || uOn));
   $('#tX').style.setProperty('--cdp', uOn ? (f.ultCd / ultCdOf(f) * 360).toFixed(0) + 'deg' : '0deg'); $('#tX').dataset.s = cp ? Math.ceil(f.copyT / 60) : uOn ? Math.ceil(f.ultCd / 60) : '';
 }
 let isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -4931,7 +4969,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 99; // naikkan setiap update, sama dengan version.json
+const BUILD = 100; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

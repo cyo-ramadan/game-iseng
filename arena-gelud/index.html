@@ -111,6 +111,10 @@ html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
 .tb.cd{opacity:.75;background:conic-gradient(rgba(0,0,0,.6) var(--cdp,0deg),rgba(255,255,255,.12) 0)}
 .tb.cd .e,.tb.cd span{opacity:.45}
 .tb[data-s]:not([data-s=""])::after{content:attr(data-s);position:absolute;font:800 22px 'Baloo 2',system-ui;color:#fff;text-shadow:0 2px 3px #000}
+.tbUp{position:absolute;display:none;width:32px;height:32px;border-radius:50%;background:#ffcc33;color:#3a2000;font:900 24px/31px 'Baloo 2',system-ui;text-align:center;pointer-events:auto;touch-action:none;box-shadow:0 0 12px #ffcc33,0 2px 4px #0008;z-index:7;animation:upPulse .9s ease-in-out infinite alternate}
+@keyframes upPulse{from{transform:scale(1)}to{transform:scale(1.15)}}
+.tb.locked{opacity:.5;filter:grayscale(.8)}
+.tb[data-lv]:not([data-lv=""])::before{content:attr(data-lv);position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);font-size:7px;letter-spacing:1px;color:#ffcc33;text-shadow:0 1px 2px #000;white-space:nowrap}
 .tb.pasif{border-style:dashed;background:rgba(255,255,255,.06);pointer-events:none}
 .tb.pasif.on{border-color:#9fe4ff;background:rgba(89,200,255,.38);box-shadow:0 0 12px rgba(89,200,255,.8)}
 .tb.pasif.lock .e,.tb.pasif.lock span{opacity:.4}
@@ -152,6 +156,7 @@ html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
   <div class="tb" id="tS3" data-k="s3"></div>
   <div class="tb" id="tG" data-k="guard"><span class="e">✋</span>tahan</div>
   <div class="tb" id="tX" data-k="ult"><span class="e">🌟</span>PAMUNGKAS</div>
+  <div class="tbUp" id="tUp0" data-i="0">+</div><div class="tbUp" id="tUp1" data-i="1">+</div><div class="tbUp" id="tUp2" data-i="2">+</div><div class="tbUp" id="tUp3" data-i="3">+</div><div class="tbUp" id="tUp4" data-i="4">+</div>
   <div class="tb item" id="tI0" data-k="i0"></div>
   <div class="tb item" id="tI1" data-k="i1"></div>
 </div>
@@ -391,6 +396,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=99"></script>
+<script type="module" src="game.js?v=100"></script>
 </body>
 </html>
