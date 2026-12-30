@@ -2472,7 +2472,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (!armor) {
     o.vel.x = dir.x * kbH * low / o.weight; o.vel.z = dir.z * kbH * low / o.weight; o.vel.y = kbV * low / o.weight;
     if (kbV > 2) o.onGround = false;
-    o.hitstun = Math.round((10 + dmg * 1.6) * (opt.normal && o.d ? TIPE[tipeOf(o.d)].flinch : 1)); o.hsMagic = !opt.normal; o.act = null; o.guarding = false; // tipe Tameng: tersentak pukulan biasa setengahnya
+    { const hs = Math.round((10 + dmg * 1.6) * (opt.normal && o.d ? TIPE[tipeOf(o.d)].flinch : 1)); if (hs >= o.hitstun) { o.hitstun = hs; o.hsMagic = !opt.normal; } } o.act = null; o.guarding = false; // pusing yang masih berjalan tidak terpotong oleh pukulan baru // tipe Tameng: tersentak pukulan biasa setengahnya
     o.yaw = Math.atan2(-dir.x, -dir.z);
   }
   o.dmgShow = (o.dmgShowT > 0 ? o.dmgShow : 0) + dmg; o.dmgShowT = 70;
@@ -5689,7 +5689,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 121; // naikkan setiap update, sama dengan version.json
+const BUILD = 122; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

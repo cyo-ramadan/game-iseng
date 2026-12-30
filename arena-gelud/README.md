@@ -193,3 +193,8 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v121: jeda Eurostep Kazuki 2,1 detik
 
 - Jeda Eurostep turun dari 2,7 ke 2,1 detik. Efeknya tetap sama.
+
+## v122: pusing tidak terpotong oleh pukulan
+
+- Jagoan yang sedang pusing (stun) tetap pusing sampai waktunya habis walaupun dipukul atau kena jurus lagi. Sebelumnya pukulan baru bisa mengganti sisa waktu pusing dengan waktu tersentak yang lebih pendek, jadi lawan seperti "bangun" lebih cepat. Domba, beku, dan batu memang tidak pernah terpotong oleh pukulan.
+- Eurostep Kazuki memang sudah ber-damage: 6 per lawan yang dilewati (sebelum dikurangi armor).
