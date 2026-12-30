@@ -18,157 +18,19 @@ Dari ikon itu game terbuka layar penuh tanpa bilah alamat, menyamping, dan tidak
 
 Mode sendiri, mode lain tidak berubah. Pilih **Perang Menara 5 lawan 5** di Atur pertandingan.
 
-- **Map Lembah Tiga Jalur:** 3 jalur (atas, tengah, bawah), hutan di antara jalur, sungai di tengah, markas tiap tim di dataran tinggi.
+- **Map Lembah Tiga Jalur (gaya Dota):** markas Merah di pojok kiri bawah, Biru di pojok kanan atas, keduanya di dataran tinggi dengan tanjakan di tiap pintu jalur dan tebing di tepi lainnya. Jalur atas, tengah (miring), dan bawah. Sungai miring dari pojok ke pojok (dataran rendah, tepinya landai). Hutan di antara jalur. Mata air (fountain) di belakang markas.
+- **Tanpa lompat:** tombol lompat disembunyikan. Naik turun dataran tinggi dan sungai lewat tanjakan landai.
+- **Serangan biasa otomatis:** jagoan menyerang lawan terdekat dalam jangkauan selama tidak sedang jalan, sesuai kecepatan serangnya. Tekan pukul untuk mengejar lawan sampai 7 m. Kecepatan serang dari status Cepat: dekat 1,25 + 0,08 x Cepat serangan per detik, jarak jauh 0,85 + 0,05 x Cepat.
+- **Pukulan biasa tidak menjeda:** kena pukulan biasa hanya mengurangi darah, tidak terdorong dan jurus tidak putus. Jurus kontrol (stun, beku, dan sejenisnya) tetap berlaku.
+- **Air:** di sungai lari hanya melambat 15%.
 - **Bangunan:** tiap tim punya 2 menara per jalur dan 1 markas. Menara dalam kebal selama menara luar jalurnya masih berdiri, markas kebal selama ketiga menara dalam masih berdiri. Tanpa pasukan sendiri di dekatnya, menara cuma tergores (damage 25%).
-- **Pasukan:** keluar tiap 30 detik di tiap jalur (2 dekat, 1 jauh). Menara menembak pasukan dulu, tapi pindah ke jagoan yang memukul jagoan timnya di dekat menara.
-- **Hidup lagi:** jagoan yang gugur hidup lagi di markas setelah 5 detik, bertambah 1 detik tiap menit (paling lama 15 detik). Di markas sendiri darah cepat pulih.
-- **Pandangan ala Dota, bukan ML:** tidak ada semak tempat bersembunyi. Pohon dan batu menghalangi pandangan, dari sungai tidak bisa melihat ke tanah di atasnya kecuali lawan di pinggir, dari atas bisa melihat ke bawah. Menara (16 m) dan pasukan (12 m) ikut memberi pandangan untuk timnya. Pasukan lawan juga tersembunyi di kabut.
+- **Mata air:** darah dan bintang cepat pulih di dekatnya, dan menembak jagoan lawan yang masuk (40 damage tiap 0,5 detik). Tidak bisa dihancurkan.
+- **Pasukan:** keluar tiap 30 detik di tiap jalur (2 prajurit berperisai, 1 penembak bertudung). Menara menembak pasukan dulu, tapi pindah ke jagoan yang memukul jagoan timnya di dekat menara.
+- **Creep netral:** 4 kemah di tiap sisi hutan (2 kemah kumbang kecil isi 3, 2 kemah badak batu besar). Diam sampai dipukul, mengejar paling jauh 9 m dari kemah lalu pulang dan pulih. Muncul lagi 60 detik setelah satu kemah habis. Satu komputer di tiap tim jadi pemburu hutan.
+- **Naik level:** pengalaman dibagi ke jagoan tim yang ada dalam 12 m saat pasukan (26/22), creep netral (30/90), atau jagoan lawan (100 + 15 per level lawan) mati, ditambah 1 tiap detik dan 60 tiap menara lawan runtuh. Level butuh 80 + 50 x level, paling tinggi 15. Tiap level: darah +7% dan damage +5%.
+- **Hidup lagi:** jagoan yang gugur hidup lagi di mata air setelah 5 detik, bertambah 1 detik tiap menit (paling lama 15 detik).
+- **Pandangan ala Dota, bukan ML:** tidak ada semak tempat bersembunyi. Pohon dan batu menghalangi pandangan, dari sungai tidak bisa melihat ke tanah di atasnya kecuali lawan di pinggir, dari atas bisa melihat ke bawah. Menara (16 m) dan pasukan (12 m) ikut memberi pandangan untuk timnya. Pasukan lawan dan creep netral juga tersembunyi di kabut.
 - **Menang:** hancurkan markas lawan. Tidak ada batas waktu.
-
-## Kontrol
-
-| | HP | Laptop |
-|---|---|---|
-| Jalan | geser bulatan kuning (kiri bawah) | tombol panah |
-| Lompat (2x di udara) | ⤴️ | Spasi atau D |
-| Pukul (kombo 3x) | 👊 | A |
-| Jurus 1–4 | 4 tombol jurus | Q, W, E, R |
-| Tangkis (tahan) | ✋ | S |
-| Pamungkas (bar bintang penuh) | 🌟 | T |
-| Mic (main online) | 🎤 di atas layar | F |
-| Jeda | ⏸ | Esc |
-
-## Map
-
-- **Lembah Salju** (`salju`): luas sekitar 48 x 32, kamera ikut pemain, ada danau es licin, pondok kayu, menara es, bukit salju bertingkat, pohon cemara dan manusia salju. Waktu 150 detik.
-- **Hutan Air Terjun** (`hutan`): sekitar 60 x 44, sampai 8 jagoan (cocok 4 lawan 4). Dibelah sungai (jalan di air jadi lambat) dengan dua jembatan kayu, air terjun bertingkat di belakang yang bisa didaki lewat undakan batu (item lebih sering jatuh di sini). Hutan kiri rapat dengan barisan pohon miring dan dipagari pohon tak beraturan di pinggirnya (bola Kazuki terus memantul di batangnya), hutan kanan arena terbuka dengan sedikit pohon dan dua kolam. 134 pohon tumbang sesudah 3 pukulan, 5 pohon hidup bangun dan mengejar kalau dipukul.
-- **Padang Pasir** (`gurun`): super luas sekitar 92 x 60, sampai 10 jagoan, piramida bertingkat, reruntuhan tiang, batu besar, tenda, oasis (jalan di air jadi lambat), kaktus yang menusuk kalau disentuh. Waktu 240 detik.
-- **Atap Gudang** (`gudang`): map kecil awal, waktu 99 detik.
-
-## Item acak
-Item jatuh acak di semua map (kecuali latihan). Tiap jagoan punya **2 slot item**:
-- Bintang dan kristal langsung terpakai saat dipungut. Item lain (es teh, sepatu, petasan, pedang, tameng, mata, roket, bola tenis) masuk ke slot kosong dan baru bekerja saat slotnya ditekan: tombol kotak di kanan, sebaris di kiri tombol pamungkas, di HP, tombol **1** dan **2** di laptop.
-- Tidak bisa menyimpan dua item yang sama sekaligus (setelah pedang dipakai, pedang baru bisa dipungut lagi), dan tidak bisa memungut apa pun kalau kedua slot penuh; item itu tetap di tanah. Item di tanah bisa dihancurkan dengan 2 kali serangan biasa (pukulan, atau tembakan tongkat jagoan jarak jauh).
-- Jagoan yang KO menjatuhkan item di slotnya ke tanah, jadi bisa dipungut orang lain.
-- Pemain komputer memakai aturan yang sama: mengambil item terdekat saat tidak melihat lawan, dan memakainya kalau cocok (es teh saat darah di bawah 55%, roket saat lawan dekat, mata saat tidak melihat lawan, dan seterusnya).
-
-Efek tiap item:
-- 🧋 **Es teh**: +20 darah. ⭐ **Bintang**: +50 pamungkas. 💜 **Kristal**: +35 pamungkas. 👟 **Sepatu**: lari kencang 8 detik. 🧨 **Petasan**: ledakan di sekitar.
-- ⚔️ **Pedang** (10 detik): pukulan dan jurus jarak dekat 1,4x lebih sakit dan lawan terpental jauh.
-- 🛡️ **Tameng** (6 detik): menolak semua serangan dan memantulkan lemparan.
-- 👁️ **Mata** (20 detik): +25 darah untuk yang mengambil, semua lawan kelihatan termasuk yang sedang menghilang, darah lawan tampil di atas kepala, dan benda tersembunyi (mis. ranjau, lewat `G.hiddenObjs`) ikut kelihatan.
-- 🎾 **Bola Tenis**: dilempar lurus ke depan (bidik otomatis) dan mantul di bangunan seperti bola basket Kazuki, 6 damage.
-- 🚀 **Roket**: 3 roket pengejar terbang rendah ke lawan terdekat. Roket meledak kalau kena bangunan, dan kehilangan sasaran kalau lawan sembunyi di balik bangunan.
-
-## Main online (sampai 10 HP)
-
-- Satu orang menekan **Main Online > Bikin ruang baru**, lalu mengirim kode 4 huruf atau link `?room=KODE` ke WA. Yang lain membuka link atau memasukkan kode.
-- Tuan rumah memilih map, mode (Bebas atau 2 tim), dan menambah komputer satu per satu (pilih timnya, ganti jagoannya, atau hapus), jadi susunan tim bebas, misalnya 2 lawan 4. Satu jagoan hanya bisa dipakai satu pemain. Pertandingan dihitung di HP tuan rumah, HP lain mengirim tombol dan menerima keadaan permainan.
-- Cara sambung sama seperti Expression Puzzle: ruang dan sinyal lewat server MQTT publik (`arenagelud-cyo/v1/KODE`), lalu data game dan suara lewat WebRTC langsung antar-HP (server STUN Google, tanpa TURN).
-- Kalau sambungan langsung tidak tembus dalam 6 detik (biasanya jaringan seluler tertentu), game pindah lewat server MQTT: tetap bisa main, agak lambat, dan suara tidak tersedia.
-- Kalau ada pemain yang keluar, jagoannya diambil alih komputer.
-
-## Obrolan suara
-
-- Tombol mic di ruang main dan di atas layar saat bertanding. Mic baru nyala setelah izin browser diberikan, dan bisa dimatikan kapan saja.
-- Pilihan "Suara: tim saja" di mode 2 tim membuat suara tim lawan tidak diputar di HP-mu.
-- Disarankan pakai earphone. Di iPhone, suara kadang keluar dari speaker telepon (kecil) waktu mic nyala; earphone mengatasinya.
-
-## Format karakter
-
-```json
-{
-  "id": "dinda-01",
-  "nama": "Dinda",                      // maks 16 huruf
-  "julukan": "Si Kilat Pink",
-  "pembuat": "Dinda",
-  "cerita": "satu-dua kalimat",
-  "kataMenang": "Hore, aku juara!",
-  "pukulan": "Tinju Kilat",
-  "tampilan": {
-    "kepala": "bulat | kotak",
-    "kulit": "#e0ac7e",
-    "rambut": "pendek | gondrong | jabrik | poni | panjang | kuncir | keriting | hijab | botak",
-    "uban": 0,                          // 0–100 persen rambut putih
-    "warnaRambut": "#2a1d14",
-    "baju": "kemeja | flanel | kaos | jaket | blus",    // flanel = kemeja terbuka dengan kaos di dalam; blus = kerah berenda + pita pinggang
-    "warnaDalam": "#9caf88",            // warna kaos dalam (untuk flanel)
-    "lengan": "pendek | panjang",
-    "warnaBaju": "#ff6fb1",
-    "motif": "polos | kotak | garis | bintik | bintang | kardus",
-    "warnaMotif": "#ffffff",
-    "warnaCelana": "#334155",
-    "warnaSepatu": "#ffffff",
-    "sepatu": "sepatu | bot",
-    "aksesori": ["bando | kacamata | topi | mahkota | ikat | syal | jam | antena | pita | basket"]   // maks 3
-  },
-  "status": { "cepat": 3, "kuat": 3, "lompat": 3, "tahan": 3 },    // 1–5, total maks 12
-  "jurus": [                                                         // 1–4 jurus
-    { "nama": "Bintang Jatuh", "jenis": "proyektil", "bentuk": "bintang", "warna": "#ffd23f", "ket": "..." }
-  ],
-  "pamungkas": { "nama": "Hujan Permen", "jenis": "hujan", "hujan": "hati", "warna": "#ff6fb1", "ket": "..." }
-}
-```
-
-- `jenis` jurus: `proyektil` (lempar), `terjang`, `klon` (bayangan Cyo yang ikut bertarung 15 detik: darah dan serangan 30%, bisa lompat, pukul, dan tembak bola hitam), `lesat` (tahan tombol = terus melesat sampai 12 m, lepas = berhenti; lawan yang ditabrak lambat 30% 2 detik dan dikejar bayangan hitamnya: darah 10, hidup 6 detik, pukulan 1 damage tanpa efek), `roket` (tinju ke atas), `hantam` (hantam tanah), `tameng`, `ledakan`, `pulih` (nambah darah), `sinar`, `basket`, `layup`, `pulihtim` (heal diri dan teman dekat), `hilang` (tidak kelihatan lawan 5 detik), `kait` (tarik lawan ke depan), `beku` (setengah lingkaran, lawan beku 3 detik), `rel` (jalan sambil memasang rel), `lokomotif` (lokomotif ikut jalur rel, bisa dinaiki), `magnet` (lawan tertarik ke tengah), `sinarfajar`, `hentak`, `gegas` (lihat bagian Atahiro), `ombak`, `bolaair` (lihat bagian Aqua).
-- `cd` dan `dmg` (opsional, per jurus): cooldown dalam detik dan damage tetap, misalnya `"cd": 3.5` atau `"dmg": 5`.
-- `bentuk` (untuk proyektil dan hujan): `energi`, `gelap` (bola hitam: lawan yang kena meleset 30% selama 4 detik), `kardus`, `bola`, `bintang`, `daun`, `api`, `es`, `hati`, `petir`. `"lengkung": true` bikin lemparan melengkung.
-- Jurus Langit: `perisai` (tameng depan 1 detik, tembakan dari depan memantul, pukulan dari depan tertahan, lalu hentakan cahaya ke depan), `tusuk` (tusukan pedang yang melempar lawan), `sinarsuci` (tahan tombol: sinar tembus tanpa efek kena pukul, heal teman, damage lawan, tidak bisa jalan). Tampilan: `"senjata": "tameng-pedang"`, `"helm": "ksatria"`.
-- `jenis` pamungkas: `mode_super` (berubah besar & kuat; boleh tambah `"hujan"`), `hujan`, `ledakan_besar`, `arena` (lapangan kurungan 10 detik; di dalamnya pemiliknya lari 30% lebih cepat dan 10% pukulan lawan meleset), `teror` (bayangan hitam bermata merah di dekat tiap lawan: darah dan serangan 40% lawan, lari +10%, pukulannya bikin awan gelap 1,5 detik, hilang sesudah 10 detik), `sinkansen` (5 gerbong, ikut jalur rel), `peri` (terbang 15 detik, 75% serangan meleset, pukulan jadi tembakan tongkat). `gerbang` (ritual 1,5 detik, gerbang turun dan membuka sampai 4 detik dengan lingkaran peringatan, lalu menghisap 4 detik: menghisap lawan dan pohon; lawan yang jalan biasa masih bisa melawan, yang melayang atau kena pukul tersedot kuat; yang terhisap kalah serentak saat gerbang tertutup).
-- `lari`: `biasa | ninja` (ninja = badan condong, kedua tangan lurus ke belakang).
-- `badan`: `kotak | halus | cewek` (cewek = bahu sempit, pinggang ramping). `celana`: `panjang | pendek | rok`. `senyum`: `biasa | lebar | manis`.
-- Kekuatan (damage, jeda, jarak) ditentukan oleh `jenis`, bukan oleh nama, jadi semua karakter tetap seimbang. Nilai yang salah atau kelebihan otomatis dibetulkan.
-
-## Karakter baru lewat WA
-
-Alurnya: ponakan cerita karakternya di grup WA → Hana mengubah cerita itu jadi JSON sesuai format di atas → Hana membuat link → link dikirim balik ke grup → siapa pun yang buka link langsung dapat karakter itu di game.
-
-1. Hana minta model AI membuat JSON dengan perintah seperti:
-   > Ubah cerita karakter ini jadi JSON Arena Gelud sesuai format di README. Pakai hanya pilihan yang tersedia, warna dalam format #rrggbb, total status maks 12, 1–4 jurus. Jawab JSON saja. Cerita: "..."
-2. Hana menjalankan `node arena-gelud/buat-link.mjs karakter.json` (atau mengirim JSON lewat stdin). Hasilnya satu link `…/arena-gelud/?f=…`.
-3. Hana mengirim link itu ke grup. Karakter tersimpan di HP yang membuka link.
-
-Supaya karakter muncul untuk semua orang tanpa link, tambahkan JSON-nya ke daftar `jagoan` di `fighters.json` lalu commit.
-
-Catatan: repo ini publik, jadi jangan masukkan nama lengkap, sekolah, atau foto anak ke data karakter. Nama panggilan saja.
-
-## Ruang besar (lebih dari 4 pemain)
-
-- Data game tiap HP hanya tersambung langsung ke tuan rumah dan ke teman setim, supaya HP tidak berat.
-- Obrolan suara di ruang besar hanya jalan di mode 2 tim, antar teman setim. Di mode bebas dengan lebih dari 4 pemain, suara tidak diputar.
-- Tuan rumah mengirim keadaan permainan 15 kali per detik (ruang kecil 20 kali).
-
-
-## Pandangan (kabut ala Dota)
-Di semua mode kecuali Latihan, tiap tim hanya melihat lawan yang ada di pandangan salah satu anggotanya (`VISION` di game.js).
-- Jarak pandang 27 m dari tiap sumber pandangan (sekitar 5 detik lari). Di Atap Gudang hampir seluruh arena masuk jarak ini, jadi yang menentukan adalah halangan.
-- Sumber pandangan tim: semua jagoan di tim itu (teman berbagi pandangan), bayangan dan klon Cyo (Kurir Kilat, Klon Bayangan, Dark Terror), dan bayangan cahaya Atahiro saat Wujud Cahaya. Semuanya memakai jarak dan aturan halangan yang sama. Aqua yang sedang meniru tetap memberi pandangan seperti jagoan biasa.
-- Bangunan, pohon, kaktus, tiang, tembok, batu dan tebing menghalangi garis pandang (dihitung dari mata 1,5 m ke dada lawan 1 m). Pohon yang sudah tumbang tidak menghalangi.
-- Dataran tinggi: lawan yang berdiri 1 m atau lebih di atasmu hanya kelihatan kalau ia di pinggir banget (paling jauh 0,6 m dari tepi). Dari dataran tinggi, yang di bawah kelihatan seperti biasa.
-- Lawan di luar pandangan hilang dari layar, nama dan darahnya tidak tampil, dan tidak muncul di peta kecil. Tanah yang tidak kelihatan tertutup kabut gelap, di layar maupun di peta kecil.
-- Bidik otomatis, tembakan yang mengejar sasaran, dan pemain komputer hanya memakai lawan yang kelihatan timnya. Komputer yang tidak melihat lawan mengejar tempat lawan terakhir terlihat, lalu menjelajah arena ke kira-kira arah lawan (meleset sampai 12 m) supaya map besar tidak sepi terlalu lama.
-- Item Mata Elang memperlihatkan semua lawan. Pemain yang sudah gugur menonton tanpa kabut.
-
-## Cooldown pamungkas
-Pamungkas butuh dua syarat: bar kuning penuh dan cooldown sudah habis (dihitung sejak pamungkas dipakai). Gerbang Langit 45 detik, Wujud Cahaya 40, Wujud Peri 40, Mode Super 40, Dark Terror 35, Lapangan Kazuki 35, Sinkansen 30, Tiru Wujud 30 (mulai setelah 20 detik tiruan habis), Hujan 25, Ledakan Besar 25, jenis lain 30 (`ULT_CD` di game.js).
-
-
-## Sadara
-Jurus: `domba` (1 lawan terdekat di depan dalam 6 m jadi domba 3 detik, masih bisa jalan, cuma menanduk lemah, tanpa jurus), `ular` (sinar ular zigzag sekitar 14 m yang menembus lawan, 6 damage, cooldown 3 detik), `dara` (tameng merpati tanpa batas waktu: serangan ke-3 membuat pemakainya pindah acak 5 sampai 13 m dan badannya jadi burung merpati; sesudah itu bisa langsung dipasang lagi). Pamungkas `kadabra` (Ada Kadabra): petir hijau ke lawan di depan atau terdekat dalam 13 m, 65 damage, yang selamat jadi batu 3 detik, tidak bisa dipakai tanpa sasaran, cooldown 20 detik. Sinar Ular yang kena lawan mengisi bar pamungkas +12 per lawan. (`padang_domba` tetap ada untuk karakter buatan sendiri.) Tampilan: `"chibi": true` (kepala besar, badan kecil pendek, mata besar), `"gemuk": true` (pendek dan chubby), `"senjata": "tongkat-sihir"`, aksesori `topi_sihir`.
-
-- Sadara memakai model 3D chibi halus khusus (`tampilan.model: "penyihir"`): rambut panjang hitam berponi rata, mata hijau besar, topi penyihir yang miring ke belakang, jubah pendek dan gaun berbintang dengan renda, sepatu bot, dan tongkat kayu melengkung berkristal. Gambar acuannya `img/sadara.png` (dibuat dengan Canva). Papan gambar 2D (`tampilan.sprite`) masih tersedia di kode tapi tidak dipakai.
-
-## Angka jagoan
-Di layar pilih jagoan dan di Bikin Karakter, setiap jagoan menampilkan empat angka yang diambil dari statusnya:
-- ❤️ **HP** = 80 + 10 × Tahan.
-- 🛡️ **Armor** = 3 × Tahan. Armor mengurangi damage pukulan, jurus, dan senjata sebanyak angka itu dalam persen (damage tetap seperti Ada Kadabra dan Sinar Ular tidak dikurangi).
-- 👟 **Kecepatan** = 4 + 0,55 × Cepat, dalam meter per detik.
-- 👊 **Serangan** = damage satu kombo 3 pukulan = 15 × (0,8 + 0,1 × Kuat).
-
-Di HP, gameplay selalu menyamping: kalau HP dipegang tegak, tampilan game diputar 90 derajat (menu tetap tegak).
-
-- Jagoan bisa punya kemampuan pasif lewat `pasif`: `aura_pulih` (lingkaran hijau jari-jari 7,5 m yang menyembuhkan pemiliknya dan teman 1,25 darah tiap detik) dan `arus` (Aqua). Kalau pamungkasnya Wujud Peri (`peri`, seperti Ruciken), aura ini terkunci di awal pertandingan dan baru aktif terus setelah Wujud Peri pertama kali dipakai. Di HP, pasif tampil sebagai tombol bergaris putus-putus di samping jurus: menyala saat aktif, bergembok saat masih terkunci (di laptop sebagai kotak "pasif" di bilah jurus).
-- Jagoan jarak jauh (`serang: "jarak"`, sekarang Ruciken dan Sadara): serangan biasa berupa satu tembakan tongkat per detik tanpa kombo, jarak 5,5 m, 5 damage dasar, dan darah 60% dari jagoan biasa.
 
 ## Kinan
 
