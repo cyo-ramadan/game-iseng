@@ -34,6 +34,9 @@ Mode sendiri, mode lain tidak berubah. Pilih **Perang Menara 5 lawan 5** di Atur
 - **Naik level:** pengalaman dibagi ke jagoan tim yang ada dalam 12 m saat pasukan (26/22), creep netral (30/90), atau jagoan lawan (100 + 15 per level lawan) mati, ditambah 1 tiap detik dan 60 tiap menara lawan runtuh. Level butuh 80 + 50 x level, paling tinggi 15. Tiap level: darah +7% dan damage +5%.
 - **Hidup lagi:** jagoan yang gugur hidup lagi di mata air setelah 6 + 1,5 x level detik (7,5 detik di level 1, 28,5 detik di level 15).
 - **Pandangan ala Dota, bukan ML:** tidak ada semak tempat bersembunyi. Pohon dan batu menghalangi pandangan, dari sungai tidak bisa melihat ke tanah di atasnya kecuali lawan di pinggir, dari atas bisa melihat ke bawah. Menara (16 m) dan pasukan (12 m) ikut memberi pandangan untuk timnya. Pasukan lawan dan creep netral juga tersembunyi di kabut.
+- **Menara berjauhan:** menara luar jauh di depan jalur, menara dalam dekat pintu markas (jarak 17 sampai 31 m).
+- **Pasukan dan creep netral padat:** jagoan tidak bisa menembusnya, harus memutar atau membersihkannya. Pasukan juga tidak menumpuk satu sama lain.
+- **Gaya pukulan tiap jagoan (hanya di mode ini):** Cyo petinju (jab, silang memutar badan, loncat uppercut), Robo Kardus membanting dua tangan, Zynx dan Fatih menebas dengan busur tebasan, Atahiro mengayun tongkat panjang, Kazuki mendorong sambil lompat kecil, Aqua menampar sambil berputar, Kinan mengibas yoyo dan salto di kombo ketiga, Ruciken dan Sadara lompat kecil sambil menghentak tongkat. Tiap pukulan memberi efek busur atau cincin di depan jagoan.
 - **Menang:** hancurkan markas lawan. Tidak ada batas waktu.
 
 ## Kinan

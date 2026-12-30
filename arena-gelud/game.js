@@ -665,7 +665,7 @@ function applyPose(P, p) {
   P.armR.rotation.x = p.armF - Math.PI / 2; P.armL.rotation.x = p.armB - Math.PI / 2;
   P.armR.rotation.z = p.spreadF ?? .12; P.armL.rotation.z = -(p.spreadB ?? .12);
   P.legR.rotation.x = -p.legF; P.legL.rotation.x = -p.legB;
-  P.body.rotation.x = p.tilt || 0; P.body.position.y = p.bob || 0; P.body.scale.y = p.squash || 1;
+  P.body.rotation.x = p.tilt || 0; P.body.rotation.y = p.twist || 0; P.body.position.y = p.bob || 0; P.body.scale.y = p.squash || 1;
   setFace(P, p.face || 'normal');
   if (P.ballHand) {
     const dr = p.dribble != null; P.ballDrib.visible = dr; P.ballHand.visible = !dr && !p.noBall;
@@ -1344,7 +1344,7 @@ function lembahSolids() {
 }
 function mobaGround(x, z) { return mobaTerrain(x, z); }
 function mobaTowerSpots() { // [tim, jenis, jalur, x, z]; tim Biru = cermin titik tim Merah, jalur atas dan bawah tertukar
-  const out = [[0, 'luar', 0, -31.5, -6], [0, 'dalam', 0, -31.5, 14], [0, 'luar', 1, -8.2, 11.8], [0, 'dalam', 1, -16.2, 19.8], [0, 'luar', 2, 6, 31.5], [0, 'dalam', 2, -14, 31.5], [0, 'inti', 1, -31, 31]];
+  const out = [[0, 'luar', 0, -31.5, -14], [0, 'dalam', 0, -31.5, 17], [0, 'luar', 1, -7.2, 10.8], [0, 'dalam', 1, -19.2, 22.8], [0, 'luar', 2, 14, 31.5], [0, 'dalam', 2, -17, 31.5], [0, 'inti', 1, -31, 31]]; // menara luar jauh di depan, menara dalam di dekat pintu markas
   return out.concat(out.map(([t, k, li, x, z]) => [1, k, 2 - li, -x, -z]));
 }
 const FOUNT = [[-39, 34.5], [39, -34.5]]; // mata air di pojok markas, jagoan muncul di depannya (dekat kamera)
@@ -1640,6 +1640,7 @@ function unitSeen(team, u) { // pasukan dan creep netral hanya kelihatan kalau a
 }
 function mobaVisual() {
   if (!G || !G.units) return; const v = G.fighters[G.me], vt = v ? v.team : 0;
+  if (G.slashes) { for (const s of G.slashes) { s.t--; s.m.material.opacity = s.t / 10; s.m.scale.multiplyScalar(1.04); if (s.t <= 0) { fxGroup.remove(s.m); s.m.material.dispose(); } } G.slashes = G.slashes.filter(s => s.t > 0); }
   for (const u of G.units) { if (u.dead || !u.mesh) continue; const m = u.mesh;
     if (u.kind === 'creep' || u.kind === 'neutral') { m.visible = !v || v.out || unitSeen(vt, u); const walk = G.t - (u.mvT || -9) < 3, ph = (u.walkT || 0) * 3.2;
       m.position.set(u.x, u.y + (walk ? Math.abs(Math.sin(ph)) * .06 : 0), u.z); m.rotation.y = u.yaw || 0;
@@ -1688,6 +1689,44 @@ function mobaAttackCtrl(f, c) {
   if (d > reach) { if (!moving) { c.mx = (tx - f.pos.x) / dd; c.mz = (tz - f.pos.z) / dd; } return; } // dekati sasaran
   if (f.mAtkCd > 0) return;
   f.yaw = Math.atan2(tx - f.pos.x, tz - f.pos.z); f.atkCd = 0; c.atk = 1; f.mAtkCd = atkInterval(f);
+}
+/* ---- gaya pukulan tiap jagoan di Perang Menara: lebih kelihatan dan berbeda-beda ---- */
+const ATK_STYLE = { cyo: 'tinju', 'robo-kardus': 'banting', 'zynx-id': 'tebas', atahiro: 'tongkat', kazuki: 'dorong', fatih: 'tebas', aqua: 'tampar', kinan: 'yoyo', ruciken: 'sihir', sadara: 'sihir' };
+function atkStyle(f) { const d = f.baseD || f.d; return ATK_STYLE[d.id] || (d.serang === 'jarak' ? 'sihir' : 'tinju'); }
+function mobaAtkPose(f, a, p, tt) {
+  const st = atkStyle(f), step = a.step || 1, D = a.dur || 15, k = clamp(tt / D, 0, 1), hit = clamp((tt - 3) / 6, 0, 1), arc = Math.sin(k * Math.PI);
+  p.face = 'serang';
+  if (a.kind === 'tongkat' || st === 'sihir') { // penembak: lompat kecil, tongkat diangkat lalu dihentakkan ke depan
+    p.bob = arc * .28; p.armF = tt < 5 ? -2.7 : -2.7 + Math.min(1, (tt - 5) / 4) * 2.7; p.spreadF = .1; p.tilt = tt < 5 ? -.15 : .25; p.legF = -.5 * arc; p.legB = .3 * arc; return true; }
+  if (st === 'tinju') { // petinju: jab, silang sambil memutar badan, lalu loncat uppercut
+    if (step === 3) { p.bob = arc * .55; p.armF = 1.1 - hit * 3.6; p.armB = .9; p.tilt = -.25 * arc; p.legF = -1.1 * arc; p.legB = .3; }
+    else if (step === 2) { p.armB = tt < 3 ? 1 : -.05; p.armF = 1.2; p.twist = .45 * hit; p.tilt = .3; p.legF = .5; p.legB = -.5; }
+    else { p.armF = tt < 3 ? 1 : -.05; p.armB = 1.1; p.twist = -.4 * hit; p.tilt = .28; p.legF = .5; p.legB = -.5; }
+    return true; }
+  if (st === 'tebas') { // tebasan: diangkat tinggi lalu diayun menyilang, kombo ketiga lompat berputar
+    if (step === 3) { p.bob = arc * .5; p.twist = k * Math.PI * 2; p.armF = -.1; p.spreadF = 1.2; p.tilt = .2; p.legF = -.8 * arc; }
+    else if (step === 2) { p.armF = .05; p.spreadF = 1.3 - hit * 2.6; p.twist = .7 - hit * 1.4; p.tilt = .25; p.legF = .6; p.legB = -.4; }
+    else { p.armF = tt < 3 ? -2.8 : -2.8 + hit * 3.8; p.spreadF = .15; p.twist = -.5 + hit * 1; p.tilt = .1 + hit * .35; p.legF = .6; p.legB = -.4; }
+    return true; }
+  if (st === 'banting') { // robot: dua tangan diangkat lalu dibanting, kombo ketiga loncat menghantam
+    const up = step === 3 ? arc * .7 : 0; p.bob = up; p.armF = p.armB = tt < 4 ? -2.9 : -2.9 + hit * 4; p.spreadF = p.spreadB = .25; p.tilt = tt < 4 ? -.2 : .45 * hit; p.squash = tt > 7 && tt < 11 ? .85 : 1; p.legF = .4; p.legB = -.4; return true; }
+  if (st === 'tongkat') { // tongkat panjang diayun dari belakang ke depan
+    p.armF = -2.4 + hit * 2.5; p.armB = .4; p.staffLean = -.5 + hit * 2; p.twist = -.5 + hit; p.tilt = .2 * hit; return true; }
+  if (st === 'dorong') { // dorong dua tangan sambil melompat kecil
+    p.bob = arc * (step === 3 ? .5 : .22); p.armF = p.armB = tt < 3 ? 1.3 : -.05; p.spreadF = p.spreadB = -.35; p.tilt = .35 * hit; p.legF = .6 * arc; p.legB = -.6 * arc; return true; }
+  if (st === 'tampar') { // tamparan air sambil berputar
+    p.armF = -.2; p.spreadF = step === 2 ? -1.2 + hit * 2.4 : 1.2 - hit * 2.4; p.twist = (step === 2 ? 1 : -1) * (.8 - hit * 1.6); p.tilt = .2; if (step === 3) { p.bob = arc * .45; p.twist = k * Math.PI * 2; } return true; }
+  if (st === 'yoyo') { // sabet yoyo: lompat kecil lalu tangan mengibas ke depan, kombo ketiga salto
+    p.bob = arc * (step === 3 ? .7 : .25); p.armF = tt < 3 ? -2.2 : -2.2 + hit * 2.3; p.spreadF = .3; p.tilt = step === 3 ? -k * Math.PI * 2 : .2 * hit; p.legF = -.6 * arc; p.legB = .4 * arc; return true; }
+  return false;
+}
+function mobaAtkFx(f, a) { // efek pukulan: busur tebasan, garis yoyo, dan cincin hentakan
+  if (!G.slashes) G.slashes = []; const st = atkStyle(f), F = fwd(f), sc = scaleOf(f);
+  if (st === 'banting') { ring(f.pos.x + F.x * 1, f.pos.y + .08, f.pos.z + F.z * 1, 1.6, '#ffe08a'); G.shake = Math.max(G.shake, .08); return; }
+  const col = st === 'tebas' ? '#ffffff' : st === 'tampar' ? '#8fd8ff' : st === 'yoyo' ? '#ff7ac8' : st === 'tinju' ? '#fff3b0' : st === 'dorong' ? '#ffd28a' : '#ffffff';
+  const m = new THREE.Mesh(geo('slashArc', () => new THREE.TorusGeometry(1.05, .07, 4, 18, Math.PI * .85)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, depthWrite: false }));
+  m.position.set(f.pos.x + F.x * .7 * sc, f.pos.y + 1.1 * sc, f.pos.z + F.z * .7 * sc); m.rotation.set(Math.PI / 2 + ((a.step || 1) === 2 ? .5 : -.5), 0, -f.yaw - Math.PI * .92); m.scale.setScalar(sc * (st === 'tinju' || st === 'dorong' ? .7 : 1));
+  fxGroup.add(m); G.slashes.push({ m, t: 10 });
 }
 /* ---- komputer di Perang Menara: berjalan mengikuti jalur ---- */
 function botPath(f) { // dari mata air ke pintu markas lalu sepanjang jalur
@@ -2710,6 +2749,11 @@ function terrainCollide(f, was) { // Perang Menara: jalan naik turun tanjakan; t
 }
 function separate() {
   const L = G.fighters.filter(f => !f.out && !f.ko);
+  if (G.units) { // Perang Menara: pasukan dan creep netral tidak bisa ditembus
+    const U = G.units.filter(u => !u.dead && (u.kind === 'creep' || u.kind === 'neutral'));
+    for (const f of L) for (const u of U) { const dx = f.pos.x - u.x, dz = f.pos.z - u.z, d = Math.hypot(dx, dz), m = .42 + u.r; if (d < m && d > .0001 && Math.abs(f.pos.y - u.y) < 1.6) { const push = m - d; f.pos.x += dx / d * push * .8; f.pos.z += dz / d * push * .8; u.x -= dx / d * push * .2; u.z -= dz / d * push * .2; } }
+    for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) { const a = U[i], b = U[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), m = (a.r + b.r) * .9; if (d < m && d > .0001) { const push = (m - d) / 2; a.x -= dx / d * push; a.z -= dz / d * push; b.x += dx / d * push; b.z += dz / d * push; } }
+  }
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
     const a = L[i], b = L[j]; if (a.phaseT > 0 || b.phaseT > 0) continue; const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
     if (d < .85 && Math.abs(a.pos.y - b.pos.y) < 1.4 && d > .0001) { const push = (.85 - d) / 2; a.pos.x -= dx / d * push; a.pos.z -= dz / d * push; b.pos.x += dx / d * push; b.pos.z += dz / d * push; }
@@ -2784,6 +2828,7 @@ function updatePierce(p) { // gelombang tembus: mengenai setiap lawan di jalurny
 function actUpdate(f) {
   const a = f.act; if (!a) return; a.t++;
   const F = fwd(f), sc = scaleOf(f);
+  if (G.units && (a.kind === 'pukul' || a.kind === 'tongkat') && a.t === 5) mobaAtkFx(f, a);
   if (a.kind === 'tongkat') { f.vel.x *= .9; f.vel.z *= .9; if (a.t === 5) spawnWandShot(f); }
   else if (a.kind === 'pukul') {
     if (a.t === 3) { const v = a.step === 3 ? 4.5 : 2.5; f.vel.x = F.x * v; f.vel.z = F.z * v; }
@@ -3724,6 +3769,7 @@ function poseFor(f) {
       else { p.armF = 1.3; p.armB = .9; p.legF = -.3; p.legB = .3; p.tilt = .4; p.noBall = true; } // bola dibanting ke bawah
       return p;
     }
+    if (G && G.units && (k === 'pukul' || k === 'tongkat') && mobaAtkPose(f, a, p, tt)) return p; // Perang Menara: gaya pukulan tiap jagoan
     if (k === 'tongkat') { p.armF = tt < 5 ? -.8 : .15; p.tilt = .1; }
     else if (k === 'pukul') { if (a.step === 3) { p.legF = -1.4; p.legB = .2; p.tilt = -.2; p.armF = -.6; } else if (a.step === 2) { p.armB = tt < 11 ? 0 : 1; p.armF = 1.3; p.tilt = .15; } else { p.armF = tt < 11 ? 0 : .8; p.tilt = .15; } }
     else if (k === 'udara') { p.legF = -1.5; p.legB = -.1; p.tilt = tt * .35; }
@@ -4970,7 +5016,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 101; // naikkan setiap update, sama dengan version.json
+const BUILD = 102; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
