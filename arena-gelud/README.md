@@ -147,3 +147,8 @@ Versi ini juga memindahkan asap hitam Bola Hitam Pekat ke wajah lawan supaya men
 
 - **Slam Dunk** (dulu Lay Up): efeknya sama, dribel silang 1,2 detik lalu slam dunk, kebal sampai selesai, lawan sekitar pusing 2 detik, dan di Lapangan Kazuki bola basket ikut terlempar.
 - **Eurostep** (dulu Dribel Kilat): sabetan zig-zag kilat dua langkah (serong kiri lalu serong kanan) sejauh sekitar 3,5 m dalam 0,27 detik, menembus lawan. Tiap langkah ada busur sabetan. Lawan di jalur kena damage kecil, tidak terpental dan tidak terjeda, tapi lari dan serangannya 75% lebih lambat selama 1,75 detik. Jeda 2,7 detik.
+
+## v116: kotak oranye di gambar Bara hilang
+
+- Di layar pilih jagoan, gambar Bara tertutup kotak oranye. Penyebabnya tali cambuk yang belum digerakkan (ruasnya masih ukuran awal yang besar). Sekarang tali baru tampil setelah digerakkan, jadi di kartu jagoan hanya gagang cambuk yang kelihatan.
+- Nama pukulan biasa Bara jadi "Lecut Cambuk".

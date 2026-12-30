@@ -1471,12 +1471,12 @@ function buildWhip(P) { // gagang di tangan kanan; talinya digerakkan tiap frame
   h.position.set(0, -.66, .06); h.rotation.x = -.9; handAdd(P, h);
   const rm = toon('#6a1608', { emissive: '#ff4a10', emissiveIntensity: .55 }); P.mats.push(rm);
   const g = new THREE.Group(), segs = []; for (let i = 0; i < WHIP.n; i++) { const m = new THREE.Mesh(geo('whipSeg', () => { const q = new THREE.CylinderGeometry(1, 1, 1, 6); q.translate(0, .5, 0); return q; }), rm); m.userData.r = .028 - i / WHIP.n * .018; g.add(m); segs.push(m); }
-  const fl = flameSprite('#ffd0a0'); fl.scale.set(.22, .34, 1); g.add(fl); P.root.add(g);
+  const fl = flameSprite('#ffd0a0'); fl.scale.set(.22, .34, 1); g.add(fl); g.visible = false; P.root.add(g); // tali baru tampil setelah digerakkan updateWhip (di gambar kartu jagoan cukup gagangnya)
   P.whip = { tip, g, segs, fl, pts: null, prev: null };
 }
 const _wv = new THREE.Vector3(), _wv2 = new THREE.Vector3(), _wv3 = new THREE.Vector3(), _wInv = new THREE.Matrix4(), _wUp = new THREE.Vector3(0, 1, 0), _wq = new THREE.Quaternion();
 function updateWhip(f, P) {
-  const W = P.whip, n = WHIP.n, sc = scaleOf(f), seg = WHIP.seg * sc; P.root.updateMatrixWorld(true); const A = W.tip.getWorldPosition(_wv);
+  const W = P.whip, n = WHIP.n, sc = scaleOf(f), seg = WHIP.seg * sc; W.g.visible = true; P.root.updateMatrixWorld(true); const A = W.tip.getWorldPosition(_wv);
   if (!W.pts) { W.pts = []; W.prev = []; for (let i = 0; i <= n; i++) { W.pts.push(new THREE.Vector3(A.x, A.y - i * seg * .5, A.z + i * .01)); W.prev.push(W.pts[i].clone()); } }
   const pts = W.pts, prev = W.prev; pts[0].copy(A); prev[0].copy(A);
   for (let i = 1; i <= n; i++) { const p = pts[i], q = prev[i]; _wv2.subVectors(p, q).multiplyScalar(.93); q.copy(p); p.add(_wv2); p.y -= .0045 * sc; }
@@ -5670,7 +5670,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 115; // naikkan setiap update, sama dengan version.json
+const BUILD = 116; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
