@@ -31,7 +31,7 @@ const TPL = {
   terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
   lesat:     { cd: 360, dmg: 3, speed: 17, range: 12, minFrames: 5, slowT: 120, slowMul: .7, shade: { life: 360, hp: 10, dmg: 1, every: 40, speedMul: .9, reach: 1.3 } }, // tahan tombol = terus melesat, lepas = berhenti
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
-  domba:     { cd: 720, range: 6, frames: 180, dot: .45 },                     // 1 lawan di depan jadi domba 3 detik: masih bisa jalan, cuma bisa menanduk
+  domba:     { cd: 720, range: 6, frames: 300, dot: .45, max: 2 },             // paling banyak 2 lawan di depan jadi domba 5 detik: masih bisa jalan, cuma bisa menanduk
   ular:      { cd: 180, sp: 12, dmg: 6, speed: 16, life: 55, amp: 1.1, freq: .38, r: .7 }, // sinar ular zigzag yang menembus lawan
   dara:      { cd: 30, frames: 1e9, hits: 3, radius: 13, minR: 5 },          // tameng merpati: tetap aktif sampai serangan ke-3 membuat Sadara pindah acak, lalu bisa langsung dipasang lagi
   perisai:   { cd: 120, frames: 60, dmg: 9, kb: 8, kbV: 5, radius: 3.6, arc: 1.2 }, // tameng depan 1 detik lalu hentakan cahaya ke depan
@@ -63,7 +63,7 @@ const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun'
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
 const ULT_CD = { jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
-const ULT_TPL = { jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 65, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus'];
 const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
@@ -2125,6 +2125,11 @@ function dombaTarget(f) { const tp = TPL.domba, sc = scaleOf(f), F = fwd(f); let
   for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0)) || !teamSees(f.team, o)) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.range * sc || (d > .4 && (dx * F.x + dz * F.z) / d < tp.dot)) continue; if (d < bd) { bd = d; best = o; } }
   if (G.net !== 'client') for (const sh of enemyShades(f)) { const dx = sh.x - f.pos.x, dz = sh.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.range * sc || (d > .4 && (dx * F.x + dz * F.z) / d < tp.dot)) continue; if (d < bd) { bd = d; best = sh; } }
   return best; }
+function dombaTargets(f) { // Sihir Domba: sampai 2 sasaran terdekat di depan
+  const tp = TPL.domba, sc = scaleOf(f), F = fwd(f), L = [], ok = (x, z) => { const dx = x - f.pos.x, dz = z - f.pos.z, d = Math.hypot(dx, dz); return d <= tp.range * sc && (d <= .4 || (dx * F.x + dz * F.z) / d >= tp.dot) ? d : -1; };
+  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0)) || !teamSees(f.team, o)) continue; const d = ok(o.pos.x, o.pos.z); if (d >= 0) L.push([d, o]); }
+  if (G.net !== 'client') for (const sh of enemyShades(f)) { const d = ok(sh.x, sh.z); if (d >= 0) L.push([d, sh]); }
+  return L.sort((a, b) => a[0] - b[0]).slice(0, tp.max).map(e => e[1]); }
 function kadabraTarget(f) { // lawan di depan, kalau tidak ada yang terdekat, dalam 13 m
   const T = ULT_TPL.kadabra, F = fwd(f); let front = null, fd = 1e9, near = null, nd = 1e9;
   for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || (o.invisT > 0 && !(f.eyeT > 0)) || !teamSees(f.team, o)) continue; const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > T.range) continue;
@@ -3053,9 +3058,9 @@ function actUpdate(f) {
       } else { f.vel.x *= .7; f.vel.z *= .7; }
     }
     else if (j.jenis === 'domba') { f.vel.x *= .5; f.vel.z *= .5;
-      if (a.t === 8) { const best = dombaTarget(f);
+      if (a.t === 8) { const tgs = dombaTargets(f);
         for (let k = 0; k < 10; k++) G.parts.push(mkPart(f.pos.x + F.x * 1, f.pos.y + 1.4, f.pos.z + F.z * 1, k % 2 ? '#c77dff' : '#ffffff', F.x * 9 + rnd(-1, 1), rnd(-1, 1), F.z * 9 + rnd(-1, 1), 16, .12));
-        if (best && best.pos) turnSheep(best, tp.frames); else if (best) sheepShade(best); else pop(f.pos.x, f.pos.y + 2.5, f.pos.z, 'meleset', '#c77dff'); }
+        for (const best of tgs) { if (best.pos) turnSheep(best, tp.frames); else sheepShade(best); } if (!tgs.length) pop(f.pos.x, f.pos.y + 2.5, f.pos.z, 'meleset', '#c77dff'); }
     }
     else if (j.jenis === 'ular') { f.vel.x *= .6; f.vel.z *= .6; if (a.t === 5) spawnSnake(f, j); }
     else if (j.jenis === 'dara') { f.vel.x *= .7; f.vel.z *= .7; }
@@ -3805,7 +3810,7 @@ function doveEscape(o) { // serangan ke-3: Sadara pindah acak, badan lama jadi b
   for (let k = 0; k < 50 && !spot; k++) { const an = rnd(0, 6.28), r = rnd(T.minR, T.radius), x = ox + Math.cos(an) * r, z = oz + Math.sin(an) * r; if (x < bb.x1 + 1 || x > bb.x2 - 1 || z < bb.z1 + 1 || z > bb.z2 - 1) continue;
     const gy = groundAt(x, z, oy + 12); if (gy < -2) continue; const probe = { pos: { x, y: gy, z }, onGround: true }; if (inWater(probe)) continue; spot = [x, gy, z]; }
   if (!spot) spot = [ox, oy, oz];
-  G.doves.push({ id: ++G.uid, x: ox, y: oy, z: oz, t: 0 }); o.pos.set(spot[0], spot[1] + .05, spot[2]); o.vel.set(0, 0, 0); o.hitstun = 0; o.act = null; o.doveT = 0; o.doveHits = 0; o.inv = Math.max(o.inv, 30);
+  G.doves.push({ id: ++G.uid, x: ox, y: oy, z: oz, t: 0 }); o.pos.set(spot[0], spot[1] + .05, spot[2]); o.vel.set(0, 0, 0); o.hitstun = 0; o.act = null; o.doveT = 0; o.doveHits = 0; o.inv = Math.max(o.inv, 30); { const di = o.d.jurus.findIndex(j => j.jenis === 'dara'); if (di >= 0) o.cd[di] = Math.max(o.cd[di] || 0, 300); } // sesudah pindah (flicker), tameng baru bisa dipasang lagi 5 detik kemudian
   pop(spot[0], spot[1] + 2.5, spot[2], 'PINDAH!', '#ffffff'); sfx('energi');
 }
 function syncBolts() { // petir hijau suram Ada Kadabra
@@ -5189,7 +5194,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 108; // naikkan setiap update, sama dengan version.json
+const BUILD = 109; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

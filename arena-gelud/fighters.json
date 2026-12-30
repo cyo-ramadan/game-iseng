@@ -538,7 +538,7 @@
           "jenis": "domba",
           "warna": "#c77dff",
           "ikon": "🐑",
-          "ket": "Satu lawan terdekat di depan Sadara, dalam jarak sekitar 6 m, berubah jadi domba selama 3 detik. Domba jalan 50% lebih lambat, tidak bisa pakai jurus atau pamungkas, cuma bisa menyeruduk satu-satu tanpa kombo dengan tenaga lemah, dan menerima 120% damage. Kalau tidak ada lawan dalam jangkauan, jurus tidak keluar dan tidak kena cooldown. Cooldown 12 detik."
+          "ket": "Sampai 2 lawan di depan Sadara (6 m) jadi domba 5 detik: jalan 50% lebih lambat, tidak bisa pakai jurus, cuma bisa menyeruduk, dan kena 120% damage."
         },
         {
           "nama": "Sinar Ular",
@@ -552,7 +552,7 @@
           "jenis": "dara",
           "warna": "#ffffff",
           "ikon": "🕊️",
-          "ket": "Tameng tetap aktif tanpa batas waktu. Dua serangan pertama yang mengenai Sadara tetap kena. Saat serangan ketiga datang, Sadara langsung pindah ke tempat acak sejauh 5 sampai 13 m (bukan jurang atau air), dan badannya yang tadi dipukul berubah jadi burung merpati yang beterbangan. Sesudah itu tameng bisa langsung dipasang lagi."
+          "ket": "Tameng aktif terus. Saat serangan ketiga datang, Sadara pindah acak 5 sampai 13 m dan badannya jadi merpati. Tameng bisa dipasang lagi 5 detik kemudian."
         }
       ],
       "pamungkas": {
@@ -560,7 +560,7 @@
         "jenis": "kadabra",
         "warna": "#5dff8a",
         "hujan": "",
-        "ket": "Petir hijau yang suram menyambar satu lawan di depan Sadara, atau yang terdekat kalau di depan kosong, dalam jarak 13 m. Kena 65 damage, dan kalau lawan belum kalah dia jadi batu 3 detik (tidak bisa bergerak, memukul, atau pakai jurus). Tidak bisa dipakai kalau tidak ada lawan dalam jangkauan. Cooldown 20 detik."
+        "ket": "Petir hijau yang suram menyambar satu lawan di depan Sadara, atau yang terdekat kalau di depan kosong, dalam jarak 13 m. Kena 45 damage, dan kalau lawan belum kalah dia jadi batu 3 detik (tidak bisa bergerak, memukul, atau pakai jurus). Tidak bisa dipakai kalau tidak ada lawan dalam jangkauan. Cooldown 20 detik."
       },
       "serang": "jarak",
       "warnaSerang": "#b77dff"

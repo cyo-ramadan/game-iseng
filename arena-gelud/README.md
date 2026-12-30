@@ -99,3 +99,9 @@ Jagoan asli yang gaya mainnya terinspirasi penyihir lincah: menyerang dari jauh,
 - **Geser Bayang:** Lintang meringkuk jadi bayangan 1,25 detik. Semua serangan lewat, tapi dia diam di tempat. Bisa sambil pindah ke Bola Kunang.
 - **Pamungkas Jaring Kunang:** lingkaran jaring 4,5 m selama 4 detik. Lawan di dalamnya kena damage dan terikat ke tengah. Yang lari keluar kena hentakan besar dan terpaku 1,5 detik.
 - Bisa dipakai di semua mode, termasuk Perang Menara.
+
+## Sadara diatur ulang (versi 109)
+
+- **Ada Kadabra:** damage turun 30%, dari 65 jadi 45,5.
+- **Sihir Domba:** sekarang kena sampai 2 lawan terdekat di depan, dan jadi domba 5 detik (sebelumnya 1 lawan, 3 detik).
+- **Tameng Merpati (pindah acak):** sesudah Sadara pindah, tameng baru bisa dipasang lagi 5 detik kemudian (sebelumnya langsung).
