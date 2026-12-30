@@ -112,3 +112,17 @@ Jagoan asli yang gaya mainnya terinspirasi penyihir lincah: menyerang dari jauh,
 - **Lay Up:** lawan di sekitar bantingan pusing 2 detik. Kalau Lay Up dimulai di Lapangan Kazuki, bantingan terakhir juga melempar bola basket (selalu di dalam lapangan).
 - **Lapangan Kazuki:** bola basket yang dilempar dari dalam lapangan tidak bisa keluar lagi; bola selalu mulai di dalam dan memantul di pinggir lapangan.
 - **Bola Hitam Pekat (Cyo):** lawan yang kena "gelap" kini mengeluarkan kabut asap hitam yang mengepul dari kepalanya, gayanya sama seperti kabut Napas Salju Ruciken (versi 111), menggantikan lingkaran gelap lama.
+
+## Bara, Si Sayap Bara (versi 112)
+
+Jagoan api asli dengan sayap iblis merah, tanduk kecil, dan rambut api.
+
+- **Jejak Bara:** tekan untuk menyalakan atau memadamkan. Selama nyala, jalan Bara meninggalkan api (lebar sekitar 3,4 m, bertahan 4 detik). Lawan di api kena damage tiap setengah detik tanpa terjeda.
+- **Hujan Meteor:** 6 batu meteor menyala jatuh acak di sekitar Bara (separuhnya mengincar lawan dekat), dengan tanda merah di tanah. Yang kejatuhan kena damage dan pusing 1,5 detik, lalu tanahnya terbakar 8 detik.
+- **Pasif Darah Bara:** di dalam api Bara pulih 2 darah per detik dan lari 20% lebih cepat. Di air Bara kena 1 damage per detik, tanpa terjeda.
+- **Pamungkas Kutukan Bara:** satu lawan di depan (13 m) terkutuk 12 detik: tidak bisa pakai jurus, pamungkas, atau item, dan kena 4 damage per detik. Kalau dia kalah saat terkutuk, Panglima Bara bangkit di tempatnya.
+- **Panglima Bara:** sekutu bersayap dengan pedang api, darah 30, bisa dipukul dan kena jurus. Tiap sabetan meninggalkan api kecil 8 detik. Bertahan sampai kalah atau 60 detik.
+- **Aturan api:** api padam kalau kena air (sungai, kolam, danau, genangan). Es kena api langsung mencair jadi air. Pohon yang kena api 2 detik jadi hitam hangus, terbakar 4 detik, lalu hilang (tumbuh lagi seperti pohon tumbang).
+- Api digambar sebagai lidah api yang bergoyang dan percikan bara, bukan bola.
+
+Versi ini juga memindahkan asap hitam Bola Hitam Pekat ke wajah lawan supaya menutupi pandangannya, dan asapnya ikut bergerak bersama kepala.

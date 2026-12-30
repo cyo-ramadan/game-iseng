@@ -764,6 +764,70 @@
         "hujan": "",
         "ket": "Lingkaran jaring kunang (4,5 m) selama 4 detik. Lawan di dalamnya kena damage dan terikat ke tengah. Yang lari keluar lingkaran kena hentakan besar dan terpaku 1,5 detik."
       }
+    },
+    {
+      "id": "bara",
+      "nama": "Bara",
+      "julukan": "Si Sayap Bara",
+      "pembuat": "Bos Cyo",
+      "cerita": "Penguasa api bersayap merah dari kawah gunung. Langkahnya meninggalkan api, ia bisa memanggil hujan meteor, dan kutukannya bisa membangkitkan Panglima Bara yang membawa pedang api.",
+      "kataMenang": "Semua jadi abu!",
+      "pukulan": "Cakar Bara",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#d98a64",
+        "rambut": "jabrik",
+        "warnaRambut": "#ff4a12",
+        "baju": "jaket",
+        "lengan": "panjang",
+        "warnaDalam": "#ff7a1a",
+        "uban": 0,
+        "sepatu": "bot",
+        "warnaBaju": "#2a1214",
+        "motif": "garis",
+        "warnaMotif": "#ff5a10",
+        "warnaCelana": "#1e0e0e",
+        "warnaSepatu": "#4a1010",
+        "aksesori": [],
+        "celana": "panjang",
+        "badan": "halus",
+        "senyum": "biasa"
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 4,
+        "lompat": 2,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Jejak Bara",
+          "jenis": "jejakapi",
+          "warna": "#ff6a10",
+          "ikon": "🔥",
+          "ket": "Tekan untuk menyalakan atau memadamkan. Selama nyala, jalan Bara meninggalkan api selebar 3,4 m selama 4 detik. Lawan di api kena damage tanpa terjeda."
+        },
+        {
+          "nama": "Hujan Meteor",
+          "jenis": "meteor",
+          "warna": "#ff4a12",
+          "ikon": "☄️",
+          "ket": "6 batu meteor jatuh acak di sekitar Bara. Yang kejatuhan kena damage dan pusing 1,5 detik, lalu tanahnya terbakar 8 detik."
+        }
+      ],
+      "pasif": {
+        "jenis": "bara",
+        "nama": "Darah Bara",
+        "warna": "#ff6a10",
+        "ket": "Di dalam api Bara pulih 2 darah per detik dan lari 20% lebih cepat. Di air Bara kena 1 damage per detik, tanpa terjeda. Api padam kena air, es mencair kena api, pohon yang kena api 2 detik hangus lalu hilang."
+      },
+      "pamungkas": {
+        "nama": "Kutukan Bara",
+        "jenis": "kutuk",
+        "warna": "#ff3a1a",
+        "hujan": "",
+        "ket": "Kutuk satu lawan di depan (13 m) selama 12 detik: tidak bisa pakai jurus, pamungkas, dan item, dan kena 4 damage per detik. Kalau dia kalah saat terkutuk, Panglima Bara bangkit membantu Bara."
+      }
     }
   ]
 }
