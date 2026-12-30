@@ -142,3 +142,8 @@ Versi ini juga memindahkan asap hitam Bola Hitam Pekat ke wajah lawan supaya men
 - **Panglima Bara** memakai badan halus dari kode (`buildSmoothDemon`): ruas kapsul yang mengecil, badan lathe berbentuk V, otot dada, perut, lengan dan betis, zirah bahu berduri, tanduk melengkung, mata menyala, sayap bertekstur selaput, kulit dengan urat bara menyala, cahaya tepi (rim light), dan bayangan lembut. Sendinya sama dengan model bawaan, jadi semua pose tetap jalan. Cara ini bisa dipakai lagi untuk jagoan lain. Model .glb iblis tidak dipakai lagi, tapi filenya disimpan.
 - **Panglima Bara diperlakukan seperti jagoan:** kena pukulan atau jurus apa pun ia tertahan sekitar 0,27 detik dengan pose tersentak, terdorong sedikit, dan serangannya batal. Jurus yang sekarang juga mengenainya: Gema Sunyi, bola kunang, Dribel Kilat, kait, dan lokomotif (selain pukulan, proyektil, ledakan, dan jurus area yang sudah kena sejak dulu).
 - **Api** tidak lagi punya garis lingkaran di tanah: bekas hangus dan cahayanya memudar lembut ke pinggir.
+
+## v115: Kazuki punya Slam Dunk dan Eurostep
+
+- **Slam Dunk** (dulu Lay Up): efeknya sama, dribel silang 1,2 detik lalu slam dunk, kebal sampai selesai, lawan sekitar pusing 2 detik, dan di Lapangan Kazuki bola basket ikut terlempar.
+- **Eurostep** (dulu Dribel Kilat): sabetan zig-zag kilat dua langkah (serong kiri lalu serong kanan) sejauh sekitar 3,5 m dalam 0,27 detik, menembus lawan. Tiap langkah ada busur sabetan. Lawan di jalur kena damage kecil, tidak terpental dan tidak terjeda, tapi lari dan serangannya 75% lebih lambat selama 1,75 detik. Jeda 2,7 detik.

@@ -310,23 +310,23 @@
           "ket": "Lempar satu bola basket super cepat. Setiap nabrak bangunan bolanya mantul dan terus terbang, paling lama 10 detik. Kalau nggak nabrak bangunan lagi, bolanya hilang."
         },
         {
-          "nama": "Lay Up",
+          "nama": "Slam Dunk",
           "jenis": "layup",
           "bentuk": "basket",
           "lengkung": false,
           "warna": "#e8742a",
           "ikon": "⛹️",
-          "ket": "Dribel silang 1,2 detik, lompat lay up, lalu banting bola. Kebal sampai selesai, lawan sekitar pusing 2 detik. Di Lapangan Kazuki, bola basket ikut terlempar."
+          "ket": "Dribel silang 1,2 detik lalu slam dunk. Kebal sampai selesai, lawan sekitar pusing 2 detik. Di Lapangan Kazuki, bola basket ikut terlempar."
         },
         {
-          "nama": "Dribel Kilat",
+          "nama": "Eurostep",
           "jenis": "dribel",
           "bentuk": "bola",
           "lengkung": false,
           "warna": "#e8742a",
           "ikon": "💨",
-          "ket": "Lari dribel 2,5 detik 60% lebih cepat. Lawan yang ditabrak kena damage kecil, tidak terpental, tapi lari dan serangannya 75% lebih lambat selama 1,75 detik.",
-          "cd": 3.5
+          "ket": "Sabetan zig-zag kilat sekitar 3,5 m, menembus lawan. Lawan tidak terpental, tapi lari dan serangannya 75% lebih lambat 1,75 detik. Jeda 2,7 detik.",
+          "cd": 2.7
         }
       ],
       "pamungkas": {

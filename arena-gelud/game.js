@@ -28,7 +28,7 @@ const TPL = {
   kait:      { cd: 600, speed: 26, range: 11, dmg: 30, pull: 20 },
   beku:      { cd: 720, radius: 6.5, frames: 180, dmg: 2, iceLife: 900 },
   layup:     { cd: 540, frames: 72, speed: 7, jump: 9, slam: 14, dmg: 6, kb: 1.5, radius: 4.4, stun: 120 }, // pusing 2 detik
-  dribel:    { cd: 210, frames: 150, speedMul: 1.6, dmg: 6, r: 1.1, slowFrames: 105, slowMul: .25 }, // Kazuki: dribel 2,5 detik; lawan yang ditabrak tidak terpental, lari dan serangannya lambat 75% selama 1,75 detik
+  dribel:    { cd: 162, frames: 16, speed: 13, lat: .55, speedMul: 1, dmg: 6, r: 1.45, slowFrames: 105, slowMul: .25 }, // Kazuki Eurostep: sabetan zig-zag cepat dua langkah menembus lawan (sekitar 3,5 m, jeda 2,7 detik); yang dilewati tidak terpental, lari dan serangannya lambat 75% selama 1,75 detik
   terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
   lesat:     { cd: 360, dmg: 3, speed: 17, range: 12, minFrames: 5, slowT: 120, slowMul: .7, shade: { life: 360, hp: 10, dmg: 1, every: 40, speedMul: .9, reach: 1.3 } }, // tahan tombol = terus melesat, lepas = berhenti
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
@@ -62,7 +62,7 @@ const TPL = {
   gayabebas: { mul: .06, max: 5, frames: 180 } // Kinan (pasif): tiap serangan yoyo kena, lari +6% selama 3 detik, menumpuk sampai 5 kali
 };
 const PUDDLE_LIFE = 480; // genangan air dari jurus Aqua: 8 detik
-const JENIS_LABEL = { jejakapi: 'Jejak api 6 detik', meteor: 'Hujan meteor acak', dribel: 'Lari dribel yang melambatkan lawan', kunang: 'Bola kunang, tekan lagi untuk pindah', sunyi: 'Ledakan yang membungkam jurus lawan', bayang: 'Lolos dari serangan sesaat', yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
+const JENIS_LABEL = { jejakapi: 'Jejak api 6 detik', meteor: 'Hujan meteor acak', dribel: 'Eurostep zig-zag menembus lawan', kunang: 'Bola kunang, tekan lagi untuk pindah', sunyi: 'Ledakan yang membungkam jurus lawan', bayang: 'Lolos dari serangan sesaat', yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
 const JENIS_IKON = { jejakapi: '🔥', meteor: '☄️', dribel: '💨', kunang: '🔮', sunyi: '🔇', bayang: '👻', yoyo: '🪀', pantul: '💫', domba: '🐑', ular: '🐍', dara: '🕊️', perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆', sinarfajar: '🌪️', hentak: '💥', gegas: '💨', ombak: '🌊', bolaair: '💧' };
 const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
@@ -1694,7 +1694,7 @@ function startNet(f) { // pamungkas Jaring Kunang: lawan di dalam lingkaran teri
 }
 function updateLintang() {
   for (const f of G.fighters) { if (f.silT > 0) f.silT--; if (f.bayangT > 0) f.bayangT--; if (f.dribSlowT > 0) f.dribSlowT--; if (f.slowAtkT > 0) f.slowAtkT--;
-    if (f.dribT > 0) { f.dribT--; if (f.ko || f.out) f.dribT = 0; const T = TPL.dribel; // Dribel Kilat: lawan yang ditabrak kena damage kecil, tidak terpental atau terjeda, tapi jadi lambat
+    if (f.dribT > 0) { f.dribT--; if (f.ko || f.out) f.dribT = 0; const T = TPL.dribel; // Eurostep: lawan yang dilewati kena damage kecil, tidak terpental atau terjeda, tapi jadi lambat
       if (!f.dribDD) f.dribDD = {}; hitShades(f, f.pos.x, f.pos.y + 1, f.pos.z, T.r, f.dribDD, 1, T.dmg); // dribel menabrak Panglima Bara
       for (const o of enemiesOf(f)) { if (f.dribHits.has(o) || o.ko || o.out || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > T.r || Math.abs(o.pos.y - f.pos.y) > 1.5) continue; f.dribHits.add(o);
         if (applyHit(f, o, T.dmg, new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize(), 0, 0, { soft: true })) { o.dribSlowT = T.slowFrames; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'LAMBAT!', '#e8742a'); spark(o.pos.x, o.pos.y + 1, o.pos.z, '#e8742a', 8); } }
@@ -2497,7 +2497,7 @@ function autoAim(f, maxD, maxAng) {
   if (best) f.yaw = Math.atan2(best.pos.x - f.pos.x, best.pos.z - f.pos.z);
 }
 function startAttack(f) {
-  if (f.dribSlowT > 0) { if (f.slowAtkT > 0) return; f.slowAtkT = 60; } // kena Dribel Kilat: serangan 75% lebih lambat
+  if (f.dribSlowT > 0) { if (f.slowAtkT > 0) return; f.slowAtkT = 60; } // kena Eurostep: serangan 75% lebih lambat
   f.invisT = 0;
   if (f.fairyT > 0) { autoAim(f, 16, 1.2); f.act = { kind: 'tongkat', t: 0, dur: 16, hits: new Set() }; return; }
   if (f.d.serang === 'jarak' && !(f.sheepT > 0)) { if (f.atkCd > 0) return; f.atkCd = TPL.tembak_tongkat.every; autoAim(f, TPL.tembak_tongkat.range + 1, 1.2); f.act = { kind: 'tongkat', t: 0, dur: 16, hits: new Set() }; return; } // jarak jauh: satu tembakan per detik, tanpa kombo
@@ -2546,7 +2546,7 @@ function useSkill(f, i) {
     case 'kunang': a.dur = 14; spawnKunang(f, j); break;
     case 'jejakapi': a.dur = 10; f.trailOn = true; f.trailT = TPL.jejakapi.dur; f.trailPt = null; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'JEJAK BARA NYALA', j.warna); sfx('energi'); break;
     case 'meteor': a.dur = 24; spawnMeteors(f, j); break;
-    case 'dribel': a.dur = 6; f.dribT = tp.frames; f.dribHits = new Set(); f.dribDD = {}; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'DRIBEL KILAT!', j.warna); sfx('dash'); break;
+    case 'dribel': a.dur = tp.frames + 6; f.dribT = tp.frames; f.phaseT = Math.max(f.phaseT || 0, tp.frames); f.dribHits = new Set(); f.dribDD = {}; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'EUROSTEP!', j.warna); sfx('dash'); break;
     case 'sunyi': a.dur = 18; gemaSunyi(f, j); break;
     case 'bayang': a.dur = 6; geserBayang(f, j); break;
     case 'pantul': a.dur = 80; startPantul(f, a); f.pantulT = recast ? 0 : tp.recast; break;
@@ -3509,6 +3509,13 @@ function actUpdate(f) {
       }
       if (a.t > J + tp.slam) { f.vel.x *= .8; f.vel.z *= .8; }
     }
+    else if (j.jenis === 'dribel') { // Eurostep: langkah pertama serong kiri, langkah kedua serong kanan, menembus lawan
+      if (a.t <= tp.frames) { const half = tp.frames / 2, sd = a.t < half ? -1 : 1, L = { x: F.z, z: -F.x }, sp = tp.speed * (f.superT > 0 ? 1.15 : 1);
+        f.vel.x = (F.x + L.x * sd * tp.lat) * sp; f.vel.z = (F.z + L.z * sd * tp.lat) * sp; f.vel.y = Math.max(f.vel.y, 0);
+        if (a.t === 2 || a.t === Math.round(half) + 1) { mobaAtkFx(f, { step: sd < 0 ? 1 : 2 }); sfx('dash'); } // sabetan tiap langkah
+        if (a.t % 2) G.parts.push(mkPart(f.pos.x - F.x * .4, f.pos.y + rnd(.1, .5), f.pos.z - F.z * .4, j.warna, -F.x * 2, 0, -F.z * 2, 14, .1));
+      } else { f.vel.x *= .6; f.vel.z *= .6; }
+    }
     else if (j.jenis === 'terjang') {
       if (a.t <= tp.frames) {
         const sp = tp.speed * (f.superT > 0 ? 1.2 : 1); f.vel.x = F.x * sp; f.vel.z = F.z * sp; f.vel.y = Math.max(f.vel.y, 0); if (a.t < 8) f.inv = Math.max(f.inv, 2);
@@ -4404,7 +4411,7 @@ function poseFor(f) {
         if (x >= 0) { p.armF = reach; p.spreadF = .25; p.armB = .55; p.spreadB = -.25; } else { p.armB = reach; p.spreadB = .25; p.armF = .55; p.spreadF = -.25; }
         p.tilt = .3; p.legF = Math.sin(tt * .34) * .8; p.legB = -p.legF; p.bob = Math.abs(Math.sin(tt * .34)) * .05 - .05;
       }
-      else if (tt < S) { p.armF = -2.9; p.armB = -1.3; p.spreadB = -.2; p.legF = -1.1; p.legB = .4; p.tilt = -.1; } // lompat lay up satu tangan, bola di atas
+      else if (tt < S) { p.armF = -2.9; p.armB = -1.3; p.spreadB = -.2; p.legF = -1.1; p.legB = .4; p.tilt = -.1; } // lompat slam dunk satu tangan, bola di atas
       else { p.armF = 1.3; p.armB = .9; p.legF = -.3; p.legB = .3; p.tilt = .4; p.noBall = true; } // bola dibanting ke bawah
       return p;
     }
@@ -4421,6 +4428,7 @@ function poseFor(f) {
       else if (je === 'klon') { p.armF = .35; p.armB = .35; p.spreadF = -.45; p.spreadB = -.45; p.tilt = -.05; p.face = 'serang'; p.legF = .15; p.legB = -.15; }
       else if (je === 'terjang' || je === 'lesat') { p.armF = 0; p.armB = Math.PI * .9; p.tilt = .45; p.legF = .7; p.legB = -.9; }
       else if (je === 'yoyo') { p.armF = tt < 6 ? -2.4 : -1.4; p.tilt = .1; }
+      else if (je === 'dribel') { const half = TPL.dribel.frames / 2, sd = tt < half ? -1 : 1, ph = (tt % half) / half, st = Math.sin(ph * Math.PI); p.twist = sd * .35; p.tilt = .35; p.legF = sd < 0 ? .9 * st : -.6 * st; p.legB = sd < 0 ? -.6 * st : .9 * st; p.kneeF = p.kneeB = .5 + .5 * st; p.bob = st * .3; p.armF = .9 + sd * .5; p.armB = 1.4 - sd * .5; p.elbF = p.elbB = .6; p.spreadF = sd < 0 ? .6 : -.2; p.noBall = false; } // Eurostep: dua langkah lebar menyilang
       else if (je === 'jejakapi') { p.armF = p.armB = -2.2; p.spreadF = p.spreadB = 1; p.elbF = p.elbB = .8; p.bob = .1; p.face = 'serang'; }
       else if (je === 'meteor') { p.armF = p.armB = tt < 12 ? -2.9 : -1.2; p.spreadF = p.spreadB = tt < 12 ? .3 : .8; p.tilt = tt < 12 ? -.2 : .3; p.kneeF = p.kneeB = tt < 12 ? .2 : .7; p.face = 'serang'; }
       else if (je === 'kunang') { p.armF = tt < 5 ? -2.2 : .05; p.elbF = tt < 5 ? 1.2 : .05; p.spreadF = .1; p.armB = 1.3; p.tilt = .2; p.legF = .5; p.legB = -.4; p.kneeB = .5; }
@@ -5662,7 +5670,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 114; // naikkan setiap update, sama dengan version.json
+const BUILD = 115; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
