@@ -1347,11 +1347,11 @@ function mobaTowerSpots() { // [tim, jenis, jalur, x, z]; tim Biru = cermin titi
   const out = [[0, 'luar', 0, -31.5, -6], [0, 'dalam', 0, -31.5, 14], [0, 'luar', 1, -8.2, 11.8], [0, 'dalam', 1, -16.2, 19.8], [0, 'luar', 2, 6, 31.5], [0, 'dalam', 2, -14, 31.5], [0, 'inti', 1, -31, 31]];
   return out.concat(out.map(([t, k, li, x, z]) => [1, k, 2 - li, -x, -z]));
 }
-const FOUNT = [[-38.5, 38.5], [38.5, -38.5]];
+const FOUNT = [[-39, 34.5], [39, -34.5]]; // mata air di pojok markas, jagoan muncul di depannya (dekat kamera)
 STAGES.lembah = {
   nama: 'Lembah Tiga Jalur', ket: 'map Perang Menara 5 lawan 5', timer: 0, follow: true, maxP: 10, moba: true,
   bounds: { x1: -42, x2: 42, z1: -42, z2: 42 }, respawn: [-38, 4, 38],
-  spawns: [[-38, 36.5], [-36.5, 38], [-39.5, 35], [-35, 39.5], [-37, 37], [38, -36.5], [36.5, -38], [39.5, -35], [35, -39.5], [37, -37]],
+  spawns: [[-38, 38.5], [-35.5, 39], [-40, 39.5], [-33.5, 38], [-37, 40.5], [38, -38.5], [35.5, -39], [40, -39.5], [33.5, -38], [37, -40.5]],
   ice: [], water: [], solids: lembahSolids(), oneway: [], terrain: mobaTerrain
 };
 for (const sp of mobaTowerSpots()) { const [t, k, li, x, z] = sp, core = k === 'inti', w = core ? 1.6 : .85, g = mobaGround(x, z);
@@ -1470,7 +1470,6 @@ function mobaSetup() {
   for (const s of [1, -1]) for (const [x, z, k] of CAMPS0) { const c = { x: x * s, z: z * s, k, t: 0 }; G.camps.push(c); spawnCamp(c); }
   for (const f of G.fighters) { f.lv = 1; f.xp = 0; f.lvMul = 1; f.baseMaxHp = Math.round(f.maxHp * MOBA.hpMul); f.maxHp = f.hp = f.baseMaxHp; f.armorPct = Math.min(MOBA.armorMax, MOBA.armor0 + MOBA.armorPer * ((f.d.status && f.d.status.tahan) || 0));
     f.sk = f.d.jurus.map(() => 0); f.ultLv = 0; f.sp = 1; f.maxMana = f.mana = MOBA.mana.base; f.energy = 100; if (!f.human) autoSkill(f); }
-  G.banner = { text: 'PILIH JURUS PERTAMA: TEKAN +', t: 200 };
 }
 function canUpSkill(f, i) { // i = 0..3 jurus, 4 = pamungkas
   if (!f.sk || !(f.sp > 0)) return false;
@@ -1479,8 +1478,9 @@ function canUpSkill(f, i) { // i = 0..3 jurus, 4 = pamungkas
 }
 function upSkill(f, i) {
   if (!canUpSkill(f, i)) return false; f.sp--;
-  if (i === 4) { f.ultLv++; pop(f.pos.x, f.pos.y + 3.1, f.pos.z, (f.ultLv === 1 ? 'PAMUNGKAS TERBUKA' : 'PAMUNGKAS LEVEL ' + f.ultLv), '#ffcc33'); }
-  else { f.sk[i]++; pop(f.pos.x, f.pos.y + 3.1, f.pos.z, f.d.jurus[i].nama + (f.sk[i] === 1 ? ' TERBUKA' : ' LEVEL ' + f.sk[i]), '#ffcc33'); }
+  const me = f.slot === G.me;
+  if (i === 4) { f.ultLv++; if (me) pop(f.pos.x, f.pos.y + 3.1, f.pos.z, (f.ultLv === 1 ? 'PAMUNGKAS TERBUKA' : 'PAMUNGKAS LEVEL ' + f.ultLv), '#ffcc33'); }
+  else { f.sk[i]++; if (me) pop(f.pos.x, f.pos.y + 3.1, f.pos.z, f.d.jurus[i].nama + (f.sk[i] === 1 ? ' TERBUKA' : ' LEVEL ' + f.sk[i]), '#ffcc33'); }
   if (f.slot === G.me) sfx('heal'); return true;
 }
 function autoSkill(f) { // komputer: pamungkas kalau bisa, kalau tidak jurus dengan level paling rendah
@@ -1656,8 +1656,9 @@ function mobaHud(hc) { // bar darah pasukan, creep netral, dan bangunan
     hc.fillStyle = 'rgba(15,10,30,.8)'; hc.fillRect(s.x - bw / 2 - 1, s.y - 1, bw + 2, bh + 2); hc.fillStyle = u.kind === 'neutral' ? '#ffd23f' : u.team === vt ? '#57d98a' : '#ff5a5a'; hc.fillRect(s.x - bw / 2, s.y, bw * fr, bh);
     if (isBld(u) && unitGuarded(u)) { hc.font = '11px system-ui'; hc.fillText('🛡️', s.x + bw / 2 + 8, s.y + 7); } }
   if (v && v.lv) { const need = xpNeed(v.lv), w = 120, x0 = 12, y0 = HH - 18; hc.fillStyle = 'rgba(15,10,30,.7)'; hc.fillRect(x0, y0, w, 8); hc.fillStyle = '#ffd23f'; hc.fillRect(x0, y0, v.lv >= MOBA.maxLv ? w : w * v.xp / need, 8); // bar pengalaman
-    hc.textAlign = 'left'; hc.font = '800 13px "Baloo 2",system-ui'; hc.fillStyle = '#fff6e6'; hc.fillText('Level ' + v.lv + (v.sp > 0 ? '  (+' + v.sp + ' poin jurus)' : ''), x0, y0 - 4);
+    hc.textAlign = 'left'; hc.font = '800 13px "Baloo 2",system-ui'; hc.fillStyle = '#fff6e6'; hc.fillText('Level ' + v.lv, x0, y0 - 4);
     if (v.maxMana) { hc.fillStyle = 'rgba(15,10,30,.7)'; hc.fillRect(x0 + w + 8, y0, 80, 8); hc.fillStyle = '#4aa8ff'; hc.fillRect(x0 + w + 8, y0, 80 * v.mana / v.maxMana, 8); hc.fillStyle = '#cfe6ff'; hc.font = '700 11px system-ui'; hc.fillText('Mana ' + Math.floor(v.mana), x0 + w + 8, y0 - 4); }
+    if (v.sp > 0 && !v.ko) { hc.textAlign = 'right'; hc.font = '800 15px "Baloo 2",system-ui'; hc.lineWidth = 4; hc.strokeStyle = '#000'; const tx = v.lv === 1 && !v.sk.some(k => k) ? 'Tekan + kuning untuk membuka jurus pertama' : 'Ada poin jurus: tekan + kuning'; hc.strokeText(tx, HW - 16, HH * .42); hc.fillStyle = '#ffcc33'; hc.fillText(tx, HW - 16, HH * .42); }
     hc.textAlign = 'center'; }
 }
 function mobaMinimap(hc, X, Z) {
@@ -4969,7 +4970,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 100; // naikkan setiap update, sama dengan version.json
+const BUILD = 101; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
