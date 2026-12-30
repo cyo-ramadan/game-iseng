@@ -28,7 +28,7 @@ const TPL = {
   kait:      { cd: 600, speed: 26, range: 11, dmg: 30, pull: 20 },
   beku:      { cd: 720, radius: 6.5, frames: 180, dmg: 2, iceLife: 900 },
   layup:     { cd: 540, frames: 72, speed: 7, jump: 9, slam: 14, dmg: 6, kb: 1.5, radius: 4.4, stun: 120 }, // pusing 2 detik
-  dribel:    { cd: 162, frames: 16, speed: 13, lat: .55, speedMul: 1, dmg: 6, r: 1.45, slowFrames: 105, slowMul: .25 }, // Kazuki Eurostep: sabetan zig-zag cepat dua langkah menembus lawan (sekitar 3,5 m, jeda 2,7 detik); yang dilewati tidak terpental, lari dan serangannya lambat 75% selama 1,75 detik
+  dribel:    { cd: 126, frames: 16, speed: 13, lat: .55, speedMul: 1, dmg: 6, r: 1.45, slowFrames: 105, slowMul: .25 }, // Kazuki Eurostep: sabetan zig-zag cepat dua langkah menembus lawan (sekitar 3,5 m, jeda 2,1 detik); yang dilewati tidak terpental, lari dan serangannya lambat 75% selama 1,75 detik
   terjang:   { cd: 240, dmg: 10, kb: 8, frames: 16, speed: 16 },
   lesat:     { cd: 360, dmg: 3, speed: 17, range: 12, minFrames: 5, slowT: 120, slowMul: .7, shade: { life: 360, hp: 10, dmg: 1, every: 40, speedMul: .9, reach: 1.3 } }, // tahan tombol = terus melesat, lepas = berhenti
   roket:     { cd: 210, dmg: 11, kb: 9, power: 12 },
@@ -5689,7 +5689,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 120; // naikkan setiap update, sama dengan version.json
+const BUILD = 121; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

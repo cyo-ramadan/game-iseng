@@ -189,3 +189,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
   - Perang Menara tetap memakai aturan tahan tombol yang sama dengan jedanya sendiri.
 - **Tameng tahan efek magic:** pusing dari jurus, kutukan, bungkam, domba, beku, kaki tertahan, gelap, lambat, dan batu berlangsung 10% lebih singkat (selain damage jurus yang sudah -10%). Buku tetap hanya pengurangan damage jurus 15%.
 - Ikon tipe di kartu pindah ke pojok kiri supaya tidak menumpuk dengan tombol ubah ✏️ pada jagoan buatan sendiri, yang tetap tampil di belakang sekat "Jagoan lain".
+
+## v121: jeda Eurostep Kazuki 2,1 detik
+
+- Jeda Eurostep turun dari 2,7 ke 2,1 detik. Efeknya tetap sama.
