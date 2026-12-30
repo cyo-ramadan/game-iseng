@@ -36,7 +36,7 @@ Mode sendiri, mode lain tidak berubah. Pilih **Perang Menara 5 lawan 5** di Atur
 - **Pandangan ala Dota, bukan ML:** tidak ada semak tempat bersembunyi. Pohon dan batu menghalangi pandangan, dari sungai tidak bisa melihat ke tanah di atasnya kecuali lawan di pinggir, dari atas bisa melihat ke bawah. Menara (16 m) dan pasukan (12 m) ikut memberi pandangan untuk timnya. Pasukan lawan dan creep netral juga tersembunyi di kabut.
 - **Menara berjauhan:** menara luar jauh di depan jalur, menara dalam dekat pintu markas (jarak 17 sampai 31 m).
 - **Pasukan dan creep netral padat:** jagoan tidak bisa menembusnya, harus memutar atau membersihkannya. Pasukan juga tidak menumpuk satu sama lain.
-- **Gaya pukulan tiap jagoan (hanya di mode ini):** Cyo petinju (jab, silang memutar badan, loncat uppercut), Robo Kardus membanting dua tangan, Zynx dan Fatih menebas dengan busur tebasan, Atahiro mengayun tongkat panjang, Kazuki mendorong sambil lompat kecil, Aqua menampar sambil berputar, Kinan mengibas yoyo dan salto di kombo ketiga, Ruciken dan Sadara lompat kecil sambil menghentak tongkat. Tiap pukulan memberi efek busur atau cincin di depan jagoan.
+- **Gaya pukulan tiap jagoan (sejak versi 103 juga di semua mode lain):** Cyo petinju (jab, silang memutar badan, loncat uppercut), Robo Kardus membanting dua tangan, Zynx dan Fatih menebas dengan busur tebasan, Atahiro mengayun tongkat panjang, Kazuki mendorong sambil lompat kecil, Aqua menampar sambil berputar, Kinan mengibas yoyo dan salto di kombo ketiga, Ruciken dan Sadara lompat kecil sambil menghentak tongkat. Tiap pukulan memberi efek busur atau cincin di depan jagoan.
 - **Menang:** hancurkan markas lawan. Tidak ada batas waktu.
 
 ## Kinan
@@ -62,3 +62,7 @@ Jagoan air bertubuh bening biru (`tampilan.air: true`): tanpa kaki, dari pinggan
 - `bolaair` (Bola Air): bola air dengan damage seperti pukulan biasa (6). Pecah saat kena lawan, bangunan, pohon, atau tanah, dan area pecahannya jadi genangan air. Jeda 4 detik.
 - Pasif `arus` (Arus Bening): selama di air (genangan atau air map), Aqua tidak melambat dan pulih 1 darah tiap detik. Hanya aktif dalam wujud Aqua.
 - Pamungkas `tiru` (Tiru Wujud): Aqua berubah jadi jagoan terdekat (lawan atau teman) selama 20 detik, dengan warna dicampur biru air. Dalam wujud tiruan ia bisa memakai semua jurus dan pasif jagoan itu kecuali pamungkasnya, dan pasif Arus Bening tidak aktif. Selama 20 detik itu tombol pamungkas dipakai untuk bolak-balik ganti wujud (Aqua ↔ tiruan), tiap ganti butuh 0,5 detik. Jeda jurus disimpan terpisah untuk tiap wujud dan tetap berjalan walau sedang di wujud lain. Setelah 20 detik habis (atau Aqua KO) ia kembali jadi Aqua, lalu cooldown 30 detik baru mulai.
+
+## Gerakan pukulan ekspresif (semua mode, versi 103)
+
+Gaya pukulan tiap jagoan dari Perang Menara kini dipakai di semua mode: badan ikut memutar, lompat kecil, tebasan berbusur, bantingan dengan cincin hentakan, dan salto yoyo. Tendangan udara kini berupa tendangan terbang berputar, dan jagoan yang kena pukul terdorong ke belakang sambil tangannya menggapai.

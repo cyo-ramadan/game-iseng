@@ -1638,9 +1638,12 @@ function unitSeen(team, u) { // pasukan dan creep netral hanya kelihatan kalau a
     G.visU.set(team, S); }
   return S.has(u);
 }
+function syncSlashes() { // busur tebasan memudar, di semua mode
+  if (!G || !G.slashes) return;
+  { for (const s of G.slashes) { s.t--; s.m.material.opacity = s.t / 10; s.m.scale.multiplyScalar(1.04); if (s.t <= 0) { fxGroup.remove(s.m); s.m.material.dispose(); } } G.slashes = G.slashes.filter(s => s.t > 0); }
+}
 function mobaVisual() {
   if (!G || !G.units) return; const v = G.fighters[G.me], vt = v ? v.team : 0;
-  if (G.slashes) { for (const s of G.slashes) { s.t--; s.m.material.opacity = s.t / 10; s.m.scale.multiplyScalar(1.04); if (s.t <= 0) { fxGroup.remove(s.m); s.m.material.dispose(); } } G.slashes = G.slashes.filter(s => s.t > 0); }
   for (const u of G.units) { if (u.dead || !u.mesh) continue; const m = u.mesh;
     if (u.kind === 'creep' || u.kind === 'neutral') { m.visible = !v || v.out || unitSeen(vt, u); const walk = G.t - (u.mvT || -9) < 3, ph = (u.walkT || 0) * 3.2;
       m.position.set(u.x, u.y + (walk ? Math.abs(Math.sin(ph)) * .06 : 0), u.z); m.rotation.y = u.yaw || 0;
@@ -2828,7 +2831,7 @@ function updatePierce(p) { // gelombang tembus: mengenai setiap lawan di jalurny
 function actUpdate(f) {
   const a = f.act; if (!a) return; a.t++;
   const F = fwd(f), sc = scaleOf(f);
-  if (G.units && (a.kind === 'pukul' || a.kind === 'tongkat') && a.t === 5) mobaAtkFx(f, a);
+  if ((a.kind === 'pukul' || a.kind === 'tongkat') && a.t === 5) mobaAtkFx(f, a); // efek pukulan di semua mode
   if (a.kind === 'tongkat') { f.vel.x *= .9; f.vel.z *= .9; if (a.t === 5) spawnWandShot(f); }
   else if (a.kind === 'pukul') {
     if (a.t === 3) { const v = a.step === 3 ? 4.5 : 2.5; f.vel.x = F.x * v; f.vel.z = F.z * v; }
@@ -3736,7 +3739,7 @@ function poseFor(f) {
   const p = { t: T, armF: Math.PI / 2 - .15, armB: Math.PI / 2 - .15, legF: 0, legB: 0, tilt: 0, face: 'normal', squash: 1, bob: 0 };
   if (f.ko) { p.face = 'ko'; p.tilt = -1.3; p.armF = -1; p.armB = -2; p.legF = .8; p.legB = -.6; return p; }
   if (f.win) { p.face = 'senang'; p.armF = -Math.PI / 2 - .1 + Math.sin(T * .25) * .2; p.armB = -2.6; p.bob = Math.abs(Math.sin(T * .15)) * .25; return p; }
-  if (f.hitstun > 0) { p.face = 'sakit'; p.tilt = -.35; p.armF = -1.9; p.armB = -2.2; p.legF = .4; p.legB = -.3; return p; }
+  if (f.hitstun > 0) { const hs = Math.min(1, f.hitstun / 12), w = Math.sin(T * .9); p.face = 'sakit'; p.tilt = -.35 - hs * .35; p.armF = -1.9 + w * .5; p.armB = -2.2 - w * .5; p.spreadF = .5 * hs; p.spreadB = .5 * hs; p.legF = .4 + hs * .3; p.legB = -.3; p.squash = 1 - hs * .12; p.twist = w * .2 * hs; return p; } // terpental: badan terdorong ke belakang, tangan menggapai
   if (f.ritualT > 0) { p.face = 'serang'; p.armF = -2.95; p.armB = -2.7; p.spreadF = -.1; p.spreadB = .15; p.tilt = -.08; p.bob = Math.sin(T * .3) * .04; return p; } // pedang diangkat ke langit
   if (f.guarding) { p.face = 'serang'; p.armF = -.2; p.armB = -.2; p.spreadF = -.5; p.spreadB = -.5; p.tilt = .05; return p; }
   const sp = Math.hypot(f.vel.x, f.vel.z);
@@ -3769,10 +3772,10 @@ function poseFor(f) {
       else { p.armF = 1.3; p.armB = .9; p.legF = -.3; p.legB = .3; p.tilt = .4; p.noBall = true; } // bola dibanting ke bawah
       return p;
     }
-    if (G && G.units && (k === 'pukul' || k === 'tongkat') && mobaAtkPose(f, a, p, tt)) return p; // Perang Menara: gaya pukulan tiap jagoan
+    if ((k === 'pukul' || k === 'tongkat') && mobaAtkPose(f, a, p, tt)) return p; // gaya pukulan tiap jagoan, di semua mode
     if (k === 'tongkat') { p.armF = tt < 5 ? -.8 : .15; p.tilt = .1; }
     else if (k === 'pukul') { if (a.step === 3) { p.legF = -1.4; p.legB = .2; p.tilt = -.2; p.armF = -.6; } else if (a.step === 2) { p.armB = tt < 11 ? 0 : 1; p.armF = 1.3; p.tilt = .15; } else { p.armF = tt < 11 ? 0 : .8; p.tilt = .15; } }
-    else if (k === 'udara') { p.legF = -1.5; p.legB = -.1; p.tilt = tt * .35; }
+    else if (k === 'udara') { p.face = 'serang'; p.legF = -1.6; p.legB = .5; p.armF = .6; p.armB = -2.4; p.spreadB = .4; p.tilt = tt < 8 ? tt * .5 : 4 + (tt - 8) * .12; p.twist = Math.sin(tt * .3) * .3; }
     else if (k === 'jurus') {
       const je = a.j.jenis;
       if (je === 'proyektil') { if (a.j.bentuk === 'energi' || a.j.bentuk === 'gelap') { p.armF = tt < 8 ? -.6 : .05; p.armB = tt < 8 ? -.6 : .2; p.spreadB = -.5; p.tilt = tt < 8 ? -.1 : .2; p.legF = .4; p.legB = -.5; } else { p.armF = tt < 8 ? -2.6 : .1; p.tilt = tt < 8 ? -.12 : .15; } }
@@ -3914,7 +3917,7 @@ function atahiroFx(f, P, sc) { // isi Sinar Fajar di ujung tongkat, penanda Hent
   if (f.hasteT > 0 && Math.hypot(f.vel.x, f.vel.z) > 2 && G.t % 3 === 0) { const b = Math.atan2(f.vel.x, f.vel.z); G.parts.push(mkPart(f.pos.x - Math.sin(b) * .6 + rnd(-.3, .3), f.pos.y + rnd(.2, 1.4), f.pos.z - Math.cos(b) * .6 + rnd(-.3, .3), '#dff7ff', -Math.sin(b) * 3, .2, -Math.cos(b) * 3, 14, .08)); }
 }
 function syncVisuals() {
-  mobaVisual(); syncPuddles(); syncDim(); syncHidden(); updateFog(); syncSnakes(); syncDoves(); syncBolts(); syncShades(); syncGates(); updateAfterimages();
+  syncSlashes(); mobaVisual(); syncPuddles(); syncDim(); syncHidden(); updateFog(); syncSnakes(); syncDoves(); syncBolts(); syncShades(); syncGates(); updateAfterimages();
   for (const f of G.fighters) {
     const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = (f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0)) || (!friendly && !viewerSees(f)); // tak terlihat: menghilang atau tertutup kabut
     const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
@@ -5016,7 +5019,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 102; // naikkan setiap update, sama dengan version.json
+const BUILD = 103; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
