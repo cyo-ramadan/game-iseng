@@ -198,3 +198,9 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 - Jagoan yang sedang pusing (stun) tetap pusing sampai waktunya habis walaupun dipukul atau kena jurus lagi. Sebelumnya pukulan baru bisa mengganti sisa waktu pusing dengan waktu tersentak yang lebih pendek, jadi lawan seperti "bangun" lebih cepat. Domba, beku, dan batu memang tidak pernah terpotong oleh pukulan.
 - Eurostep Kazuki memang sudah ber-damage: 6 per lawan yang dilewati (sebelum dikurangi armor).
+
+## v123: api dan kutukan Bara
+
+- Api (jejak Bara, tanah terbakar meteor, api Panglima) sekarang 1 damage per detik.
+- Kutukan Bara jadi 10 detik dengan 3 damage per detik.
+- Lawan yang terkutuk kini dikelilingi bara merah kecil yang tajam dan nyala api tipis yang pekat, jadi lebih jelas terlihat.

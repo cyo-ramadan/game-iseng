@@ -817,7 +817,7 @@
           "jenis": "jejakapi",
           "warna": "#ff6a10",
           "ikon": "🔥",
-          "ket": "Nyala 6 detik, jeda 10 detik. Selama nyala, jalan Bara meninggalkan api selebar 3,4 m selama 4 detik. Lawan di api kena damage tanpa terjeda."
+          "ket": "Nyala 6 detik, jeda 10 detik. Selama nyala, jalan Bara meninggalkan api selebar 3,4 m selama 4 detik. Lawan di api kena 1 damage per detik tanpa terjeda."
         },
         {
           "nama": "Hujan Meteor",
@@ -838,7 +838,7 @@
         "jenis": "kutuk",
         "warna": "#ff3a1a",
         "hujan": "",
-        "ket": "Kutuk satu lawan di depan (13 m) selama 12 detik: tidak bisa pakai jurus, pamungkas, dan item, dan kena 4 damage per detik. Kalau dia kalah saat terkutuk, Panglima Bara bangkit membantu Bara."
+        "ket": "Kutuk satu lawan di depan (13 m) selama 10 detik: tidak bisa pakai jurus, pamungkas, dan item, dan kena 3 damage per detik. Kalau dia kalah saat terkutuk, Panglima Bara bangkit membantu Bara."
       },
       "tipe": "tameng"
     }

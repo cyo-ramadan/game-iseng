@@ -52,7 +52,7 @@ const TPL = {
   arus:      { regenEvery: 60, regen: 1 }, // Aqua (pasif): di air tidak melambat dan darah +1 tiap detik
   yoyo:      { cd: 420, range: 9, speed: 24, life: 240, every: 30, dmg: 2.5, leash: 12 }, // Kinan: yoyo menempel ke lawan terdekat 4 detik, kena tiap 0,5 detik
   pantul:    { cd: 360, range: 8, frames: 30, dmg: 8, kb: 4, radius: 1.9, recast: 180, fwd: 5 }, // Kinan: loncat ke lawan, 3 detik untuk loncat lagi ke lawan lain
-  jejakapi:  { cd: 600, dur: 360, step: .9, r: 1.7, life: 240, dmg: 1.5, tick: 30 }, // Bara: jejak api 6 detik (jeda 10 detik); lawan di api kena damage tiap 0,5 detik tanpa terjeda
+  jejakapi:  { cd: 600, dur: 360, step: .9, r: 1.7, life: 240, dmg: 1, tick: 60 }, // Bara: jejak api 6 detik (jeda 10 detik); lawan di api kena 1 damage per detik tanpa terjeda
   meteor:    { cd: 720, n: 6, radius: 7, every: 14, fall: 42, hitR: 1.7, dmg: 8, stun: 90, burn: 480, burnR: 1.8 }, // Bara: 6 meteor acak, kena pusing 1,5 detik, tanah terbakar 8 detik
   bara:      { regen: 2, wetDmg: 1, treeBurn: 120, treeGone: 240 }, // Bara (pasif): di api pulih 2 darah/detik dan lari +20%, di air 1 damage/detik; pohon kena api 2 detik hangus 4 detik lalu hilang
   panglima:  { hp: 30, hitstun: 16, life: 3600, reach: 1.7, dmg: 5, every: 40, speed: 5, fire: 480, fireR: .8 }, // Panglima Bara: muncul kalau lawan kalah saat terkutuk
@@ -68,7 +68,7 @@ const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun'
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
 const ULT_CD = { kutuk: 40, jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
-const ULT_TPL = { kutuk: { range: 13, dot: .5, frames: 720, dmg: 4, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
   pedang: { nama: 'Pedang', ikon: '⚔️', vision: 23, magic: 1, flinch: 1, ket: 'Pukulan bisa kombo 3 kali, lalu jeda sebelum kombo berikutnya. Jarak pandang 23 m.' },
@@ -1626,7 +1626,8 @@ function updateBara() {
   if (!G) return; const TF = TPL.jejakapi;
   for (const f of G.fighters) {
     if (f.doomT > 0) { if (f.ko || f.out) f.doomT = 0; else { f.doomT--; if (++f.doomTick >= ULT_TPL.kutuk.every) { f.doomTick = 0; applyHit(f.doomBy && !f.doomBy.out ? f.doomBy : null, f, ULT_TPL.kutuk.dmg, new THREE.Vector3(0, 0, 1), 0, 0, { soft: true, fixed: true }); }
-      if (G.t % 3 === 0) { const sc = scaleOf(f), an = rnd(0, 6.28), s = flameSprite(G.t % 6 ? '#ff4a2a' : '#7a0a0a'); s.position.set(f.pos.x + Math.sin(an) * .45, f.pos.y + rnd(.2, 1.6) * sc, f.pos.z + Math.cos(an) * .45); s.scale.set(.35, .7, 1); fxGroup.add(s); (G.flameFx || (G.flameFx = [])).push({ s, t: 24, vy: 1.6 }); } } }
+      if (G.t % 3 === 0) { const sc = scaleOf(f), an = rnd(0, 6.28), s = flameSprite(G.t % 6 ? '#ff1a0a' : '#c40a04'); s.position.set(f.pos.x + Math.sin(an) * .42, f.pos.y + rnd(.2, 1.5) * sc, f.pos.z + Math.cos(an) * .42); s.scale.set(.2, .62, 1); fxGroup.add(s); (G.flameFx || (G.flameFx = [])).push({ s, t: 20, vy: 2 }); }
+      { const sc = scaleOf(f); for (let k = 0; k < 2; k++) { const an = rnd(0, 6.28), rr = rnd(.25, .55); G.parts.push(mkPart(f.pos.x + Math.sin(an) * rr, f.pos.y + rnd(.1, 1.7) * sc, f.pos.z + Math.cos(an) * rr, k ? '#ff2410' : (Math.random() < .35 ? '#ffe2c8' : '#ff5a1e'), Math.sin(an) * rnd(.2, .7), rnd(1.6, 3.2), Math.cos(an) * rnd(.2, .7), rnd(18, 30) | 0, rnd(.035, .06))); } } } } // terkutuk: bara merah kecil yang tajam beterbangan, nyala api tipis dan pekat
     if (f.trailOn && --f.trailT <= 0) { f.trailOn = false; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'JEJAK BARA PADAM', '#ff6a10'); }
     if (f.trailOn) { if (f.ko || f.out) f.trailOn = false; else if (f.onGround) { const L = f.trailPt; if (!L || Math.hypot(f.pos.x - L[0], f.pos.z - L[1]) > TF.step || G.t - L[2] > 40) { addFire(f.pos.x, f.pos.z, f.pos.y, TF.r, TF.life, f); f.trailPt = [f.pos.x, f.pos.z, G.t]; } } }
     f.inFire = !f.ko && !f.out && f.onGround && firesAt(f.pos.x, f.pos.z, f.pos.y).length > 0;
@@ -5689,7 +5690,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 122; // naikkan setiap update, sama dengan version.json
+const BUILD = 123; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
