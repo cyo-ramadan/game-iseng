@@ -86,6 +86,7 @@ html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
 .selIn{display:flex;flex-direction:column;height:100%;gap:8px}
 .selHead{justify-content:space-between;flex:none}.selHead h2{margin:0}
 .strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;flex:none;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.stripSep{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0 6px 0 10px;margin-left:4px;border-left:2px dashed rgba(255,255,255,.35)}.stripSep span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:700;color:#cbb8ff;white-space:nowrap}
 .strip .card{flex:0 0 84px;scroll-snap-align:start;padding:4px}.strip .card b{font-size:13px}.strip .card small{font-size:10px}
 .selMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,32%) 1fr;gap:10px}
 .selHero{background:var(--card);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
@@ -397,6 +398,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=117"></script>
+<script type="module" src="game.js?v=118"></script>
 </body>
 </html>

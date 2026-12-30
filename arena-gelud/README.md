@@ -167,3 +167,11 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Tameng: Robo Kardus, Langit, Fatih.
 - Buku: Ruciken, Sadara, Lintang, Atahiro (Atahiro sekarang menembak jarak jauh dan, seperti jagoan jarak jauh lain, darahnya 60%).
 - Jagoan buatan sendiri yang lama: yang jarak jauh jadi Buku, yang membawa tameng dan pedang jadi Tameng, sisanya Pedang.
+
+## v118: tipe jagoan sesuai pilihan pemilik, jagoan lain dipisah
+
+- Pedang: Cyo, Kazuki, Lintang.
+- Tameng: Langit, Bara, Aqua, Fatih, dan Robo Kardus.
+- Buku: Ruciken, Sadara, Atahiro, Kinan.
+- Jagoan buatan sendiri yang belum punya tipe jadi Tameng (bisa diganti di pembuat jagoan).
+- Di layar pilih jagoan (dan pilih lawan), 11 jagoan asli tampil di depan. Robo Kardus dan jagoan buatan sendiri ada di belakang sekat bertuliskan "Jagoan lain".

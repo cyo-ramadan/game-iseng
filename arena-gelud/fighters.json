@@ -638,7 +638,7 @@
         "hujan": "",
         "ket": "Berubah jadi jagoan terdekat selama 20 detik dan bisa pakai semua jurusnya kecuali pamungkas. Tekan lagi untuk ganti wujud (setengah detik). Jeda 30 detik mulai sesudah 20 detik habis."
       },
-      "tipe": "pedang"
+      "tipe": "tameng"
     },
     {
       "id": "kinan",
@@ -705,7 +705,8 @@
         "hujan": "",
         "ket": "Ikat dua lawan terdekat (10 m) dengan benang yoyo selama 4 detik: keduanya saling tertarik, melambat, kena damage tiap detik, lalu benang putus dengan hentakan. Lawan sendirian diikat ke tanah."
       },
-      "tipe": "pedang"
+      "tipe": "buku",
+      "serang": "jarak"
     },
     {
       "id": "lintang",
@@ -715,7 +716,6 @@
       "cerita": "Anak penjaga hutan yang berteman dengan kunang-kunang. Bola kunangnya terbang pelan dan bisa jadi tempat dia berpindah, gemanya membungkam jurus lawan, dan jaring kunangnya mengikat siapa pun yang ada di dekatnya.",
       "kataMenang": "Kunang-kunang menang lagi!",
       "pukulan": "Kilau Kunang",
-      "serang": "jarak",
       "warnaSerang": "#9ff5d6",
       "tampilan": {
         "kepala": "bulat",
@@ -775,7 +775,7 @@
         "hujan": "",
         "ket": "Lingkaran jaring kunang (4,5 m) selama 4 detik. Lawan di dalamnya kena damage dan terikat ke tengah. Yang lari keluar lingkaran kena hentakan besar dan terpaku 1,5 detik."
       },
-      "tipe": "buku"
+      "tipe": "pedang"
     },
     {
       "id": "bara",
@@ -840,7 +840,7 @@
         "hujan": "",
         "ket": "Kutuk satu lawan di depan (13 m) selama 12 detik: tidak bisa pakai jurus, pamungkas, dan item, dan kena 4 damage per detik. Kalau dia kalah saat terkutuk, Panglima Bara bangkit membantu Bara."
       },
-      "tipe": "pedang"
+      "tipe": "tameng"
     }
   ]
 }

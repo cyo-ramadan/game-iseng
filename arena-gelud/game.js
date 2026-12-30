@@ -75,7 +75,10 @@ const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
   tameng: { nama: 'Tameng', ikon: '🛡️', vision: 27, magic: .9, flinch: .5, ket: 'Pukulan satu per satu tanpa kombo. Damage jurus lawan berkurang 10%, tersentak karena pukulan setengahnya. Jarak pandang 27 m.' },
   buku: { nama: 'Buku', ikon: '📖', vision: 32, magic: .85, flinch: 1, ket: 'Pukulan jarak jauh, otomatis ke lawan dalam jangkauan. Damage jurus lawan berkurang 15%. Jarak pandang 32 m.' }
 };
-const tipeOf = d => TIPE[(d && (d.baseD || d).tipe)] ? (d.baseD || d).tipe : 'pedang';
+const tipeOf = d => TIPE[(d && (d.baseD || d).tipe)] ? (d.baseD || d).tipe : 'tameng';
+const ORI = ['cyo', 'kazuki', 'lintang', 'zynx-id', 'bara', 'aqua', 'fatih', 'ruciken', 'sadara', 'atahiro', 'kinan']; // jagoan asli buatan sini, tampil di depan; sisanya di belakang sekat
+function stripSep() { const e = document.createElement('div'); e.className = 'stripSep'; const t = document.createElement('span'); t.textContent = 'Jagoan lain'; e.append(t); return e; }
+const oriSort = list => [...list.filter(d => ORI.includes(d.id)).sort((a, b) => ORI.indexOf(a.id) - ORI.indexOf(b.id)), ...list.filter(d => !ORI.includes(d.id))];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus', 'telanjang'];
 const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
 const AKS = ['topi_sihir', 'bando', 'kacamata', 'topi', 'mahkota', 'ikat', 'syal', 'jam', 'antena', 'pita', 'basket'];
@@ -130,7 +133,7 @@ function sanitize(o) {
   }
   if (!out.jurus.length) out.jurus.push({ nama: 'Lempar Bola', jenis: 'proyektil', bentuk: 'bola', warna: '#ffffff', ikon: '', ket: '', lengkung: false });
   const u = o.pamungkas || {};
-  out.tipe = TIPE[o.tipe] ? o.tipe : o.serang === 'jarak' ? 'buku' : (o.tampilan && o.tampilan.senjata === 'tameng-pedang') ? 'tameng' : 'pedang'; // tipe jagoan: pedang, tameng, buku
+  out.tipe = TIPE[o.tipe] ? o.tipe : 'tameng'; // tipe jagoan: pedang, tameng, buku (jagoan lama tanpa tipe jadi Tameng)
   out.serang = out.tipe === 'buku' ? 'jarak' : 'dekat'; out.warnaSerang = isCol(o.warnaSerang) ? o.warnaSerang : '#c77dff';
   { const ps = o.pasif || {}; out.pasif = ps.jenis === 'arus' ? { jenis: 'arus', nama: str(ps.nama, 22, 'Arus Bening'), warna: isCol(ps.warna) ? ps.warna : '#59c8ff', ket: str(ps.ket, 220, '') } : ps.jenis === 'gayabebas' ? { jenis: 'gayabebas', nama: str(ps.nama, 22, 'Gaya Bebas'), warna: isCol(ps.warna) ? ps.warna : '#ff7ac8', ket: str(ps.ket, 220, '') } : ps.jenis === 'bara' ? { jenis: 'bara', nama: str(ps.nama, 22, 'Darah Bara'), warna: isCol(ps.warna) ? ps.warna : '#ff6a10', ket: str(ps.ket, 220, '') } : ps.jenis === 'aura_pulih' ? { jenis: 'aura_pulih', nama: str(ps.nama, 22, 'Aura Penyembuh'), warna: isCol(ps.warna) ? ps.warna : '#7dffb0', ket: str(ps.ket, 220, '') } : null; }
   out.pamungkas = { nama: str(u.nama, 22, 'Jurus Pamungkas'), jenis: ULT_TPL[u.jenis] ? u.jenis : 'mode_super', warna: isCol(u.warna) ? u.warna : '#ffcc33', hujan: BENTUK.includes(u.hujan) ? u.hujan : '', ket: str(u.ket, 220, '') };
@@ -5054,7 +5057,8 @@ function updateOptSum(list) { const el = $('#optSum'); if (!el) return; list = l
 function buildSelect() {
   const list = allChars(); if (!list.some(c => c.id === SEL.mine)) SEL.mine = list[0].id;
   const gm = $('#gMine'); gm.textContent = '';
-  for (const d of list) {
+  for (const d of oriSort(list)) {
+    if (!ORI.includes(d.id) && !gm.querySelector('.stripSep')) gm.append(stripSep());
     const el = cardFor(d, false); if (d.id === SEL.mine) el.classList.add('sel');
     el.onclick = () => { SEL.mine = d.id; buildSelect(); };
     if (CUSTOM.some(c => c.id === d.id)) { const ed = document.createElement('span'); ed.className = 'del'; ed.textContent = '✏️'; ed.onclick = e => { e.stopPropagation(); openCreator(d); }; el.append(ed); }
@@ -5064,7 +5068,7 @@ function buildSelect() {
   const acak = document.createElement('div'); acak.className = 'card foe' + (SEL.foe === 'acak' ? ' sel' : '');
   const ac = document.createElement('div'); ac.style.cssText = 'aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:54px'; ac.textContent = '🎲';
   const ab = document.createElement('b'); ab.textContent = 'Acak'; acak.append(ac, ab); acak.onclick = () => { SEL.foe = 'acak'; buildSelect(); }; gf.append(acak);
-  for (const d of list) { const el = cardFor(d, true); if (d.id === SEL.foe) el.classList.add('sel'); el.onclick = () => { SEL.foe = d.id; buildSelect(); }; gf.append(el); }
+  for (const d of oriSort(list)) { if (!ORI.includes(d.id) && !gf.querySelector('.stripSep')) gf.append(stripSep()); const el = cardFor(d, true); if (d.id === SEL.foe) el.classList.add('sel'); el.onclick = () => { SEL.foe = d.id; buildSelect(); }; gf.append(el); }
   $('#foeBox').style.display = SEL.mode === 'duel' ? '' : 'none'; $('#diffBox').style.display = SEL.mode === 'latihan' ? 'none' : ''; $('#stageBox').style.display = SEL.mode === 'latihan' || SEL.mode === 'menara' ? 'none' : ''; { const mb = $('#menaraBox'); if (mb) mb.style.display = SEL.mode === 'menara' ? '' : 'none'; }
   const d = list.find(c => c.id === SEL.mine), box = $('#skillInfo'); box.textContent = ''; box.scrollTop = 0;
   { const hc = $('#heroC'); if (hc && hc.getContext) { const x = hc.getContext('2d'); x.clearRect(0, 0, 256, 256); x.drawImage(cardImg(d, false), 0, 0, 256, 256); }
@@ -5682,7 +5686,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 117; // naikkan setiap update, sama dengan version.json
+const BUILD = 118; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
