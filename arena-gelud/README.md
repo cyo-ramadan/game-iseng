@@ -126,3 +126,11 @@ Jagoan api asli dengan sayap iblis merah, tanduk kecil, dan rambut api.
 - Api digambar sebagai lidah api yang bergoyang dan percikan bara, bukan bola.
 
 Versi ini juga memindahkan asap hitam Bola Hitam Pekat ke wajah lawan supaya menutupi pandangannya, dan asapnya ikut bergerak bersama kepala.
+
+## v113: coba model 3D gratis (CC0) untuk Bara dan meteor, api lebih nyata
+
+- **Bara pakai model 3D iblis bersayap** dari Quaternius (CC0, domain publik). File `model/bara-iblis.glb` (287 KB) baru diunduh saat ada Bara di pertandingan. Tulang lengan, siku, kaki dan lutut model ini digerakkan oleh pose bawaan game, jadi semua gaya pukulan, pose jurus, kena pukul dan lari tetap jalan. Garis tepi hitam tetap ada. Kalau file gagal dimuat, Bara kembali ke model bawaan.
+- **Batu Hujan Meteor** sekarang batu 3D (`model/batu-meteor.glb`, 23 KB) dengan retakan bara menyala.
+- **Api** digambar dengan shader: lidah api bergerak naik, pecah di ujung, warnanya dari merah di pinggir ke kuning terang di inti. Dipakai di jejak api, tanah terbakar, pohon terbakar, meteor, dan pedang Panglima Bara.
+- **Jejak Bara** sekarang nyala 6 detik sekali tekan, jedanya 10 detik.
+- Pemuat model: `lib/gltf-loader.js` (GLTFLoader three.js r160, MIT). Sumber dan lisensi semua aset ada di `CREDITS.md`.

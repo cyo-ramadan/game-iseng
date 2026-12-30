@@ -805,7 +805,7 @@
           "jenis": "jejakapi",
           "warna": "#ff6a10",
           "ikon": "🔥",
-          "ket": "Tekan untuk menyalakan atau memadamkan. Selama nyala, jalan Bara meninggalkan api selebar 3,4 m selama 4 detik. Lawan di api kena damage tanpa terjeda."
+          "ket": "Nyala 6 detik, jeda 10 detik. Selama nyala, jalan Bara meninggalkan api selebar 3,4 m selama 4 detik. Lawan di api kena damage tanpa terjeda."
         },
         {
           "nama": "Hujan Meteor",

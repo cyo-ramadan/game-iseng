@@ -52,7 +52,7 @@ const TPL = {
   arus:      { regenEvery: 60, regen: 1 }, // Aqua (pasif): di air tidak melambat dan darah +1 tiap detik
   yoyo:      { cd: 420, range: 9, speed: 24, life: 240, every: 30, dmg: 2.5, leash: 12 }, // Kinan: yoyo menempel ke lawan terdekat 4 detik, kena tiap 0,5 detik
   pantul:    { cd: 360, range: 8, frames: 30, dmg: 8, kb: 4, radius: 1.9, recast: 180, fwd: 5 }, // Kinan: loncat ke lawan, 3 detik untuk loncat lagi ke lawan lain
-  jejakapi:  { cd: 45, step: .9, r: 1.7, life: 240, dmg: 1.5, tick: 30 }, // Bara: jejak api selama aktif; lawan di api kena damage tiap 0,5 detik tanpa terjeda
+  jejakapi:  { cd: 600, dur: 360, step: .9, r: 1.7, life: 240, dmg: 1.5, tick: 30 }, // Bara: jejak api 6 detik (jeda 10 detik); lawan di api kena damage tiap 0,5 detik tanpa terjeda
   meteor:    { cd: 720, n: 6, radius: 7, every: 14, fall: 42, hitR: 1.7, dmg: 8, stun: 90, burn: 480, burnR: 1.8 }, // Bara: 6 meteor acak, kena pusing 1,5 detik, tanah terbakar 8 detik
   bara:      { regen: 2, wetDmg: 1, treeBurn: 120, treeGone: 240 }, // Bara (pasif): di api pulih 2 darah/detik dan lari +20%, di air 1 damage/detik; pohon kena api 2 detik hangus 4 detik lalu hilang
   panglima:  { hp: 30, life: 3600, reach: 1.7, dmg: 5, every: 40, speed: 5, fire: 480, fireR: .8 }, // Panglima Bara: muncul kalau lawan kalah saat terkutuk
@@ -62,7 +62,7 @@ const TPL = {
   gayabebas: { mul: .06, max: 5, frames: 180 } // Kinan (pasif): tiap serangan yoyo kena, lari +6% selama 3 detik, menumpuk sampai 5 kali
 };
 const PUDDLE_LIFE = 480; // genangan air dari jurus Aqua: 8 detik
-const JENIS_LABEL = { jejakapi: 'Jejak api selama aktif', meteor: 'Hujan meteor acak', dribel: 'Lari dribel yang melambatkan lawan', kunang: 'Bola kunang, tekan lagi untuk pindah', sunyi: 'Ledakan yang membungkam jurus lawan', bayang: 'Lolos dari serangan sesaat', yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
+const JENIS_LABEL = { jejakapi: 'Jejak api 6 detik', meteor: 'Hujan meteor acak', dribel: 'Lari dribel yang melambatkan lawan', kunang: 'Bola kunang, tekan lagi untuk pindah', sunyi: 'Ledakan yang membungkam jurus lawan', bayang: 'Lolos dari serangan sesaat', yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
 const JENIS_IKON = { jejakapi: '🔥', meteor: '☄️', dribel: '💨', kunang: '🔮', sunyi: '🔇', bayang: '👻', yoyo: '🪀', pantul: '💫', domba: '🐑', ular: '🐍', dara: '🕊️', perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆', sinarfajar: '🌪️', hentak: '💥', gegas: '💨', ombak: '🌊', bolaair: '💧' };
 const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
@@ -1247,6 +1247,96 @@ function updateFog() {
   if (ch) { ctx.putImageData(img, 0, 0); tex.needsUpdate = true; }
 }
 
+/* ---- Model 3D gratis (CC0) dari file .glb: dimuat belakangan saat dipakai; kalau gagal, model bawaan tetap dipakai ---- */
+const GLB = { files: { iblis: 'model/bara-iblis.glb', meteor: 'model/batu-meteor.glb' }, got: {}, wait: {}, meta: {}, loader: null };
+const GLB_HERO = { bara: 'iblis' }; // jagoan yang tubuhnya diganti model .glb (gerakannya tetap dari pose bawaan)
+function loadGLB(key) {
+  if (GLB.got[key] !== undefined || GLB.wait[key] || typeof document === 'undefined') return;
+  GLB.wait[key] = (async () => {
+    try {
+      if (!GLB.loader) { const m = await import('./lib/gltf-loader.js'); GLB.loader = new (m.makeGLTFLoader(THREE))(); }
+      const g = await GLB.loader.loadAsync(GLB.files[key] + '?v=' + BUILD);
+      g.scene.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g.scene); GLB.meta[key] = { h: b.max.y - b.min.y, minY: b.min.y, size: b.getSize(new THREE.Vector3()) }; // tulang diperbarui dulu supaya ukuran model bertulang benar
+      GLB.got[key] = g;
+    } catch (e) { GLB.got[key] = null; console.warn('Model 3D gagal dimuat, pakai model bawaan:', key, e && e.message); }
+    GLB.wait[key] = null;
+  })();
+}
+function glbPreload(fighters) { for (const f of fighters) { const k = GLB_HERO[f.d.id]; if (k) loadGLB(k); if (f.d.jurus.some(j => j.jenis === 'meteor')) loadGLB('meteor'); } }
+function cloneSkinned(src) { // seperti SkeletonUtils.clone: tulang ikut disalin supaya tiap jagoan punya rangka sendiri
+  const out = src.clone(true), map = new Map();
+  (function walk(a, b) { map.set(a, b); for (let i = 0; i < a.children.length; i++) walk(a.children[i], b.children[i]); })(src, out);
+  src.traverse(o => { if (!o.isSkinnedMesh) return; const c = map.get(o); c.skeleton = new THREE.Skeleton(o.skeleton.bones.map(b => map.get(b)), o.skeleton.boneInverses); c.bind(c.skeleton, o.bindMatrix); });
+  return out;
+}
+let GLB_OUTLINE = null;
+function glbOutlineMat() { // garis tepi hitam untuk model bertulang: permukaan didorong keluar sepanjang normal
+  if (GLB_OUTLINE) return GLB_OUTLINE;
+  GLB_OUTLINE = new THREE.MeshBasicMaterial({ color: 0x1a1024, side: THREE.BackSide });
+  GLB_OUTLINE.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', 'transformed += normalize( objectNormal ) * 0.022;\n#include <project_vertex>'); };
+  return GLB_OUTLINE;
+}
+const GLB_LIMBS = [['armR', 'UpperArm'], ['elbR', 'LowerArm'], ['armL', 'UpperArm'], ['elbL', 'LowerArm'], ['legR', 'UpperLeg'], ['kneeR', 'LowerLeg'], ['legL', 'UpperLeg'], ['kneeL', 'LowerLeg']];
+function attachGLB(P, key) {
+  const g = GLB.got[key], meta = GLB.meta[key], m = cloneSkinned(g.scene), holder = new THREE.Group(); holder.add(m);
+  const bones = {}; m.traverse(o => { if (o.isBone) bones[o.name] = o; });
+  const extra = [];
+  m.traverse(o => { if (!o.isMesh) return; if (/trident/i.test(o.name)) { o.visible = false; return; } // trisula bawaan model disembunyikan: Bara bertarung dengan tangan berapi
+    const mat = toon('#ffffff', { map: o.material.map || null }); o.material = mat; P.mats.push(mat);
+    if (o.isSkinnedMesh) { const ol = new THREE.SkinnedMesh(o.geometry, glbOutlineMat()); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; extra.push([o.parent, ol]); } o.frustumCulled = false; });
+  for (const [par, ol] of extra) par.add(ol);
+  P.root.updateMatrixWorld(true); const pb = new THREE.Box3().setFromObject(P.body), H = Math.max(1.4, pb.max.y - P.root.position.y) / (P.root.scale.y || 1);
+  const k = H * 1.02 / meta.h; m.scale.setScalar(k); m.position.y = -meta.minY * k;
+  P.root.add(holder); holder.updateMatrixWorld(true);
+  // sisi kiri/kanan dicocokkan lewat posisi, bukan nama, supaya tidak tertukar
+  const lx = o => holder.worldToLocal(o.getWorldPosition(new THREE.Vector3())).x, pairs = [];
+  for (const [src, bn] of GLB_LIMBS) { const S = P[src]; if (!S) continue; const want = Math.sign(lx(S)) || 1;
+    const b = ['.L', '.R', 'L', 'R', '_L', '_R'].map(sfx => bones[bn + sfx]).filter(Boolean).find(b => Math.sign(lx(b)) === want); if (b) pairs.push({ src: S, bone: b, rest: b.quaternion.clone() }); }
+  const hips = bones.Hips ? { bone: bones.Hips, rest: bones.Hips.quaternion.clone() } : null;
+  P.glb = { holder, pairs, hips, key }; P.body.visible = false;
+}
+const _gq1 = new THREE.Quaternion(), _gq2 = new THREE.Quaternion(), _gq3 = new THREE.Quaternion(), _gv1 = new THREE.Vector3(), _gv2 = new THREE.Vector3(), _UP = new THREE.Vector3(0, 1, 0), _DOWN = new THREE.Vector3(0, -1, 0);
+function driveGLB(P) { // tulang model .glb diarahkan mengikuti lengan dan kaki model bawaan yang tidak terlihat, jadi semua gaya pukulan tetap jalan
+  const Gm = P.glb; Gm.holder.position.y = P.body.position.y; Gm.holder.scale.y = P.body.scale.y; P.root.updateMatrixWorld(true);
+  if (Gm.hips) { const B = Gm.hips.bone; B.quaternion.copy(Gm.hips.rest); B.parent.getWorldQuaternion(_gq1); P.root.getWorldQuaternion(_gq2); _gq3.copy(_gq2).multiply(P.body.quaternion).multiply(_gq2.invert()); // putaran badan (condong, memutar) dalam ruang dunia
+    _gq2.copy(_gq1).multiply(B.quaternion).premultiply(_gq3); B.quaternion.copy(_gq1.invert()).multiply(_gq2); B.updateMatrixWorld(true); }
+  for (const pr of Gm.pairs) {
+    pr.src.getWorldQuaternion(_gq1); _gv1.copy(_DOWN).applyQuaternion(_gq1); // arah ruas di model bawaan (menjuntai ke bawah saat diam)
+    pr.bone.quaternion.copy(pr.rest); pr.bone.parent.getWorldQuaternion(_gq2); _gq3.copy(_gq2).multiply(pr.bone.quaternion);
+    _gv2.copy(_UP).applyQuaternion(_gq3); _gq1.setFromUnitVectors(_gv2, _gv1); _gq3.premultiply(_gq1);
+    pr.bone.quaternion.copy(_gq2.invert()).multiply(_gq3); pr.bone.updateMatrixWorld(true);
+  }
+}
+function glbSkin(P, d) { const key = GLB_HERO[d.id]; if (!key) return; if (!P.glb) { const g = GLB.got[key]; if (g === undefined) { loadGLB(key); return; } if (!g) return; attachGLB(P, key); } driveGLB(P); }
+function glbRock() { // batu meteor dari .glb, diberi warna bara yang menyala
+  const g = GLB.got.meteor; if (!g) return null; let src = null; g.scene.traverse(o => { if (o.isMesh && !src) src = o; }); if (!src) return null;
+  const mat = pm('meteorGlbM', () => toon('#ffffff', { map: src.material.map, emissive: '#ff5a14', emissiveMap: src.material.map, emissiveIntensity: .75 }));
+  const s = GLB.meta.meteor.size, k = 1.15 / Math.max(s.x, s.y, s.z), r = new THREE.Mesh(src.geometry, mat); r.scale.setScalar(k);
+  r.geometry.computeBoundingBox(); const c = r.geometry.boundingBox.getCenter(new THREE.Vector3()); r.position.copy(c).multiplyScalar(-k); const w = new THREE.Group(); w.add(r); return w;
+}
+/* ---- Api: shader lidah api yang bergerak (noise naik ke atas), menghadap kamera seperti sprite ---- */
+const FLAME_T = { value: 0 };
+const FLAME_VS = 'varying vec2 vUv; void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(0., 0., 0., 1.); mv.xy += position.xy * vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz)); gl_Position = projectionMatrix * mv; }';
+const FLAME_FS = `uniform float uT; uniform float uOp; uniform float uSeed; uniform vec3 uCol; varying vec2 vUv;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1., 0.)), f.x), mix(h21(i + vec2(0., 1.)), h21(i + vec2(1., 1.)), f.x), f.y); }
+void main() {
+  float t = uT + uSeed, y = vUv.y;
+  float n = vn(vec2(vUv.x * 4. + uSeed * 7., y * 3. - t * 2.6)) * .65 + vn(vec2(vUv.x * 9. + uSeed, y * 7. - t * 4.3)) * .35;
+  float x = (vUv.x - .5) * 2. + (n - .5) * .9 * y;
+  float w = mix(.9, .05, pow(y, .75));
+  float s = 1. - smoothstep(w * .15, w, abs(x));
+  float body = s * smoothstep(0., .12, y) * (1. - smoothstep(.45, 1., y + (n - .5) * .6));
+  body *= smoothstep(.1, .5, n + (1. - y) * .55); // lidah api pecah-pecah di bagian atas
+  float k = clamp(body * 1.5 - y * .6, 0., 1.);
+  vec3 c = mix(vec3(.5, .05, .01), vec3(1., .36, .04), smoothstep(.05, .5, k)); c = mix(c, vec3(1., .78, .4), smoothstep(.7, 1., k));
+  float a = body * (.45 + .4 * k) * uOp; if (a < .01) discard;
+  gl_FragColor = vec4(c * uCol, a);
+}`;
+function flameMat(col) { const u = { uT: FLAME_T, uOp: { value: 1 }, uSeed: { value: Math.random() * 40 }, uCol: { value: new THREE.Color(col) } };
+  const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: FLAME_VS, fragmentShader: FLAME_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  Object.defineProperty(m, 'opacity', { get: () => u.uOp.value, set: v => { u.uOp.value = v; }, configurable: true }); m.color = u.uCol.value; return m; }
+
 /* ---- Bara, Si Sayap Bara: Jejak Bara (jejak api), Hujan Meteor, pasif Darah Bara, pamungkas Kutukan Bara + Panglima Bara ---- */
 let _flameTex = null;
 function flameTex() { // lidah api: ujung lancip, pangkal terang kuning-putih, pinggir merah memudar
@@ -1258,7 +1348,7 @@ function flameTex() { // lidah api: ujung lancip, pangkal terang kuning-putih, p
   const g3 = x.createLinearGradient(0, 70, 0, 128); g3.addColorStop(0, 'rgba(255,250,210,0)'); g3.addColorStop(1, 'rgba(255,255,235,1)'); tear(.3, g3);
   _flameTex = new THREE.CanvasTexture(c); return _flameTex;
 }
-function flameSprite(col = '#ffffff') { return new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex(), color: col, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending })); }
+function flameSprite(col = '#ffffff') { if (THREE.ShaderMaterial && THREE.PlaneGeometry) { const q = new THREE.Mesh(geo('flameQuad', () => new THREE.PlaneGeometry(1, 1)), flameMat(col)); q.renderOrder = 2; return q; } return new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex(), color: col, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending })); }
 function pointWet(x, z, y) { // air: genangan, sungai, danau yang tidak beku
   if (G.puddles) for (const p of G.puddles) if (!p.ice && Math.abs(p.y - y) < .5 && (x - p.x) ** 2 + (z - p.z) ** 2 < p.r * p.r) return true;
   if (STAGE.moba) return inRiver(x, z, y);
@@ -1314,6 +1404,7 @@ function spawnMeteors(f, j) {
 function meteorMesh() {
   const g = new THREE.Group();
   const rock = new THREE.Mesh(geo('meteorRock', () => { const q = new THREE.IcosahedronGeometry(.55, 1), a = q.attributes.position, rng = seeded(77); for (let i = 0; i < a.count; i++) { const v = new THREE.Vector3(a.getX(i), a.getY(i), a.getZ(i)), k = .78 + rng() * .45; a.setXYZ(i, v.x * k, v.y * k * .9, v.z * k); } q.computeVertexNormals(); return q; }), pm('meteorM', () => toon('#2e211b', { emissive: '#5a1804' })));
+  const gr = glbRock(); if (gr) { rock.geometry = geo('meteorEmpty', () => new THREE.BufferGeometry()); rock.add(gr); } // batu dari model .glb bila sudah termuat
   g.add(rock); g.userData.rock = rock;
   for (let i = 0; i < 4; i++) { const s = flameSprite(i ? '#ffffff' : '#ffe0a0'); s.position.set(rnd(-.15, .15), .35 + i * .35, rnd(-.15, .15)); s.scale.set(.9 - i * .12, 1.4 - i * .1, 1); g.add(s); }
   return g;
@@ -1368,6 +1459,7 @@ function updateBara() {
   for (const f of G.fighters) {
     if (f.doomT > 0) { if (f.ko || f.out) f.doomT = 0; else { f.doomT--; if (++f.doomTick >= ULT_TPL.kutuk.every) { f.doomTick = 0; applyHit(f.doomBy && !f.doomBy.out ? f.doomBy : null, f, ULT_TPL.kutuk.dmg, new THREE.Vector3(0, 0, 1), 0, 0, { soft: true, fixed: true }); }
       if (G.t % 3 === 0) { const sc = scaleOf(f), an = rnd(0, 6.28), s = flameSprite(G.t % 6 ? '#ff4a2a' : '#7a0a0a'); s.position.set(f.pos.x + Math.sin(an) * .45, f.pos.y + rnd(.2, 1.6) * sc, f.pos.z + Math.cos(an) * .45); s.scale.set(.35, .7, 1); fxGroup.add(s); (G.flameFx || (G.flameFx = [])).push({ s, t: 24, vy: 1.6 }); } } }
+    if (f.trailOn && --f.trailT <= 0) { f.trailOn = false; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'JEJAK BARA PADAM', '#ff6a10'); }
     if (f.trailOn) { if (f.ko || f.out) f.trailOn = false; else if (f.onGround) { const L = f.trailPt; if (!L || Math.hypot(f.pos.x - L[0], f.pos.z - L[1]) > TF.step || G.t - L[2] > 40) { addFire(f.pos.x, f.pos.z, f.pos.y, TF.r, TF.life, f); f.trailPt = [f.pos.x, f.pos.z, G.t]; } } }
     f.inFire = !f.ko && !f.out && f.onGround && firesAt(f.pos.x, f.pos.z, f.pos.y).length > 0;
     if (f.d.pasif && f.d.pasif.jenis === 'bara' && !f.ko && !f.out) { // Darah Bara: di api pulih dan lebih cepat, di air kena damage
@@ -2286,7 +2378,7 @@ function useSkill(f, i) {
     case 'bolaair': a.dur = 20; break;
     case 'yoyo': a.dur = 14; spawnYoyo(f, j); break;
     case 'kunang': a.dur = 14; spawnKunang(f, j); break;
-    case 'jejakapi': a.dur = 10; f.trailOn = !f.trailOn; f.trailPt = null; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, f.trailOn ? 'JEJAK BARA NYALA' : 'JEJAK BARA PADAM', j.warna); sfx(f.trailOn ? 'energi' : 'block'); break;
+    case 'jejakapi': a.dur = 10; f.trailOn = true; f.trailT = TPL.jejakapi.dur; f.trailPt = null; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'JEJAK BARA NYALA', j.warna); sfx('energi'); break;
     case 'meteor': a.dur = 24; spawnMeteors(f, j); break;
     case 'dribel': a.dur = 6; f.dribT = tp.frames; f.dribHits = new Set(); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'DRIBEL KILAT!', j.warna); sfx('dash'); break;
     case 'sunyi': a.dur = 18; gemaSunyi(f, j); break;
@@ -3460,7 +3552,7 @@ function aiThink(f) {
     if (j.jenis === 'sinar' && dist > 2 && dist < 8 && level) c.s[i] = 1;
     if (j.jenis === 'terjang' && dist > 2.5 && dist < 7 && level) c.s[i] = 1;
     if (j.jenis === 'dribel' && dist < 7 && level) c.s[i] = 1;
-    if (j.jenis === 'jejakapi' && ((!f.trailOn && dist < 8) || (f.trailOn && dist > 16))) c.s[i] = 1;
+    if (j.jenis === 'jejakapi' && !f.trailOn && dist < 8) c.s[i] = 1;
     if (j.jenis === 'meteor' && dist < 7) c.s[i] = 1;
     if (j.jenis === 'klon' && dist < 14) c.s[i] = 1;
     if (j.jenis === 'domba' && dist < 5.5 && level) c.s[i] = 1;
@@ -4196,7 +4288,7 @@ function step() {
   for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { if (G.units) aiMoba(f); else aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; c.it = [0, 0]; } }
   for (const f of G.fighters) if (!f.out) updateFighter(f);
   if (G.puddles) { for (const p of G.puddles) p.life--; G.puddles = G.puddles.filter(p => p.life > 0); }
-  separate(); updateAuras(); updateRails(); updateProj(); updateYoyos(); updateLintang(); updateBara(); updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); mobaStep(); updateFx();
+  separate(); updateAuras(); updateRails(); updateProj(); updateYoyos(); updateLintang(); updateBara(); FLAME_T.value = G.t / 60; updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); mobaStep(); updateFx();
   if (G.shake > 0) G.shake *= .88;
   if (G.timer > 0 && !G.over) G.timer--;
   if (!G.over) {
@@ -4296,6 +4388,7 @@ function atahiroFx(f, P, sc) { // isi Sinar Fajar di ujung tongkat, penanda Hent
   if (f.hasteT > 0 && Math.hypot(f.vel.x, f.vel.z) > 2 && G.t % 3 === 0) { const b = Math.atan2(f.vel.x, f.vel.z); G.parts.push(mkPart(f.pos.x - Math.sin(b) * .6 + rnd(-.3, .3), f.pos.y + rnd(.2, 1.4), f.pos.z - Math.cos(b) * .6 + rnd(-.3, .3), '#dff7ff', -Math.sin(b) * 3, .2, -Math.cos(b) * 3, 14, .08)); }
 }
 function syncVisuals() {
+  if (!G.glbPre) { G.glbPre = 1; glbPreload(G.fighters); } // muat model .glb yang dipakai pertandingan ini
   syncSlashes(); mobaVisual(); syncPuddles(); syncDim(); syncHidden(); updateFog(); syncSnakes(); syncDoves(); syncBolts(); syncShades(); syncGates(); updateAfterimages();
   for (const f of G.fighters) {
     const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = (f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0)) || (!friendly && !viewerSees(f)); // tak terlihat: menghilang atau tertutup kabut
@@ -4380,7 +4473,7 @@ function syncVisuals() {
     if (f.out) { f.blob.visible = false; if (f.shieldMesh) f.shieldMesh.visible = false; if (f.beamMesh) f.beamMesh.visible = false; if (f.rayFx) f.rayFx.visible = false; if (f.sheepMesh) f.sheepMesh.visible = false; if (f.doveRing) f.doveRing.visible = false; if (f.doveBuddies) f.doveBuddies.visible = false; if (f.auraRing) f.auraRing.visible = false; if (f.stoneMesh) f.stoneMesh.visible = false; if (f.pillar) f.pillar.visible = false; if (f.frontMesh) f.frontMesh.visible = false; continue; }
     P.root.position.copy(f.pos); P.root.rotation.y = f.yaw;
     const sc = scaleOf(f); P.root.scale.setScalar(sc);
-    applyPose(P, poseFor(f));
+    applyPose(P, poseFor(f)); glbSkin(P, f.d);
     setSuper(P, f.superT > 0);
     if (f.superT > 0) P.aura.material.opacity = .18 + .08 * Math.sin(G.t * .3);
     P.cup.visible = !!(f.act && f.act.kind === 'jurus' && f.act.j.jenis === 'pulih');
@@ -4560,7 +4653,7 @@ function setLive(list) {
 function renderLive(target, w, h, camPos, look, poseFn) {
   thumbSetSize(w, h); thumbCam.position.set(...camPos); thumbCam.lookAt(...look);
   const t = performance.now() / 16;
-  liveModels.forEach((m, i) => applyPose(m.P, poseFn(t, i)));
+  liveModels.forEach((m, i) => { applyPose(m.P, poseFn(t, i)); if (m.d) glbSkin(m.P, m.d); });
   thumbR.render(thumbScene, thumbCam);
   const c = target.getContext('2d'); c.clearRect(0, 0, target.width, target.height); c.drawImage(thumbR.domElement, 0, 0, target.width, target.height);
 }
@@ -5399,7 +5492,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 112; // naikkan setiap update, sama dengan version.json
+const BUILD = 113; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
