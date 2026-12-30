@@ -105,3 +105,10 @@ Jagoan asli yang gaya mainnya terinspirasi penyihir lincah: menyerang dari jauh,
 - **Ada Kadabra:** damage turun 30%, dari 65 jadi 45,5.
 - **Sihir Domba:** sekarang kena sampai 2 lawan terdekat di depan, dan jadi domba 5 detik (sebelumnya 1 lawan, 3 detik).
 - **Tameng Merpati (pindah acak):** sesudah Sadara pindah, tameng baru bisa dipasang lagi 5 detik kemudian (sebelumnya langsung).
+
+## Kazuki dan asap hitam Cyo (versi 110)
+
+- **Dribel Kilat (Kazuki):** lari dribel 2,5 detik 60% lebih cepat dan bisa dibelokkan. Lawan yang ditabrak kena damage kecil, tidak terpental dan tidak terjeda, tapi lari dan serangannya 75% lebih lambat selama 1,75 detik. Tabrak Kardus milik Robo Kardus tidak berubah.
+- **Lay Up:** lawan di sekitar bantingan pusing 2 detik. Kalau Lay Up dimulai di Lapangan Kazuki, bantingan terakhir juga melempar bola basket (selalu di dalam lapangan).
+- **Lapangan Kazuki:** bola basket yang dilempar dari dalam lapangan tidak bisa keluar lagi; bola selalu mulai di dalam dan memantul di pinggir lapangan.
+- **Bola Hitam Pekat (Cyo):** lawan yang kena "gelap" kini mengeluarkan asap hitam yang mengepul dari kepalanya, menggantikan lingkaran gelap lama.

@@ -316,16 +316,16 @@
           "lengkung": false,
           "warna": "#e8742a",
           "ikon": "⛹️",
-          "ket": "Lari dribel silang 1,2 detik lebih kencang, lalu lompat lay up dan bola dibanting ke bawah. Kazuki kebal sampai lay up selesai, dan lawan dalam lingkaran besar di sekitarnya pusing 0,5 detik."
+          "ket": "Dribel silang 1,2 detik, lompat lay up, lalu banting bola. Kebal sampai selesai, lawan sekitar pusing 2 detik. Di Lapangan Kazuki, bola basket ikut terlempar."
         },
         {
           "nama": "Dribel Kilat",
-          "jenis": "terjang",
+          "jenis": "dribel",
           "bentuk": "bola",
           "lengkung": false,
           "warna": "#e8742a",
           "ikon": "💨",
-          "ket": "Lari kencang sambil dribel, menabrak lawan di depannya.",
+          "ket": "Lari dribel 2,5 detik 60% lebih cepat. Lawan yang ditabrak kena damage kecil, tidak terpental, tapi lari dan serangannya 75% lebih lambat selama 1,75 detik.",
           "cd": 3.5
         }
       ],
