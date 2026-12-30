@@ -4179,8 +4179,9 @@ function syncVisuals() {
     if (P.staff) P.staff.visible = !(f.swordT > 0);
     if (f.sucked) { P.root.visible = false; f.blob.visible = false; continue; }
     if (f.blindT > 0 && G.t % 4 === 0) { if (!G.mists) G.mists = []; const sc = scaleOf(f), hy = f.pos.y + (2.05 + mountY(f)) * sc; // kena Bola Hitam Pekat: asap hitam mengepul dari kepala
-      const m = new THREE.Mesh(geo('smokePuff', () => new THREE.IcosahedronGeometry(.3, 1)), new THREE.MeshBasicMaterial({ color: G.t % 8 ? '#141414' : '#2a2a2e', transparent: true, opacity: 0, depthWrite: false })); m.position.set(f.pos.x + rnd(-.15, .15), hy, f.pos.z + rnd(-.15, .15)); fxGroup.add(m);
-      const an = rnd(0, 6.28); G.mists.push({ m, life: rnd(40, 60) | 0, max: 60, sz: rnd(.7, 1.1) * sc, tx: f.pos.x + Math.sin(an) * .5, tz: f.pos.z + Math.cos(an) * .5, vy: rnd(.8, 1.3), a0: .45 }); }
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex(), color: G.t % 8 ? '#0c0c0e' : '#2a2a30', transparent: true, opacity: 0, depthWrite: false })); m.position.set(f.pos.x + rnd(-.15, .15), hy, f.pos.z + rnd(-.15, .15)); m.scale.setScalar(.4); fxGroup.add(m); // kabut lembut seperti napas salju Ruciken, tapi hitam
+      const an = rnd(0, 6.28); G.mists.push({ m, life: rnd(45, 70) | 0, max: 70, sz: rnd(.8, 1.4) * 1.6 * sc, tx: f.pos.x + Math.sin(an) * .6, tz: f.pos.z + Math.cos(an) * .6, vy: rnd(.5, .9), a0: rnd(.4, .6) });
+      if (G.t % 8 === 0) G.parts.push(mkPart(f.pos.x, hy, f.pos.z, '#1a1a1e', rnd(-1, 1), rnd(.4, 1), rnd(-1, 1), 26, .06)); }
     if (P.holyWings) { const on = f.holyT > 0; P.holyWings.visible = on; if (on) P.holyWings.children.forEach(w => { w.rotation.y = w.userData.sx * (.35 + Math.sin(G.t * .18) * .2); w.rotation.z = Math.sin(G.t * .18) * .08 * w.userData.sx; }); }
     if (P.fairy) { const on = f.fairyT > 0; P.fairy.wings.visible = on; P.fairy.wand.visible = on || f.d.serang === 'jarak'; if (on) P.fairy.wings.children.forEach(w => { w.rotation.y = w.userData.sx * (.3 + Math.sin(G.t * .7) * .45); }); }
     if (f.frozenT > 0 && !f.out && !hidden) { if (!f.iceMesh) f.iceMesh = makeIceBlock(); f.iceMesh.visible = true; const gy = groundAt(f.pos.x, f.pos.z, f.pos.y + .3); f.iceMesh.position.set(f.pos.x, Math.max(f.pos.y, gy > -Infinity ? gy : f.pos.y), f.pos.z); f.iceMesh.rotation.y = f.yaw; const pk = Math.min(1, (TPL.beku.frames - f.frozenT) / 8); f.iceMesh.scale.set(1, .35 + .65 * pk, 1); } else if (f.iceMesh) f.iceMesh.visible = false;
@@ -5208,7 +5209,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 110; // naikkan setiap update, sama dengan version.json
+const BUILD = 111; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
