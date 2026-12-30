@@ -235,6 +235,7 @@ html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
         <div><label>Bentuk kepala</label><select id="fKepala"><option value="bulat">Bulat</option><option value="kotak">Kotak (robot)</option></select></div>
         <div><label>Rambut</label><select id="fRambut">
           <option value="pendek">Pendek</option><option value="mangkuk">Mangkuk berponi tebal</option><option value="gondrong">Gondrong acak</option><option value="jabrik">Jabrik</option><option value="poni">Berponi</option><option value="panjang">Panjang</option><option value="kuncir">Dikuncir</option><option value="keriting">Keriting</option><option value="hijab">Kerudung</option><option value="botak">Botak</option></select></div>
+        <div><label>Tipe</label><select id="fTipe"><option value="pedang">⚔️ Pedang (kombo)</option><option value="tameng">🛡️ Tameng (tahan)</option><option value="buku">📖 Buku (jarak jauh)</option></select></div>
         <div><label>Baju</label><select id="fBaju"><option value="kemeja">Kemeja</option><option value="flanel">Flanel terbuka + kaos</option><option value="kaos">Kaos</option><option value="jaket">Jaket</option><option value="blus">Blus berenda + pita</option><option value="telanjang">Tanpa baju (telanjang dada)</option></select></div>
         <div><label>Sepatu</label><select id="fSepatu"><option value="sepatu">Sepatu</option><option value="bot">Sepatu bot</option><option value="sneaker">Sneakers bertali</option></select></div>
         <div><label>Uban <span id="vUban"></span></label><input type="range" min="0" max="100" step="10" id="fUban"></div>
@@ -396,6 +397,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=116"></script>
+<script type="module" src="game.js?v=117"></script>
 </body>
 </html>

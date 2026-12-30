@@ -70,6 +70,12 @@ const ULT_CD = { kutuk: 40, jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabr
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
 const ULT_TPL = { kutuk: { range: 13, dot: .5, frames: 720, dmg: 4, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
+const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
+  pedang: { nama: 'Pedang', ikon: '⚔️', vision: 23, magic: 1, flinch: 1, ket: 'Pukulan bisa kombo 3 kali. Jarak pandang 23 m.' },
+  tameng: { nama: 'Tameng', ikon: '🛡️', vision: 27, magic: .9, flinch: .5, ket: 'Pukulan satu per satu tanpa kombo. Damage jurus lawan berkurang 10%, tersentak karena pukulan setengahnya. Jarak pandang 27 m.' },
+  buku: { nama: 'Buku', ikon: '📖', vision: 32, magic: .85, flinch: 1, ket: 'Pukulan jarak jauh, otomatis ke lawan dalam jangkauan. Damage jurus lawan berkurang 15%. Jarak pandang 32 m.' }
+};
+const tipeOf = d => TIPE[(d && (d.baseD || d).tipe)] ? (d.baseD || d).tipe : 'pedang';
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus', 'telanjang'];
 const MOTIF = ['polos', 'kotak', 'garis', 'tegak', 'jersey', 'bintik', 'bintang', 'kardus'];
 const AKS = ['topi_sihir', 'bando', 'kacamata', 'topi', 'mahkota', 'ikat', 'syal', 'jam', 'antena', 'pita', 'basket'];
@@ -124,7 +130,8 @@ function sanitize(o) {
   }
   if (!out.jurus.length) out.jurus.push({ nama: 'Lempar Bola', jenis: 'proyektil', bentuk: 'bola', warna: '#ffffff', ikon: '', ket: '', lengkung: false });
   const u = o.pamungkas || {};
-  out.serang = o.serang === 'jarak' ? 'jarak' : 'dekat'; out.warnaSerang = isCol(o.warnaSerang) ? o.warnaSerang : '#c77dff';
+  out.tipe = TIPE[o.tipe] ? o.tipe : o.serang === 'jarak' ? 'buku' : (o.tampilan && o.tampilan.senjata === 'tameng-pedang') ? 'tameng' : 'pedang'; // tipe jagoan: pedang, tameng, buku
+  out.serang = out.tipe === 'buku' ? 'jarak' : 'dekat'; out.warnaSerang = isCol(o.warnaSerang) ? o.warnaSerang : '#c77dff';
   { const ps = o.pasif || {}; out.pasif = ps.jenis === 'arus' ? { jenis: 'arus', nama: str(ps.nama, 22, 'Arus Bening'), warna: isCol(ps.warna) ? ps.warna : '#59c8ff', ket: str(ps.ket, 220, '') } : ps.jenis === 'gayabebas' ? { jenis: 'gayabebas', nama: str(ps.nama, 22, 'Gaya Bebas'), warna: isCol(ps.warna) ? ps.warna : '#ff7ac8', ket: str(ps.ket, 220, '') } : ps.jenis === 'bara' ? { jenis: 'bara', nama: str(ps.nama, 22, 'Darah Bara'), warna: isCol(ps.warna) ? ps.warna : '#ff6a10', ket: str(ps.ket, 220, '') } : ps.jenis === 'aura_pulih' ? { jenis: 'aura_pulih', nama: str(ps.nama, 22, 'Aura Penyembuh'), warna: isCol(ps.warna) ? ps.warna : '#7dffb0', ket: str(ps.ket, 220, '') } : null; }
   out.pamungkas = { nama: str(u.nama, 22, 'Jurus Pamungkas'), jenis: ULT_TPL[u.jenis] ? u.jenis : 'mode_super', warna: isCol(u.warna) ? u.warna : '#ffcc33', hujan: BENTUK.includes(u.hujan) ? u.hujan : '', ket: str(u.ket, 220, '') };
   return out;
@@ -1211,7 +1218,7 @@ function segBlocked(ax, ay, az, bx, by, bz, ga, gb) { // garis pandang terhalang
 }
 function levelOf(f) { const g = groundAt(f.pos.x, f.pos.z, f.pos.y + .1); return g > -Infinity ? g : f.pos.y; }
 function visSources(team) { // sumber pandangan tim: jagoan dan teman, bayangan/klon Cyo, bayangan cahaya Atahiro
-  const out = G.fighters.filter(a => a.team === team && !a.out && !a.ko && !a.sucked).map(a => ({ x: a.pos.x, y: a.pos.y + VISION.eye * scaleOf(a), z: a.pos.z, g: levelOf(a), eye: a.eyeT > 0 }));
+  const out = G.fighters.filter(a => a.team === team && !a.out && !a.ko && !a.sucked).map(a => ({ x: a.pos.x, y: a.pos.y + VISION.eye * scaleOf(a), z: a.pos.z, g: levelOf(a), eye: a.eyeT > 0, r: TIPE[tipeOf(a.d)].vision })); // jarak pandang menurut tipe jagoan
   const lv = (x, y, z) => { const g = groundAt(x, z, y + .1); return g > -Infinity ? g : y; };
   for (const sh of G.shades || []) if (!sh.dead && sh.team === team && sh.x !== undefined) out.push({ x: sh.x, y: sh.y + VISION.eye, z: sh.z, g: lv(sh.x, sh.y, sh.z), eye: false });
   for (const f of G.fighters) if (f.team === team && !f.out && f.casters) for (const C of f.casters) out.push({ x: C.x, y: C.y + VISION.eye + mountY(f), z: C.z, g: lv(C.x, C.y, C.z), eye: false });
@@ -2439,6 +2446,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.frontT > 0 && att && att !== o && frontOf(o, att.pos)) { spark(o.pos.x + fwd(o).x * .8, o.pos.y + 1.1, o.pos.z + fwd(o).z * .8, '#ffe58a', 8); sfx('block'); if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'TERTAHAN', '#ffe58a'); o.missT = 12; } return false; }
   if (G.units && att && att !== o) dmg *= opt.normal ? MOBA.normMul : MOBA.skillMul * (att.skMulT > 0 ? att.skMulNow : 1); // Perang Menara: angka ala ML
   if (!opt.fixed) dmg *= att ? (att.lvMul || 1) * att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) * (att.swordT > 0 && !opt.proj ? ITEM_T.pedangDmg : 1) : 1;
+  if (att && att !== o && !opt.normal && o.d) dmg *= TIPE[tipeOf(o.d)].magic; // tipe Tameng dan Buku tahan jurus (magic)
   if (!opt.fixed && o.armorPct) dmg *= 1 - o.armorPct / 100; // armor: kurangi damage pukulan, jurus, dan senjata (bukan damage tetap)
   if (att && att.swordT > 0 && !opt.proj) { kbH = Math.max(kbH, 4) * ITEM_T.pedangKb; kbV = Math.max(kbV, 3) * 1.3; }
   if (opt.push) { if (o.stoneT > 0) return false; const low = 1 + .7 * (1 - Math.max(0, o.hp) / o.maxHp); // cuma terpental: tanpa damage, tanpa stun, jurus yang sedang jalan tidak terputus
@@ -2460,7 +2468,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (!armor) {
     o.vel.x = dir.x * kbH * low / o.weight; o.vel.z = dir.z * kbH * low / o.weight; o.vel.y = kbV * low / o.weight;
     if (kbV > 2) o.onGround = false;
-    o.hitstun = Math.round(10 + dmg * 1.6); o.act = null; o.guarding = false;
+    o.hitstun = Math.round((10 + dmg * 1.6) * (opt.normal && o.d ? TIPE[tipeOf(o.d)].flinch : 1)); o.act = null; o.guarding = false; // tipe Tameng: tersentak pukulan biasa setengahnya
     o.yaw = Math.atan2(-dir.x, -dir.z);
   }
   o.dmgShow = (o.dmgShowT > 0 ? o.dmgShow : 0) + dmg; o.dmgShowT = 70;
@@ -2503,6 +2511,7 @@ function startAttack(f) {
   if (f.d.serang === 'jarak' && !(f.sheepT > 0)) { if (f.atkCd > 0) return; f.atkCd = TPL.tembak_tongkat.every; autoAim(f, TPL.tembak_tongkat.range + 1, 1.2); f.act = { kind: 'tongkat', t: 0, dur: 16, hits: new Set() }; return; } // jarak jauh: satu tembakan per detik, tanpa kombo
   autoAim(f, 3, 1.4);
   if (f.sheepT > 0) { f.comboStep = 1; f.comboT = 0; f.act = { kind: 'pukul', step: 1, t: 0, dur: 26, hits: new Set(), sheep: true }; return; } // domba: seruduk satu-satu, tanpa kombo
+  if (f.onGround && tipeOf(f.d) === 'tameng') { f.comboStep = 1; f.comboT = 0; f.act = { kind: 'pukul', step: 1, t: 0, dur: 18, hits: new Set() }; return; } // tipe Tameng: satu pukul satu pukul, tanpa kombo
   if (f.onGround) { f.comboStep = f.comboT > 0 ? f.comboStep % 3 + 1 : 1; f.act = { kind: 'pukul', step: f.comboStep, t: 0, dur: f.comboStep === 3 ? 24 : 15, hits: new Set() }; }
   else f.act = { kind: 'udara', t: 0, dur: 20, hits: new Set() };
 }
@@ -5034,7 +5043,8 @@ function cardFor(d, foe) {
   const cvs = document.createElement('canvas'); cvs.width = cvs.height = 160; cvs.getContext('2d').drawImage(cardImg(d, foe), 0, 0, 160, 160);
   const b = document.createElement('b'); b.textContent = d.nama;
   const s = document.createElement('small'); s.textContent = d.julukan || (d.pembuat ? 'buatan ' + d.pembuat : '');
-  el.append(cvs, b, s); return el;
+  const tp = document.createElement('i'); tp.textContent = TIPE[tipeOf(d)].ikon; tp.title = 'Tipe ' + TIPE[tipeOf(d)].nama; tp.style.cssText = 'position:absolute;top:4px;right:6px;font-style:normal;font-size:13px'; el.style.position = 'relative'; // tanda tipe jagoan di pojok kartu
+  el.append(cvs, b, s, tp); return el;
 }
 const MODE_NM = { duel: '1 lawan 1', rame: 'Rame-rame', tim: '2 lawan 2', latihan: 'Latihan', menara: 'Perang Menara 5 lawan 5' }, STAGE_NM = { salju: 'Lembah Salju', gudang: 'Atap Gudang', hutan: 'Hutan Air Terjun', gurun: 'Padang Pasir', lembah: 'Lembah Tiga Jalur' }, DIFF_NM = ['Gampang', 'Sedang', 'Susah'];
 function updateOptSum(list) { const el = $('#optSum'); if (!el) return; list = list || allChars();
@@ -5058,13 +5068,15 @@ function buildSelect() {
   $('#foeBox').style.display = SEL.mode === 'duel' ? '' : 'none'; $('#diffBox').style.display = SEL.mode === 'latihan' ? 'none' : ''; $('#stageBox').style.display = SEL.mode === 'latihan' || SEL.mode === 'menara' ? 'none' : ''; { const mb = $('#menaraBox'); if (mb) mb.style.display = SEL.mode === 'menara' ? '' : 'none'; }
   const d = list.find(c => c.id === SEL.mine), box = $('#skillInfo'); box.textContent = ''; box.scrollTop = 0;
   { const hc = $('#heroC'); if (hc && hc.getContext) { const x = hc.getContext('2d'); x.clearRect(0, 0, 256, 256); x.drawImage(cardImg(d, false), 0, 0, 256, 256); }
-    $('#heroName').textContent = d.nama; $('#heroSub').textContent = d.julukan || (d.pembuat ? 'buatan ' + d.pembuat : '');
+    $('#heroName').textContent = TIPE[tipeOf(d)].ikon + ' ' + d.nama; $('#heroName').title = 'Tipe ' + TIPE[tipeOf(d)].nama; $('#heroSub').textContent = d.julukan || (d.pembuat ? 'buatan ' + d.pembuat : '');
+    { const T = TIPE[tipeOf(d)]; $('#heroSub').textContent = T.ikon + ' Tipe ' + T.nama + (d.julukan ? ' · ' + d.julukan : ''); }
     const t = statsOf(d), sg = $('#heroStats'); sg.textContent = ''; for (const [ik, nm, v] of [['❤️', 'HP', t.hp], ['🛡️', 'Armor', t.armor], ['👟', 'Cepat', String(t.speed.toFixed(1)).replace('.', ',')], t.far ? ['🪄', 'Tembak', String(t.atk).replace('.', ',') + '/dtk · ' + String(t.range).replace('.', ',') + ' m'] : ['👊', 'Serang', t.atk]]) { const sp = document.createElement('span'); sp.textContent = `${ik} ${nm} ${v}`; sg.append(sp); } }
   updateOptSum(list);
   if (d.cerita) { const p = document.createElement('p'); p.textContent = d.cerita; box.append(p); }
   const ul = document.createElement('ul');
   const li = (ik, nm, kt) => { const l = document.createElement('li'); const b = document.createElement('b'); b.textContent = ik + ' ' + nm; l.append(b, document.createTextNode(' — ' + kt)); ul.append(l); };
-  li('👊', d.pukulan + ' (A)', 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
+  { const T = TIPE[tipeOf(d)]; li(T.ikon, 'Tipe ' + T.nama, T.ket); }
+  li('👊', d.pukulan + ' (A)', tipeOf(d) === 'buku' ? 'Pukulan biasa jarak jauh, otomatis ke lawan dalam jangkauan.' : tipeOf(d) === 'tameng' ? 'Pukulan biasa satu per satu, tanpa kombo. Di udara jadi tendangan.' : 'Pukulan biasa. Tekan beruntun untuk kombo tiga pukulan, di udara jadi tendangan.');
   d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + skillKeys()[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(cdOf(j) / 6) / 10).replace('.', ',') + ' detik.'));
   if (d.pasif) li('💚', d.pasif.nama + ' (pasif)', d.pasif.ket || 'Kemampuan pasif yang selalu aktif.');
   li('🌟', d.pamungkas.nama + ' (T)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
@@ -5126,14 +5138,14 @@ function fillForm(d) {
   $('#fKulit').value = t.kulit; $('#fWRambut').value = t.warnaRambut; $('#fWBaju').value = t.warnaBaju; $('#fWMotif').value = t.warnaMotif; $('#fWCelana').value = t.warnaCelana; $('#fWSepatu').value = t.warnaSepatu;
   $$('#fAks .chip').forEach(b => b.classList.toggle('on', t.aksesori.includes(b.dataset.v)));
   for (const k of ['cepat', 'kuat', 'lompat', 'tahan']) $('#f' + k[0].toUpperCase() + k.slice(1)).value = d.status[k];
-  $('#fPukul').value = d.pukulan; buildJurusRows(d.jurus);
+  $('#fPukul').value = d.pukulan; if ($('#fTipe')) $('#fTipe').value = tipeOf(d); buildJurusRows(d.jurus);
   $('#fUNama').value = d.pamungkas.nama; $('#fUJenis').value = d.pamungkas.jenis; $('#fUHujan').value = d.pamungkas.hujan || 'bintang'; $('#fUWarna').value = d.pamungkas.warna;
   $('#fCode').value = ''; updatePts();
 }
 function readForm() {
   return sanitize({
     id: editing ? editing.id : undefined, nama: $('#fNama').value, julukan: $('#fJul').value, pembuat: $('#fBy').value, kataMenang: $('#fWin').value,
-    cerita: editing ? editing.cerita : '', pukulan: $('#fPukul').value,
+    cerita: editing ? editing.cerita : '', pukulan: $('#fPukul').value, tipe: ($('#fTipe') || {}).value,
     tampilan: { kepala: $('#fKepala').value, rambut: $('#fRambut').value, baju: $('#fBaju').value, lengan: $('#fLengan').value, celana: $('#fCelana').value, badan: $('#fBadan').value, senyum: $('#fSenyum').value, kaosKaki: $('#fKaosKakiOn').checked ? $('#fKaosKaki').value : '', sepatu: $('#fSepatu').value, uban: +$('#fUban').value, warnaDalam: $('#fWDalam').value, motif: $('#fMotif').value, kulit: $('#fKulit').value, warnaRambut: $('#fWRambut').value, warnaBaju: $('#fWBaju').value, warnaMotif: $('#fWMotif').value, warnaCelana: $('#fWCelana').value, warnaSepatu: $('#fWSepatu').value, aksesori: $$('#fAks .chip.on').map(b => b.dataset.v) },
     status: { cepat: +$('#fCepat').value, kuat: +$('#fKuat').value, lompat: +$('#fLompat').value, tahan: +$('#fTahan').value },
     jurus: $$('#fJurus .jr').map(r => ({ nama: r.querySelector('.jn').value || JENIS_LABEL[r.querySelector('.jj').value], jenis: r.querySelector('.jj').value, bentuk: r.querySelector('.jb').value, warna: r.querySelector('.jw').value, ket: r.dataset.ket, ikon: r.dataset.ikon, lengkung: !!r.dataset.lengkung })),
@@ -5670,7 +5682,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 116; // naikkan setiap update, sama dengan version.json
+const BUILD = 117; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

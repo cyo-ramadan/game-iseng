@@ -65,7 +65,8 @@
         "warna": "#b048ff",
         "ket": "Seluruh arena meredup seperti subuh selama pamungkas aktif, dan Cyo sendiri lari 50% lebih cepat dengan jejak bayangan ungu. Di dekat setiap lawan muncul bayangan hitam bermata merah menyala. Darah dan serangannya 40% dari lawan itu, larinya 10% lebih cepat, dan tiap pukulannya bikin lawan tersentak serta diselimuti awan gelap 1,5 detik (30% serangan meleset). Bayangan hilang sendiri sesudah 6 detik kalau tidak dikalahkan."
       },
-      "kataMenang": "Paketnya sudah sampai!"
+      "kataMenang": "Paketnya sudah sampai!",
+      "tipe": "pedang"
     },
     {
       "id": "robo-kardus",
@@ -132,7 +133,8 @@
         "warna": "#ffe08a",
         "ket": "Ledakan besar di sekeliling badan."
       },
-      "kataMenang": "Bip bop. Kardus menang."
+      "kataMenang": "Bip bop. Kardus menang.",
+      "tipe": "tameng"
     },
     {
       "id": "zynx-id",
@@ -196,7 +198,8 @@
         "warna": "#ffe58a",
         "hujan": "",
         "ket": "Seluruh arena jadi cerah selama gerbang ada, dan Langit tumbuh sayap cahaya lebar serta lari 50% lebih cepat. Cerahnya mengalahkan Dark Terror: redup, lari cepat, dan jejak bayangan Cyo ikut batal. Langit mengangkat pedang dan menembakkan cahaya ke langit selama 1,5 detik (tidak bisa bergerak). Lubang cahaya terbuka di langit, gerbang turun lalu membuka, total 4 detik sejak ritual dimulai. Lingkaran oranye di tanah memperingatkan lawan untuk kabur. Sesudah itu gerbang menghisap 4 detik: lawan yang jalan biasa masih bisa melawan, yang melayang atau kena pukul tersedot kuat. Yang terhisap kalah serentak saat gerbang tertutup. Cooldown 45 detik."
-      }
+      },
+      "tipe": "tameng"
     },
     {
       "id": "atahiro",
@@ -260,7 +263,9 @@
         "warna": "#fff1a8",
         "hujan": "",
         "ket": "12 detik jadi putih tembus pandang: lari 30% lebih cepat, jeda jurus jadi 45%, 20% serangan lawan meleset. Wind Shoot dipanggil jadi bayangan yang mengisi sendiri 5 detik ke arah bidikanmu."
-      }
+      },
+      "tipe": "buku",
+      "serang": "jarak"
     },
     {
       "id": "kazuki",
@@ -335,7 +340,8 @@
         "warna": "#ff8a2a",
         "hujan": "basket",
         "ket": "Lapangan basket muncul selama 10 detik. Lawan yang terkurung di dalamnya tidak bisa keluar, Bola Basket Mantul memantul di pinggir lapangan dengan kecepatan 2 kali lipat, dan selama Kazuki di dalam lapangan larinya 30% lebih cepat serta 10% pukulan lawan meleset."
-      }
+      },
+      "tipe": "pedang"
     },
     {
       "id": "ruciken",
@@ -416,7 +422,8 @@
         "ket": "Bagian dari Wujud Peri: terkunci di awal, lalu aktif terus setelah Wujud Peri pertama. Lingkaran hijau (sekitar 7,5 m) menyembuhkan Ruciken dan teman 1,25 darah tiap detik."
       },
       "serang": "jarak",
-      "warnaSerang": "#ff9bd8"
+      "warnaSerang": "#ff9bd8",
+      "tipe": "buku"
     },
     {
       "id": "fatih",
@@ -489,7 +496,8 @@
         "hujan": "bola",
         "ket": "Sinkansen 8 gerbong meluncur lurus sangat jauh. Setiap gerbong bisa menabrak lawan. Kalau menyentuh rel, sinkansen ikut jalur rel."
       },
-      "kataMenang": "Kereta Fatih tiba tepat waktu!"
+      "kataMenang": "Kereta Fatih tiba tepat waktu!",
+      "tipe": "tameng"
     },
     {
       "id": "sadara",
@@ -563,7 +571,8 @@
         "ket": "Petir hijau yang suram menyambar satu lawan di depan Sadara, atau yang terdekat kalau di depan kosong, dalam jarak 13 m. Kena 45 damage, dan kalau lawan belum kalah dia jadi batu 3 detik (tidak bisa bergerak, memukul, atau pakai jurus). Tidak bisa dipakai kalau tidak ada lawan dalam jangkauan. Cooldown 20 detik."
       },
       "serang": "jarak",
-      "warnaSerang": "#b77dff"
+      "warnaSerang": "#b77dff",
+      "tipe": "buku"
     },
     {
       "id": "aqua",
@@ -628,7 +637,8 @@
         "warna": "#59c8ff",
         "hujan": "",
         "ket": "Berubah jadi jagoan terdekat selama 20 detik dan bisa pakai semua jurusnya kecuali pamungkas. Tekan lagi untuk ganti wujud (setengah detik). Jeda 30 detik mulai sesudah 20 detik habis."
-      }
+      },
+      "tipe": "pedang"
     },
     {
       "id": "kinan",
@@ -694,7 +704,8 @@
         "warna": "#ff7ac8",
         "hujan": "",
         "ket": "Ikat dua lawan terdekat (10 m) dengan benang yoyo selama 4 detik: keduanya saling tertarik, melambat, kena damage tiap detik, lalu benang putus dengan hentakan. Lawan sendirian diikat ke tanah."
-      }
+      },
+      "tipe": "pedang"
     },
     {
       "id": "lintang",
@@ -763,7 +774,8 @@
         "warna": "#9ff5d6",
         "hujan": "",
         "ket": "Lingkaran jaring kunang (4,5 m) selama 4 detik. Lawan di dalamnya kena damage dan terikat ke tengah. Yang lari keluar lingkaran kena hentakan besar dan terpaku 1,5 detik."
-      }
+      },
+      "tipe": "buku"
     },
     {
       "id": "bara",
@@ -827,7 +839,8 @@
         "warna": "#ff3a1a",
         "hujan": "",
         "ket": "Kutuk satu lawan di depan (13 m) selama 12 detik: tidak bisa pakai jurus, pamungkas, dan item, dan kena 4 damage per detik. Kalau dia kalah saat terkutuk, Panglima Bara bangkit membantu Bara."
-      }
+      },
+      "tipe": "pedang"
     }
   ]
 }

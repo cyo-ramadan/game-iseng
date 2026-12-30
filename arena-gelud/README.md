@@ -152,3 +152,18 @@ Versi ini juga memindahkan asap hitam Bola Hitam Pekat ke wajah lawan supaya men
 
 - Di layar pilih jagoan, gambar Bara tertutup kotak oranye. Penyebabnya tali cambuk yang belum digerakkan (ruasnya masih ukuran awal yang besar). Sekarang tali baru tampil setelah digerakkan, jadi di kartu jagoan hanya gagang cambuk yang kelihatan.
 - Nama pukulan biasa Bara jadi "Lecut Cambuk".
+
+## v117: tipe jagoan Pedang, Tameng, Buku
+
+Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di pojok kartu dan di depan nama). Berlaku di semua mode; Perang Menara tetap pakai tahan tombol pukul.
+
+| Tipe | Pukulan biasa | Ketahanan | Jarak pandang |
+|---|---|---|---|
+| ⚔️ Pedang | kombo 3 pukulan | biasa | 23 m |
+| 🛡️ Tameng | satu pukul satu pukul, tanpa kombo | damage jurus lawan -10%, tersentak karena pukulan biasa setengahnya | 27 m |
+| 📖 Buku | jarak jauh, otomatis ke lawan dalam jangkauan (seperti ML) | damage jurus lawan -15% | 32 m |
+
+- Pedang: Cyo, Kazuki, Aqua, Kinan, Bara.
+- Tameng: Robo Kardus, Langit, Fatih.
+- Buku: Ruciken, Sadara, Lintang, Atahiro (Atahiro sekarang menembak jarak jauh dan, seperti jagoan jarak jauh lain, darahnya 60%).
+- Jagoan buatan sendiri yang lama: yang jarak jauh jadi Buku, yang membawa tameng dan pedang jadi Tameng, sisanya Pedang.
