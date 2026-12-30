@@ -810,6 +810,7 @@ function setStage(id) {
   if (STAGE === STAGES.salju) { ENV = { trees: TREES, snow: [], lake: null }; buildSalju(stageGroup); }
   else if (STAGE === STAGES.hutan) { ENV = { trees: TREES, snow: [], lake: null, flow: [] }; buildHutan(stageGroup); }
   else if (STAGE === STAGES.gurun) { ENV = { trees: [], snow: [], lake: null, cacti: STAGE.solids.filter(b => b.kind === 'kaktus') }; buildGurun(stageGroup); }
+  else if (STAGE === STAGES.lembah) { setLights('#f2ffe6', '#4d6b3a', 1.3, '#fff3d0', 1.6); buildLembah(stageGroup); }
   else buildGudang(stageGroup);
 }
 function buildGudang(G0) {
@@ -1144,10 +1145,11 @@ function visSources(team) { // sumber pandangan tim: jagoan dan teman, bayangan/
   const lv = (x, y, z) => { const g = groundAt(x, z, y + .1); return g > -Infinity ? g : y; };
   for (const sh of G.shades || []) if (!sh.dead && sh.team === team && sh.x !== undefined) out.push({ x: sh.x, y: sh.y + VISION.eye, z: sh.z, g: lv(sh.x, sh.y, sh.z), eye: false });
   for (const f of G.fighters) if (f.team === team && !f.out && f.casters) for (const C of f.casters) out.push({ x: C.x, y: C.y + VISION.eye + mountY(f), z: C.z, g: lv(C.x, C.y, C.z), eye: false });
+  if (G.units) for (const u of G.units) if (!u.dead && u.team === team) out.push({ x: u.x, y: (u.solid ? u.solid.top : u.y + 1) + .4, z: u.z, g: u.solid ? u.solid.top : u.y, eye: false, r: u.vision }); // Perang Menara: menara dan pasukan ikut memberi pandangan
   return out;
 }
 function canSeeAt(src, x, y, z, g, edgeFn) { // src melihat titik (x, dada y, z) yang berdiri di ketinggian g?
-  const dx = x - src.x, dz = z - src.z, d = Math.hypot(dx, dz); if (d > VISION.radius) return false;
+  const dx = x - src.x, dz = z - src.z, d = Math.hypot(dx, dz); if (d > (src.r || VISION.radius)) return false;
   if (g - src.g >= VISION.highStep && !edgeFn(d)) return false; // dataran tinggi: dari bawah hanya pinggirnya yang kelihatan
   return !segBlocked(src.x, src.y, src.z, x, y, z, src.g, g);
 }
@@ -1186,14 +1188,280 @@ function buildFog() { // lapisan kabut gelap yang mengikuti tinggi tanah; terang
 function updateFog() {
   const F = G.fog2; if (!F || !G.fogMesh) return; const v = G.fighters[G.me];
   if (!v || v.out) { G.fogMesh.visible = false; return; } G.fogMesh.visible = true;
-  if (G.t % VISION.fogEvery === 0) { const B = STAGE.bounds, { cols, rows, C, cg, edge, want } = F; want.fill(0); const R = VISION.radius;
-    for (const s of visSources(v.team)) { if (s.eye) { want.fill(1); break; }
+  if (G.t % VISION.fogEvery === 0) { const B = STAGE.bounds, { cols, rows, C, cg, edge, want } = F; want.fill(0); 
+    for (const s of visSources(v.team)) { if (s.eye) { want.fill(1); break; } const R = s.r || VISION.radius;
       const c0 = Math.max(0, Math.floor((s.x - R - B.x1) / C)), c1 = Math.min(cols - 1, Math.floor((s.x + R - B.x1) / C)), r0 = Math.max(0, Math.floor((s.z - R - B.z1) / C)), r1 = Math.min(rows - 1, Math.floor((s.z + R - B.z1) / C));
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const i = r * cols + c; if (want[i]) continue; const x = B.x1 + (c + .5) * C, z = B.z1 + (r + .5) * C, g = cg[i];
         if (canSeeAt(s, x, g + VISION.chest, z, g, () => !!edge[i])) want[i] = 1; } } }
   const { cur, want, img, ctx, tex } = F, d = img.data; let ch = false;
   for (let i = 0; i < cur.length; i++) { const t = want[i] ? 0 : 1, nv = cur[i] + (t - cur[i]) * .2; if (Math.abs(nv - cur[i]) > .002 || G.t < 3) { cur[i] = nv; ch = true; } const k = i * 4; d[k] = 8; d[k + 1] = 12; d[k + 2] = 30; d[k + 3] = Math.round(cur[i] * 185); }
   if (ch) { ctx.putImageData(img, 0, 0); tex.needsUpdate = true; }
+}
+
+/* ================= PERANG MENARA (mode ala ML, aturan pandangan ala Dota) =================
+   Map 3 jalur. Tiap tim punya 2 menara per jalur dan 1 markas di dataran tinggi. Pasukan kecil keluar tiap 30 detik.
+   Pandangan tetap ala Dota: pohon dan batu menghalangi, dari sungai (dataran rendah) tidak bisa melihat ke atas, menara dan pasukan ikut memberi pandangan.
+   Menang kalau markas lawan hancur. Jagoan yang gugur hidup lagi di markas setelah beberapa detik. */
+const MOBA = {
+  lanes: [-22, 0, 22], laneOf: [1, 0, 1, 2, 2], firstWave: 4 * 60, wave: 30 * 60, maxCreeps: 60,
+  creep: { hp: [60, 42], dmg: [4, 5], range: [1.8, 6.5], cd: 60, speed: 3.3, aggro: 7, vision: 12, bldDmg: [7, 8], r: .45, h: 1.3 },
+  tower: { hp: [450, 550], core: 900, range: 9.5, cd: 60, dmgHero: 14, dmgCreep: 22, vision: 16, guard: .25, guardR: 12 },
+  respawn: { base: 300, perMin: 60, max: 900 }, heal: .004, baseX: 36
+};
+function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function lembahSolids() { // dibuat sekali; kiri = tim Merah (0), kanan = tim Biru (1), letak benda simetris titik
+  const S = [{ x1: -48, x2: 48, z1: -30, z2: 30, top: 0, bottom: -6 }], B = MOBA.baseX;
+  for (const sg of [-1, 1]) {
+    const R = (a, b) => sg < 0 ? [-b, -a] : [a, b];
+    { const [x1, x2] = R(5, 48); S.push({ x1, x2, z1: -30, z2: 30, top: 1, bottom: -1, kind: 'tanah' }); }
+    { const [x1, x2] = R(3.8, 5); S.push({ x1, x2, z1: -30, z2: 30, top: .5, bottom: -1, kind: 'tanah' }); } // undakan ke sungai
+    { const [x1, x2] = R(B, 48); S.push({ x1, x2, z1: -28, z2: 28, top: 2, bottom: 0, kind: 'markas', team: sg < 0 ? 0 : 1 }); }
+    for (const L of MOBA.lanes) { const [x1, x2] = R(B - 1.2, B); S.push({ x1, x2, z1: L - 3.5, z2: L + 3.5, top: 1.5, bottom: 0, kind: 'markas', team: sg < 0 ? 0 : 1 }); } // tangga markas di tiap jalur
+  }
+  const rnd0 = seeded(20261230), trees = [];
+  for (const zc of [-11, 11]) for (let x = 8; x < 33; x += 3.1) for (let z = zc - 5.6; z <= zc + 5.6; z += 3.1) {
+    const px = x + (rnd0() - .5) * 1.6, pz = z + (rnd0() - .5) * 1.6;
+    if (rnd0() < .3) continue; // celah di hutan
+    if (Math.abs(px - 20) < 1.8 || Math.abs(pz - zc) < 1.1 && px < 14) continue; // jalan setapak di hutan
+    trees.push([px, pz]);
+  }
+  const rocks = [[14, -11, 2.2, 1.8], [26, 9, 1.8, 1.6], [24, -14, 1.6, 2.2], [11, 15, 2, 1.6]];
+  for (const [x, z] of trees) for (const s of [1, -1]) S.push({ x1: s * x - .75, x2: s * x + .75, z1: s * z - .75, z2: s * z + .75, top: 7, bottom: 0, kind: 'pohon' }); // pohon rimbun: menghalangi jalan dan pandangan
+  for (const [x, z, w, h] of rocks) for (const s of [1, -1]) S.push({ x1: s * x - w / 2, x2: s * x + w / 2, z1: s * z - w / 2, z2: s * z + w / 2, top: 1 + h, bottom: 0, kind: 'batu' });
+  return S;
+}
+function mobaTowerSpots() { // [tim, jenis, jalur, x, z]; tim Biru = cermin titik tim Merah
+  const out = [];
+  MOBA.lanes.forEach((L, li) => { const z = L + (L > 0 ? -3.6 : 3.6); out.push([0, 'luar', li, -19, z]); out.push([0, 'dalam', li, -30, z]); });
+  out.push([0, 'inti', 1, -40, 0]);
+  return out.concat(out.map(([t, k, li, x, z]) => [1, k, 2 - li, -x, -z]));
+}
+STAGES.lembah = {
+  nama: 'Lembah Tiga Jalur', ket: 'map Perang Menara 5 lawan 5', timer: 0, follow: true, maxP: 10, moba: true,
+  bounds: { x1: -48, x2: 48, z1: -30, z2: 30 }, respawn: [-45, 4, 4],
+  spawns: [[-45, -3.5], [-45, 3.5], [-46.5, -6], [-46.5, 6], [-45.5, 0], [45, 3.5], [45, -3.5], [46.5, 6], [46.5, -6], [45.5, 0]],
+  ice: [], water: [{ x1: -3.8, x2: 3.8, z1: -30, z2: 30 }], solids: lembahSolids(), oneway: []
+};
+for (const sp of mobaTowerSpots()) { const [t, k, li, x, z] = sp, core = k === 'inti', w = core ? 1.6 : .85, g = core ? 2 : 1;
+  STAGES.lembah.solids.push({ x1: x - w, x2: x + w, z1: z - w, z2: z + w, top: g + (core ? 3.4 : 4.6), bottom: g - 1, kind: core ? 'inti' : 'menara', team: t, spot: sp }); }
+THIN_KIND.menara = 1; THIN_KIND.inti = 1;
+const STAGE_KIND_COL = { tanah: '#5f9e4a', markas: ['#a7756a', '#6a7fa8'], batu: '#8a8f86' };
+function buildLembah(G0) {
+  const add = o => G0.add(o);
+  skyMesh.material.map = canvasTex('skyLembah', 16, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4b8fd6'); g.addColorStop(.45, '#a9d3f2'); g.addColorStop(.55, '#e8f2dc'); g.addColorStop(1, '#b7d39c'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  skyMesh.material.needsUpdate = true; sunMesh.visible = true; sunMesh.material.color.set('#fff6d6');
+  scene.fog = new THREE.Fog('#cfe6c4', 60, 190);
+  const grassT = canvasTex('grassL', 128, 128, (c, w, h) => { c.fillStyle = '#6aa84a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 380; i++) { c.fillStyle = Math.random() < .5 ? 'rgba(60,120,40,.45)' : 'rgba(160,210,110,.45)'; c.fillRect(Math.random() * w, Math.random() * h, 2, 3); } });
+  grassT.wrapS = grassT.wrapT = THREE.RepeatWrapping; grassT.repeat.set(10, 14);
+  const side = toon('#7a5a3a'), bed = toon('#c9b27a');
+  const g0 = SOLIDS[0]; { const m = new THREE.Mesh(new THREE.BoxGeometry(g0.x2 - g0.x1, 6, g0.z2 - g0.z1), [side, side, bed, side, side, side]); m.position.set(0, -3, 0); add(m); }
+  for (const s of SOLIDS) { if (s.kind !== 'tanah' && s.kind !== 'markas') continue;
+    const top = s.kind === 'markas' ? toon(STAGE_KIND_COL.markas[s.team]) : toon('#ffffff', { map: grassT }), h = s.top - Math.max(0, s.bottom);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(s.x2 - s.x1, h, s.z2 - s.z1), [side, side, top, side, side, side]); m.position.set((s.x1 + s.x2) / 2, s.top - h / 2, (s.z1 + s.z2) / 2); add(m); }
+  const laneM = toon('#c9a878'); // jalur tanah
+  for (const L of MOBA.lanes) for (const sg of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(MOBA.baseX - 5, 5), laneM); m.rotation.x = -Math.PI / 2; m.position.set(sg * (5 + (MOBA.baseX - 5) / 2), 1.012, L); add(m); }
+  const wt = canvasTex('riverL', 64, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#3d9ad6'); g.addColorStop(.5, '#5fc0ec'); g.addColorStop(1, '#3d9ad6'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 9; i++) { c.beginPath(); const y = Math.random() * h; c.moveTo(Math.random() * w * .4, y); c.lineTo(w * .6 + Math.random() * w * .4, y + 6); c.stroke(); } });
+  wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(1, 8); ENV = { trees: [], snow: [], lake: null, flow: [{ t: wt, v: -.01 }] };
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 60), new THREE.MeshBasicMaterial({ map: wt, transparent: true, opacity: .85 })); m.rotation.x = -Math.PI / 2; m.position.set(0, .04, 0); add(m); }
+  const trees = SOLIDS.filter(s => s.kind === 'pohon'), n = trees.length;
+  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.22, .3, 2.4, 6), toon('#6b4426'), n), leaf = new THREE.InstancedMesh(new THREE.ConeGeometry(1.5, 3.4, 7), toon('#2f7a3a'), n), leaf2 = new THREE.InstancedMesh(new THREE.ConeGeometry(1.15, 2.6, 7), toon('#3f9447'), n);
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3();
+  trees.forEach((s, i) => { const x = (s.x1 + s.x2) / 2, z = (s.z1 + s.z2) / 2, k = .9 + ((i * 37) % 10) / 30; Sc.set(k, k, k);
+    M4.compose(V.set(x, 1 + 1.2 * k, z), Q, Sc); trunk.setMatrixAt(i, M4); M4.compose(V.set(x, 1 + 3.6 * k, z), Q, Sc); leaf.setMatrixAt(i, M4); M4.compose(V.set(x, 1 + 5.1 * k, z), Q, Sc); leaf2.setMatrixAt(i, M4); });
+  add(trunk); add(leaf); add(leaf2);
+  for (const s of SOLIDS) if (s.kind === 'batu') { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), toon('#8a8f86')); m.scale.set((s.x2 - s.x1) * .62, (s.top - 1) * .75, (s.z2 - s.z1) * .62); m.position.set((s.x1 + s.x2) / 2, 1 + (s.top - 1) * .4, (s.z1 + s.z2) / 2); add(m); }
+}
+/* ---- satuan: menara, markas, pasukan ---- */
+const unitMat = {};
+function uMat(c) { return unitMat[c] || (unitMat[c] = toon(c)); }
+function towerMesh(team, core) {
+  const g = new THREE.Group(), col = TEAM_COL[team];
+  if (core) {
+    const ped = new THREE.Mesh(geo('coreP', () => new THREE.CylinderGeometry(1.9, 2.2, 1.2, 8)), uMat('#b9b2a6')); ped.position.y = .6; g.add(withOutline(ped, 1.03));
+    const cr = new THREE.Mesh(geo('coreC', () => new THREE.OctahedronGeometry(1.2, 0)), uMat(col)); cr.position.y = 2.6; cr.scale.set(1, 1.5, 1); g.add(withOutline(cr)); g.userData.spin = cr;
+  } else {
+    const base = new THREE.Mesh(geo('towB', () => new THREE.CylinderGeometry(.8, 1, 3.6, 8)), uMat('#c9c1b2')); base.position.y = 1.8; g.add(withOutline(base, 1.04));
+    const roof = new THREE.Mesh(geo('towR', () => new THREE.ConeGeometry(1.15, 1, 8)), uMat(col)); roof.position.y = 4.1; g.add(withOutline(roof, 1.05));
+    const gem = new THREE.Mesh(geo('towG', () => new THREE.OctahedronGeometry(.32, 0)), uMat('#fff3b0')); gem.position.y = 4.9; g.add(gem); g.userData.spin = gem;
+  }
+  return g;
+}
+function creepMesh(team, ranged) {
+  const g = new THREE.Group(), col = TEAM_COL[team];
+  const b = new THREE.Mesh(geo('crB', () => new THREE.CylinderGeometry(.3, .38, .8, 7)), uMat(col)); b.position.y = .55; g.add(withOutline(b, 1.08));
+  const h = new THREE.Mesh(geo('crH', () => new THREE.SphereGeometry(.27, 8, 6)), uMat('#f2d2b0')); h.position.y = 1.12; g.add(withOutline(h, 1.1));
+  const w = new THREE.Mesh(ranged ? geo('crS', () => new THREE.CylinderGeometry(.04, .04, .9, 5)) : geo('crW', () => new THREE.BoxGeometry(.1, .1, .6)), uMat(ranged ? '#8a5a2b' : '#d8d8e0')); w.position.set(.32, .75, ranged ? 0 : .25); if (ranged) w.rotation.x = .4; g.add(w);
+  g.scale.setScalar(.95); return g;
+}
+function mobaSetup() {
+  G.units = []; G.mobaT = 0; G.mobaShots = []; G.teams = true;
+  for (const s of SOLIDS) if (s.spot) { const [t, k, li, x, z] = s.spot, core = k === 'inti';
+    const u = { id: ++G.uid, kind: core ? 'core' : 'tower', tier: k, lane: li, team: t, x, z, y: core ? 2 : 1, hp: core ? MOBA.tower.core : MOBA.tower.hp[k === 'luar' ? 0 : 1], r: core ? 1.8 : 1.05, h: core ? 4.5 : 5.2, cd: 0, solid: s, vision: MOBA.tower.vision };
+    u.maxHp = u.hp; u.mesh = towerMesh(t, core); u.mesh.position.set(x, u.y, z); fxGroup.add(u.mesh); G.units.push(u); }
+}
+function spawnCreep(team, li, ranged, k) {
+  const L = MOBA.lanes[li], sg = team ? 1 : -1, x = sg * (MOBA.baseX + 2) - sg * k * 1.1;
+  const u = { id: ++G.uid, kind: 'creep', ranged, team, lane: li, x, z: L + (k % 2 ? .7 : -.7), y: 2, hp: MOBA.creep.hp[ranged ? 1 : 0], r: MOBA.creep.r, h: MOBA.creep.h, cd: 30, wp: 0, vision: MOBA.creep.vision, yaw: team ? -Math.PI / 2 : Math.PI / 2 };
+  u.maxHp = u.hp; u.mesh = creepMesh(team, ranged); u.mesh.position.set(u.x, u.y, u.z); fxGroup.add(u.mesh); G.units.push(u);
+}
+function creepPath(u) { const L = MOBA.lanes[u.lane], s0 = u.team ? 1 : -1, B = MOBA.baseX + 2; return [[s0 * B, L], [-s0 * B, L], [-s0 * 40, 0]]; }
+function unitGuarded(u) { // menara dalam kebal selama menara luar jalurnya berdiri; markas kebal selama semua menara dalam berdiri
+  if (u.kind === 'creep') return false;
+  if (u.tier === 'dalam') return G.units.some(o => !o.dead && o.team === u.team && o.tier === 'luar' && o.lane === u.lane);
+  if (u.kind === 'core') return G.units.filter(o => !o.dead && o.team === u.team && o.tier === 'dalam').length === 3;
+  return false;
+}
+function damageUnit(u, dmg, src) {
+  if (u.dead || G.over) return;
+  if (unitGuarded(u)) { if (!u.popT || G.t - u.popT > 40) { u.popT = G.t; pop(u.x, u.y + u.h + .4, u.z, 'KEBAL', '#cfd8e3'); } return; }
+  if (src && src.pos && u.kind !== 'creep' && !G.units.some(o => !o.dead && o.kind === 'creep' && o.team === src.team && Math.hypot(o.x - u.x, o.z - u.z) < MOBA.tower.guardR)) dmg *= MOBA.tower.guard; // tanpa pasukan sendiri di dekatnya, menara cuma tergores
+  u.hp -= dmg; u.flash = 5;
+  if (src && src.pos && (!u.numT || G.t - u.numT > 6)) { u.numT = G.t; pop(u.x, u.y + u.h + .3, u.z, Math.round(dmg), u.kind === 'creep' ? '#e8e0ff' : '#ffd9a0'); }
+  if (u.hp <= 0) killUnit(u, src);
+}
+function killUnit(u, src) {
+  u.dead = true; u.hp = 0; spark(u.x, u.y + 1, u.z, TEAM_COL[u.team], u.kind === 'creep' ? 10 : 30);
+  if (u.mesh) { fxGroup.remove(u.mesh); u.mesh = null; }
+  if (src && src.pos && src.energy != null) src.energy = Math.min(100, src.energy + (u.kind === 'creep' ? 6 : 30)); // pukulan terakhir mengisi bintang
+  if (u.solid) { u.solid.off = true; ring(u.x, u.y + .1, u.z, 3, '#ffcc33', true); sfx('boom'); G.shake = Math.max(G.shake, .4);
+    G.banner = { text: u.kind === 'core' ? 'MARKAS HANCUR!' : 'MENARA ' + TEAM_NAMA[u.team].toUpperCase() + ' RUNTUH', t: 90 };
+    const rub = new THREE.Mesh(geo('rubble', () => new THREE.DodecahedronGeometry(1, 0)), uMat('#8a8478')); rub.scale.set(1.2, .5, 1.2); rub.position.set(u.x, u.y + .2, u.z); fxGroup.add(rub); }
+  if (u.kind === 'core' && !G.over) { G.over = true; G.endT = 160; const wt = 1 - u.team; G.winner = G.fighters.find(f => f.team === wt) || G.fighters[0]; for (const f of G.fighters) if (f.team === wt) { f.win = true; f.act = null; } }
+}
+function hitUnits(att, x, y, z, r, dd, w, dmg) { // serangan jagoan mengenai pasukan dan bangunan lawan
+  if (!G || !G.units || !att || G.net === 'client') return false; let hit = false;
+  for (const u of G.units) {
+    if (u.dead || u.team === att.team || y > u.y + u.h + .4 || y < u.y - 1 || Math.hypot(x - u.x, z - u.z) > r + u.r) continue;
+    if (dd) { const m = dd.unitAt || (dd.unitAt = new Set()); if (m.has(u.id)) continue; m.add(u.id); }
+    let d2 = dmg || (dd && dd.dmg) || 4 * (w || 1); if (!dmg && att.dmgMul) d2 *= att.dmgMul;
+    damageUnit(u, d2, att); spark(u.x, u.y + .9, u.z, '#fff3b0', 5); hit = true;
+  }
+  if (hit) sfx('hit');
+  return hit;
+}
+function heroesNear(team, x, z, r) { return G.fighters.filter(f => f.team !== team && !f.ko && !f.out && !f.sucked && Math.hypot(f.pos.x - x, f.pos.z - z) < r); }
+function mobaShot(u, tg, dmg, col) { // peluru menara / pasukan jauh: kelihatan terbang, damage saat sampai
+  const m = new THREE.Mesh(geo('mShot', () => new THREE.SphereGeometry(.22, 8, 6)), new THREE.MeshBasicMaterial({ color: col })); m.position.set(u.x, u.y + (u.kind === 'creep' ? 1 : 4.6), u.z); fxGroup.add(m);
+  G.mobaShots.push({ m, tg, dmg, src: u, spd: u.kind === 'creep' ? 14 : 20 });
+}
+function unitPos(t) { return t.pos ? [t.pos.x, t.pos.y + 1, t.pos.z] : [t.x, t.y + Math.min(1.2, t.h * .5), t.z]; }
+function unitDealt(src, tg, dmg) {
+  if (tg.pos) { if (tg.ko || tg.out) return; const d = new THREE.Vector3(tg.pos.x - src.x, 0, tg.pos.z - src.z).normalize(); applyHit(null, tg, dmg, d, 0, 0, { soft: true }); }
+  else damageUnit(tg, dmg, src);
+}
+function creepStep(u) {
+  const C = MOBA.creep, ri = u.ranged ? 1 : 0;
+  if (u.cd > 0) u.cd--;
+  if (!u.tg || u.tg.dead || (u.tg.pos && (u.tg.ko || u.tg.out)) || (G.t + u.id) % 15 === 0) { // pilih sasaran: pasukan lawan, lalu jagoan, lalu bangunan
+    let best = null, bd = C.aggro;
+    for (const o of G.units) if (!o.dead && o.team !== u.team && o.kind === 'creep') { const d = Math.hypot(o.x - u.x, o.z - u.z); if (d < bd) { bd = d; best = o; } }
+    if (!best) for (const f of heroesNear(u.team, u.x, u.z, C.aggro)) { const d = Math.hypot(f.pos.x - u.x, f.pos.z - u.z); if (d < bd) { bd = d; best = f; } }
+    if (!best) for (const o of G.units) if (!o.dead && o.team !== u.team && o.kind !== 'creep') { const d = Math.hypot(o.x - u.x, o.z - u.z) - o.r; if (d < C.aggro + 2 && d < bd + 3) { bd = d; best = o; } }
+    u.tg = best;
+  }
+  const tg = u.tg; let mx = 0, mz = 0;
+  if (tg) { const [tx, , tz] = unitPos(tg), dx = tx - u.x, dz = tz - u.z, d = Math.hypot(dx, dz) || .01, reach = C.range[ri] + (tg.r || .4);
+    u.yaw = Math.atan2(dx, dz);
+    if (d > reach) { mx = dx / d; mz = dz / d; }
+    else if (u.cd <= 0) { u.cd = C.cd; const dmg = tg.kind && tg.kind !== 'creep' ? C.bldDmg[ri] : C.dmg[ri];
+      if (u.ranged) mobaShot(u, tg, dmg, TEAM_COL[u.team]); else { unitDealt(u, tg, dmg); u.swing = 10; } } }
+  else { const P = creepPath(u), w = P[Math.min(u.wp, P.length - 1)], dx = w[0] - u.x, dz = w[1] - u.z, d = Math.hypot(dx, dz);
+    if (d < 1.2 && u.wp < P.length - 1) u.wp++; else if (d > .5) { mx = dx / d; mz = dz / d; u.yaw = Math.atan2(dx, dz); } }
+  if (mx || mz) { const sp = C.speed * DT * (Math.abs(u.x) < 3.8 && u.y < .1 ? .75 : 1), nx = u.x + mx * sp, nz = u.z + mz * sp, gy = groundAt(nx, nz, u.y + .6);
+    if (gy > -Infinity) { u.x = nx; u.z = nz; u.y += (gy - u.y) * (gy < u.y ? .35 : 1); } }
+  else { const gy = groundAt(u.x, u.z, u.y + .6); if (gy > -Infinity && gy < u.y) u.y += (gy - u.y) * .35; }
+}
+function towerStep(u) {
+  if (u.cd > 0) { u.cd--; return; }
+  const R = MOBA.tower.range;
+  if (u.tg && (u.tg.dead || (u.tg.pos && (u.tg.ko || u.tg.out)) || Math.hypot(unitPos(u.tg)[0] - u.x, unitPos(u.tg)[2] - u.z) > R)) u.tg = null;
+  const hs = heroesNear(u.team, u.x, u.z, R), angry = hs.find(f => f.mobaAggroT > G.t && f.mobaAggroAt && Math.hypot(f.mobaAggroAt[0] - u.x, f.mobaAggroAt[1] - u.z) < R + 2); // jagoan yang memukul jagoan kami di dekat menara jadi sasaran
+  if (angry) u.tg = angry;
+  if (!u.tg) { let bd = R; for (const o of G.units) if (!o.dead && o.kind === 'creep' && o.team !== u.team) { const d = Math.hypot(o.x - u.x, o.z - u.z); if (d < bd) { bd = d; u.tg = o; } } }
+  if (!u.tg && hs.length) u.tg = hs.reduce((a, b) => Math.hypot(b.pos.x - u.x, b.pos.z - u.z) < Math.hypot(a.pos.x - u.x, a.pos.z - u.z) ? b : a);
+  if (u.tg) { u.cd = MOBA.tower.cd; mobaShot(u, u.tg, u.tg.pos ? MOBA.tower.dmgHero * (u.kind === 'core' ? 1.3 : 1) * (1 + Math.min(1, G.t / 36000)) : MOBA.tower.dmgCreep, u.team ? '#8fd0ff' : '#ff9a8a'); sfx('energi'); }
+}
+function mobaRespawnT() { const R = MOBA.respawn; return Math.min(R.max, R.base + Math.floor(G.t / 3600) * R.perMin); }
+function mobaStep() {
+  if (!G || !G.units || G.net === 'client') return;
+  G.mobaT++;
+  if (!G.over && (G.mobaT === MOBA.firstWave || (G.mobaT > MOBA.firstWave && (G.mobaT - MOBA.firstWave) % MOBA.wave === 0)) && G.units.filter(u => !u.dead && u.kind === 'creep').length < MOBA.maxCreeps) {
+    for (const t of [0, 1]) for (let li = 0; li < 3; li++) for (let k = 0; k < 3; k++) spawnCreep(t, li, k === 2, k);
+    if (G.mobaT === MOBA.firstWave) G.banner = { text: 'PASUKAN KELUAR!', t: 80 };
+  }
+  for (const u of G.units) if (!u.dead) { if (u.kind === 'creep') creepStep(u); else towerStep(u); }
+  for (const s of G.mobaShots) { const [tx, ty, tz] = unitPos(s.tg), p = s.m.position, dx = tx - p.x, dy = ty - p.y, dz = tz - p.z, d = Math.hypot(dx, dy, dz), st = s.spd * DT;
+    if (s.tg.dead || (s.tg.pos && (s.tg.ko || s.tg.out))) { s.done = true; continue; }
+    if (d <= st) { s.done = true; unitDealt(s.src, s.tg, s.dmg); spark(tx, ty, tz, '#fff3b0', 6); } else p.set(p.x + dx / d * st, p.y + dy / d * st, p.z + dz / d * st); }
+  for (const s of G.mobaShots) if (s.done) fxGroup.remove(s.m);
+  G.mobaShots = G.mobaShots.filter(s => !s.done);
+  if (G.t % 120 === 0) G.units = G.units.filter(u => !u.dead || u.solid);
+  for (const f of G.fighters) if (!f.ko && !f.out && Math.abs(f.pos.x) > MOBA.baseX && Math.sign(f.pos.x) === (f.team ? 1 : -1) && f.pos.y > 1.6) { // mata air di markas: cepat pulih
+    if (f.hp < f.maxHp) { f.hp = Math.min(f.maxHp, f.hp + f.maxHp * MOBA.heal); if (G.t % 20 === 0) f.healT = 20; } }
+}
+function unitSeen(team, u) { // pasukan lawan hanya kelihatan kalau ada yang melihatnya; bangunan selalu kelihatan
+  if (!fogOn() || u.team === team || u.kind !== 'creep') return true;
+  const key = G.t - G.t % 6; if (!G.visU || G.visUKey !== key) { G.visU = new Map(); G.visUKey = key; }
+  let S = G.visU.get(team); if (!S) { S = new Set(); const src = visSources(team);
+    for (const o of G.units) if (!o.dead && o.kind === 'creep' && o.team !== team && src.some(s => s.eye || canSeeAt(s, o.x, o.y + VISION.chest, o.z, o.y, d => { const k = VISION.edge / (d || 1); return groundAt(o.x + (s.x - o.x) * k, o.z + (s.z - o.z) * k, o.y + .1) < o.y - .5; }))) S.add(o);
+    G.visU.set(team, S); }
+  return S.has(u);
+}
+function mobaVisual() {
+  if (!G || !G.units) return; const v = G.fighters[G.me], vt = v ? v.team : 0;
+  for (const u of G.units) { if (u.dead || !u.mesh) continue; const m = u.mesh;
+    if (u.kind === 'creep') { m.visible = !v || v.out || unitSeen(vt, u); m.position.set(u.x, u.y + (u.swing > 0 ? .08 : 0), u.z); m.rotation.y = u.yaw || 0; if (u.swing > 0) u.swing--; }
+    else if (m.userData.spin) m.userData.spin.rotation.y += .03;
+    if (u.flash > 0) { u.flash--; m.scale.setScalar(u.kind === 'creep' ? .95 * (1 + u.flash * .02) : 1 + u.flash * .01); } }
+}
+function mobaHud(hc) { // bar darah pasukan dan bangunan
+  if (!G || !G.units) return; const v = G.fighters[G.me], vt = v ? v.team : 0;
+  for (const u of G.units) { if (u.dead || !u.mesh || !u.mesh.visible) continue;
+    const s = toScreen(u.x, u.y + u.h + .25, u.z); if (!s.ok || s.x < -40 || s.x > HW + 40 || s.y < -20 || s.y > HH + 20) continue;
+    const bw = u.kind === 'creep' ? 24 : 54, bh = u.kind === 'creep' ? 4 : 7, fr = Math.max(0, u.hp) / u.maxHp;
+    hc.fillStyle = 'rgba(15,10,30,.8)'; hc.fillRect(s.x - bw / 2 - 1, s.y - 1, bw + 2, bh + 2); hc.fillStyle = u.team === vt ? '#57d98a' : '#ff5a5a'; hc.fillRect(s.x - bw / 2, s.y, bw * fr, bh);
+    if (u.kind !== 'creep' && unitGuarded(u)) { hc.font = '11px system-ui'; hc.fillText('🛡️', s.x + bw / 2 + 8, s.y + 7); } }
+}
+function mobaMinimap(hc, X, Z) {
+  if (!G || !G.units) return; const v = G.fighters[G.me], vt = v ? v.team : 0;
+  hc.fillStyle = 'rgba(201,168,120,.5)'; for (const L of MOBA.lanes) hc.fillRect(X(-MOBA.baseX), Z(L - 1.5), X(MOBA.baseX) - X(-MOBA.baseX), Math.max(2, Z(L + 1.5) - Z(L - 1.5)));
+  hc.fillStyle = 'rgba(70,150,230,.7)'; hc.fillRect(X(-3.8), Z(-30), X(3.8) - X(-3.8), Z(30) - Z(-30));
+  for (const u of G.units) { if (u.dead) continue; if (u.kind === 'creep') { if (!(u.team === vt || !v || v.out || unitSeen(vt, u))) continue; hc.fillStyle = TEAM_COL[u.team]; hc.fillRect(X(u.x) - 1, Z(u.z) - 1, 2, 2); }
+    else { hc.fillStyle = TEAM_COL[u.team]; const k = u.kind === 'core' ? 5 : 3.5; hc.fillRect(X(u.x) - k, Z(u.z) - k, k * 2, k * 2); hc.strokeStyle = '#fff'; hc.lineWidth = 1; hc.strokeRect(X(u.x) - k, Z(u.z) - k, k * 2, k * 2); } }
+}
+/* ---- komputer di Perang Menara ---- */
+function mobaGo(f, c, x, z) {
+  const sg = f.team ? 1 : -1, inBase = Math.abs(f.pos.x) > MOBA.baseX - 1.5 && Math.sign(f.pos.x) === sg, L = MOBA.lanes[f.aiPlan.lane ?? 1];
+  if (inBase && Math.sign(x) !== sg) { const lz = MOBA.lanes.reduce((a, b) => Math.abs(b - f.pos.z) < Math.abs(a - f.pos.z) ? b : a); if (Math.abs(f.pos.z - lz) > 2.5) { x = sg * (MOBA.baseX + 1); z = lz; } } // keluar markas lewat tangga jalur
+  if (inBase && Math.abs(f.pos.z) < 2.8 && Math.abs(z) < 2.8 && (f.pos.x - sg * 40) * (x - sg * 40) < 0) z = f.pos.z >= 0 ? 3.6 : -3.6; // memutari markas sendiri
+  const dx = x - f.pos.x, dz = z - f.pos.z, d = Math.hypot(dx, dz); if (d < .8) return true;
+  c.mx = dx / d; c.mz = dz / d;
+  if (f.onGround && Math.hypot(f.vel.x, f.vel.z) < .5 && G.t % 30 < 6) c.jump = 1; // tersangkut: lompat
+  return false;
+}
+function aiMoba(f) {
+  const c = f.ctrl; Object.assign(c, blankCtrl()); if (G.over) return;
+  const P = f.aiPlan, sg = f.team ? 1 : -1; if (P.lane == null) P.lane = MOBA.laneOf[f.slot % 5];
+  const L = MOBA.lanes[P.lane], range = f.d.serang === 'jarak' ? 6 : 1.7;
+  if (f.hp < f.maxHp * .3) P.back = true; if (P.back && f.hp > f.maxHp * .92) P.back = false;
+  const foes = enemiesOf(f).filter(o => (!(o.invisT > 0) || f.eyeT > 0) && teamSees(f.team, o)), near = foes.length ? foes.reduce((a, b) => b.pos.distanceTo(f.pos) < a.pos.distanceTo(f.pos) ? b : a) : null, nd = near ? near.pos.distanceTo(f.pos) : 99;
+  const enemyTowerAt = (x, z, pad) => G.units.find(u => !u.dead && u.kind !== 'creep' && u.team !== f.team && Math.hypot(u.x - x, u.z - z) < MOBA.tower.range + pad);
+  if (P.back) { if (near && nd < 2.5) { aiThink(f); return; } mobaGo(f, c, sg * 45, 4); return; }
+  if (near && nd < 9) { const tw = enemyTowerAt(near.pos.x, near.pos.z, 1); if (!tw || near.hp < near.maxHp * .3 || (f.diff === 2 && f.hp > f.maxHp * .7)) { aiThink(f); return; } }
+  let tu = null, td = 9;
+  for (const u of G.units) { if (u.dead || u.team === f.team || unitGuarded(u)) continue; if (u.kind === 'creep' && !unitSeen(f.team, u)) continue; const d = Math.hypot(u.x - f.pos.x, u.z - f.pos.z) - u.r; if (d < td) { td = d; tu = u; } }
+  if (tu) {
+    if (tu.kind === 'creep' && enemyTowerAt(tu.x, tu.z, 0) && !G.units.some(o => !o.dead && o.kind === 'creep' && o.team === f.team && Math.hypot(o.x - tu.x, o.z - tu.z) < 8)) tu = null; // jangan kejar pasukan sampai ke bawah menara
+    else if (tu.kind !== 'creep' && !G.units.some(o => !o.dead && o.kind === 'creep' && o.team === f.team && Math.hypot(o.x - tu.x, o.z - tu.z) < MOBA.tower.range)) { mobaGo(f, c, tu.x + sg * (MOBA.tower.range + 2.5), L); return; } // tunggu pasukan sendiri sebelum memukul menara
+  }
+  if (tu) { const dx = tu.x - f.pos.x, dz = tu.z - f.pos.z, d = Math.hypot(dx, dz) - tu.r;
+    if (d > range) { c.mx = dx / (d + tu.r); c.mz = dz / (d + tu.r); }
+    else { f.yaw = Math.atan2(dx, dz); c.atk = 1; if (Math.random() < [0, .015, .03][f.diff]) { const i = (Math.random() * f.d.jurus.length) | 0; if (f.cd[i] <= 0) { c.atk = 0; c.s[i] = 1; } } }
+    return; }
+  // jalan di jalur, tidak mendahului pasukan paling depan terlalu jauh
+  const mine = G.units.filter(u => !u.dead && u.kind === 'creep' && u.team === f.team && u.lane === P.lane), front = mine.length ? mine.reduce((a, b) => (b.x - a.x) * -sg > 0 ? b : a) : null;
+  let gx = -sg * 40; if (front) gx = front.x + sg * 2.5; else { const tw = G.units.filter(u => !u.dead && u.kind !== 'creep' && u.team !== f.team && u.lane === P.lane && u.kind === 'tower').sort((a, b) => Math.abs(a.x - f.pos.x) - Math.abs(b.x - f.pos.x))[0]; if (tw) gx = tw.x + sg * (MOBA.tower.range + 2.5); else gx = f.pos.x - sg * 2; }
+  if (Math.abs(f.pos.z - L) > 3 && Math.abs(f.pos.x - gx) < 6) mobaGo(f, c, f.pos.x, L); else mobaGo(f, c, gx, L);
 }
 
 /* ================= KEADAAN PERTANDINGAN ================= */
@@ -1235,7 +1503,7 @@ function clearWorld() {
 function buildList(cfg) {
   if (cfg.list) return cfg.list;
   const L = [{ d: cfg.mine, human: true, team: 0 }];
-  cfg.foes.forEach((d, i) => L.push({ d, ai: cfg.mode === 'latihan' ? 'diam' : 'cpu', dummy: cfg.mode === 'latihan', team: cfg.mode === 'tim' ? (i < (cfg.foes.length + 1) / 2 - 1 ? 0 : 1) : i + 1 }));
+  cfg.foes.forEach((d, i) => L.push({ d, ai: cfg.mode === 'latihan' ? 'diam' : 'cpu', dummy: cfg.mode === 'latihan', team: cfg.mode === 'tim' || cfg.mode === 'menara' ? (i < (cfg.foes.length + 1) / 2 - 1 ? 0 : 1) : i + 1 }));
   return L;
 }
 function startMatch(cfg, asClient) {
@@ -1243,7 +1511,7 @@ function startMatch(cfg, asClient) {
   setStage(cfg.stage || 'gudang');
   if (G && G.rails) G.rails.forEach(railRemove);
   G = { cfg, net: asClient ? 'client' : (cfg.online ? 'host' : null), fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], hiddenObjs: [], gates: [], snakes: [], doves: [], bolts: [], shades: [], shadeSeq: 0, rails: [], railVer: 0, railSent: -1, evq: [], uid: 0,
-    timer: cfg.mode === 'latihan' ? -1 : STAGE.timer * 60, hitstop: 0, shake: 0, cutin: null, itemT: 600, endT: 0, over: false, t: 0, banner: { text: 'GELUD!', t: 80 }, me: cfg.meIndex || 0, teams: cfg.mode === 'tim' };
+    timer: cfg.mode === 'latihan' || cfg.mode === 'menara' ? -1 : STAGE.timer * 60, hitstop: 0, shake: 0, cutin: null, itemT: 600, endT: 0, over: false, t: 0, banner: { text: 'GELUD!', t: 80 }, me: cfg.meIndex || 0, teams: cfg.mode === 'tim' || cfg.mode === 'menara' };
   const L = buildList(cfg);
   L.forEach((e, i) => {
     const same = L.slice(0, i).some(o => o.d.id === e.d.id);
@@ -1253,6 +1521,7 @@ function startMatch(cfg, asClient) {
     G.fighters.push(f);
   });
   G.fighters.forEach(f => { f.portrait = snapshotChar(f.d, f.alt, 'portrait'); });
+  if (cfg.mode === 'menara') mobaSetup();
   G.fog = cfg.mode !== 'latihan'; buildFog(); // kabut pandangan ala Dota (mati di mode latihan)
   setupTouchLabels(G.fighters[G.me]);
   $('#pauseBtn').style.display = 'block'; $('#pauseBtn').textContent = cfg.online ? '☰ Menu' : '⏸ Jeda';
@@ -1325,6 +1594,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
     o.guardSt -= dmg * 5; o.vel.x += dir.x * 2; o.vel.z += dir.z * 2; spark(o.pos.x + F.x * .5, o.pos.y + 1.1, o.pos.z + F.z * .5, '#9be7ff', 6); sfx('block');
     o.hp -= dmg * .15; checkKO(o, att); return true;
   }
+  if (G.units && att && att !== o && att.team !== o.team) { att.mobaAggroT = G.t + 120; att.mobaAggroAt = [o.pos.x, o.pos.z]; } // Perang Menara: menara membela jagoan timnya
   o.hp -= dmg; if (!opt.beam) o.flash = 6;
   if (att) { if (!opt.shade) att.energy = Math.min(100, att.energy + dmg * 1.3 * chargeOf(att)); o.lastHitBy = att; }
   o.energy = Math.min(100, o.energy + dmg * .7 * chargeOf(o));
@@ -1354,6 +1624,7 @@ function checkKO(o, att) {
     const d = att ? new THREE.Vector3(o.pos.x - att.pos.x, 0, o.pos.z - att.pos.z).normalize() : new THREE.Vector3(1, 0, 0);
     o.vel.x = d.x * 7; o.vel.z = d.z * 7;
     G.banner = { text: 'KO!', t: 70 }; G.shake = .6; sfx('ko');
+    if (G.units) { o.koT = mobaRespawnT(); if (o.slot === G.me) G.banner = { text: 'HIDUP LAGI ' + Math.ceil(o.koT / 60) + ' DETIK', t: 120 }; } // Perang Menara: hidup lagi di markas
   }
 }
 /* bantu bidik: hadapkan ke lawan terdekat di depan (biar gampang buat anak-anak) */
@@ -1506,7 +1777,8 @@ function sheepShade(sh) { // bayangan yang kena sihir domba langsung hilang
 }
 function enemyShades(f) { return G.shades.filter(sh => !sh.dead && sh.team !== f.team); }
 function hitShades(att, x, y, z, r, dd, w, dmg) { // bayangan bisa dipukul lawan pemiliknya
-  if (!G || !att || G.net === 'client' || !G.shades.length) return false; let hit = false;
+  const uh = G && G.units ? hitUnits(att, x, y, z, r, dd, w, dmg) : false; // Perang Menara: pasukan dan bangunan lawan
+  if (!G || !att || G.net === 'client' || !G.shades.length) return uh; let hit = uh;
   for (const sh of G.shades) {
     if (sh.dead || sh.team === att.team || y > sh.y + 2.6 || y < sh.y - .6 || Math.hypot(x - sh.x, z - sh.z) > r + .5) continue;
     if (dd) { const m = dd.shadeAt || (dd.shadeAt = new Set()); if (m.has(sh.id)) continue; m.add(sh.id); }
@@ -2590,6 +2862,7 @@ function updateFighter(f) {
   if (f.pos.y < -10 || Math.abs(f.pos.x) > 60 || Math.abs(f.pos.z) > 60) ringOut(f);
 }
 function reviveFighter(f) { // nyawa berkurang satu, bangkit lagi di salah satu titik muncul
+  if (G.units) { f.ko = false; f.out = false; f.koT = 0; f.hp = f.maxHp; f.act = null; f.hitstun = 0; f.guarding = false; f.vel.set(0, 0, 0); f.superT = 0; const sp = STAGE.spawns[f.team * 5 + ((Math.random() * 5) | 0)]; f.pos.set(sp[0], 4, sp[1]); f.inv = 120; f.aiPlan.back = false; pop(f.pos.x, f.pos.y + 2.5, f.pos.z, f.d.nama + ' HIDUP LAGI', '#7dff9b'); sfx('heal'); return; }
   f.lives--; f.ko = false; f.out = false; f.koT = 0; f.hp = f.maxHp; f.doveT = 0; f.doveHits = 0; f.act = null; f.hitstun = 0; f.guarding = false; f.vel.set(0, 0, 0); f.superT = 0;
   const sps = STAGE.spawns, sp = sps[(Math.random() * sps.length) | 0];
   f.pos.set(sp[0] + rnd(-1, 1), 4, sp[1] + rnd(-1, 1)); f.inv = 150;
@@ -3190,16 +3463,16 @@ function step() {
   const me = G.fighters[G.me];
   me.ctrl = readHuman();
   for (const f of G.fighters) if (f.remote && !f.ko && !f.out) f.ctrl = remoteCtrl(f);
-  for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; c.it = [0, 0]; } }
+  for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { if (G.units) aiMoba(f); else aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; c.it = [0, 0]; } }
   for (const f of G.fighters) if (!f.out) updateFighter(f);
   if (G.puddles) { for (const p of G.puddles) p.life--; G.puddles = G.puddles.filter(p => p.life > 0); }
-  separate(); updateAuras(); updateRails(); updateProj(); updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); updateFx();
+  separate(); updateAuras(); updateRails(); updateProj(); updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); mobaStep(); updateFx();
   if (G.shake > 0) G.shake *= .88;
   if (G.timer > 0 && !G.over) G.timer--;
   if (!G.over) {
     const alive = G.fighters.filter(f => !f.out && (!f.ko || f.lives > 1)), meDead = me.out || (me.ko && me.lives <= 1);
     const teamsAlive = new Set(alive.map(f => f.team));
-    if (G.cfg.mode !== 'latihan' && (teamsAlive.size <= 1 || G.timer === 0 || meDead && G.cfg.mode === 'duel')) {
+    if (G.cfg.mode !== 'latihan' && !G.units && (teamsAlive.size <= 1 || G.timer === 0 || meDead && G.cfg.mode === 'duel')) {
       G.over = true; G.endT = 110;
       let win = alive.length === 1 ? alive[0] : null;
       if (!win) { const cand = alive.length ? alive : G.fighters; win = cand.reduce((a, b) => b.lives + b.hp / b.maxHp > a.lives + a.hp / a.maxHp ? b : a); }
@@ -3293,7 +3566,7 @@ function atahiroFx(f, P, sc) { // isi Sinar Fajar di ujung tongkat, penanda Hent
   if (f.hasteT > 0 && Math.hypot(f.vel.x, f.vel.z) > 2 && G.t % 3 === 0) { const b = Math.atan2(f.vel.x, f.vel.z); G.parts.push(mkPart(f.pos.x - Math.sin(b) * .6 + rnd(-.3, .3), f.pos.y + rnd(.2, 1.4), f.pos.z - Math.cos(b) * .6 + rnd(-.3, .3), '#dff7ff', -Math.sin(b) * 3, .2, -Math.cos(b) * 3, 14, .08)); }
 }
 function syncVisuals() {
-  syncPuddles(); syncDim(); syncHidden(); updateFog(); syncSnakes(); syncDoves(); syncBolts(); syncShades(); syncGates(); updateAfterimages();
+  mobaVisual(); syncPuddles(); syncDim(); syncHidden(); updateFog(); syncSnakes(); syncDoves(); syncBolts(); syncShades(); syncGates(); updateAfterimages();
   for (const f of G.fighters) {
     const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = (f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0)) || (!friendly && !viewerSees(f)); // tak terlihat: menghilang atau tertutup kabut
     const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
@@ -3454,6 +3727,7 @@ function drawHUD() {
     hc.fillText(f.slot === G.me ? 'KAMU' : f.dummy ? 'LATIHAN' : f.isPlayer ? (f.pname || f.d.nama).slice(0, 12) + (f.mic ? ' 🎤' : '') : 'KOM', s.x, s.y);
     hc.beginPath(); hc.moveTo(s.x - 5, s.y + 3); hc.lineTo(s.x + 5, s.y + 3); hc.lineTo(s.x, s.y + 9); hc.fill();
   }
+  mobaHud(hc);
   for (const p of G.pops) { const s = toScreen(p.p.x, p.p.y, p.p.z); if (!s.ok) continue; hc.globalAlpha = Math.min(1, p.life / 15); hc.font = '800 22px "Baloo 2",system-ui'; hc.lineWidth = 4; hc.strokeStyle = '#000'; hc.strokeText(p.text, s.x, s.y); hc.fillStyle = p.col; hc.fillText(p.text, s.x, s.y); }
   hc.globalAlpha = 1;
   if (G.domain) { hc.textAlign = 'center'; hc.font = '800 20px "Baloo 2",system-ui'; hc.lineWidth = 4; hc.strokeStyle = '#000'; const tx = '🏀 ' + G.domain.owner.d.pamungkas.nama + ' ' + Math.ceil(G.domain.t / 60); const dy = G.fighters.length > 4 ? 150 : 128; hc.strokeText(tx, HW / 2, dy); hc.fillStyle = '#ffb36b'; hc.fillText(tx, HW / 2, dy); }
@@ -3493,9 +3767,10 @@ function drawHUD() {
     const bb = STAGE.bounds, mw = 140, mh = mw * (bb.z2 - bb.z1) / (bb.x2 - bb.x1), mx0 = HW - mw - 12, my0 = 70;
     const X = x => mx0 + (x - bb.x1) / (bb.x2 - bb.x1) * mw, Z = z => my0 + (z - bb.z1) / (bb.z2 - bb.z1) * mh;
     hc.globalAlpha = .85; hc.fillStyle = 'rgba(20,30,60,.55)'; rr2(hc, mx0 - 3, my0 - 3, mw + 6, mh + 6, 8); hc.fill();
-    hc.fillStyle = 'rgba(255,255,255,.35)'; for (const s2 of SOLIDS.slice(1)) hc.fillRect(X(s2.x1), Z(s2.z1), Math.max(2, X(s2.x2) - X(s2.x1)), Math.max(2, Z(s2.z2) - Z(s2.z1)));
+    hc.fillStyle = 'rgba(255,255,255,.35)'; for (const s2 of SOLIDS.slice(1)) if (s2.kind !== 'tanah' && s2.kind !== 'markas' && !(s2.spot)) hc.fillRect(X(s2.x1), Z(s2.z1), Math.max(2, X(s2.x2) - X(s2.x1)), Math.max(2, Z(s2.z2) - Z(s2.z1)));
     hc.fillStyle = ENV && ENV.lake && ENV.lake.state === 'air' ? 'rgba(40,120,220,.6)' : 'rgba(140,210,255,.45)'; for (const r of STAGE.ice) hc.fillRect(X(r.x1), Z(r.z1), X(r.x2) - X(r.x1), Z(r.z2) - Z(r.z1));
     if (G.fog2 && G.fogMesh && G.fogMesh.visible) { const F2 = G.fog2, B2 = STAGE.bounds; hc.fillStyle = 'rgba(5,8,22,.6)'; for (let r = 0; r < F2.rows; r++) for (let c = 0; c < F2.cols; c++) if (F2.cur[r * F2.cols + c] > .5) { const x = B2.x1 + c * F2.C, z = B2.z1 + r * F2.C; hc.fillRect(X(x), Z(z), X(x + F2.C) - X(x) + .5, Z(z + F2.C) - Z(z) + .5); } } // kabut di peta kecil
+    mobaMinimap(hc, X, Z);
     for (const f of G.fighters) { if (f.out || f.ko || (f.invisT > 0 && f.team !== G.fighters[G.me].team && !(G.fighters[G.me].eyeT > 0)) || !viewerSees(f)) continue; hc.fillStyle = colOf(f); hc.beginPath(); hc.arc(X(f.pos.x), Z(f.pos.z), f.slot === G.me ? 5 : 4, 0, 7); hc.fill(); if (f.slot === G.me) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.stroke(); } }
     hc.globalAlpha = 1;
   }
@@ -3755,9 +4030,9 @@ function cardFor(d, foe) {
   const s = document.createElement('small'); s.textContent = d.julukan || (d.pembuat ? 'buatan ' + d.pembuat : '');
   el.append(cvs, b, s); return el;
 }
-const MODE_NM = { duel: '1 lawan 1', rame: 'Rame-rame', tim: '2 lawan 2', latihan: 'Latihan' }, STAGE_NM = { salju: 'Lembah Salju', gudang: 'Atap Gudang', hutan: 'Hutan Air Terjun', gurun: 'Padang Pasir' }, DIFF_NM = ['Gampang', 'Sedang', 'Susah'];
+const MODE_NM = { duel: '1 lawan 1', rame: 'Rame-rame', tim: '2 lawan 2', latihan: 'Latihan', menara: 'Perang Menara 5 lawan 5' }, STAGE_NM = { salju: 'Lembah Salju', gudang: 'Atap Gudang', hutan: 'Hutan Air Terjun', gurun: 'Padang Pasir', lembah: 'Lembah Tiga Jalur' }, DIFF_NM = ['Gampang', 'Sedang', 'Susah'];
 function updateOptSum(list) { const el = $('#optSum'); if (!el) return; list = list || allChars();
-  const parts = [MODE_NM[SEL.mode] || SEL.mode]; if (SEL.mode !== 'latihan') parts.push(STAGE_NM[SEL.stage] || SEL.stage, DIFF_NM[SEL.diff] || '');
+  const parts = [MODE_NM[SEL.mode] || SEL.mode]; if (SEL.mode !== 'latihan') parts.push(SEL.mode === 'menara' ? STAGE_NM.lembah : STAGE_NM[SEL.stage] || SEL.stage, DIFF_NM[SEL.diff] || '');
   if (SEL.mode === 'duel') { const f = list.find(c => c.id === SEL.foe); parts.push('Lawan: ' + (f ? f.nama : 'Acak')); }
   el.textContent = '⚙️ ' + parts.filter(Boolean).join(' · ') + ' (ketuk untuk ubah)'; }
 function buildSelect() {
@@ -3774,7 +4049,7 @@ function buildSelect() {
   const ac = document.createElement('div'); ac.style.cssText = 'aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:54px'; ac.textContent = '🎲';
   const ab = document.createElement('b'); ab.textContent = 'Acak'; acak.append(ac, ab); acak.onclick = () => { SEL.foe = 'acak'; buildSelect(); }; gf.append(acak);
   for (const d of list) { const el = cardFor(d, true); if (d.id === SEL.foe) el.classList.add('sel'); el.onclick = () => { SEL.foe = d.id; buildSelect(); }; gf.append(el); }
-  $('#foeBox').style.display = SEL.mode === 'duel' ? '' : 'none'; $('#diffBox').style.display = SEL.mode === 'latihan' ? 'none' : ''; $('#stageBox').style.display = SEL.mode === 'latihan' ? 'none' : '';
+  $('#foeBox').style.display = SEL.mode === 'duel' ? '' : 'none'; $('#diffBox').style.display = SEL.mode === 'latihan' ? 'none' : ''; $('#stageBox').style.display = SEL.mode === 'latihan' || SEL.mode === 'menara' ? 'none' : ''; { const mb = $('#menaraBox'); if (mb) mb.style.display = SEL.mode === 'menara' ? '' : 'none'; }
   const d = list.find(c => c.id === SEL.mine), box = $('#skillInfo'); box.textContent = ''; box.scrollTop = 0;
   { const hc = $('#heroC'); if (hc && hc.getContext) { const x = hc.getContext('2d'); x.clearRect(0, 0, 256, 256); x.drawImage(cardImg(d, false), 0, 0, 256, 256); }
     $('#heroName').textContent = d.nama; $('#heroSub').textContent = d.julukan || (d.pembuat ? 'buatan ' + d.pembuat : '');
@@ -3799,8 +4074,8 @@ $('#bFight').onclick = () => {
   const pool = others.length ? others : [mine]; let foes;
   if (SEL.mode === 'latihan') foes = [list.find(c => c.id === 'robo-kardus') || pool[0]];
   else if (SEL.mode === 'duel') foes = [SEL.foe === 'acak' ? pick(pool) : list.find(c => c.id === SEL.foe)];
-  else { const bag = []; foes = [...Array(SEL.stage === 'gurun' ? 9 : SEL.stage === 'hutan' ? 7 : 3)].map(() => { if (!bag.length) bag.push(...pool.slice().sort(() => Math.random() - .5)); return bag.pop(); }); }
-  tryFullscreen(); startMatch({ mine, foes, mode: SEL.mode, diff: SEL.diff, stage: SEL.mode === 'latihan' ? 'gudang' : SEL.stage });
+  else { const bag = []; foes = [...Array(SEL.mode === 'menara' ? 9 : SEL.stage === 'gurun' ? 9 : SEL.stage === 'hutan' ? 7 : 3)].map(() => { if (!bag.length) bag.push(...pool.slice().sort(() => Math.random() - .5)); return bag.pop(); }); }
+  tryFullscreen(); startMatch({ mine, foes, mode: SEL.mode, diff: SEL.diff, stage: SEL.mode === 'latihan' ? 'gudang' : SEL.mode === 'menara' ? 'lembah' : SEL.stage });
 };
 
 /* ================= HASIL ================= */
@@ -4389,7 +4664,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 96; // naikkan setiap update, sama dengan version.json
+const BUILD = 97; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -4424,5 +4699,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__AG = { dropItem, checkKO, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
+window.__AG = { dropItem, checkKO, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();

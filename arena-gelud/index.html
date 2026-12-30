@@ -186,7 +186,9 @@ html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
     <button class="chip" data-v="rame">&#128074; Rame-rame (4 jagoan, 8 di Hutan, 10 di Padang Pasir)</button>
     <button class="chip" data-v="tim">&#128101; 2 lawan 2</button>
     <button class="chip" data-v="latihan">&#127919; Latihan</button>
+    <button class="chip" data-v="menara">&#127984; Perang Menara 5 lawan 5 (ala ML)</button>
   </div>
+  <p id="menaraBox" style="display:none">3 jalur, 2 menara per jalur, markas di dataran tinggi, pasukan keluar tiap 30 detik. Pandangan ala Dota: pohon menghalangi, dari sungai tidak bisa melihat ke atas. Hancurkan markas lawan untuk menang.</p>
   <div id="stageBox">
     <h3>Map</h3>
     <div class="chips" id="cStage">
@@ -389,6 +391,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=96"></script>
+<script type="module" src="game.js?v=97"></script>
 </body>
 </html>

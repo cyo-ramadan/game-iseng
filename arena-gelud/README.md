@@ -14,6 +14,17 @@ Main di: https://cyo-ramadan.github.io/game-iseng/arena-gelud/
 
 Dari ikon itu game terbuka layar penuh tanpa bilah alamat, menyamping, dan tidak bisa ter-zoom karena cubit atau ketuk dua kali. File game disimpan di HP (`sw.js`), tapi saat ada internet file terbaru selalu diambil dulu, jadi versi baru tetap langsung terpakai. Tanpa internet, mode lawan komputer masih bisa dibuka. Ikon ada di folder `ikon/`, pengaturannya di `manifest.webmanifest`.
 
+## Perang Menara (mode ala ML, 5 lawan 5)
+
+Mode sendiri, mode lain tidak berubah. Pilih **Perang Menara 5 lawan 5** di Atur pertandingan.
+
+- **Map Lembah Tiga Jalur:** 3 jalur (atas, tengah, bawah), hutan di antara jalur, sungai di tengah, markas tiap tim di dataran tinggi.
+- **Bangunan:** tiap tim punya 2 menara per jalur dan 1 markas. Menara dalam kebal selama menara luar jalurnya masih berdiri, markas kebal selama ketiga menara dalam masih berdiri. Tanpa pasukan sendiri di dekatnya, menara cuma tergores (damage 25%).
+- **Pasukan:** keluar tiap 30 detik di tiap jalur (2 dekat, 1 jauh). Menara menembak pasukan dulu, tapi pindah ke jagoan yang memukul jagoan timnya di dekat menara.
+- **Hidup lagi:** jagoan yang gugur hidup lagi di markas setelah 5 detik, bertambah 1 detik tiap menit (paling lama 15 detik). Di markas sendiri darah cepat pulih.
+- **Pandangan ala Dota, bukan ML:** tidak ada semak tempat bersembunyi. Pohon dan batu menghalangi pandangan, dari sungai tidak bisa melihat ke tanah di atasnya kecuali lawan di pinggir, dari atas bisa melihat ke bawah. Menara (16 m) dan pasukan (12 m) ikut memberi pandangan untuk timnya. Pasukan lawan juga tersembunyi di kabut.
+- **Menang:** hancurkan markas lawan. Tidak ada batas waktu.
+
 ## Kontrol
 
 | | HP | Laptop |
