@@ -235,11 +235,11 @@ html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
         <div><label>Bentuk kepala</label><select id="fKepala"><option value="bulat">Bulat</option><option value="kotak">Kotak (robot)</option></select></div>
         <div><label>Rambut</label><select id="fRambut">
           <option value="pendek">Pendek</option><option value="mangkuk">Mangkuk berponi tebal</option><option value="gondrong">Gondrong acak</option><option value="jabrik">Jabrik</option><option value="poni">Berponi</option><option value="panjang">Panjang</option><option value="kuncir">Dikuncir</option><option value="keriting">Keriting</option><option value="hijab">Kerudung</option><option value="botak">Botak</option></select></div>
-        <div><label>Baju</label><select id="fBaju"><option value="kemeja">Kemeja</option><option value="flanel">Flanel terbuka + kaos</option><option value="kaos">Kaos</option><option value="jaket">Jaket</option><option value="blus">Blus berenda + pita</option></select></div>
+        <div><label>Baju</label><select id="fBaju"><option value="kemeja">Kemeja</option><option value="flanel">Flanel terbuka + kaos</option><option value="kaos">Kaos</option><option value="jaket">Jaket</option><option value="blus">Blus berenda + pita</option><option value="telanjang">Tanpa baju (telanjang dada)</option></select></div>
         <div><label>Sepatu</label><select id="fSepatu"><option value="sepatu">Sepatu</option><option value="bot">Sepatu bot</option><option value="sneaker">Sneakers bertali</option></select></div>
         <div><label>Uban <span id="vUban"></span></label><input type="range" min="0" max="100" step="10" id="fUban"></div>
         <div><label>Lengan</label><select id="fLengan"><option value="pendek">Pendek</option><option value="panjang">Panjang</option><option value="tanpa">Tanpa lengan</option></select></div>
-        <div><label>Celana</label><select id="fCelana"><option value="panjang">Panjang</option><option value="pendek">Pendek sampai lutut</option><option value="rok">Rok</option></select></div>
+        <div><label>Celana</label><select id="fCelana"><option value="panjang">Panjang</option><option value="pendek">Pendek sampai lutut</option><option value="rok">Rok</option><option value="sobek">Panjang sobek-sobek</option></select></div>
         <div><label>Bentuk badan</label><select id="fBadan"><option value="kotak">Kotak</option><option value="halus">Bulat halus</option><option value="cewek">Ramping (cewek)</option></select></div>
         <div><label>Senyum</label><select id="fSenyum"><option value="biasa">Biasa</option><option value="lebar">Lebar kelihatan gigi</option><option value="manis">Bibir pink manis</option></select></div>
         <div><label><input type="checkbox" id="fKaosKakiOn" style="width:auto"> Kaos kaki bergaris</label><input type="color" id="fKaosKaki" value="#b9d98a"></div>
@@ -396,6 +396,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=113"></script>
+<script type="module" src="game.js?v=114"></script>
 </body>
 </html>

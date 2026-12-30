@@ -134,3 +134,11 @@ Versi ini juga memindahkan asap hitam Bola Hitam Pekat ke wajah lawan supaya men
 - **Api** digambar dengan shader: lidah api bergerak naik, pecah di ujung, warnanya dari merah di pinggir ke kuning terang di inti. Dipakai di jejak api, tanah terbakar, pohon terbakar, meteor, dan pedang Panglima Bara.
 - **Jejak Bara** sekarang nyala 6 detik sekali tekan, jedanya 10 detik.
 - Pemuat model: `lib/gltf-loader.js` (GLTFLoader three.js r160, MIT). Sumber dan lisensi semua aset ada di `CREDITS.md`.
+
+## v114: Bara kembali ke model bawaan dengan cambuk api, Panglima Bara pakai badan halus dari kode
+
+- **Bara** kembali memakai model bawaan, sekarang bertelanjang dada dengan celana hitam sobek-sobek (pilihan baru di pembuat jagoan: baju "Tanpa baju" dan celana "Panjang sobek-sobek").
+- **Cambuk api:** Bara selalu membawa cambuk. Pukulan biasanya jadi lecutan: tangan diangkat ke belakang kepala lalu dilecutkan, kombo ketiga lecutan memutar. Talinya 14 ruas lentur (simulasi verlet), menjuntai saat diam dan melengkung saat dilecutkan, ujungnya menyala. Jangkauan pukulan biasa 2,2 kali lebih jauh.
+- **Panglima Bara** memakai badan halus dari kode (`buildSmoothDemon`): ruas kapsul yang mengecil, badan lathe berbentuk V, otot dada, perut, lengan dan betis, zirah bahu berduri, tanduk melengkung, mata menyala, sayap bertekstur selaput, kulit dengan urat bara menyala, cahaya tepi (rim light), dan bayangan lembut. Sendinya sama dengan model bawaan, jadi semua pose tetap jalan. Cara ini bisa dipakai lagi untuk jagoan lain. Model .glb iblis tidak dipakai lagi, tapi filenya disimpan.
+- **Panglima Bara diperlakukan seperti jagoan:** kena pukulan atau jurus apa pun ia tertahan sekitar 0,27 detik dengan pose tersentak, terdorong sedikit, dan serangannya batal. Jurus yang sekarang juga mengenainya: Gema Sunyi, bola kunang, Dribel Kilat, kait, dan lokomotif (selain pukulan, proyektil, ledakan, dan jurus area yang sudah kena sejak dulu).
+- **Api** tidak lagi punya garis lingkaran di tanah: bekas hangus dan cahayanya memudar lembut ke pinggir.
