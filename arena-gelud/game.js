@@ -521,7 +521,7 @@ function buildModel(d, opt = {}) {
     body.visible = false; parts.mats.push(mat); parts.sprite = { sp, mat, S, flip: 1 };
   }
   if (d.id === 'cyo') { // kunai di tangan kanan, muncul saat memukul
-    const ku = new THREE.Group(), steel = M('#c9d3de', { emissive: '#1d2733' }), wrap = M('#2b2b33');
+    const ku = new THREE.Group(), steel = M('#1e1f24', { emissive: '#050506' }), wrap = M('#3a1f1f'); // kunai hitam
     const bl = withOutline(new THREE.Mesh(geo('kunaiBlade', () => new THREE.OctahedronGeometry(.1, 0)), steel), 1.08); bl.scale.set(.6, 2.3, .2); bl.position.y = -.28; ku.add(bl);
     const hd = new THREE.Mesh(geo('kunaiGrip', () => new THREE.CylinderGeometry(.022, .022, .14, 8)), wrap); hd.position.y = .02; ku.add(hd);
     const rg = new THREE.Mesh(geo('kunaiRing', () => new THREE.TorusGeometry(.035, .011, 6, 12)), wrap); rg.position.y = .11; ku.add(rg);
@@ -1891,6 +1891,7 @@ function meleeHit(f, reach, r, yOff, dmg, kbH, kbV) {
   for (const o of enemiesOf(f)) {
     if (f.act.hits.has(o) || !hitsCyl(o, px, py, pz, r * sc)) continue;
     f.act.hits.add(o);
+    if (wr) { ring(o.pos.x, o.pos.y + .1, o.pos.z, TPL.rel.splashR, '#ffd76a'); spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#ffe08a', 14); } // percikan pukulan kunci pas yang menyala
     const dir = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize().add(F).normalize();
     if (wr) for (const q of enemiesOf(f)) { // pukulan kunci pas: splash 50% ke lawan di sekitar sasaran
       if (q === o || f.act.hits.has(q) || Math.hypot(q.pos.x - o.pos.x, q.pos.z - o.pos.z) > TPL.rel.splashR || Math.abs(q.pos.y - o.pos.y) > 1.6) continue;
@@ -2320,12 +2321,25 @@ const projMatCache = new Map();
 function pm(key, make) { if (!projMatCache.has(key)) projMatCache.set(key, make()); return projMatCache.get(key); }
 function trainMesh(shape, col) { // lokomotif uap kecil dan sinkansen (kepala lancip + gerbong), menghadap +z
   const g = new THREE.Group();
-  if (shape === 'loko') {
-    const body = withOutline(new THREE.Mesh(geo('lkBody', () => new THREE.CylinderGeometry(.42, .42, 1.3, 14).rotateX(Math.PI / 2)), pm('lkBodyM' + col, () => toon(col))), 1.04); body.position.set(0, .55, .15); g.add(body);
-    const cab = withOutline(new THREE.Mesh(geo('lkCab', () => new THREE.BoxGeometry(.95, .95, .6)), pm('lkCabM', () => toon('#2b2f36'))), 1.04); cab.position.set(0, .75, -.7); g.add(cab);
-    const chim = new THREE.Mesh(geo('lkChim', () => new THREE.CylinderGeometry(.13, .1, .4, 10)), pm('lkCabM', () => toon('#2b2f36'))); chim.position.set(0, 1.1, .5); g.add(chim);
-    const front = new THREE.Mesh(geo('lkFront', () => new THREE.CylinderGeometry(.3, .3, .05, 14).rotateX(Math.PI / 2)), pm('lkGold', () => toon('#ffcc33'))); front.position.set(0, .55, .82); g.add(front);
-    for (const z of [-.6, 0, .55]) for (const sx of [-.42, .42]) { const w = new THREE.Mesh(geo('lkWheel', () => new THREE.CylinderGeometry(.2, .2, .08, 12).rotateZ(Math.PI / 2)), pm('lkWheelM', () => toon('#1b1b1b'))); w.position.set(sx, .2, z); g.add(w); }
+  if (shape === 'loko') { // lokomotif uap: ketel, cerobong, kubah, kabin masinis, roda merah dengan batang penggerak, bajak depan
+    const bodyM = pm('lkBodyM' + col, () => toon(col)), dark = pm('lkCabM', () => toon('#2b2f36')), gold = pm('lkGold', () => toon('#ffcc33')), red = pm('lkRed', () => toon('#c0392b')), steel = pm('lkSteel', () => toon('#9aa3ad'));
+    const boiler = withOutline(new THREE.Mesh(geo('lkBoiler', () => new THREE.CylinderGeometry(.36, .36, 1.15, 16).rotateX(Math.PI / 2)), bodyM), 1.04); boiler.position.set(0, .62, .25); g.add(boiler);
+    const smokebox = withOutline(new THREE.Mesh(geo('lkSmoke', () => new THREE.CylinderGeometry(.38, .38, .22, 16).rotateX(Math.PI / 2)), dark), 1.04); smokebox.position.set(0, .62, .86); g.add(smokebox);
+    const door = new THREE.Mesh(geo('lkDoor', () => new THREE.CylinderGeometry(.26, .26, .04, 16).rotateX(Math.PI / 2)), steel); door.position.set(0, .62, .98); g.add(door);
+    const lamp = new THREE.Mesh(geo('lkLamp', () => new THREE.CylinderGeometry(.08, .08, .1, 10).rotateX(Math.PI / 2)), pm('lkLampM', () => toon('#fff6b0', { emissive: '#ffd23f' }))); lamp.position.set(0, 1.02, .9); g.add(lamp);
+    const chim = withOutline(new THREE.Mesh(geo('lkChim2', () => new THREE.CylinderGeometry(.16, .1, .42, 12)), dark), 1.05); chim.position.set(0, 1.12, .62); g.add(chim);
+    const lip = new THREE.Mesh(geo('lkLip', () => new THREE.CylinderGeometry(.19, .19, .06, 12)), dark); lip.position.set(0, 1.34, .62); g.add(lip);
+    const dome = withOutline(new THREE.Mesh(geo('lkDome', () => new THREE.SphereGeometry(.15, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)), gold), 1.05); dome.position.set(0, .96, .15); g.add(dome);
+    for (const z of [-.05, .45]) { const band = new THREE.Mesh(geo('lkBand', () => new THREE.TorusGeometry(.365, .02, 6, 18)), gold); band.position.set(0, .62, z); g.add(band); }
+    const cab = withOutline(new THREE.Mesh(geo('lkCab2', () => new THREE.BoxGeometry(.86, .8, .62)), bodyM), 1.04); cab.position.set(0, .82, -.55); g.add(cab);
+    const roof = withOutline(new THREE.Mesh(geo('lkRoof', () => new THREE.BoxGeometry(1.0, .08, .78)), dark), 1.04); roof.position.set(0, 1.26, -.55); g.add(roof);
+    for (const sx of [-.44, .44]) { const win = new THREE.Mesh(geo('lkWin', () => new THREE.BoxGeometry(.02, .26, .3)), pm('lkWinM', () => toon('#f6e7a8', { emissive: '#7a5a10' }))); win.position.set(sx, .98, -.55); g.add(win); }
+    const frame = new THREE.Mesh(geo('lkFrame', () => new THREE.BoxGeometry(.7, .14, 2.0)), dark); frame.position.set(0, .28, .05); g.add(frame);
+    const catcher = withOutline(new THREE.Mesh(geo('lkCatch', () => { const c = new THREE.ConeGeometry(.42, .35, 4, 1); c.rotateX(-Math.PI / 2); c.rotateZ(Math.PI / 4); c.scale(1, .55, 1); return c; }), red), 1.05); catcher.position.set(0, .2, 1.12); g.add(catcher);
+    const wheels = [];
+    for (const [z, rr] of [[-.55, .2], [.05, .25], [.6, .25]]) for (const sx of [-.4, .4]) { const w = new THREE.Group(); const disc = withOutline(new THREE.Mesh(geo('lkWheel' + rr, () => new THREE.CylinderGeometry(rr, rr, .08, 14).rotateZ(Math.PI / 2)), red), 1.06); w.add(disc); const hub = new THREE.Mesh(geo('lkHub', () => new THREE.CylinderGeometry(.06, .06, .1, 8).rotateZ(Math.PI / 2)), gold); w.add(hub); w.position.set(sx, rr, z); g.add(w); wheels.push(w); }
+    for (const sx of [-.46, .46]) { const rod = new THREE.Mesh(geo('lkRod', () => new THREE.BoxGeometry(.03, .05, .7)), steel); rod.position.set(sx, .2, .32); g.add(rod); }
+    g.userData.wheels = wheels;
   } else {
     const white = pm('skWhite', () => toon('#f4f6f8')), blue = pm('skBlue' + col, () => toon(col)), win = pm('skWin', () => toon('#26324a', { emissive: '#0d1626' }));
     const body = withOutline(new THREE.Mesh(geo('skBody', () => roundBox(.9, .85, 1.5, .25)), white), 1.03); body.position.set(0, .6, 0); g.add(body);
@@ -2468,7 +2482,8 @@ function updateRails() {
   for (const f of G.fighters) {
     if (!(f.railT > 0) || f.ko || f.out) { f.curRail = null; continue; }
     f.railT--;
-    if (f.onGround) {
+    if (f.ride) f.curRail = null;
+    else if (f.onGround) {
       const pt = [R2(f.pos.x), R2(f.pos.y), R2(f.pos.z)], r = f.curRail;
       if (!r || r.closed || r.dead) { const nr = { id: ++G.uid, owner: f.slot, t: TPL.rel.life, pts: [], segs: [], closed: false }; G.rails.push(nr); f.curRail = nr; railAddPoint(nr, pt); }
       else { const l = r.pts[r.pts.length - 1], d = Math.hypot(pt[0] - l[0], pt[2] - l[2]); if (d > 2.6 || Math.abs(pt[1] - l[1]) > 1.2) { f.curRail = null; } else if (d >= TPL.rel.step) railAddPoint(r, pt); }
@@ -2529,16 +2544,21 @@ function updateTrain(p) {
     p.life = 999;
   } else {
     const dist = tp.speed * DT; p.life--;
-    if (!p.onRail) { const R = railFind(p.pos, p.head); if (R) { p.onRail = R; pop(p.pos.x, p.pos.y + 1.4, p.pos.z, 'IKUT REL!', p.col); } }
-    if (p.onRail && !p.onRail.r.dead) { if (!railMove(p, dist)) { p.onRail = null; } else p.life = Math.max(p.life, 40); }
+    const drv = !sink && p.rider && p.rider.ride === p && p.rider.human && driveTrain(p, p.rider);
+    if (drv) { /* dikendalikan */ }
+    else if (!p.onRail) { const R = railFind(p.pos, p.head); if (R) { p.onRail = R; pop(p.pos.x, p.pos.y + 1.4, p.pos.z, 'IKUT REL!', p.col); } }
+    if (drv) { }
+    else if (p.onRail && !p.onRail.r.dead) { if (!railMove(p, dist)) { p.onRail = null; } else p.life = Math.max(p.life, 40); }
     else { p.onRail = null; p.pos.x += p.head.x * dist; p.pos.z += p.head.z * dist; const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .6); if (gy > -Infinity) p.pos.y = gy + .55; else p.pos.y -= 6 * DT; }
     if (p.age > tp.maxLife) p.life = 0;
-    if (!p.onRail && SOLIDS.some(b => !b.off && b !== SOLIDS[0] && p.pos.x > b.x1 && p.pos.x < b.x2 && p.pos.z > b.z1 && p.pos.z < b.z2 && p.pos.y < b.top - .3)) { spark(p.pos.x, p.pos.y + .5, p.pos.z, '#ffd23f', 12); sfx('boom'); p.life = 0; }
+    if (!drv && !p.onRail && SOLIDS.some(b => !b.off && b !== SOLIDS[0] && p.pos.x > b.x1 && p.pos.x < b.x2 && p.pos.z > b.z1 && p.pos.z < b.z2 && p.pos.y < b.top - .3)) { spark(p.pos.x, p.pos.y + .5, p.pos.z, '#ffd23f', 12); sfx('boom'); p.life = 0; }
     if (p.pos.y < -10) p.life = 0;
     p.path.push([p.pos.x, p.pos.y, p.pos.z, p.head.x, p.head.z]); if (p.path.length > 60) p.path.shift();
+    if (!sink && G.t % 5 === 0) { const mv = p.path.length > 1 ? Math.hypot(p.pos.x - p.path[p.path.length - 2][0], p.pos.z - p.path[p.path.length - 2][2]) : 0; if (mv > .01 || G.t % 15 === 0) G.parts.push(mkPart(p.pos.x + p.head.x * .55, p.pos.y + 1.05, p.pos.z + p.head.z * .55, '#e8e8e8', rnd(-.4, .4) - p.head.x * 1.5, 2.6, rnd(-.4, .4) - p.head.z * 1.5, 34, .2)); } // asap cerobong
     if (p.life <= 0) p.dead = true;
   }
   p.mesh.position.copy(p.pos); p.mesh.rotation.y = Math.atan2(p.head.x, p.head.z);
+  if (!sink && p.mesh.children[0] && p.mesh.children[0].userData.wheels) { const q = p.path, mv = q.length > 1 ? Math.hypot(q[q.length - 1][0] - q[q.length - 2][0], q[q.length - 1][2] - q[q.length - 2][2]) : 0; for (const w of p.mesh.children[0].userData.wheels) w.rotation.x += mv / .23; } // roda berputar sesuai laju
   if (!p.mesh.visible) return;
   for (const o of G.fighters) { // tabrakan
     if (o === f || o.ko || o.out || (f && o.team === f.team) || o.ride === p) continue;
@@ -2584,14 +2604,52 @@ function updateMagnet(p) {
   }
   p.mesh.position.copy(p.pos); p.mesh.rotation.y += .1;
 }
-function rideStep(f, c) { // naik lokomotif sendiri: mendarat di atasnya, turun dengan lompat
+function rideStep(f, c) { // naik lokomotif sendiri: tekan lompat di dekatnya (di Perang Menara cukup jalan menabraknya); turun dengan lompat atau tahan
+  if (f.rideCd > 0) f.rideCd--;
   if (f.ride) {
-    const L = f.ride;
-    if (L.dead || c.jump || f.hitstun > 0) { if (!c.jump) f.vel.y = 4; f.ride = null; return; }
-    f.pos.set(L.pos.x, L.pos.y + .95, L.pos.z); f.vel.set(0, 0, 0); f.onGround = true; f.jumps = 0; return;
+    const L = f.ride, off = c.jump || (G.units && c.guard);
+    if (L.dead || off || f.hitstun > 0) { if (!c.jump) f.vel.y = 4; else f.vel.y = f.jumpV; f.onGround = false; L.rider = null; f.ride = null; f.rideCd = 45; return; }
+    f.rideIn = { x: c.mx || 0, z: c.mz || 0 }; L.rider = f;
+    f.pos.set(L.pos.x, L.pos.y + .95, L.pos.z); f.vel.set(0, 0, 0); f.onGround = true; f.jumps = 0; f.yaw = Math.atan2(L.head.x, L.head.z); return;
   }
-  if (f.vel.y > .5) return;
-  for (const L of G.proj) if (L.train && L.kind === 'loko' && L.owner === f && !L.dead && Math.hypot(L.pos.x - f.pos.x, L.pos.z - f.pos.z) < .9 && f.pos.y > L.pos.y + .45 && f.pos.y < L.pos.y + 1.4) { f.ride = L; pop(f.pos.x, f.pos.y + 2.4, f.pos.z, 'NAIK!', L.col); break; }
+  if (f.rideCd > 0) return;
+  for (const L of G.proj) {
+    if (!L.train || L.kind !== 'loko' || L.owner !== f || L.dead || L.lead) continue;
+    const d = Math.hypot(L.pos.x - f.pos.x, L.pos.z - f.pos.z), dy = f.pos.y - L.pos.y;
+    const landed = d < .9 && dy > .45 && dy < 1.4 && f.vel.y <= .5, jumped = c.jump && d < 2.6 && Math.abs(dy) < 2.2, walked = G.units && d < 1.3 && Math.abs(dy) < 1.5;
+    if (landed || jumped || walked) { f.ride = L; L.rider = f; f.rideIn = { x: 0, z: 0 }; f.act = null; pop(f.pos.x, f.pos.y + 2.4, f.pos.z, 'NAIK KERETA!', L.col); sfx('jump'); f.pos.set(L.pos.x, L.pos.y + .95, L.pos.z); f.vel.set(0, 0, 0); break; }
+  }
+}
+const DRIVE = { speed: 6.5, turn: .09 };
+function trainLay(p, f) { // jurus Rel sambil naik kereta: rel muncul di belakang kereta
+  const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .3), pt = [R2(p.pos.x), R2(gy > -Infinity ? gy : p.pos.y - .55), R2(p.pos.z)];
+  let r = p.layRail;
+  if (!r || r.dead || r.closed) { r = { id: ++G.uid, owner: f.slot, t: TPL.rel.life, pts: [], segs: [], closed: false }; G.rails.push(r); p.layRail = r; railAddPoint(r, pt); return; }
+  const l = r.pts[r.pts.length - 1]; if (Math.hypot(pt[0] - l[0], pt[2] - l[2]) >= TPL.rel.step) railAddPoint(r, pt);
+}
+function driveTrain(p, f) { // dikendalikan Fatih: kembali true kalau kereta sudah digerakkan di sini
+  const inp = f.rideIn || { x: 0, z: 0 }, il = Math.hypot(inp.x, inp.z), ix = il > .01 ? inp.x / il : 0, iz = il > .01 ? inp.z / il : 0, dist = DRIVE.speed * Math.min(1, il) * DT;
+  if (f.railT > 0) { // mode rel: bebas ke mana saja, rel dipasang di belakang
+    p.onRail = null; p.life = Math.max(p.life, 60);
+    if (il < .15) return true;
+    const want = Math.atan2(ix, iz), cur = Math.atan2(p.head.x, p.head.z); let d = want - cur; d = Math.atan2(Math.sin(d), Math.cos(d)); const ny = cur + clamp(d, -DRIVE.turn * 2, DRIVE.turn * 2);
+    p.head = { x: Math.sin(ny), z: Math.cos(ny) };
+    const free = (nx, nz) => { const gy = groundAt(nx, nz, p.pos.y + .9); return SOLIDS.some(b => !b.off && b !== SOLIDS[0] && nx > b.x1 - .4 && nx < b.x2 + .4 && nz > b.z1 - .4 && nz < b.z2 + .4 && p.pos.y < b.top - .3) || gy === -Infinity || gy > p.pos.y - .55 + .7 ? null : gy; };
+    for (const [mx2, mz2] of [[p.head.x, p.head.z], [p.head.x, 0], [0, p.head.z]]) { // terhalang pohon atau tembok: meluncur menyamping
+      const nx = p.pos.x + mx2 * dist, nz = p.pos.z + mz2 * dist, gy = (Math.abs(mx2) + Math.abs(mz2)) > .2 ? free(nx, nz) : null;
+      if (gy !== null) { p.pos.x = nx; p.pos.z = nz; p.pos.y = gy + .55; trainLay(p, f); break; }
+    }
+    return true;
+  }
+  if (p.layRail && !p.layRail.dead) { const r = p.layRail, l = r.pts[r.pts.length - 1], gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .3); if (!r.closed && Math.hypot(p.pos.x - l[0], p.pos.z - l[2]) > .2) railAddPoint(r, [R2(p.pos.x), R2(gy > -Infinity ? gy : p.pos.y - .55), R2(p.pos.z)]); p.layRail = null; } // ujung rel tepat di bawah kereta
+  if (!p.onRail || p.onRail.r.dead) { const R = railFind(p.pos, p.head); if (R) p.onRail = R; else return false; } // tanpa rel: tidak bisa dikendalikan
+  p.life = Math.max(p.life, 60);
+  if (il < .15) return true; // di rel tanpa tombol arah: berhenti
+  const R2x = railFind(p.pos, { x: ix, z: iz }); // belok ke rel lain yang searah tombol
+  if (R2x && R2x.r !== p.onRail.r) { const [a, b] = railSeg(R2x.r, R2x.i), sx = (b[0] - a[0]) * R2x.dir, sz = (b[2] - a[2]) * R2x.dir, sl = Math.hypot(sx, sz) || 1; if ((sx * ix + sz * iz) / sl > .75) p.onRail = R2x; }
+  if (p.head.x * ix + p.head.z * iz < -.2) p.onRail.dir *= -1; // tombol ke belakang: mundur
+  if (!railMove(p, dist)) { /* ujung rel: berhenti di ujung */ }
+  return true;
 }
 function spawnHook(f, j) {
   const tp = TPL.kait, F = fwd(f), sc = scaleOf(f);
@@ -3952,12 +4010,13 @@ function syncVisuals() {
     P.root.visible = vis; setGhost(P, f.invisT > 0 && friendly); setGlowForm(P, f.glowT > 0 && !(f.invisT > 0));
     if (!P.sword && f.swordT > 0) { const sw = new THREE.Group(); const bl = new THREE.Mesh(geo('hBlade', () => new THREE.BoxGeometry(.07, .75, .025)), pm('iBladeM', () => toon('#e6edf5', { emissive: '#334455' }))); bl.position.y = -.42; const gd = new THREE.Mesh(geo('hGuard', () => new THREE.BoxGeometry(.24, .05, .06)), pm('iGuardM', () => toon('#ffcc33'))); gd.position.y = -.05; sw.add(bl, gd); sw.position.set(0, -.68, .1); sw.rotation.x = -Math.PI / 2; handAdd(P, sw); P.sword = sw; }
     if (P.sword) P.sword.visible = f.swordT > 0;
-    if (!P.wrench && f.railT > 0) { const w = new THREE.Group(), wm = pm('wrM', () => toon('#c9d1db', { emissive: '#2a3038' }));
+    if (!P.wrench && (f.railT > 0 || f.d.jurus.some(j => j.jenis === 'rel'))) { const w = new THREE.Group(), wm = toon('#c9d1db', { emissive: '#2a3038' }); P.wrM = wm; // kunci pas selalu dibawa Fatih
       const hd = new THREE.Mesh(geo('wrHandle', () => roundBox(.09, .8, .05, .02)), wm); hd.position.y = -.4; w.add(hd);
       for (const sx of [-1, 1]) { const jaw = new THREE.Mesh(geo('wrJaw', () => new THREE.BoxGeometry(.07, .2, .05)), wm); jaw.position.set(sx * .09, -.88, 0); jaw.rotation.z = sx * -.25; w.add(jaw); }
       const ring = new THREE.Mesh(geo('wrRing', () => new THREE.TorusGeometry(.08, .03, 6, 12)), wm); ring.position.y = .02; w.add(ring);
+      if (THREE.Sprite) { const gl = glowSprite('#ffd76a', .9); gl.position.y = -.6; gl.visible = false; w.add(gl); P.wrGlow = gl; }
       w.position.set(0, -.66, .08); w.rotation.x = -Math.PI / 2; handAdd(P, w); P.wrench = w; }
-    if (P.wrench) P.wrench.visible = f.railT > 0 && !(f.swordT > 0);
+    if (P.wrench) { const on = f.railT > 0; P.wrench.visible = !(f.swordT > 0) && (on || f.d.jurus.some(j => j.jenis === 'rel')); P.wrM.emissive.set(on ? (G.t % 20 < 10 ? '#ffc23a' : '#ffaa22') : '#2a3038'); P.wrM.color.set(on ? '#fff2c2' : '#c9d1db'); if (P.wrGlow) P.wrGlow.visible = on; } // menyala saat jurus Rel
     if (!P.kit && f.d.tampilan.senjata === 'tameng-pedang') { // tameng dan pedang tusuk selalu dipegang
       const gold = pm('kitGold', () => toon('#f2c94c', { emissive: '#3a2a00' })), steel = pm('kitSteel', () => toon('#e9eef5', { emissive: '#22303c' })), wood = pm('kitBlue', () => toon('#3b6fd8'));
       const sw = new THREE.Group(); const blade = new THREE.Mesh(geo('rapierB', () => new THREE.ConeGeometry(.035, 1.15, 6)), steel); blade.position.y = -.62; blade.rotation.x = Math.PI; sw.add(blade);
@@ -5047,7 +5106,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 106; // naikkan setiap update, sama dengan version.json
+const BUILD = 107; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

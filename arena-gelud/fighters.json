@@ -461,7 +461,7 @@
           "lengkung": false,
           "warna": "#c7ced8",
           "ikon": "🛤️",
-          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan memegang kunci pas: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Pukulan kunci pas juga kena lawan lain di dekat sasaran dengan 50% damage. Lawan yang dia tabrak kena 4 damage."
+          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan kunci pas yang selalu dia bawa jadi menyala: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Pukulan kunci pas memercik dan juga kena lawan lain di dekat sasaran dengan 50% damage. Lawan yang dia tabrak kena 4 damage."
         },
         {
           "nama": "Lempar Lokomotif",
@@ -470,7 +470,7 @@
           "lengkung": false,
           "warna": "#2f7d4f",
           "ikon": "🚂",
-          "ket": "Lokomotif pelan meluncur lurus tidak jauh. Kalau menyentuh rel, dia ikut jalur rel, dan di rel yang melingkar dia jalan terus. Lompat ke atasnya untuk naik."
+          "ket": "Lokomotif uap meluncur lurus tidak jauh dan ikut jalur rel kalau menyentuhnya. Tekan lompat di dekatnya untuk naik (di Perang Menara cukup jalan menabraknya, turun dengan tahan). Selama naik di atas rel, Fatih bisa mengendalikannya maju, mundur, dan belok ke rel lain. Kalau naik sambil jurus Rel Jalan, kereta bisa ke mana saja dan rel muncul di belakangnya."
         },
         {
           "nama": "Medan Magnet",

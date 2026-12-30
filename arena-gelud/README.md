@@ -78,3 +78,13 @@ Gaya pukulan tiap jagoan dari Perang Menara kini dipakai di semua mode: badan ik
 - Jagoan yang kena pukul tersentak ke belakang lalu pulih pelan, tanpa tangan bergetar. Warna merahnya memudar halus, tidak berkedip.
 - Jeda saat pukulan kena dibuat singkat (paling lama 3 frame) supaya gerakan tidak tersendat. Di Perang Menara, serangan biasa tidak memberi jeda sama sekali.
 - Versi 106: tangan Cyo saat lari ninja kembali lurus ke belakang. Sikut hanya menekuk bila gerakannya memang perlu (lari biasa, pukulan, lompat); saat diam dan pose lain lengan hampir lurus.
+
+## Kunai hitam, kunci Fatih, dan kereta yang dikendarai (versi 107)
+
+- Kunai Cyo kini hitam.
+- Fatih selalu membawa kunci pas. Saat jurus Rel Jalan, kuncinya menyala dan tiap pukulannya memercik (cincin dan percikan di lawan yang kena).
+- Lokomotif kini lokomotif uap: ketel hijau, cerobong berasap, kubah kuning, kabin masinis, roda merah yang berputar, dan bajak depan.
+- Naik kereta: tekan lompat di dekatnya (sampai 2,6 m). Di Perang Menara yang tidak punya tombol lompat, cukup jalan menabraknya; turun dengan tombol tahan.
+- Selama naik di atas rel, tombol arah mengendalikan kereta: searah rel untuk maju, berlawanan untuk mundur, dan ke arah rel lain untuk belok. Tanpa tombol, kereta berhenti. Kalau tidak ada rel, kereta tidak bisa dikendalikan dan meluncur lurus seperti biasa.
+- Naik kereta sambil jurus Rel Jalan: kereta bisa ke mana saja mengikuti tombol arah, dan rel muncul di belakangnya. Setelah jurus habis, kereta bisa dikendarai lagi di rel itu.
+- Pengendalian ini hanya untuk pemain; komputer tetap memakai lokomotif seperti sebelumnya.
