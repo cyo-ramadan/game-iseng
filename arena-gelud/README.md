@@ -71,3 +71,9 @@ Gaya pukulan tiap jagoan dari Perang Menara kini dipakai di semua mode: badan ik
 
 - Semua jagoan kini punya sikut dan lutut: lengan bawah dan betis menekuk sendiri, jadi lari, lompat, dan pukulan terlihat lebih luwes. Benda yang dipegang (tongkat, pedang, kunci, yoyo) ikut lengan bawah.
 - Pukulan Cyo kini memakai kunai: sabet mendatar, sabet balik, lalu lompat menusuk. Kunai hanya muncul saat memukul.
+
+## Kena pukul tanpa getaran (versi 105)
+
+- Layar tidak lagi bergetar saat jagoan kena pukul, kena tembakan, atau KO. Ledakan besar dan pamungkas masih boleh mengguncang layar.
+- Jagoan yang kena pukul tersentak ke belakang lalu pulih pelan, tanpa tangan bergetar. Warna merahnya memudar halus, tidak berkedip.
+- Jeda saat pukulan kena dibuat singkat (paling lama 3 frame) supaya gerakan tidak tersendat. Di Perang Menara, serangan biasa tidak memberi jeda sama sekali.

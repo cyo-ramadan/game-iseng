@@ -1753,7 +1753,7 @@ function mobaAtkPose(f, a, p, tt) {
 }
 function mobaAtkFx(f, a) { // efek pukulan: busur tebasan, garis yoyo, dan cincin hentakan
   if (!G.slashes) G.slashes = []; const st = atkStyle(f), F = fwd(f), sc = scaleOf(f);
-  if (st === 'banting') { ring(f.pos.x + F.x * 1, f.pos.y + .08, f.pos.z + F.z * 1, 1.6, '#ffe08a'); G.shake = Math.max(G.shake, .08); return; }
+  if (st === 'banting') { ring(f.pos.x + F.x * 1, f.pos.y + .08, f.pos.z + F.z * 1, 1.6, '#ffe08a'); return; }
   const col = st === 'kunai' ? '#cfe8ff' : st === 'tebas' ? '#ffffff' : st === 'tampar' ? '#8fd8ff' : st === 'yoyo' ? '#ff7ac8' : st === 'tinju' ? '#fff3b0' : st === 'dorong' ? '#ffd28a' : '#ffffff';
   const m = new THREE.Mesh(geo('slashArc', () => new THREE.TorusGeometry(1.05, .07, 4, 18, Math.PI * .85)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, depthWrite: false }));
   m.position.set(f.pos.x + F.x * .7 * sc, f.pos.y + 1.1 * sc, f.pos.z + F.z * .7 * sc); m.rotation.set(Math.PI / 2 + ((a.step || 1) === 2 ? .5 : -.5), 0, -f.yaw - Math.PI * .92); m.scale.setScalar(sc * (st === 'tinju' || st === 'dorong' ? .7 : 1));
@@ -1957,7 +1957,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   o.dmgShow = (o.dmgShowT > 0 ? o.dmgShow : 0) + dmg; o.dmgShowT = 70;
   if (!opt.beam || G.t % 32 === 0) pop(o.pos.x, o.pos.y + 2.4, o.pos.z, opt.beam ? '-' + Math.round(dmg * 4) : Math.round(dmg), dmg >= 12 ? '#ffcc33' : '#ffffff');
   if (!opt.beam) spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#fff3b0', dmg >= 12 ? 14 : 8);
-  if (!opt.soft && !opt.shade) G.hitstop = Math.min(8, 3 + Math.round(dmg / 4)); if (dmg >= 12) { G.shake = .35; emit(['sh', .35]); }
+  if (!opt.soft && !opt.shade && !(G.units && opt.normal)) G.hitstop = Math.min(3, 1 + Math.round(dmg / 10)); // jeda singkat saja supaya tidak tersendat-sendat // kena pukul: tanpa layar bergetar
   if (!opt.beam) sfx(dmg >= 12 ? 'big' : 'hit');
   if ((opt.blind || opt.blindT) && !o.ko) { if (!(o.blindT > 0)) pop(o.pos.x, o.pos.y + 2.9, o.pos.z, 'GELAP!', '#b48cff'); o.blindT = Math.max(o.blindT || 0, opt.blindT || TPL.proyektil.blindT); }
   checkKO(o, att);
@@ -1970,7 +1970,7 @@ function checkKO(o, att) {
     if (o.slots) { o.slots.forEach((k, i) => { if (k) dropItem(k, o.pos.x + (i ? .8 : -.8), o.pos.y, o.pos.z); }); o.slots = [null, null]; } // item di slot jatuh ke tanah
     const d = att ? new THREE.Vector3(o.pos.x - att.pos.x, 0, o.pos.z - att.pos.z).normalize() : new THREE.Vector3(1, 0, 0);
     o.vel.x = d.x * 7; o.vel.z = d.z * 7;
-    G.banner = { text: 'KO!', t: 70 }; G.shake = .6; sfx('ko');
+    G.banner = { text: 'KO!', t: 70 }; sfx('ko');
     if (G.units) { mobaHeroKO(o, att); o.koT = mobaRespawnT(o); if (o.slot === G.me) G.banner = { text: 'HIDUP LAGI ' + Math.ceil(o.koT / 60) + ' DETIK', t: 120 }; } // Perang Menara: hidup lagi di markas
   }
 }
@@ -2673,7 +2673,7 @@ function bounceProj(p, prev) {
     if (outX) { p.vel.x = -p.vel.x; p.pos.x = prev.x; }
     if (outZ) { p.vel.z = -p.vel.z; p.pos.z = prev.z; }
     p.walls++; p.life = Math.min(p.total, TPL.basket.flat); p.hitAt.clear();
-    sfx('hit'); spark(p.pos.x, p.pos.y, p.pos.z, '#ffb36b', 6); G.shake = Math.max(G.shake, .06); emit(['sh', .06]);
+    sfx('hit'); spark(p.pos.x, p.pos.y, p.pos.z, '#ffb36b', 6);
     return true;
   }
 }
@@ -3767,7 +3767,7 @@ function poseFor(f) {
   const p = { t: T, armF: Math.PI / 2 - .15, armB: Math.PI / 2 - .15, legF: 0, legB: 0, tilt: 0, face: 'normal', squash: 1, bob: 0 };
   if (f.ko) { p.face = 'ko'; p.tilt = -1.3; p.armF = -1; p.armB = -2; p.legF = .8; p.legB = -.6; return p; }
   if (f.win) { p.face = 'senang'; p.armF = -Math.PI / 2 - .1 + Math.sin(T * .25) * .2; p.armB = -2.6; p.bob = Math.abs(Math.sin(T * .15)) * .25; return p; }
-  if (f.hitstun > 0) { const hs = Math.min(1, f.hitstun / 12), w = Math.sin(T * .9); p.face = 'sakit'; p.tilt = -.35 - hs * .35; p.armF = -1.9 + w * .5; p.armB = -2.2 - w * .5; p.spreadF = .5 * hs; p.spreadB = .5 * hs; p.legF = .4 + hs * .3; p.legB = -.3; p.squash = 1 - hs * .12; p.twist = w * .2 * hs; return p; } // terpental: badan terdorong ke belakang, tangan menggapai
+  if (f.hitstun > 0) { const hs = Math.min(1, f.hitstun / 12); p.face = 'sakit'; p.tilt = -.25 - hs * .3; p.armF = -1.6 - hs * .4; p.armB = -1.9 - hs * .4; p.elbF = p.elbB = .5; p.spreadF = p.spreadB = .25 + .25 * hs; p.legF = .3 + hs * .2; p.legB = -.2; p.kneeF = .3; p.kneeB = .5; return p; } // kena pukul: badan tersentak ke belakang lalu pulih pelan, tanpa getaran
   if (f.ritualT > 0) { p.face = 'serang'; p.armF = -2.95; p.armB = -2.7; p.spreadF = -.1; p.spreadB = .15; p.tilt = -.08; p.bob = Math.sin(T * .3) * .04; return p; } // pedang diangkat ke langit
   if (f.guarding) { p.face = 'serang'; p.armF = -.2; p.armB = -.2; p.spreadF = -.5; p.spreadB = -.5; p.tilt = .05; return p; }
   const sp = Math.hypot(f.vel.x, f.vel.z);
@@ -4032,7 +4032,7 @@ function syncVisuals() {
     setSuper(P, f.superT > 0);
     if (f.superT > 0) P.aura.material.opacity = .18 + .08 * Math.sin(G.t * .3);
     P.cup.visible = !!(f.act && f.act.kind === 'jurus' && f.act.j.jenis === 'pulih');
-    const em = f.flash > 0 && f.flash % 2 ? 0x664444 : f.glowT > 0 ? 0xd8d8d8 : 0x000000; for (const m of P.mats) if (m.emissive && m !== P.tipMat) m.emissive.setHex(em);
+    const em = f.flash > 0 ? (Math.round(0x66 * f.flash / 6) << 16 | Math.round(0x30 * f.flash / 6) << 8 | Math.round(0x30 * f.flash / 6)) : f.glowT > 0 ? 0xd8d8d8 : 0x000000; for (const m of P.mats) if (m.emissive && m !== P.tipMat) m.emissive.setHex(em);
     if (P.sprite) P.sprite.mat.color.setHex(em ? 0xff9a9a : 0xffffff);
     const gy = groundAt(f.pos.x, f.pos.z, f.pos.y + .1);
     if (gy > -Infinity) { f.blob.visible = true; f.blob.position.set(f.pos.x, gy + .02, f.pos.z); f.blob.scale.setScalar(clamp(1 - (f.pos.y - gy) / 8, .35, 1) * sc * (P.mount ? 2.3 : 1)); } else f.blob.visible = false;
@@ -5047,7 +5047,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 104; // naikkan setiap update, sama dengan version.json
+const BUILD = 105; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
