@@ -36,7 +36,7 @@ Mode sendiri, mode lain tidak berubah. Pilih **Perang Menara 5 lawan 5** di Atur
 - **Pandangan ala Dota, bukan ML:** tidak ada semak tempat bersembunyi. Pohon dan batu menghalangi pandangan, dari sungai tidak bisa melihat ke tanah di atasnya kecuali lawan di pinggir, dari atas bisa melihat ke bawah. Menara (16 m) dan pasukan (12 m) ikut memberi pandangan untuk timnya. Pasukan lawan dan creep netral juga tersembunyi di kabut.
 - **Menara berjauhan:** menara luar jauh di depan jalur, menara dalam dekat pintu markas (jarak 17 sampai 31 m).
 - **Pasukan dan creep netral padat:** jagoan tidak bisa menembusnya, harus memutar atau membersihkannya. Pasukan juga tidak menumpuk satu sama lain.
-- **Gaya pukulan tiap jagoan (sejak versi 103 juga di semua mode lain):** Cyo petinju (jab, silang memutar badan, loncat uppercut), Robo Kardus membanting dua tangan, Zynx dan Fatih menebas dengan busur tebasan, Atahiro mengayun tongkat panjang, Kazuki mendorong sambil lompat kecil, Aqua menampar sambil berputar, Kinan mengibas yoyo dan salto di kombo ketiga, Ruciken dan Sadara lompat kecil sambil menghentak tongkat. Tiap pukulan memberi efek busur atau cincin di depan jagoan.
+- **Gaya pukulan tiap jagoan (sejak versi 103 juga di semua mode lain):** Cyo menyabet kunai (sabet, sabet balik, lalu lompat menusuk), Robo Kardus membanting dua tangan, Zynx dan Fatih menebas dengan busur tebasan, Atahiro mengayun tongkat panjang, Kazuki mendorong sambil lompat kecil, Aqua menampar sambil berputar, Kinan mengibas yoyo dan salto di kombo ketiga, Ruciken dan Sadara lompat kecil sambil menghentak tongkat. Tiap pukulan memberi efek busur atau cincin di depan jagoan.
 - **Menang:** hancurkan markas lawan. Tidak ada batas waktu.
 
 ## Kinan
@@ -66,3 +66,8 @@ Jagoan air bertubuh bening biru (`tampilan.air: true`): tanpa kaki, dari pinggan
 ## Gerakan pukulan ekspresif (semua mode, versi 103)
 
 Gaya pukulan tiap jagoan dari Perang Menara kini dipakai di semua mode: badan ikut memutar, lompat kecil, tebasan berbusur, bantingan dengan cincin hentakan, dan salto yoyo. Tendangan udara kini berupa tendangan terbang berputar, dan jagoan yang kena pukul terdorong ke belakang sambil tangannya menggapai.
+
+## Sikut, lutut, dan kunai Cyo (versi 104)
+
+- Semua jagoan kini punya sikut dan lutut: lengan bawah dan betis menekuk sendiri, jadi lari, lompat, dan pukulan terlihat lebih luwes. Benda yang dipegang (tongkat, pedang, kunci, yoyo) ikut lengan bawah.
+- Pukulan Cyo kini memakai kunai: sabet mendatar, sabet balik, lalu lompat menusuk. Kunai hanya muncul saat memukul.
