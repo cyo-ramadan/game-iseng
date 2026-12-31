@@ -296,3 +296,8 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v140
 - Monster sawit menggebuk lawan yang nyangkut tiap 1 detik per monster (sebelumnya 0,4 detik). Dengan 3 monster dalam jangkauan, lawan kena sekitar 18 damage per detik selama 3 detik nyangkut.
+
+## v141
+- Sangkutan di monster sawit dibenarkan. Sebelumnya lawan hanya nyangkut kalau sawit pas kena batang monster; kalau lewat sela antar monster, lawan terseret keluar arena. Sekarang setiap lawan yang diseret sawit ke pinggir arena pasti nyangkut 3 detik di monster terdekat, dari arah mana pun.
+- Saat nyangkut, gebukan monster membuat lawan terpental sedikit lalu ditarik balik tali ke tempat nyangkut.
+- Domain Sawit Expansion sekarang 10 detik.
