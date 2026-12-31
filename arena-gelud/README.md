@@ -204,3 +204,14 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Api (jejak Bara, tanah terbakar meteor, api Panglima) sekarang 1 damage per detik.
 - Kutukan Bara jadi 10 detik dengan 3 damage per detik.
 - Lawan yang terkutuk kini dikelilingi bara merah kecil yang tajam dan nyala api tipis yang pekat, jadi lebih jelas terlihat.
+
+## v124: item baru dan item dari pohon
+
+- Pohon yang tumbang atau habis terbakar punya peluang 20% menjatuhkan satu item acak.
+- Bom (dulu Petasan) sekarang berbentuk bom bulat hitam dengan sumbu yang memercik. Saat dipakai, lawan dalam radius 3,4 m kena 12 damage dan terdorong menjauh.
+- Item baru:
+  - **Bola Air 💧:** sama seperti jurus Bola Air Aqua (damage, dorongan kecil, genangan air).
+  - **Jam Pasir ⏳:** semua jeda jurus dan pamungkas langsung siap.
+  - **Meteor 🌑:** 2 batu angkasa biru jatuh di dekatmu dan mengincar lawan. Masing-masing 9 damage dan pusing 1 detik, tanpa api. Bentuknya bersegi dengan kristal es dan ekor cahaya biru, beda dari meteor api Bara.
+  - **Kotak Obat 🩹:** darah langsung penuh (di Perang Menara mana juga penuh).
+- Komputer juga memakai item-item baru ini saat keadaannya cocok.

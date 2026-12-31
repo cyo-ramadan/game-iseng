@@ -1569,6 +1569,35 @@ function spawnMeteors(f, j) {
   }
   pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'HUJAN METEOR!', j.warna); sfx('ult');
 }
+function spawnStarRocks(f) { // item Meteor: 2 batu angkasa biru jatuh di dekat, mengincar lawan kalau ada
+  const T = ITEM_T; if (!G.meteors) G.meteors = [];
+  const foes = enemiesOf(f).filter(o => !o.ko && !o.out && Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) < T.metR + 2).sort(() => Math.random() - .5);
+  for (let k = 0; k < T.metN; k++) {
+    let x, z; const o = foes[k % Math.max(1, foes.length)]; if (o && Math.random() < .7) { x = o.pos.x + rnd(-.8, .8); z = o.pos.z + rnd(-.8, .8); } else { const an = rnd(0, 6.28), rr = 1.5 + Math.random() * (T.metR - 1.5); x = f.pos.x + Math.sin(an) * rr; z = f.pos.z + Math.cos(an) * rr; }
+    const gy = groundAt(x, z, f.pos.y + 6); if (gy === -Infinity) continue;
+    G.meteors.push({ owner: f, x, z, gy, t: -k * 18, dir: rnd(0, 6.28), kind: 'batu' });
+  }
+  sfx('ult');
+}
+function starRockMesh() { // batu angkasa: biru keabuan bersegi dengan kristal es dan ekor cahaya biru, beda dari meteor api Bara
+  const g = new THREE.Group();
+  const rock = new THREE.Mesh(geo('starRock', () => new THREE.DodecahedronGeometry(.5, 0)), pm('starRockM', () => toon('#4a5470', { emissive: '#14306a' })));
+  for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(geo('starRockC', () => new THREE.OctahedronGeometry(.13)), pm('starRockCM', () => new THREE.MeshBasicMaterial({ color: '#9fe8ff' }))); const a = i * 1.26; c.position.set(Math.sin(a) * .42, rnd(-.3, .3), Math.cos(a) * .42); c.scale.y = 1.8; c.lookAt(0, 0, 0); rock.add(c); }
+  g.add(rock); g.userData.rock = rock;
+  for (let i = 0; i < 4; i++) { const s = flameSprite(i ? '#8fd8ff' : '#ffffff'); s.position.set(0, .3 + i * .38, 0); s.scale.set(.55 - i * .1, 1.5 - i * .1, 1); g.add(s); }
+  return g;
+}
+function starRockLand(M) {
+  const T = ITEM_T, f = M.owner, x = M.x, z = M.z, y = M.gy;
+  ring(x, y + .06, z, T.metHitR, '#7fd7ff'); ring(x, y + .5, z, T.metHitR * .8, '#d6f4ff', true); spark(x, y + .5, z, '#9fe8ff', 18); sfx('boom');
+  for (let i = 0; i < 12; i++) G.parts.push(mkPart(x, y + .3, z, i % 3 ? '#4a5470' : '#9fe8ff', rnd(-4, 4), rnd(2, 6), rnd(-4, 4), 24, .12));
+  if (f && !f.out) {
+    for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || Math.hypot(o.pos.x - x, o.pos.z - z) > T.metHitR + .3 || Math.abs(o.pos.y - y) > 2) continue;
+      if (applyHit(f, o, T.metDmg, new THREE.Vector3(o.pos.x - x, 0, o.pos.z - z).normalize(), 3, 3)) { o.hitstun = Math.max(o.hitstun, T.metStun); o.act = null; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KEJATUHAN BATU ANGKASA!', '#9fe8ff'); } }
+    for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - x, u.z - z) < T.metHitR + u.r) yoyoHit(f, u, T.metDmg);
+    hitShades(f, x, y + 1, z, T.metHitR, null, 1, T.metDmg);
+  }
+}
 function meteorMesh() {
   const g = new THREE.Group();
   const rock = new THREE.Mesh(geo('meteorRock', () => { const q = new THREE.IcosahedronGeometry(.55, 1), a = q.attributes.position, rng = seeded(77); for (let i = 0; i < a.count; i++) { const v = new THREE.Vector3(a.getX(i), a.getY(i), a.getZ(i)), k = .78 + rng() * .45; a.setXYZ(i, v.x * k, v.y * k * .9, v.z * k); } q.computeVertexNormals(); return q; }), pm('meteorM', () => toon('#2e211b', { emissive: '#5a1804' })));
@@ -1639,12 +1668,12 @@ function updateBara() {
   if (G.flameFx && G.flameFx.length) { for (const q of G.flameFx) { q.t--; q.s.position.y += q.vy * DT; q.s.material.opacity = q.t / 24; if (q.t <= 0) { fxGroup.remove(q.s); q.s.material.dispose(); } } G.flameFx = G.flameFx.filter(q => q.t > 0); }
   if (G.meteors && G.meteors.length) { const T = TPL.meteor;
     for (const M of G.meteors) { M.t++; if (M.t < 0) continue;
-      if (!M.mark) { M.mark = new THREE.Mesh(geo('metMark', () => new THREE.RingGeometry(.85, 1, 32).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#ff3a1a', transparent: true, opacity: .7, depthWrite: false })); M.mark.position.set(M.x, M.gy + .05, M.z); M.mark.scale.setScalar(T.hitR); fxGroup.add(M.mark); M.m = meteorMesh(); fxGroup.add(M.m); }
+      if (!M.mark) { M.mark = new THREE.Mesh(geo('metMark', () => new THREE.RingGeometry(.85, 1, 32).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: M.kind === 'batu' ? '#7fd7ff' : '#ff3a1a', transparent: true, opacity: .7, depthWrite: false })); M.mark.position.set(M.x, M.gy + .05, M.z); M.mark.scale.setScalar(M.kind === 'batu' ? ITEM_T.metHitR : T.hitR); fxGroup.add(M.mark); M.m = M.kind === 'batu' ? starRockMesh() : meteorMesh(); fxGroup.add(M.m); }
       const k = Math.min(1, M.t / T.fall), sx = Math.sin(M.dir) * 5, sz = Math.cos(M.dir) * 5;
       M.m.position.set(M.x + sx * (1 - k), M.gy + .5 + 14 * (1 - k), M.z + sz * (1 - k)); M.m.userData.rock.rotation.x += .2; M.m.userData.rock.rotation.z += .13; M.m.lookAt(M.x + sx * 2, M.gy + 30, M.z + sz * 2);
       M.mark.material.opacity = .35 + .45 * Math.abs(Math.sin(M.t * .3));
-      if (M.t % 2 === 0) { if (!G.mists) G.mists = []; const sm = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex(), color: '#6a605c', transparent: true, opacity: 0, depthWrite: false })); sm.position.copy(M.m.position); sm.scale.setScalar(.3); fxGroup.add(sm); G.mists.push({ m: sm, life: 22, max: 22, sz: .7, tx: sm.position.x + sx * .05, tz: sm.position.z + sz * .05, vy: .3, a0: .2 }); G.parts.push(mkPart(M.m.position.x, M.m.position.y, M.m.position.z, '#ffb347', rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), 14, .09)); }
-      if (k >= 1) { M.done = true; fxGroup.remove(M.m); fxGroup.remove(M.mark); M.mark.material.dispose(); meteorLand(M); } }
+      if (M.t % 2 === 0) { if (!G.mists) G.mists = []; const sm = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex(), color: M.kind === 'batu' ? '#cfe8ff' : '#6a605c', transparent: true, opacity: 0, depthWrite: false })); sm.position.copy(M.m.position); sm.scale.setScalar(.3); fxGroup.add(sm); G.mists.push({ m: sm, life: 22, max: 22, sz: .7, tx: sm.position.x + sx * .05, tz: sm.position.z + sz * .05, vy: .3, a0: .2 }); G.parts.push(mkPart(M.m.position.x, M.m.position.y, M.m.position.z, M.kind === 'batu' ? '#9fe8ff' : '#ffb347', rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), 14, .09)); }
+      if (k >= 1) { M.done = true; fxGroup.remove(M.m); fxGroup.remove(M.mark); M.mark.material.dispose(); if (M.kind === 'batu') starRockLand(M); else meteorLand(M); } }
     G.meteors = G.meteors.filter(M => !M.done); }
   if (G.fires && G.fires.length) {
     const tick = G.t % TF.tick === 0;
@@ -2728,12 +2757,15 @@ function cactusStep() { // kaktus menusuk yang menyentuhnya
       if (applyHit(null, f, 4, dir, 7, 4)) pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'AUW! KAKTUS', '#7dff9b'); f.cactT = 45; break; }
   }
 }
+function treeLoot(x, z) { // pohon tumbang atau gosong: 20% menjatuhkan item
+  if (Math.random() >= ITEM_T.treeDrop) return; const gy = groundAt(x, z, 20); dropItem(pick(ITEMS), x, gy > -Infinity ? gy : 0, z); pop(x, 2.4, z, 'ADA ITEM!', '#ffffff');
+}
 function envStep() { // jalan di HP tuan rumah atau main sendiri
   if (!ENV) return;
   if (ENV.cacti) cactusStep();
   for (const T of ENV.trees) {
     if (T.state === 'up') continue; T.t++;
-    if (T.state === 'hangus' && T.t >= TPL.bara.treeGone) { treeUnburn(T); T.state = 'hilang'; T.t = 0; T.solid.off = true; pop(T.x, 3, T.z, 'pohon habis terbakar', '#9a7a6a'); }
+    if (T.state === 'hangus' && T.t >= TPL.bara.treeGone) { treeUnburn(T); T.state = 'hilang'; T.t = 0; T.solid.off = true; pop(T.x, 3, T.z, 'pohon habis terbakar', '#9a7a6a'); treeLoot(T.x, T.z); }
     if (T.state === 'jatuh' && T.t === 28) { // pohon menimpa tanah: damage + pusing 2 detik
       const dx = Math.sin(T.dir), dz = Math.cos(T.dir); G.shake = Math.max(G.shake, .45); sfx('boom');
       for (let k = 1; k <= 6; k++) for (let q = 0; q < 3; q++) G.parts.push(mkPart(T.x + dx * k, .3, T.z + dz * k, '#ffffff', rnd(-2, 2), rnd(1, 3), rnd(-2, 2), 24, .16));
@@ -2744,7 +2776,7 @@ function envStep() { // jalan di HP tuan rumah atau main sendiri
         const sd = rx * dz - rz * dx >= 0 ? 1 : -1, dir = new THREE.Vector3(dz * sd, 0, -dx * sd);
         if (applyHit(null, o, ENV_T.treeDmg, dir, 3, 2)) { o.hitstun = Math.max(o.hitstun, ENV_T.treeStun); o.vel.x = o.vel.z = 0; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KETIMPA POHON!', '#ffd23f'); }
       }
-      T.state = 'tumbang';
+      T.state = 'tumbang'; treeLoot(T.x + dx * 3, T.z + dz * 3);
     }
     if (T.state === 'hisap' && T.t >= 50) { T.state = 'hilang'; T.t = 0; }
     if (T.state === 'hilang' && T.t >= ENV_T.treeBack) { T.state = 'tumbuh'; T.t = 0; }
@@ -3697,7 +3729,7 @@ function actUpdate(f) {
 function aiItems(f, c, dist) { // komputer memakai item di slot kalau keadaannya cocok
   const sl = f.slots; if (!sl || (!sl[0] && !sl[1])) return;
   for (let k = 0; k < 2; k++) { const it = sl[k]; if (!it) continue;
-    const use = it === 'esteh' ? f.hp < f.maxHp * .55 : it === 'mata' ? dist === null : it === 'sepatu' ? dist === null || dist > 8 : it === 'roket' ? dist !== null && dist < 14 : it === 'pedang' ? dist !== null && dist < 4 && !(f.swordT > 0) : it === 'tameng' ? dist !== null && dist < 3 && !(f.shieldT > 0) : it === 'petasan' ? dist !== null && dist < 2.8 : it === 'tenis' ? dist !== null && dist > 2.5 && dist < 14 : false;
+    const use = it === 'esteh' ? f.hp < f.maxHp * .55 : it === 'mata' ? dist === null : it === 'sepatu' ? dist === null || dist > 8 : it === 'roket' ? dist !== null && dist < 14 : it === 'pedang' ? dist !== null && dist < 4 && !(f.swordT > 0) : it === 'tameng' ? dist !== null && dist < 3 && !(f.shieldT > 0) : it === 'petasan' ? dist !== null && dist < 2.8 : it === 'tenis' ? dist !== null && dist > 2.5 && dist < 14 : it === 'bolaair' ? dist !== null && dist > 2 && dist < 14 : it === 'meteor' ? dist !== null && dist < 7 : it === 'obat' ? f.hp < f.maxHp * .35 : it === 'jampasir' ? f.cd.filter(c => c > 180).length >= 2 || f.ultCd > 600 : false;
     if (use && Math.random() < .5) { c.it[k] = 1; return; } }
 }
 function aiRoam(f, c) { // tidak ada lawan yang kelihatan: kejar tempat terakhir lawan terlihat, kalau tidak ada jelajahi arena
@@ -3881,8 +3913,8 @@ function ringOut(f) {
 }
 
 /* ---- barang ---- */
-const ITEMS = ['esteh', 'bintang', 'kristal', 'sepatu', 'petasan', 'kristal', 'pedang', 'tameng', 'mata', 'roket', 'tenis'];
-const ITEM_T = { pedang: 600, pedangDmg: 1.4, pedangKb: 1.8, tameng: 360, mata: 1200, mataHeal: 25, roket: 3, roketDmg: 9, roketSpd: 13, roketLife: 300 };
+const ITEMS = ['esteh', 'bintang', 'kristal', 'sepatu', 'petasan', 'kristal', 'pedang', 'tameng', 'mata', 'roket', 'tenis', 'bolaair', 'jampasir', 'meteor', 'obat'];
+const ITEM_T = { pedang: 600, pedangDmg: 1.4, pedangKb: 1.8, tameng: 360, mata: 1200, mataHeal: 25, roket: 3, roketDmg: 9, roketSpd: 13, roketLife: 300, bomR: 3.4, bomDmg: 12, bomKb: 13, bomKbV: 6, metN: 2, metR: 6, metDmg: 9, metStun: 60, metHitR: 1.7, treeDrop: .2 }; // treeDrop: peluang pohon rusak menjatuhkan item
 function itemMesh(k) {
   const g = new THREE.Group();
   if (k === 'esteh') { const c = new THREE.Mesh(geo('iCup', () => new THREE.CylinderGeometry(.22, .17, .5, 14)), pm('iTea', () => toon('#c97a2b'))); const s = new THREE.Mesh(geo('iStraw', () => new THREE.CylinderGeometry(.03, .03, .4, 6)), pm('iStrawM', () => toon('#ff5a5a'))); s.position.set(.06, .35, 0); g.add(c, s); }
@@ -3894,14 +3926,28 @@ function itemMesh(k) {
   else if (k === 'roket') { const rg = misilMesh(); rg.rotation.x = -Math.PI / 2; rg.scale.setScalar(1.6); g.add(rg); }
   else if (k === 'kristal') { const m = new THREE.Mesh(geo('iCrys', () => new THREE.OctahedronGeometry(.3)), pm('iCrysM', () => toon('#b98cff', { emissive: '#3a1f66' }))); m.scale.set(1, 1.5, 1); g.add(m); }
   else if (k === 'sepatu') { const m = new THREE.Mesh(geo('iShoe', () => new THREE.BoxGeometry(.5, .25, .3)), pm('iShoeM', () => toon('#3aa0ff'))); const s = new THREE.Mesh(geo('iSole', () => new THREE.BoxGeometry(.52, .08, .32)), pm('iSoleM', () => toon('#ffffff'))); s.position.y = -.12; g.add(m, s); }
-  else { const m = new THREE.Mesh(geo('iBomb', () => new THREE.CylinderGeometry(.14, .14, .5, 10)), pm('iBombM', () => toon('#e63946'))); const fz = new THREE.Mesh(geo('iFuse', () => new THREE.CylinderGeometry(.02, .02, .2, 4)), pm('iFuseM', () => toon('#333333'))); fz.position.y = .33; g.add(m, fz); }
+  else if (k === 'obat') { const bx = new THREE.Mesh(geo('iMed', () => new THREE.BoxGeometry(.5, .34, .3)), pm('iMedM', () => toon('#f4f4f4'))); const cv = pm('iMedX', () => toon('#e63946', { emissive: '#5a0a10' }));
+    for (const z of [.152, -.152]) { const a = new THREE.Mesh(geo('iMedXa', () => new THREE.BoxGeometry(.2, .06, .01)), cv), b = new THREE.Mesh(geo('iMedXb', () => new THREE.BoxGeometry(.06, .2, .01)), cv); a.position.z = b.position.z = z; g.add(a, b); }
+    const hd = new THREE.Mesh(geo('iMedH', () => new THREE.TorusGeometry(.08, .02, 6, 12, Math.PI)), pm('iMedHM', () => toon('#9a9a9a'))); hd.position.y = .17; g.add(bx, hd); } // kotak obat putih dengan palang merah
+  else if (k === 'bolaair') { const b = new THREE.Mesh(geo('iWater', () => new THREE.SphereGeometry(.26, 18, 14)), pm('iWaterM', () => new THREE.MeshStandardMaterial({ color: '#3aa8ff', emissive: '#0a3a6a', transparent: true, opacity: .78, roughness: .15 }))); const hl = new THREE.Mesh(geo('iWaterHl', () => new THREE.SphereGeometry(.06, 8, 6)), pm('iWaterHlM', () => new THREE.MeshBasicMaterial({ color: '#ffffff' }))); hl.position.set(-.09, .11, .17); g.add(b, hl); }
+  else if (k === 'jampasir') { const glass = pm('iHgGlass', () => new THREE.MeshStandardMaterial({ color: '#dff3ff', transparent: true, opacity: .35, roughness: .1, depthWrite: false })), sand = pm('iHgSand', () => toon('#f2c45a', { emissive: '#5a3a08' })), wood = pm('iHgWood', () => toon('#7a4a22'));
+    const up = new THREE.Mesh(geo('iHgCone', () => new THREE.CylinderGeometry(.2, .025, .26, 16)), glass); up.position.y = .14; const dn = up.clone(); dn.rotation.x = Math.PI; dn.position.y = -.14;
+    const st = new THREE.Mesh(geo('iHgSandT', () => new THREE.CylinderGeometry(.1, .02, .12, 12)), sand); st.position.y = .08; const sb = new THREE.Mesh(geo('iHgSandB', () => new THREE.CylinderGeometry(.02, .17, .12, 12)), sand); sb.position.y = -.21;
+    const fl = new THREE.Mesh(geo('iHgFlow', () => new THREE.CylinderGeometry(.008, .008, .2, 4)), sand); fl.position.y = -.06; g.add(up, dn, st, sb, fl);
+    for (const y of [.3, -.3]) { const cap = new THREE.Mesh(geo('iHgCap', () => new THREE.CylinderGeometry(.25, .25, .05, 16)), wood); cap.position.y = y; g.add(cap); }
+    for (let i = 0; i < 3; i++) { const a = i * 2.094, po = new THREE.Mesh(geo('iHgPost', () => new THREE.CylinderGeometry(.018, .018, .6, 5)), wood); po.position.set(Math.sin(a) * .22, 0, Math.cos(a) * .22); g.add(po); } }
+  else if (k === 'meteor') { const r = new THREE.Mesh(geo('iStar2', () => new THREE.DodecahedronGeometry(.26, 0)), pm('iStar2M', () => toon('#4a5470', { emissive: '#1a2a6a' }))); g.add(r);
+    for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(geo('iStar2C', () => new THREE.OctahedronGeometry(.08)), pm('iStar2CM', () => new THREE.MeshBasicMaterial({ color: '#9fe8ff' }))); const a = i * 2.1; c.position.set(Math.sin(a) * .22, .1 - i * .08, Math.cos(a) * .22); c.scale.y = 1.8; g.add(c); } }
+  else { const m = new THREE.Mesh(geo('iBomb2', () => new THREE.SphereGeometry(.3, 20, 16)), pm('iBomb2M', () => new THREE.MeshStandardMaterial({ color: '#16161a', roughness: .35, metalness: .4 }))); const cap = new THREE.Mesh(geo('iBombCap', () => new THREE.CylinderGeometry(.09, .1, .1, 12)), pm('iBombCapM', () => new THREE.MeshStandardMaterial({ color: '#3a3a40', roughness: .5, metalness: .5 }))); cap.position.y = .3;
+    const fz = new THREE.Mesh(geo('iFuse2', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, .34, 0), new THREE.Vector3(.04, .44, 0), new THREE.Vector3(.12, .5, 0), new THREE.Vector3(.2, .49, 0)]), 10, .018, 5)), pm('iFuse2M', () => toon('#c8a46a')));
+    const sp = new THREE.Mesh(geo('iFuseSpark', () => new THREE.SphereGeometry(.045, 8, 6)), pm('iFuseSparkM', () => new THREE.MeshBasicMaterial({ color: '#ffd23a' }))); sp.position.set(.2, .49, 0); g.userData.spark = sp; g.add(m, cap, fz, sp); } // bom bulat hitam bersumbu
   const halo = new THREE.Mesh(geo('iHalo', () => new THREE.RingGeometry(.4, .5, 24)), pm('iHaloM', () => new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false })));
   halo.rotation.x = -Math.PI / 2; halo.position.y = -.35; g.add(halo);
   fxGroup.add(g); return g;
 }
-const SLOT_ITEM = { esteh: 1, sepatu: 1, petasan: 1, pedang: 1, tameng: 1, mata: 1, roket: 1, tenis: 1 }; // item yang disimpan di 2 slot; bintang dan kristal langsung terpakai
-const ITEM_NM = { esteh: 'Es Teh', sepatu: 'Sepatu', petasan: 'Petasan', pedang: 'Pedang', tameng: 'Tameng', mata: 'Mata Elang', roket: 'Roket', tenis: 'Bola Tenis' };
-const ITEM_IKON = { esteh: '🧋', sepatu: '👟', petasan: '🧨', pedang: '🗡️', tameng: '🛡️', mata: '👁️', roket: '🚀', tenis: '🎾' };
+const SLOT_ITEM = { esteh: 1, sepatu: 1, petasan: 1, pedang: 1, tameng: 1, mata: 1, roket: 1, tenis: 1, bolaair: 1, jampasir: 1, meteor: 1, obat: 1 }; // item yang disimpan di 2 slot; bintang dan kristal langsung terpakai
+const ITEM_NM = { obat: 'Kotak Obat', bolaair: 'Bola Air', jampasir: 'Jam Pasir', meteor: 'Meteor', esteh: 'Es Teh', sepatu: 'Sepatu', petasan: 'Bom', pedang: 'Pedang', tameng: 'Tameng', mata: 'Mata Elang', roket: 'Roket', tenis: 'Bola Tenis' };
+const ITEM_IKON = { obat: '🩹', bolaair: '💧', jampasir: '⏳', meteor: '🌑', esteh: '🧋', sepatu: '👟', petasan: '💣', pedang: '🗡️', tameng: '🛡️', mata: '👁️', roket: '🚀', tenis: '🎾' };
 function useSlot(f, k) { // pakai item di slot k: efeknya sama seperti dulu saat dipungut
   const it = f.slots[k]; if (!it) return; f.slots[k] = null; sfx('item');
   const P = [f.pos.x, f.pos.y + 2.6 + mountY(f), f.pos.z];
@@ -3912,7 +3958,14 @@ function useSlot(f, k) { // pakai item di slot k: efeknya sama seperti dulu saat
   else if (it === 'roket') { spawnMissiles(f); pop(...P, 'ROKET x3!', '#ff7a3d'); }
   else if (it === 'sepatu') { f.speedT = 480; pop(...P, 'LARI KENCANG!', '#8fd3ff'); }
   else if (it === 'tenis') { autoAim(f, 16, 1.2); spawnTennis(f); }
-  else if (it === 'petasan') { ring(f.pos.x, f.pos.y + .8, f.pos.z, 3.4, '#ff7a3d', true); sfx('boom'); G.shake = .35; for (const o of enemiesOf(f)) if (o.pos.distanceTo(f.pos) < 3.4) { const dir = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize(); applyHit(f, o, 12, dir, 9, 8); } }
+  else if (it === 'petasan') { const T = ITEM_T, x = f.pos.x, y = f.pos.y, z = f.pos.z; ring(x, y + .8, z, T.bomR, '#ff7a3d', true); ring(x, y + .06, z, T.bomR, '#ffd23a'); spark(x, y + .8, z, '#ffb347', 20); sfx('boom'); G.shake = .35; pop(...P, 'BOM!', '#ff7a3d');
+    for (let i = 0; i < 14; i++) G.parts.push(mkPart(x, y + .6, z, i % 3 ? '#2a2a2e' : '#ff7a2a', rnd(-5, 5), rnd(2, 6), rnd(-5, 5), 26, .14));
+    for (const o of enemiesOf(f)) { if (o.ko || o.out || Math.hypot(o.pos.x - x, o.pos.z - z) > T.bomR || Math.abs(o.pos.y - y) > 2.5) continue; const dir = new THREE.Vector3(o.pos.x - x, 0, o.pos.z - z); if (dir.lengthSq() < .01) dir.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)); dir.normalize(); if (applyHit(f, o, T.bomDmg, dir, T.bomKb, T.bomKbV)) { o.pushT = 40; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'TERDORONG!', '#ffb347'); } }
+    for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - x, u.z - z) < T.bomR + u.r) yoyoHit(f, u, T.bomDmg); } // bom: meledak di sekitar, lawan terdorong keluar
+  else if (it === 'obat') { const add = f.maxHp - f.hp; f.hp = f.maxHp; if (f.maxMana) f.mana = f.maxMana; f.healT = 30; pop(...P, 'KOTAK OBAT! DARAH PENUH +' + Math.round(add), '#7dff9b'); for (let i = 0; i < 18; i++) G.parts.push(mkPart(f.pos.x + rnd(-.5, .5), f.pos.y + rnd(.2, 1.8), f.pos.z + rnd(-.5, .5), i % 2 ? '#7dff9b' : '#ffffff', rnd(-.6, .6), rnd(1.5, 3), rnd(-.6, .6), 30, .09)); }
+  else if (it === 'bolaair') { autoAim(f, 16, 1.2); spawnWaterBall(f, { warna: '#3aa8ff' }); pop(...P, 'BOLA AIR!', '#7fd7ff'); }
+  else if (it === 'jampasir') { f.cd = [0, 0, 0, 0]; f.cdForm = null; f.ultCd = 0; pop(...P, 'JAM PASIR! SEMUA JEDA SIAP', '#f2c45a'); for (let i = 0; i < 16; i++) G.parts.push(mkPart(f.pos.x, f.pos.y + 1, f.pos.z, i % 2 ? '#f2c45a' : '#fff2c0', rnd(-2, 2), rnd(1, 4), rnd(-2, 2), 30, .08)); }
+  else if (it === 'meteor') { spawnStarRocks(f); pop(...P, 'METEOR x2!', '#9fe8ff'); }
 }
 function dropItem(k, x, y, z) { // item jatuh ke tanah (misalnya dari jagoan yang KO)
   if (!G || G.net === 'client') return; const it = { id: ++G.uid, k, pos: new THREE.Vector3(x, y + 1.2, z), vy: 3, life: 900, ground: false }; it.mesh = itemMesh(k); G.items.push(it); }
@@ -3936,6 +3989,7 @@ function updateItems() {
     if (!it.ground) { it.vy = Math.max(it.vy - 9 * DT, -6); const py = it.pos.y; it.pos.y += it.vy * DT; const gy = groundAt(it.pos.x, it.pos.z, py - .4); if (gy > -Infinity && it.pos.y <= gy + .4) { it.pos.y = gy + .4; it.ground = true; } if (it.pos.y < -12) it.life = 0; }
     it.mesh.position.copy(it.pos); it.mesh.position.y += Math.sin(G.t * .08) * .08; it.mesh.rotation.y += .04;
     it.mesh.visible = !(it.life < 120 && (it.life >> 3) % 2); if (it.denyT > 0) it.denyT--;
+    if (it.mesh.userData.spark) { it.mesh.userData.spark.scale.setScalar(.7 + Math.random() * .8); if (G.t % 3 === 0) { const w = it.mesh.userData.spark.getWorldPosition(new THREE.Vector3()); G.parts.push(mkPart(w.x, w.y, w.z, Math.random() < .5 ? '#ffd23a' : '#ff7a2a', rnd(-1, 1), rnd(.5, 2), rnd(-1, 1), 10, .035)); } } // sumbu bom memercik
     for (const f of G.fighters) {
       if (f.ko || f.out || it.life <= 0) continue;
       if (Math.hypot(f.pos.x - it.pos.x, f.pos.z - it.pos.z) < .8 && it.pos.y > f.pos.y - .5 && it.pos.y < f.pos.y + 2.2) {
@@ -4959,7 +5013,7 @@ function updateTouchState() {
     el.style.setProperty('--cdp', on ? (f.cd[i] / tot * 360).toFixed(0) + 'deg' : '0deg'); el.dataset.s = on ? Math.ceil(f.cd[i] / 60) : '';
     if (f.sk) { const lk = !(f.sk[i] > 0); el.classList.toggle('locked', lk); if (lk) el.dataset.s = '🔒'; el.dataset.lv = f.sk[i] > 0 ? '●'.repeat(f.sk[i]) : ''; } else { el.classList.remove('locked'); el.dataset.lv = ''; }
   }
-  for (let k = 0; k < 2; k++) { const el = $('#tI' + k), it = f.slots && f.slots[k], key = it || ''; if (el.dataset.it !== key) { el.dataset.it = key; el.innerHTML = ''; const e = document.createElement('span'); e.className = 'e'; e.textContent = it ? ITEM_IKON[it] : '＋'; const l = document.createElement('span'); l.textContent = it ? ({ tenis: 'Tenis', esteh: 'Es Teh' }[it] || ITEM_NM[it].split(' ')[0]) : 'kosong'; el.append(e, l); } el.classList.toggle('kosong', !it); }
+  for (let k = 0; k < 2; k++) { const el = $('#tI' + k), it = f.slots && f.slots[k], key = it || ''; if (el.dataset.it !== key) { el.dataset.it = key; el.innerHTML = ''; const e = document.createElement('span'); e.className = 'e'; e.textContent = it ? ITEM_IKON[it] : '＋'; const l = document.createElement('span'); l.textContent = it ? ({ tenis: 'Tenis', esteh: 'Es Teh', bolaair: 'Bola Air', jampasir: 'Jam Pasir', obat: 'Obat' }[it] || ITEM_NM[it].split(' ')[0]) : 'kosong'; el.append(e, l); } el.classList.toggle('kosong', !it); }
   for (let i = 0; i < 5; i++) { const up = $('#tUp' + i), b = $(i === 4 ? '#tX' : '#tS' + i); if (!up || !b) continue; const ok = !!(f.sk && canUpSkill(f, i) && !f.ko); up.style.display = ok ? 'block' : 'none'; if (ok) { up.style.left = (parseFloat(b.style.left) + parseFloat(b.style.width) - 22) + 'px'; up.style.top = (parseFloat(b.style.top) - 10) + 'px'; } } // tombol + untuk buka atau naikkan jurus
   { const x = $('#tX'); if (f.sk) { x.classList.toggle('locked', !(f.ultLv > 0)); x.dataset.lv = f.ultLv > 0 ? '●'.repeat(f.ultLv) : ''; } else { x.classList.remove('locked'); x.dataset.lv = ''; } }
   const uOn = f.ultCd > 0, cp = f.copyT > 0, uRdy = f.maxMana ? f.ultLv > 0 && f.mana >= MOBA.mana.ult : f.energy >= 100; $('#tX').classList.toggle('rdy', (uRdy && !uOn) || cp); $('#tX').classList.toggle('cd', !cp && (!uRdy || uOn));
@@ -5690,7 +5744,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 123; // naikkan setiap update, sama dengan version.json
+const BUILD = 124; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
