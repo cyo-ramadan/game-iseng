@@ -247,3 +247,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v129: efek magic lebih singkat untuk Buku
 
 - Jagoan tipe Buku sekarang juga kena efek magic lebih singkat: pusing karena jurus, kutukan, bungkam, domba, beku, batu, buta, dan lambat habis 15% lebih cepat (Tameng 10%). Damage jurus tetap berkurang 15%.
+
+## v130: Gerbang Langit ikut menghisap unit
+
+- Gerbang Langit sekarang juga menghisap unit lawan di sekitarnya, bukan cuma jagoan: pasukan dan monster hutan di Perang Menara, serta bayangan lawan seperti Panglima Bara dan klon Cyo. Unit yang terhisap hilang saat gerbang tertutup, dan pemilik gerbang dapat hasil pukulan terakhirnya.

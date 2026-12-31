@@ -2191,7 +2191,7 @@ function mobaStep() {
     if (G.mobaT === MOBA.firstWave) G.banner = { text: 'PASUKAN KELUAR!', t: 80 };
   }
   for (const c of G.camps) if (c.t > 0 && --c.t === 0) spawnCamp(c); // kemah hutan muncul lagi 60 detik setelah habis
-  for (const u of G.units) if (!u.dead) { if (u.kind === 'creep') creepStep(u); else if (u.kind === 'neutral') neutralStep(u); else towerStep(u); }
+  for (const u of G.units) if (!u.dead) { if (u.sucked) { u.x = u.sucked.x; u.z = u.sucked.z; continue; } if (u.kind === 'creep') creepStep(u); else if (u.kind === 'neutral') neutralStep(u); else towerStep(u); }
   for (const s of G.mobaShots) { const [tx, ty, tz] = unitPos(s.tg), p = s.m.position, dx = tx - p.x, dy = ty - p.y, dz = tz - p.z, d = Math.hypot(dx, dy, dz), st = s.spd * DT;
     if (s.tg.dead || (s.tg.pos && (s.tg.ko || s.tg.out))) { s.done = true; continue; }
     if (d <= st) { s.done = true; unitDealt(s.src, s.tg, s.dmg); spark(tx, ty, tz, '#fff3b0', 6); } else p.set(p.x + dx / d * st, p.y + dy / d * st, p.z + dz / d * st); }
@@ -2218,7 +2218,7 @@ function syncSlashes() { // busur tebasan memudar, di semua mode
 function mobaVisual() {
   if (!G || !G.units) return; const v = G.fighters[G.me], vt = v ? v.team : 0;
   for (const u of G.units) { if (u.dead || !u.mesh) continue; const m = u.mesh;
-    if (u.kind === 'creep' || u.kind === 'neutral') { m.visible = !v || v.out || unitSeen(vt, u); const walk = G.t - (u.mvT || -9) < 3, ph = (u.walkT || 0) * 3.2;
+    if (u.kind === 'creep' || u.kind === 'neutral') { m.visible = !u.sucked && (!v || v.out || unitSeen(vt, u)); const walk = G.t - (u.mvT || -9) < 3, ph = (u.walkT || 0) * 3.2;
       m.position.set(u.x, u.y + (walk ? Math.abs(Math.sin(ph)) * .06 : 0), u.z); m.rotation.y = u.yaw || 0;
       const L = m.userData.legs; if (L) { const a = walk ? Math.sin(ph) * .6 : 0; L[0].rotation.x = a; L[1].rotation.x = -a; }
       if (m.userData.body) m.userData.body.rotation.x = u.swing > 0 ? Math.sin((10 - u.swing) / 10 * Math.PI) * .35 : 0; if (u.swing > 0) u.swing--; }
@@ -4324,9 +4324,15 @@ function updateGates() {
       if (strong) { o.vel.y = Math.max(o.vel.y, (g.y - 1 - o.pos.y) * 1.5); o.vel.x *= .9; o.vel.z *= .9; }
       if (d < T.capR && Math.abs(o.pos.y - (g.y - 1)) < 3) { o.sucked = g; g.caught.push(o); o.act = null; pop(g.x, g.y + 2, g.z, 'TERHISAP!', '#ffe58a'); sfx('big'); }
     }
+    { const suck = (q, isU) => { // pasukan, creep netral, dan bayangan lawan (Panglima Bara, klon, dll) ikut terhisap
+        const dx = g.x - q.x, dz = g.z - q.z, d = Math.hypot(dx, dz); if (d > T.R) return; const pull = T.strong * .8 * (1 - d / T.R * .4), st = Math.min(d, pull * DT); q.x += dx / (d || 1) * st; q.z += dz / (d || 1) * st;
+        if (d < T.capR + (q.r || 0)) { q.sucked = g; (g.caughtU || (g.caughtU = [])).push(q); if (isU && q.mesh) q.mesh.visible = false; if (!isU && q.P) q.P.root.visible = false; pop(g.x, g.y + 2, g.z, 'TERHISAP!', '#ffe58a'); } };
+      if (G.units && G.net !== 'client') for (const u of G.units) if (!u.dead && !u.sucked && (u.kind === 'creep' || u.kind === 'neutral') && u.team !== g.owner.team) suck(u, true);
+      for (const sh of G.shades || []) if (!sh.dead && !sh.sucked && sh.x !== undefined && sh.team !== g.owner.team) suck(sh, false); }
     if (g.t <= 0) { // gerbang tertutup: yang terhisap kalah serentak
       for (const o of g.caught) { o.sucked = null; const F2 = { x: Math.sin(g.yaw), z: Math.cos(g.yaw) }; o.pos.set(g.x + F2.x * 1.5, g.y - 1, g.z + F2.z * 1.5); o.inv = 0; o.shieldT = 0; if (G.units) { const dmg = o.maxHp * (.3 + .1 * ((g.owner.ultLv || 1) - 1)) * (1 - (o.armorPct || 0) / 200); o.hp -= dmg; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, Math.round(dmg), '#ffe58a'); o.hitstun = Math.max(o.hitstun || 0, 45); o.act = null; } else o.hp = 0; checkKO(o, g.owner); } // Perang Menara: bukan langsung kalah, tapi kena 30% darah (+10% per level pamungkas)
-      if (g.caught.length) { G.banner = { text: g.caught.length + ' TERHISAP!', t: 80 }; G.shake = .6; }
+      for (const q of g.caughtU || []) { q.sucked = null; if (q.kind === 'creep' || q.kind === 'neutral') { if (!q.dead) killUnit(q, g.owner.out ? null : g.owner); } else q.dead = true; } // pasukan dan bayangan yang terhisap ikut hilang
+      { const n = g.caught.length + (g.caughtU || []).length; if (n) { G.banner = { text: n + ' TERHISAP!', t: 80 }; G.shake = .6; } }
       g.dead = true;
     }
   }
@@ -4498,6 +4504,7 @@ function updateShades() {
   const tp = TPL.lesat.shade;
   for (const sh of G.shades) {
     if (sh.dead) continue;
+    if (sh.sucked) { sh.x = sh.sucked.x; sh.z = sh.sucked.z; continue; } // terhisap Gerbang Langit: menunggu gerbang tertutup
     sh.life--; sh.anim++; if (sh.punchT > 0) sh.punchT--;
     if (sh.kind === 'klon') { cloneStep(sh); continue; }
     if (sh.kind === 'panglima') { panglimaStep(sh); continue; }
@@ -4532,6 +4539,7 @@ function syncShades() {
       if (sh.kind === 'klon' && sh.P.head) { const em = pm('klonEye', () => new THREE.MeshBasicMaterial({ color: '#d9c2ff' })); for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('terEyeS', () => new THREE.SphereGeometry(.07, 8, 6)), em); e.position.set(sx * .13, .03, .31); e.scale.set(1, .7, 1); sh.P.head.add(e); } }
       if (sh.kind === 'teror' && sh.P.head) { const em = pm('terEye', () => new THREE.MeshBasicMaterial({ color: '#ff2a2a' })), gm = pm('terEyeG', () => new THREE.MeshBasicMaterial({ color: '#ff3030', transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
         for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('terEyeS', () => new THREE.SphereGeometry(.07, 8, 6)), em); e.position.set(sx * .13, .03, .31); const g = new THREE.Mesh(geo('terEyeS', () => new THREE.SphereGeometry(.07, 8, 6)), gm); g.scale.setScalar(1.6); e.add(g); sh.P.head.add(e); } } }
+    if (sh.sucked) { sh.P.root.visible = false; continue; } // terhisap Gerbang Langit
     const P = sh.P; P.root.position.set(sh.x, sh.y, sh.z); P.root.rotation.y = sh.yaw; P.root.scale.setScalar(scaleOf(mdl) * (sh.kind === 'panglima' ? 1.25 : 1));
     if (sh.frozenT > 0) { if (!sh.iceMesh) sh.iceMesh = makeIceBlock(); sh.iceMesh.visible = true; sh.iceMesh.position.set(sh.x, sh.y, sh.z); sh.iceMesh.rotation.y = sh.yaw; } else if (sh.iceMesh) sh.iceMesh.visible = false;
     const T = sh.anim, s = Math.sin(T * .3), p = { t: T, armF: Math.PI / 2 - .15, armB: Math.PI / 2 - .15, legF: 0, legB: 0, tilt: .1, face: 'normal', squash: 1, bob: 0 };
@@ -5846,7 +5854,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 129; // naikkan setiap update, sama dengan version.json
+const BUILD = 130; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
