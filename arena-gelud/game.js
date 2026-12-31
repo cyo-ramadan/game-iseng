@@ -2920,6 +2920,17 @@ function openKebun(f) { // pamungkas Dr. Wo: arena dikelilingi monster pohon saw
   const soil = new THREE.Mesh(geo('kebunSoil', () => new THREE.RingGeometry(.86, 1.06, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#4a3018', transparent: true, opacity: .55, depthWrite: false })); soil.scale.setScalar(T.R); soil.position.set(x, y + .04, z); fxGroup.add(soil); K.soil = soil;
   (G.kebuns || (G.kebuns = [])).push(K); sfx('ult'); G.shake = Math.max(G.shake, .35); G.banner = { text: 'DOMAIN SAWIT EXPANSION!', t: 90 };
 }
+function kebunBounce(p) { // bola dan proyektil memantul kalau kena batang monster sawit; kalau pas di sela antar monster, lolos
+  if (!G.kebuns || !G.kebuns.length) return false; const T = ULT_TPL.kebun;
+  for (const K of G.kebuns) { if (K.t <= 20 || T.frames - K.t < 20) continue; const dy = p.pos.y - K.y; if (dy < -.3 || dy > 3.6) continue;
+    const d = Math.hypot(p.pos.x - K.x, p.pos.z - K.z); if (Math.abs(d - K.R) > 1.2) continue;
+    const cr = .36 + (p.r || .3) * .6;
+    for (const tr of K.trees) { const nx = p.pos.x - tr.x, nz = p.pos.z - tr.z, q = Math.hypot(nx, nz); if (q >= cr) continue;
+      const ux = q > .001 ? nx / q : (K.x - tr.x) / K.R, uz = q > .001 ? nz / q : (K.z - tr.z) / K.R, vn = p.vel.x * ux + p.vel.z * uz;
+      if (vn < 0) { p.vel.x -= 2 * vn * ux; p.vel.z -= 2 * vn * uz; }
+      p.pos.x = tr.x + ux * (cr + .02); p.pos.z = tr.z + uz * (cr + .02); if (p.hitAt) p.hitAt.clear(); tr.smack = 12; spark(p.pos.x, p.pos.y, p.pos.z, '#7dff9b', 4); sfx('block');
+      if (p.mesh && p.vel.lengthSq() > .01) p.mesh.rotation.y = Math.atan2(p.vel.x, p.vel.z); return true; } }
+  return false; }
 function updateKebuns() {
   if (!G.kebuns || !G.kebuns.length) return; const T = ULT_TPL.kebun;
   for (const K of G.kebuns) { K.t--; const f = K.owner, rise = Math.min(1, (T.frames - K.t) / 20), sink = Math.min(1, K.t / 20);
@@ -3563,7 +3574,7 @@ function updateProj() {
       const N = p.cos ? 1 : 4; // dipecah 4 langkah supaya bola cepat tidak menembus tembok tipis
       for (let k = 0; k < N && !p.dead; k++) {
         const prev = p.pos.clone(); p.vel.y -= p.g * DT / N; p.pos.addScaledVector(p.vel, DT / N);
-        bounceProj(p, prev);
+        bounceProj(p, prev); kebunBounce(p);
         if (!p.cos && G.domain && inDomain(prev.x, prev.z) && !inDomain(p.pos.x, p.pos.z)) { const D = G.domain; // bola di dalam lapangan tidak bisa keluar
           if (p.pos.x <= D.x1 || p.pos.x >= D.x2) p.vel.x = -p.vel.x; if (p.pos.z <= D.z1 || p.pos.z >= D.z2) p.vel.z = -p.vel.z;
           p.pos.x = clamp(p.pos.x, D.x1 + .05, D.x2 - .05); p.pos.z = clamp(p.pos.z, D.z1 + .05, D.z2 - .05); p.hitAt.clear(); }
@@ -3594,7 +3605,7 @@ function updateProj() {
     if (p.shape === 'misil') { p.life--; updateMissile(p); continue; }
     if (p.pierce) { updatePierce(p); continue; }
     if (p.hook) { p.life--; updateHook(p); if (p.dead || p.life <= 0) { fxGroup.remove(p.mesh); if (p.chain) fxGroup.remove(p.chain); } continue; }
-    p.life--; p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT);
+    p.life--; p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT); kebunBounce(p);
     p.mesh.position.copy(p.pos);
     if (p.shape === 'api') p.mesh.rotation.set(0, Math.atan2(p.vel.x, p.vel.z), 0), p.mesh.children[0].rotation.x = Math.PI / 2;
     else { p.mesh.rotation.y += p.spin * DT; p.mesh.rotation.x += p.spin * .5 * DT; }
@@ -6030,7 +6041,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 134; // naikkan setiap update, sama dengan version.json
+const BUILD = 135; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

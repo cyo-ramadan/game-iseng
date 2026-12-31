@@ -278,3 +278,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Jurus 2 namanya sekarang **Ok Gas**.
 - Domain Sawit Expansion: monster sawit dirapatkan jadi 28 pohon.
 - Minyak dari Lempar Sawit tetap bertahan 8 detik.
+
+## v135
+- Domain Sawit Expansion: bola dan proyektil (bola basket, bola hitam, baut, dan lainnya) memantul kalau kena batang monster sawit, tapi bisa lolos keluar kalau pas lewat di sela antar monster.
