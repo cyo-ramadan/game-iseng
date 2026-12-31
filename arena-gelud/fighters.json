@@ -69,6 +69,69 @@
       "tipe": "pedang"
     },
     {
+      "id": "drwo",
+      "nama": "Dr. Wo",
+      "julukan": "Dokter Topeng Perunggu",
+      "pembuat": "Arena Gelud",
+      "tipe": "buku",
+      "serang": "jarak",
+      "cerita": "Dokter ahli sihir bertopeng perunggu. Bajunya setelan safari krem, jubahnya hijau, langkahnya pelan tapi sihirnya berat.",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#d9a27a",
+        "rambut": "botak",
+        "warnaRambut": "#2a2018",
+        "baju": "kemeja",
+        "lengan": "panjang",
+        "warnaBaju": "#d8c7a0",
+        "motif": "polos",
+        "warnaMotif": "#b9a67c",
+        "warnaCelana": "#cbb88f",
+        "sepatu": "bot",
+        "warnaSepatu": "#3a2a1e",
+        "badan": "gendut",
+        "aksesori": []
+      },
+      "status": {
+        "cepat": 2,
+        "kuat": 4,
+        "lompat": 1,
+        "tahan": 4
+      },
+      "pukulan": "Bola Sihir",
+      "jurus": [
+        {
+          "nama": "Sinar Topeng",
+          "jenis": "sinar",
+          "warna": "#3ddc84",
+          "ikon": "💚",
+          "ket": "Sinar hijau dari topeng, lurus 8 m ke depan, kena beberapa kali lalu mendorong lawan."
+        },
+        {
+          "nama": "Jubah Pelindung",
+          "jenis": "tameng",
+          "warna": "#2f7d46",
+          "ikon": "🧥",
+          "ket": "Jubah hijau menutup badan sebentar: menolak semua serangan dan memantulkan lemparan."
+        },
+        {
+          "nama": "Ledakan Hijau",
+          "jenis": "ledakan",
+          "warna": "#3ddc84",
+          "ikon": "💥",
+          "ket": "Ledakan sihir di sekeliling badan, lawan di dekatnya terpental."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Hujan Petir Hijau",
+        "jenis": "hujan",
+        "warna": "#3ddc84",
+        "hujan": "petir",
+        "ket": "Petir hijau turun bertubi-tubi di sekitar lawan."
+      },
+      "kataMenang": "Topeng ini belum pernah kalah."
+    },
+    {
       "id": "robo-kardus",
       "nama": "Robo Kardus",
       "julukan": "Teman Latihan",

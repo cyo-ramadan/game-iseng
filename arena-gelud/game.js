@@ -77,7 +77,7 @@ const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
 };
 const RES_T = ['doomT', 'silT', 'sheepT', 'frozenT', 'rootT', 'stoneT', 'blindT', 'dribSlowT', 'terrorT', 'slowT']; // efek magic yang lebih singkat untuk Tameng dan Buku
 const tipeOf = d => TIPE[(d && (d.baseD || d).tipe)] ? (d.baseD || d).tipe : 'tameng';
-const ORI = ['cyo', 'kazuki', 'lintang', 'zynx-id', 'bara', 'aqua', 'fatih', 'ruciken', 'sadara', 'atahiro', 'kinan', 'robo-kardus']; // jagoan asli buatan sini, tampil di depan; sisanya di belakang sekat
+const ORI = ['cyo', 'kazuki', 'lintang', 'zynx-id', 'bara', 'aqua', 'fatih', 'ruciken', 'sadara', 'atahiro', 'kinan', 'drwo', 'robo-kardus']; // jagoan asli buatan sini, tampil di depan; sisanya di belakang sekat
 function stripSep() { const e = document.createElement('div'); e.className = 'stripSep'; const t = document.createElement('span'); t.textContent = 'Jagoan lain'; e.append(t); return e; }
 const oriSort = list => [...list.filter(d => ORI.includes(d.id)).sort((a, b) => ORI.indexOf(a.id) - ORI.indexOf(b.id)), ...list.filter(d => !ORI.includes(d.id))];
 const BAJU = ['kemeja', 'flanel', 'kaos', 'jaket', 'blus', 'telanjang'];
@@ -103,7 +103,7 @@ function sanitize(o) {
       lengan: ['panjang', 'tanpa'].includes(t.lengan) ? t.lengan : 'pendek',
       celana: ['pendek', 'rok', 'sobek'].includes(t.celana) ? t.celana : 'panjang',
       kaosKaki: isCol(t.kaosKaki) ? t.kaosKaki : '',
-      badan: ['halus', 'cewek'].includes(t.badan) ? t.badan : 'kotak',
+      badan: ['halus', 'cewek', 'gendut'].includes(t.badan) ? t.badan : 'kotak',
       lari: t.lari === 'ninja' ? 'ninja' : 'biasa', senjata: ['tameng-pedang', 'tongkat-sihir', 'tongkat-panjang'].includes(t.senjata) ? t.senjata : '', tunggangan: t.tunggangan === 'onta' ? 'onta' : '', air: !!t.air, gemuk: !!t.gemuk, chibi: !!t.chibi, warnaMata: isCol(t.warnaMata) ? t.warnaMata : '', model: t.model === 'penyihir' ? 'penyihir' : '', sprite: SPRITES[t.sprite] ? t.sprite : '', helm: t.helm === 'ksatria' ? 'ksatria' : '',
       senyum: ['lebar', 'manis'].includes(t.senyum) ? t.senyum : 'biasa',
       warnaDalam: isCol(t.warnaDalam) ? t.warnaDalam : '#9caf88',
@@ -589,6 +589,30 @@ function buildModel(d, opt = {}) {
     const gd = new THREE.Mesh(geo('fireGuard', () => new THREE.BoxGeometry(.28, .06, .08)), M('#2a0a0a')); gd.position.y = -.06; sw.add(gd);
     if (THREE.Sprite) for (let i = 0; i < 3; i++) { const fs = flameSprite(); fs.position.set(0, -.3 - i * .3, 0); fs.scale.set(.32, .55, 1); sw.add(fs); }
     sw.position.set(0, -.66, .08); sw.rotation.x = -Math.PI / 2; parts.armR.add(sw); parts.glbKeep = [sw]; // pedang ikut pindah ke tangan model .glb
+  }
+  if (t.badan === 'gendut') { // badan gendut: dada dan pinggang lebih lebar, perut bulat ke depan
+    torso.scale.set(1.3, 1, 1.45); belt.scale.set(1.3, 1, 1.45);
+    const belly = withOutline(new THREE.Mesh(geo('belly', () => new THREE.SphereGeometry(.3, 18, 14)), shirtSide), 1.04); belly.scale.set(1.22, 1, .72); belly.position.set(0, .96, .06); body.add(belly); parts.belly = belly;
+    for (const k of ['armL', 'armR']) if (parts[k]) parts[k].position.x *= 1.24; for (const k of ['legL', 'legR']) if (parts[k]) parts[k].position.x *= 1.3;
+  }
+  if (d.id === 'drwo') { // Dr. Wo: setelan safari krem, topeng perunggu buatan sendiri, kerudung dan jubah hijau
+    const pk = M(shade(bajuCol, -.12)), btn = M('#7a5a2e');
+    for (const [x, y, z, w, h, rx] of [[-.15, 1.22, .225, .16, .15, 0], [.15, 1.22, .225, .16, .15, 0], [-.17, .9, .34, .17, .16, -.35], [.17, .9, .34, .17, .16, -.35]]) {
+      const pc = new THREE.Mesh(geo('sfPocket', () => new THREE.BoxGeometry(1, 1, .025)), pk); pc.scale.set(w, h, 1); pc.position.set(x, y, z); pc.rotation.x = rx; body.add(pc);
+      const fl = new THREE.Mesh(geo('sfFlap', () => new THREE.BoxGeometry(1, 1, .03)), M(shade(bajuCol, -.2))); fl.scale.set(w + .02, .05, 1); fl.position.set(x, y + h / 2, z + .012); fl.rotation.x = rx; body.add(fl);
+      const b = new THREE.Mesh(geo('sfBtn', () => new THREE.SphereGeometry(.017, 6, 5)), btn); b.position.set(x, y + h / 2 - .03, z + .03); body.add(b); }
+    for (const sx of [-1, 1]) { const tab = new THREE.Mesh(geo('sfTab', () => new THREE.BoxGeometry(.2, .03, .09)), pk); tab.position.set(sx * .4, 1.39, 0); tab.rotation.z = sx * -.25; body.add(tab); }
+    for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(geo('sfBtn', () => new THREE.SphereGeometry(.017, 6, 5)), btn); b.position.set(0, 1.32 - i * .13, i < 2 ? .232 : .35 - (i === 3 ? .02 : 0)); body.add(b); }
+    const green = M('#2f7d46', { side: THREE.DoubleSide }), greenIn = M('#1d4f2c', { side: THREE.DoubleSide });
+    const hood = withOutline(new THREE.Mesh(geo('drwoHood', () => new THREE.SphereGeometry(.46, 22, 14, Math.PI * .78, Math.PI * 1.44, 0, Math.PI * .66)), green), 1.03); hood.position.set(0, .05, -.03); hood.scale.set(1, 1.05, 1.08); parts.head.add(hood);
+    const hoodIn = new THREE.Mesh(geo('drwoHoodIn', () => new THREE.SphereGeometry(.44, 22, 14, Math.PI * .8, Math.PI * 1.4, 0, Math.PI * .64)), greenIn); hoodIn.position.copy(hood.position); hoodIn.scale.copy(hood.scale); parts.head.add(hoodIn);
+    const cloak = withOutline(new THREE.Mesh(geo('drwoCloak', () => new THREE.CylinderGeometry(.48, .66, 1.25, 20, 1, true, Math.PI * .5, Math.PI)), green), 1.02); cloak.position.set(0, .82, -.04); cloak.scale.set(1.15, 1, 1.25); body.add(cloak); parts.cloak = cloak;
+    const clasp = new THREE.Mesh(geo('drwoClasp', () => new THREE.CylinderGeometry(.05, .05, .03, 12).rotateX(Math.PI / 2)), M('#c9a24a', { emissive: '#3a2a00' })); for (const sx of [-1, 1]) { const c = clasp.clone(); c.position.set(sx * .3, 1.4, .15); body.add(c); }
+    const bronze = M('#8c5e2c', { emissive: '#1e1206' }), dark = M('#120d08'), glow = M('#7dffb0', { emissive: '#2aff8a' });
+    const mask = withOutline(new THREE.Mesh(geo('drwoMask', () => { const g = new THREE.SphereGeometry(.375, 22, 16, Math.PI * .05, Math.PI * .9, Math.PI * .18, Math.PI * .66); return g; }), bronze), 1.02); mask.position.set(0, -.01, .02); parts.head.add(mask);
+    const brow = new THREE.Mesh(geo('drwoBrow', () => new THREE.TorusGeometry(.2, .025, 6, 18, Math.PI * .7)), bronze); brow.position.set(0, .07, .37); brow.rotation.z = Math.PI * .15; parts.head.add(brow);
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('drwoEye', () => new THREE.CircleGeometry(.065, 16)), dark); e.position.set(sx * .12, .07, .378); e.rotation.set(-.17, sx * .33, 0); parts.head.add(e); const g2 = new THREE.Mesh(geo('drwoEyeG', () => new THREE.CircleGeometry(.022, 10)), glow); g2.position.set(sx * .12, .07, .383); g2.rotation.set(-.17, sx * .33, 0); parts.head.add(g2); }
+    const chin = new THREE.Mesh(geo('drwoChin', () => new THREE.BoxGeometry(.12, .02, .02)), dark); chin.position.set(0, -.14, .372); parts.head.add(chin);
   }
   jointify(parts, t.lengan === 'panjang' ? shirtSide : skinM, t.celana === 'rok' || t.celana === 'pendek' ? skinM : pantsM);
   return parts;
@@ -5854,7 +5878,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 130; // naikkan setiap update, sama dengan version.json
+const BUILD = 131; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

@@ -251,3 +251,11 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v130: Gerbang Langit ikut menghisap unit
 
 - Gerbang Langit sekarang juga menghisap unit lawan di sekitarnya, bukan cuma jagoan: pasukan dan monster hutan di Perang Menara, serta bayangan lawan seperti Panglima Bara dan klon Cyo. Unit yang terhisap hilang saat gerbang tertutup, dan pemilik gerbang dapat hasil pukulan terakhirnya.
+
+## v131: jagoan baru Dr. Wo
+
+- **Dr. Wo, Dokter Topeng Perunggu** (tipe Buku): badan gendut (pilihan badan baru 'gendut'), setelan safari krem dengan empat saku bertutup, tali bahu, dan celana krem, topeng perunggu halus dengan dua mata bulat bercahaya hijau, kerudung dan jubah hijau. Desain topeng dan jubahnya buatan sendiri.
+- Pukulan: Bola Sihir (jarak jauh, seperti tipe Buku lain).
+- Jurus: **Sinar Topeng** (sinar hijau lurus 8 m), **Jubah Pelindung** (tameng sebentar yang memantulkan lemparan), **Ledakan Hijau** (ledakan di sekeliling badan).
+- Pamungkas: **Hujan Petir Hijau** (petir turun bertubi-tubi di sekitar lawan).
+- Dr. Wo masuk kelompok jagoan asli di atas sekat "Jagoan lain".
