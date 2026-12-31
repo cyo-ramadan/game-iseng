@@ -71,7 +71,7 @@ const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun'
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
 const ULT_CD = { kebun: 40, kutuk: 40, jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
-const ULT_TPL = { kebun: { frames: 360, R: 7, n: 28, dmg: 6, kb: 13, kbV: 5, every: 24 }, kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { kebun: { frames: 360, R: 7, n: 28, reach: 1.9, dmg: 6, kb: 13, kbV: 5, every: 24 }, kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
   pedang: { nama: 'Pedang', ikon: '⚔️', vision: 23, magic: 1, flinch: 1, ket: 'Pukulan bisa kombo 3 kali, lalu jeda sebelum kombo berikutnya. Jarak pandang 23 m.' },
@@ -2935,14 +2935,19 @@ function updateKebuns() {
   if (!G.kebuns || !G.kebuns.length) return; const T = ULT_TPL.kebun;
   for (const K of G.kebuns) { K.t--; const f = K.owner, rise = Math.min(1, (T.frames - K.t) / 20), sink = Math.min(1, K.t / 20);
     for (const tr of K.trees) { tr.m.position.y = tr.y - 3 * (1 - Math.min(rise, sink)); const b = tr.m.userData.body; if (tr.smack > 0) tr.smack--; b.rotation.x = tr.smack > 0 ? Math.sin(tr.smack / 12 * Math.PI) * .55 : Math.sin(G.t * .05 + tr.ph) * .05; for (const arm of tr.m.userData.arms) arm.rotation.x = tr.smack > 0 ? -1.2 * Math.sin(tr.smack / 12 * Math.PI) : Math.sin(G.t * .08 + tr.ph) * .15; }
-    if (K.t > 0 && rise >= 1 && f && !f.out && G.net !== 'client') for (const o of G.fighters) { if (o.ko || o.out || o.sucked || o.team === f.team) continue;
+    if (K.t > 0 && rise >= 1 && f && !f.out && G.net !== 'client') for (const o of G.fighters) { if (o.ko || o.out) o.palmPin = null; if (o.ko || o.out || o.sucked || o.team === f.team) continue;
+      if (o.palmPin && o.palmPin.K === K) { const pp = o.palmPin; if (--pp.t <= 0) { o.palmPin = null; continue; } // nyangkut di monster sawit: ditahan di tempat dan dipukuli terus
+        o.pos.x = pp.x; o.pos.z = pp.z; o.vel.x = o.vel.z = 0; o.hitstun = Math.max(o.hitstun, 2); o.act = null;
+        for (const tr of K.trees) { if (Math.hypot(tr.x - o.pos.x, tr.z - o.pos.z) > T.reach) continue; const hm = tr.hitAt || (tr.hitAt = new Map()); // tiap monster sawit dalam jangkauan ikut menggebuk, masing-masing sekali tiap 0,4 detik
+          if ((hm.get(o) ?? -999) > G.t - T.every) continue; hm.set(o, G.t); tr.smack = 12; applyHit(f, o, T.dmg, new THREE.Vector3(o.pos.x - tr.x, 0, o.pos.z - tr.z).normalize(), 0, 0); o.vel.x = o.vel.z = 0; o.pos.x = pp.x; o.pos.z = pp.z; sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'DIGEBUK SAWIT!', '#7dff9b'); }
+        continue; }
       const dx = o.pos.x - K.x, dz = o.pos.z - K.z, d = Math.hypot(dx, dz), inn = K.inside.has(o.slot); if (Math.abs(o.pos.y - K.y) > 4) continue;
       if (inn ? d > K.R - .9 : d < K.R + .7 && d > K.R - 1.5) { // terkurung di dalam: digebuk masuk lagi; dari luar: ditolak keluar
         const dir = new THREE.Vector3(inn ? -dx : dx, 0, inn ? -dz : dz).normalize(); if (inn && d > K.R + .3) { o.pos.x = K.x + dx / d * (K.R - .5); o.pos.z = K.z + dz / d * (K.R - .5); }
         if ((K.hitAt.get(o) ?? -999) > G.t - T.every) continue; K.hitAt.set(o, G.t);
         let best = null, bd = 1e9; for (const tr of K.trees) { const q = Math.hypot(tr.x - o.pos.x, tr.z - o.pos.z); if (q < bd) { bd = q; best = tr; } } if (best) best.smack = 12;
         applyHit(f, o, T.dmg, dir, T.kb, T.kbV); if (o.jogetT > 0 || o.stoneT > 0) { o.vel.x = dir.x * T.kb; o.vel.z = dir.z * T.kb; } sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, inn ? 'DIGEBUK SAWIT!' : 'DITOLAK SAWIT!', '#7dff9b'); } }
-    if (K.t <= 0) { for (const tr of K.trees) fxGroup.remove(tr.m); fxGroup.remove(K.soil); K.dead = true; } }
+    if (K.t <= 0) { for (const o of G.fighters) if (o.palmPin && o.palmPin.K === K) o.palmPin = null; for (const tr of K.trees) fxGroup.remove(tr.m); fxGroup.remove(K.soil); K.dead = true; } }
   G.kebuns = G.kebuns.filter(K => !K.dead);
 }
 function endDomain() { if (G) G.domain = null; if (domainGroup) { scene.remove(domainGroup); domainGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); domainGroup = null; } }
@@ -3457,6 +3462,8 @@ function updateSawit(p) {
   const nx = p.pos.x + p.dir.x * step, nz = p.pos.z + p.dir.z * step;
   const wall = SOLIDS.find(b => !b.off && b !== SOLIDS[0] && nx > b.x1 && nx < b.x2 && nz > b.z1 && nz < b.z2 && p.pos.y < b.top && p.pos.y > (b.bottom ?? -99));
   if (wall) { for (const o of p.caught) { o.pos.x = p.pos.x - p.dir.x * .45; o.pos.z = p.pos.z - p.dir.z * .45; } sawitRelease(p, true); return; } // nancap di pohon, peti, tembok, atau menara
+  if (G.kebuns) for (const K of G.kebuns) { if (K.t <= 20 || ULT_TPL.kebun.frames - K.t < 20) continue; const tr = K.trees.find(t => Math.hypot(t.x - nx, t.z - nz) < .6); // nancap di monster sawit: tetap nyangkut dan dipukuli
+    if (tr) { for (const o of p.caught) { o.pos.x = tr.x - p.dir.x * .7; o.pos.z = tr.z - p.dir.z * .7; o.palmPin = { K, tr, t: tp.stun, x: o.pos.x, z: o.pos.z }; } sawitRelease(p, true); return; } }
   p.pos.x = nx; p.pos.z = nz; p.dist += step; p.oilD += step;
   const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + 1); if (gy > -Infinity) p.pos.y += ((gy + 1.1) - p.pos.y) * .3;
   if (p.oilD >= tp.oilEvery) { p.oilD = 0; addOil(p.pos.x, p.pos.z, gy > -Infinity ? gy : p.pos.y - 1.1); } // tumpahan minyak di jalur
@@ -6045,7 +6052,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 138; // naikkan setiap update, sama dengan version.json
+const BUILD = 139; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

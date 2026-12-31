@@ -290,3 +290,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v138
 - Ok Gas: pose tangan dibenarkan. Lengan atas terbuka lebar ke samping, siku ditekuk, lengan bawah ke depan dengan telapak setinggi dada, kiri dan kanan bergantian sedikit lebih lebar. Putaran tetap patah-patah sambil lompat kecil.
+
+## v139
+- Lempar Sawit yang menyeret lawan ke monster sawit (Domain Sawit Expansion) sekarang membuat lawan nancap di situ 3 detik. Selama nyangkut, setiap monster sawit dalam jangkauan 1,9 m ikut menggebuk, masing-masing 6 damage tiap 0,4 detik (biasanya 3 monster).
