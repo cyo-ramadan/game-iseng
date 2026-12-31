@@ -139,6 +139,8 @@ html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
 #pauseBtn{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;display:none;background:#0007;color:#fff;border:0;border-radius:12px;font:800 16px 'Baloo 2';padding:2px 14px;cursor:pointer}
 @media (max-width:720px){.creator{grid-template-columns:1fr}.pv{position:relative}.jr{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
 .slotnote{margin:6px 0 4px;font-weight:700;font-size:14px}.slotnote.warn{color:#ff8a8a}
+#mist{position:fixed;inset:-10%;pointer-events:none;opacity:0;z-index:2;background:radial-gradient(ellipse 45% 30% at 25% 60%,rgba(170,200,170,.55),transparent 70%),radial-gradient(ellipse 50% 35% at 75% 40%,rgba(150,185,155,.5),transparent 70%),radial-gradient(ellipse 60% 25% at 50% 85%,rgba(120,150,125,.45),transparent 70%);animation:mistDrift 14s ease-in-out infinite alternate}
+@keyframes mistDrift{from{transform:translate(-4%,1%) scale(1.05)}to{transform:translate(4%,-2%) scale(1.12)}}
 </style>
 </head>
 <body>
@@ -407,6 +409,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=143"></script>
+<script type="module" src="game.js?v=144"></script>
 </body>
 </html>

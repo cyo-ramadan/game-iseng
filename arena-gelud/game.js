@@ -4891,9 +4891,10 @@ const camState = { init: false, pos: new THREE.Vector3(), look: new THREE.Vector
    Benda itu hanya kelihatan untuk tim pemiliknya dan untuk pemain yang sedang memegang item Mata. */
 function canSeeHidden(viewer, team) { return !!viewer && (viewer.team === team || viewer.eyeT > 0); }
 function syncHidden() { const vw = G.fighters[G.me]; for (const o of G.hiddenObjs) if (o.mesh) o.mesh.visible = canSeeHidden(vw, o.team); }
+const MIST_COL = new THREE.Color('#6f8a72');
 function syncDim() { // redup subuh saat Dark Terror aktif, lalu berangsur normal
   if (!G) return;
-  if (!G.litBase || G.litBase.stage !== STAGE) G.litBase = { stage: STAGE, hc: LIGHTS.hl.color.clone(), hg: LIGHTS.hl.groundColor.clone(), hi: LIGHTS.hl.intensity, dc: LIGHTS.dl.color.clone(), di: LIGHTS.dl.intensity, fog: scene.fog ? scene.fog.color.clone() : null };
+  if (!G.litBase || G.litBase.stage !== STAGE) G.litBase = { stage: STAGE, hc: LIGHTS.hl.color.clone(), hg: LIGHTS.hl.groundColor.clone(), hi: LIGHTS.hl.intensity, dc: LIGHTS.dl.color.clone(), di: LIGHTS.dl.intensity, fog: scene.fog ? scene.fog.color.clone() : null, fn: scene.fog ? scene.fog.near : 0, ff: scene.fog ? scene.fog.far : 0 };
   if (G.dimT > 0 && G.net !== 'client') G.dimT--;
   const holy = G.gates && G.gates.length > 0, b0 = G.brightK || 0; G.brightK = b0 + ((holy ? 1 : 0) - b0) * (holy ? .04 : .02); if (G.brightK < .002 && !holy) G.brightK = 0; // Gerbang Langit menerangi arena, menang dari redup Cyo
   const tgt = G.dimT > 0 && !holy ? 1 : 0, k0 = G.dimK || 0; G.dimK = k0 + (tgt - k0) * (tgt > k0 ? .05 : .015); if (G.dimK < .002 && !tgt) G.dimK = 0;
@@ -4906,6 +4907,11 @@ function syncDim() { // redup subuh saat Dark Terror aktif, lalu berangsur norma
   const bk = G.brightK, BR = DIM_COL;
   if (bk > 0) { LIGHTS.hl.color.lerp(BR.holy, bk * .6); LIGHTS.hl.intensity *= 1 + .45 * bk; LIGHTS.dl.color.lerp(BR.holy, bk * .5); LIGHTS.dl.intensity *= 1 + .35 * bk; if (scene.fog) scene.fog.color.lerp(BR.holyFog, bk * .6); if (sunMesh && sunMesh.material) sunMesh.material.opacity = Math.min(1, sunMesh.material.opacity + bk); }
   if (G.greenFlash > 0) { const gk = G.greenFlash; LIGHTS.hl.color.lerp(DIM_COL.green, gk * .7); LIGHTS.hl.intensity *= 1 + .6 * gk; LIGHTS.dl.color.lerp(DIM_COL.green, gk * .6); if (scene.fog) scene.fog.color.lerp(DIM_COL.green, gk * .5); G.greenFlash = Math.max(0, gk - .025); }
+  const mt = G.kebuns && G.kebuns.some(K => K.t > 20) ? 1 : 0, m0 = G.mistK || 0; G.mistK = m0 + (mt - m0) * (mt > m0 ? .03 : .02); if (G.mistK < .002 && !mt) G.mistK = 0; // Domain Sawit: kabut tipis kehijauan yang mencekam
+  const mk = G.mistK; if (scene.fog && B.fog) { scene.fog.near = B.fn * (1 - .9 * mk); scene.fog.far = B.ff * (1 - .6 * mk); if (mk > 0) scene.fog.color.lerp(MIST_COL, mk * .7); }
+  if (mk > 0) { LIGHTS.hl.intensity *= 1 - .18 * mk; LIGHTS.dl.intensity *= 1 - .22 * mk; LIGHTS.hl.color.lerp(MIST_COL, mk * .25); }
+  let mi = $('#mist'); if (!mi && mk > 0) { mi = document.createElement('div'); mi.id = 'mist'; document.body.appendChild(mi); }
+  if (mi) { const o = (mk * .75).toFixed(3); if (mi.style.opacity !== o) mi.style.opacity = o; }
   const gf = $('#kflash'); if (gf) { const o = ((G.greenFlash || 0) * .55).toFixed(3); if (gf.style.opacity !== o) gf.style.opacity = o; }
   const sh = $('#shine'); if (sh) { const o = (bk * .3).toFixed(3); if (sh.style.opacity !== o) sh.style.opacity = o; }
   const ov = $('#dawn'); if (ov) { const o = (k * .55).toFixed(3); if (ov.style.opacity !== o) ov.style.opacity = o; }
@@ -6079,7 +6085,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 143; // naikkan setiap update, sama dengan version.json
+const BUILD = 144; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

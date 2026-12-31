@@ -309,3 +309,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v143
 - Ok Gas: selama joget muncul tulisan "ok gas!!" bertumpuk di atas Dr. Wo setiap setengah detik, not musik ♪ ♫ warna-warni melayang di sekitarnya, dan nada joget riang buatan sendiri (WebAudio, ikut tombol suara mati/nyala).
+
+## v144
+- Domain Sawit Expansion: selama domain aktif, map berkabut tipis kehijauan yang pelan bergerak, cahaya sedikit redup. Muncul pelan saat domain dibuka dan hilang saat domain selesai.
