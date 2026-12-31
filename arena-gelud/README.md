@@ -281,3 +281,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v135
 - Domain Sawit Expansion: bola dan proyektil (bola basket, bola hitam, baut, dan lainnya) memantul kalau kena batang monster sawit, tapi bisa lolos keluar kalau pas lewat di sela antar monster.
+
+## v136
+- Ok Gas: pose joget baru, tangan terbuka ke samping dengan siku ditekuk dan lengan bawah naik, satu tangan lebih tinggi bergantian. Putarannya patah-patah per seperdelapan putaran sambil lompat kecil.
