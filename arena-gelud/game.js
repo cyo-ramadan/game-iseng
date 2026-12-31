@@ -3395,8 +3395,17 @@ function driveTrain(p, f) { // dikendalikan Fatih: kembali true kalau kereta sud
   if (!railMove(p, dist)) { /* ujung rel: berhenti di ujung */ }
   return true;
 }
+const OKGAS_MEL = [523, 659, 784, 659, 880, 784, 659, 587, 523, 587, 659, 784, 1047, 880, 784, 659]; // nada joget buatan sendiri (pentatonik riang)
+function jogetNote(i) { if (muted) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, f0 = OKGAS_MEL[i % OKGAS_MEL.length];
+  for (const [fq, ty, v] of [[f0, 'square', .035], [f0 / 2, 'triangle', .05]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = ty; o.frequency.setValueAtTime(fq, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .18); } } catch (e) { } }
+function jogetVibes(f) { // selama Ok Gas: tulisan "ok gas!!" dan not musik melayang, plus nada joget
+  const n = TPL.joget.frames - f.jogetT;
+  if (n % 30 === 0) { const sx = (n / 30) % 2 ? .35 : -.35; pop(f.pos.x + sx, f.pos.y + 3.1, f.pos.z, 'ok gas!!', '#ffd23a'); pop(f.pos.x - sx, f.pos.y + 3.6, f.pos.z, 'ok gas!!', '#ff8a3a'); }
+  if (n % 9 === 0) { const a = Math.random() * 6.28, r = .7 + Math.random() * .5; pop(f.pos.x + Math.sin(a) * r, f.pos.y + 1.6 + Math.random() * .9, f.pos.z + Math.cos(a) * r, Math.random() < .5 ? '♪' : '♫', ['#7dff9b', '#9be7ff', '#ff9bd6', '#fff27d'][(n / 9 | 0) % 4]); }
+  if (n % 14 === 0) jogetNote(n / 14 | 0);
+}
 function jogetTick(f) { // joget berputar: lawan yang tersenggol terpental-pental
-  const tp = TPL.joget; if (f.ko || f.out) { f.jogetT = 0; return; } f.jogetT--;
+  const tp = TPL.joget; if (f.ko || f.out) { f.jogetT = 0; return; } f.jogetT--; jogetVibes(f);
   for (const k of RES_T) if (f[k] > 0) f[k] = 0; if (f.hitstun > 0) f.hitstun = 0; if (f.tiedBy) { const p = f.tiedBy; p.caught = p.caught.filter(o => o !== f); f.tiedBy = null; } if (f.tieMesh) { fxGroup.remove(f.tieMesh); f.tieMesh = null; } f.tiedT = 0; // kebal efek magic selama joget
   const R = tp.r * scaleOf(f);
   for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > R || Math.abs(o.pos.y - f.pos.y) > 1.8) continue;
@@ -6070,7 +6079,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 142; // naikkan setiap update, sama dengan version.json
+const BUILD = 143; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

@@ -306,3 +306,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Domain Sawit Expansion konsep baru: lawan yang ke pinggir arena disentak balik dekat saja oleh monster sawit (6 damage).
 - Lawan yang keiket sawit: dipentalkan monster, ditarik tali, lalu dipentalkan lagi. Satu putaran 0,4 detik, jadi 7 gebukan x 6 = 42 damage selama 3 detik.
 - Pingpong dengan Ok Gas: kalau Dr. Wo Ok Gas di dalam arena, lawan meluncur bolak-balik antara Dr. Wo dan pagar sawit. Makin dekat Dr. Wo ke pagar, makin sering (paling cepat 5 kali per detik per sisi).
+
+## v143
+- Ok Gas: selama joget muncul tulisan "ok gas!!" bertumpuk di atas Dr. Wo setiap setengah detik, not musik ♪ ♫ warna-warni melayang di sekitarnya, dan nada joget riang buatan sendiri (WebAudio, ikut tombol suara mati/nyala).
