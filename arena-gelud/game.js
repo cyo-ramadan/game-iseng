@@ -71,7 +71,7 @@ const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun'
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
 const ULT_CD = { kebun: 40, kutuk: 40, jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
-const ULT_TPL = { kebun: { frames: 600, R: 7, n: 28, reach: 1.9, pinEvery: 60, dmg: 6, kb: 13, kbV: 5, every: 24 }, kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { kebun: { frames: 600, R: 7, n: 28, pinCycle: 24, pinDmg: 6, dmg: 6, kb: 7, kbV: 3, every: 24, pingEvery: 12, pingSpeed: 10 }, kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
   pedang: { nama: 'Pedang', ikon: '⚔️', vision: 23, magic: 1, flinch: 1, ket: 'Pukulan bisa kombo 3 kali, lalu jeda sebelum kombo berikutnya. Jarak pandang 23 m.' },
@@ -2937,17 +2937,20 @@ function updateKebuns() {
     for (const tr of K.trees) { tr.m.position.y = tr.y - 3 * (1 - Math.min(rise, sink)); const b = tr.m.userData.body; if (tr.smack > 0) tr.smack--; b.rotation.x = tr.smack > 0 ? Math.sin(tr.smack / 12 * Math.PI) * .55 : Math.sin(G.t * .05 + tr.ph) * .05; for (const arm of tr.m.userData.arms) arm.rotation.x = tr.smack > 0 ? -1.2 * Math.sin(tr.smack / 12 * Math.PI) : Math.sin(G.t * .08 + tr.ph) * .15; }
     if (K.t > 0 && rise >= 1 && f && !f.out && G.net !== 'client') for (const o of G.fighters) { if ((o.ko || o.out) && o.palmPin) palmPinEnd(o); if (o.ko || o.out || o.sucked || o.team === f.team) continue;
       if (o.palmPin && o.palmPin.K === K) { const pp = o.palmPin; if (--pp.t <= 0) { palmPinEnd(o); continue; } // nyangkut di monster sawit: ditahan tali, kalau dipentalkan ditarik balik
-        pp.ox *= .82; pp.oz *= .82; pp.oy *= .8; o.pos.x = pp.x + pp.ox; o.pos.z = pp.z + pp.oz; const pg = groundAt(o.pos.x, o.pos.z, o.pos.y + 1.5); if (pg > -Infinity) o.pos.y = pg + pp.oy; o.vel.set(0, 0, 0); o.hitstun = Math.max(o.hitstun, 2); o.act = null; palmPinRope(o);
-        for (const tr of K.trees) { if (Math.hypot(tr.x - o.pos.x, tr.z - o.pos.z) > T.reach) continue; const hm = tr.hitAt || (tr.hitAt = new Map()); // tiap monster sawit dalam jangkauan ikut menggebuk, masing-masing sekali tiap 1 detik
-          if ((hm.get(o) ?? -999) > G.t - T.pinEvery) continue; hm.set(o, G.t); tr.smack = 12; const jd = new THREE.Vector3(o.pos.x - tr.x, 0, o.pos.z - tr.z).normalize(); applyHit(f, o, T.dmg, jd, 0, 0); o.vel.set(0, 0, 0); pp.ox += jd.x * .9; pp.oz += jd.z * .9; pp.oy = .5; /* terpental sedikit, tali menarik balik */ sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'DIGEBUK SAWIT!', '#7dff9b'); }
+        pp.cyc = (pp.cyc || 0) + 1; const ph = (pp.cyc - 12 + T.pinCycle * 99) % T.pinCycle, jl = Math.hypot(pp.x - pp.tr.x, pp.z - pp.tr.z) || 1, jx = (pp.x - pp.tr.x) / jl, jz = (pp.z - pp.tr.z) / jl; // dipentalkan monster, ditarik tali, siap dipentalkan lagi: satu putaran 0,4 detik
+        if (ph === 0) { pp.tr.smack = 12; applyHit(f, o, T.pinDmg, new THREE.Vector3(jx, 0, jz), 0, 0, { fixed: true }); /* 7 gebukan x 6 = 42 dalam 3 detik */ sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'DIGEBUK SAWIT!', '#7dff9b'); }
+        const out = pp.cyc < 12 ? 0 : ph < 7 ? Math.sin(ph / 7 * Math.PI / 2) : ph < 20 ? 1 - (ph - 7) / 13 : 0;
+        o.pos.x = pp.x + jx * out * 1.1; o.pos.z = pp.z + jz * out * 1.1; const pg = groundAt(o.pos.x, o.pos.z, o.pos.y + 1.5); if (pg > -Infinity) o.pos.y = pg + out * .35; o.vel.set(0, 0, 0); o.hitstun = Math.max(o.hitstun, 2); o.act = null; palmPinRope(o);
         continue; }
+      if (o.ping) { if (o.ping.t-- > 0 && !o.palmPin) { o.pos.x += o.ping.x * DT; o.pos.z += o.ping.z * DT; o.vel.x = o.vel.z = 0; } else o.ping = null; } // pingpong: meluncur lurus antara Dr. Wo dan pagar sawit
       const dx = o.pos.x - K.x, dz = o.pos.z - K.z, d = Math.hypot(dx, dz), inn = K.inside.has(o.slot); if (Math.abs(o.pos.y - K.y) > 4) continue;
       if (inn ? d > K.R - .9 : d < K.R + .7 && d > K.R - 1.5) { // terkurung di dalam: digebuk masuk lagi; dari luar: ditolak keluar
         const dir = new THREE.Vector3(inn ? -dx : dx, 0, inn ? -dz : dz).normalize(); if (inn && d > K.R + .3) { o.pos.x = K.x + dx / d * (K.R - .5); o.pos.z = K.z + dz / d * (K.R - .5); }
-        if ((K.hitAt.get(o) ?? -999) > G.t - T.every) continue; K.hitAt.set(o, G.t);
+        const ping = inn && f.jogetT > 0 && Math.hypot(f.pos.x - K.x, f.pos.z - K.z) < K.R; // pingpong dengan Ok Gas: makin dekat Dr. Wo ke pagar, makin sering
+        if ((K.hitAt.get(o) ?? -999) > G.t - (ping ? T.pingEvery : T.every)) continue; K.hitAt.set(o, G.t);
         let best = null, bd = 1e9; for (const tr of K.trees) { const q = Math.hypot(tr.x - o.pos.x, tr.z - o.pos.z); if (q < bd) { bd = q; best = tr; } } if (best) best.smack = 12;
-        applyHit(f, o, T.dmg, dir, T.kb, T.kbV); if (o.jogetT > 0 || o.stoneT > 0) { o.vel.x = dir.x * T.kb; o.vel.z = dir.z * T.kb; } sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, inn ? 'DIGEBUK SAWIT!' : 'DITOLAK SAWIT!', '#7dff9b'); } }
-    if (K.t <= 0) { for (const o of G.fighters) if (o.palmPin && o.palmPin.K === K) palmPinEnd(o); for (const tr of K.trees) fxGroup.remove(tr.m); fxGroup.remove(K.soil); K.dead = true; } }
+        applyHit(f, o, T.dmg, dir, T.kb, T.kbV); if (o.jogetT > 0 || o.stoneT > 0) { o.vel.x = dir.x * T.kb; o.vel.z = dir.z * T.kb; } if (ping) { o.ping = { x: dir.x * T.pingSpeed, z: dir.z * T.pingSpeed, t: 60 }; o.vel.set(0, 0, 0); } sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, inn ? 'DIGEBUK SAWIT!' : 'DITOLAK SAWIT!', '#7dff9b'); } }
+    if (K.t <= 0) { for (const o of G.fighters) { if (o.palmPin && o.palmPin.K === K) palmPinEnd(o); o.ping = null; } for (const tr of K.trees) fxGroup.remove(tr.m); fxGroup.remove(K.soil); K.dead = true; } }
   G.kebuns = G.kebuns.filter(K => !K.dead);
 }
 function endDomain() { if (G) G.domain = null; if (domainGroup) { scene.remove(domainGroup); domainGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); domainGroup = null; } }
@@ -3397,8 +3400,9 @@ function jogetTick(f) { // joget berputar: lawan yang tersenggol terpental-penta
   for (const k of RES_T) if (f[k] > 0) f[k] = 0; if (f.hitstun > 0) f.hitstun = 0; if (f.tiedBy) { const p = f.tiedBy; p.caught = p.caught.filter(o => o !== f); f.tiedBy = null; } if (f.tieMesh) { fxGroup.remove(f.tieMesh); f.tieMesh = null; } f.tiedT = 0; // kebal efek magic selama joget
   const R = tp.r * scaleOf(f);
   for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > R || Math.abs(o.pos.y - f.pos.y) > 1.8) continue;
-    if ((f.jogetHit.get(o) ?? -999) > G.t - tp.every) continue; f.jogetHit.set(o, G.t);
-    const d = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z); if (d.lengthSq() < .01) d.set(1, 0, 0); d.normalize(); applyHit(f, o, tp.dmg, d, tp.kb, tp.kbV); }
+    const inK = G.kebuns && G.kebuns.some(K => K.owner === f && K.t > 0 && Math.hypot(o.pos.x - K.x, o.pos.z - K.z) < K.R + .5); // di dalam Domain Sawit: pingpong dengan pagar sawit
+    if ((f.jogetHit.get(o) ?? -999) > G.t - (inK ? ULT_TPL.kebun.pingEvery : tp.every)) continue; f.jogetHit.set(o, G.t);
+    const d = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z); if (d.lengthSq() < .01) d.set(1, 0, 0); d.normalize(); applyHit(f, o, tp.dmg, d, tp.kb, tp.kbV); if (inK) { o.ping = { x: d.x * ULT_TPL.kebun.pingSpeed, z: d.z * ULT_TPL.kebun.pingSpeed, t: 60 }; o.vel.set(0, 0, 0); } /* pingpong lurus ke pagar sawit */ }
   if (G.t % 6 === 0) hitShades(f, f.pos.x, f.pos.y + 1, f.pos.z, R, null, 1, tp.dmg);
   if (G.units && G.t % tp.every === 0) for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - f.pos.x, u.z - f.pos.z) < R + u.r) yoyoHit(f, u, tp.dmg);
   if (G.t % 8 === 0) G.parts.push(mkPart(f.pos.x + rnd(-1, 1), f.pos.y + rnd(.3, 2), f.pos.z + rnd(-1, 1), pick(['#ffcc33', '#ff5a7a', '#5ad1ff', '#7dff9b']), rnd(-1, 1), rnd(1, 2.5), rnd(-1, 1), 26, .08)); // konfeti joget
@@ -6066,7 +6070,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 141; // naikkan setiap update, sama dengan version.json
+const BUILD = 142; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
