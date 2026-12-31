@@ -73,8 +73,8 @@
       "nama": "Dr. Wo",
       "julukan": "Dokter Topeng Perunggu",
       "pembuat": "Arena Gelud",
-      "tipe": "buku",
-      "serang": "jarak",
+      "tipe": "tameng",
+      "serang": "dekat",
       "cerita": "Dokter ahli sihir bertopeng perunggu. Bajunya setelan safari krem, jubahnya hijau, langkahnya pelan tapi sihirnya berat.",
       "tampilan": {
         "kepala": "bulat",
@@ -98,21 +98,21 @@
         "lompat": 1,
         "tahan": 4
       },
-      "pukulan": "Bola Sihir",
+      "pukulan": "Hantam Ompreng",
       "jurus": [
         {
-          "nama": "Sinar Topeng",
-          "jenis": "sinar",
-          "warna": "#3ddc84",
-          "ikon": "💚",
-          "ket": "Sinar hijau dari topeng, lurus 8 m ke depan, kena beberapa kali lalu mendorong lawan."
+          "nama": "Lempar Sawit",
+          "jenis": "sawit",
+          "warna": "#c8901a",
+          "ikon": "🌴",
+          "ket": "Dua tandan sawit bertali dilempar lurus 16 m. Lawan yang kena terikat dan terseret sampai nancap di pohon atau bangunan, lalu pusing 3 detik. Jalurnya licin."
         },
         {
-          "nama": "Jubah Pelindung",
-          "jenis": "tameng",
-          "warna": "#2f7d46",
-          "ikon": "🧥",
-          "ket": "Jubah hijau menutup badan sebentar: menolak semua serangan dan memantulkan lemparan."
+          "nama": "Joget Oke Gas",
+          "jenis": "joget",
+          "warna": "#ffcc33",
+          "ikon": "🕺",
+          "ket": "Joget berputar 5 detik: lawan yang tersenggol terpental-pental. Selama joget kebal efek magic dan tidak tersentak, damage masuk berkurang 50%."
         },
         {
           "nama": "Ledakan Hijau",

@@ -259,3 +259,10 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Jurus: **Sinar Topeng** (sinar hijau lurus 8 m), **Jubah Pelindung** (tameng sebentar yang memantulkan lemparan), **Ledakan Hijau** (ledakan di sekeliling badan).
 - Pamungkas: **Hujan Petir Hijau** (petir turun bertubi-tubi di sekitar lawan).
 - Dr. Wo masuk kelompok jagoan asli di atas sekat "Jagoan lain".
+
+## v132: jurus baru Dr. Wo dan ompreng
+
+- Dr. Wo sekarang tipe **Tameng** dan memukul dengan **ompreng besar** (nampan baja bersekat) yang diangkat lalu dipukulkan, jangkauannya sedikit lebih jauh.
+- Jurus 1 **Lempar Sawit**: dua tandan sawit dihubungkan tali dilempar lurus sampai 16 m. Lawan yang kena terikat tali dan ikut terseret. Kalau sawit menabrak pohon, peti, tembok, atau menara, lawan nancap dan pusing 3 detik. Kalau tidak menabrak apa-apa, lawan lepas di ujung dengan pusing sebentar. Sepanjang jalurnya tumpah minyak sawit di beberapa titik yang licin seperti es selama 8 detik.
+- Jurus 2 **Joget Oke Gas**: Dr. Wo joget sambil berputar 5 detik (tangan diayun naik turun bergantian, konfeti). Lawan yang tersenggol terpental-pental. Selama joget Dr. Wo kebal efek magic (pusing, beku, bungkam, kutukan, lambat, dll), tidak tersentak atau terpental, tidak licin di es atau minyak, dan damage yang masuk berkurang 50%.
+- Jurus 3 Ledakan Hijau dan pamungkas Hujan Petir Hijau tetap.
