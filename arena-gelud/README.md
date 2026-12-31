@@ -318,3 +318,10 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v146
 - Ok Gas: pengurangan damage 50% dihapus. Selama joget tetap kebal efek magic, tidak tersentak, dan tidak licin.
+
+## v147
+- Mode baru **Arena Rusuh** (buatan sendiri, bukan tiruan game lain): 4 jagoan saling gebuk di Panggung Rusuh yang tampak samping. Gerak cuma kiri, kanan dan lompat, ada tiga papan melayang dan dinding di kedua ujung.
+- Jurus tanpa cooldown: tiap jurus cuma ada jeda pulih 0,6 detik. Supaya tidak saling kunci, semua efek magic (beku, pusing magic, bungkam, domba, dan lainnya) berlangsung setengah lama.
+- Tombol pamungkas jadi Wujud Super: pengukur penuh = jagoan membesar, bersinar, pukulan 1,5x, lari lebih cepat, tahan sentakan kecil, selama 10 detik.
+- Bahaya arena bergantian tiap 30 detik, masing-masing 8 detik: Lantai Panas (3 titik api, 3 damage per detik), Angin Kencang (semua terdorong ke satu sisi), Hujan Batu (batu jatuh dengan tanda merah, 8 damage).
+- Peti item jatuh acak. Pertandingan 3 menit, nyawa tak terbatas, yang paling banyak KO menang.
