@@ -293,3 +293,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v139
 - Lempar Sawit yang menyeret lawan ke monster sawit (Domain Sawit Expansion) sekarang membuat lawan nancap di situ 3 detik. Selama nyangkut, setiap monster sawit dalam jangkauan 1,9 m ikut menggebuk, masing-masing 6 damage tiap 0,4 detik (biasanya 3 monster).
+
+## v140
+- Monster sawit menggebuk lawan yang nyangkut tiap 1 detik per monster (sebelumnya 0,4 detik). Dengan 3 monster dalam jangkauan, lawan kena sekitar 18 damage per detik selama 3 detik nyangkut.
