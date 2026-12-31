@@ -4747,10 +4747,10 @@ function poseFor(f) {
   if (f.ritualT > 0) { p.face = 'serang'; p.armF = -2.95; p.armB = -2.7; p.spreadF = -.1; p.spreadB = .15; p.tilt = -.08; p.bob = Math.sin(T * .3) * .04; return p; } // pedang diangkat ke langit
   if (f.bayangT > 0 && !f.act) { p.face = 'normal'; p.armF = p.armB = 1.9; p.elbF = p.elbB = 1.6; p.spreadF = p.spreadB = -.4; p.squash = .85; p.kneeF = p.kneeB = 1; p.legF = p.legB = -.4; p.bob = Math.sin(T * .15) * .05 + .1; return p; } // Geser Bayang: meringkuk transparan
   if (f.guarding) { p.face = 'serang'; p.armF = -.2; p.armB = -.2; p.spreadF = -.5; p.spreadB = -.5; p.tilt = .05; return p; }
-  if (f.jogetT > 0) { // Ok Gas: tangan terbuka ke samping, siku ditekuk, lengan bawah naik; berputar patah-patah sambil lompat kecil
+  if (f.jogetT > 0) { // Ok Gas: tangan terbuka lebar ke samping, siku ditekuk, telapak setinggi dada; berputar patah-patah sambil lompat kecil
     const beat = 14, n = Math.floor(T / beat), k = (T % beat) / beat, turn = Math.min(1, k / .35), hop = k < .5 ? Math.sin(k / .5 * Math.PI) : 0, side = n % 2 ? 1 : -1, sway = Math.sin(T / beat * Math.PI);
     p.face = 'senang'; p.twist = (n + turn) * Math.PI / 4 + sway * .14;
-    p.armF = p.armB = -1.45; p.elbF = 1.8 + side * .15; p.elbB = 1.8 - side * .15; p.spreadF = 1 + side * .2; p.spreadB = 1 - side * .2;
+    p.armF = p.armB = .85; p.elbF = 1.3 + side * .25; p.elbB = 1.3 - side * .25; p.spreadF = 1 + side * .12; p.spreadB = 1 - side * .12; // lengan atas terbuka lebar, lengan bawah ke depan, tangan setinggi dada
     p.legF = .12; p.legB = -.12; p.kneeF = p.kneeB = .35 + hop * .25; p.bob = hop * .16 - .04; p.squash = 1 - (k > .45 && k < .6 ? .06 : 0); p.tilt = .05; return p; }
   const sp = Math.hypot(f.vel.x, f.vel.z);
   if (f.fairyT > 0 && !f.onGround) { p.legF = .25; p.legB = -.15; p.armF = .9; p.armB = 1.9; p.spreadB = .5; p.bob = Math.sin(T * .1) * .06; }
@@ -6045,7 +6045,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 137; // naikkan setiap update, sama dengan version.json
+const BUILD = 138; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

@@ -287,3 +287,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v137
 - Kopdes: darah 15, tanpa damage ke lawan, cuma aura pulih 6 darah per detik dalam 5 m. Jeda jurus dan pamungkas tim yang sembunyi di dalam tetap berjalan.
+
+## v138
+- Ok Gas: pose tangan dibenarkan. Lengan atas terbuka lebar ke samping, siku ditekuk, lengan bawah ke depan dengan telapak setinggi dada, kiri dan kanan bergantian sedikit lebih lebar. Putaran tetap patah-patah sambil lompat kecil.
