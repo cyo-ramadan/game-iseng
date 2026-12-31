@@ -112,7 +112,7 @@
           "jenis": "joget",
           "warna": "#ffcc33",
           "ikon": "🕺",
-          "ket": "Joget berputar 5 detik: lawan yang tersenggol terpental-pental. Selama itu kebal efek magic, tidak tersentak, dan tidak licin."
+          "ket": "Joget berputar 5 detik: lawan yang tersenggol terpental-pental. Selama itu kebal efek magic dan tidak tersentak, tapi kena damage 120%. Di Domain Sawit, lawan yang kena 3 pukulan beruntun dipingpong."
         },
         {
           "nama": "Kopdes",
