@@ -312,3 +312,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v144
 - Domain Sawit Expansion: selama domain aktif, map berkabut tipis kehijauan yang pelan bergerak, cahaya sedikit redup. Muncul pelan saat domain dibuka dan hilang saat domain selesai.
+
+## v145
+- Ok Gas: Dr. Wo joget tanpa ompreng (tangan kosong). Ompreng muncul lagi saat joget selesai.

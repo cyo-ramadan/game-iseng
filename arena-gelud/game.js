@@ -5049,6 +5049,7 @@ function syncVisuals() {
     else if (f.stoneMesh) { scene.remove(f.stoneMesh); f.stoneMesh = null; }
     if (P.staff) P.staff.visible = !(f.swordT > 0 || f.hammerT > 0);
     if (f.sucked) { P.root.visible = false; f.blob.visible = false; continue; }
+    if (P.tray) P.tray.visible = !(f.jogetT > 0); // Ok Gas: joget tanpa ompreng
     if (f.blindT > 0 && !hidden && !f.out && G.t % 3 === 0) { if (!G.mists) G.mists = []; const sc = scaleOf(f), hy = f.pos.y + (1.82 + mountY(f)) * sc; // menutupi mata dan wajah // kena Bola Hitam Pekat: asap hitam mengepul dari kepala
       const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex(), color: G.t % 8 ? '#0c0c0e' : '#2a2a30', transparent: true, opacity: 0, depthWrite: false, depthTest: false })); m.renderOrder = 6; m.position.set(f.pos.x + rnd(-.15, .15), hy, f.pos.z + rnd(-.15, .15)); m.scale.setScalar(.4); fxGroup.add(m); // kabut lembut seperti napas salju Ruciken, tapi hitam
       const an = rnd(0, 6.28); G.mists.push({ m, life: rnd(40, 55) | 0, max: 55, sz: rnd(.9, 1.3) * 1.5 * sc, tx: f.pos.x + Math.sin(an) * .22, tz: f.pos.z + Math.cos(an) * .22, vy: rnd(.03, .15), a0: rnd(.45, .65), follow: f, fx: f.pos.x, fy: f.pos.y, fz: f.pos.z });
@@ -6085,7 +6086,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 144; // naikkan setiap update, sama dengan version.json
+const BUILD = 145; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
