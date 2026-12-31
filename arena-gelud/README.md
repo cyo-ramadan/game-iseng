@@ -243,3 +243,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Yang terakhir memukul sebelum lawan KO (termasuk jatuh dari arena) dapat 1 kill. Jumlah kill tiap jagoan tampil di kartu atas menggantikan hati, dan waktu tampil sebagai menit:detik.
 - Saat waktu habis, pemenangnya yang paling banyak kill. Kalau seri, yang paling sedikit kalah. Layar hasil menampilkan peringkat kill.
 - Item Love tidak muncul di mode ini karena nyawa sudah tak terbatas. Mode lain tidak berubah.
+
+## v129: efek magic lebih singkat untuk Buku
+
+- Jagoan tipe Buku sekarang juga kena efek magic lebih singkat: pusing karena jurus, kutukan, bungkam, domba, beku, batu, buta, dan lambat habis 15% lebih cepat (Tameng 10%). Damage jurus tetap berkurang 15%.

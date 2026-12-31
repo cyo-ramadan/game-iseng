@@ -73,9 +73,9 @@ const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'k
 const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
   pedang: { nama: 'Pedang', ikon: '⚔️', vision: 23, magic: 1, flinch: 1, ket: 'Pukulan bisa kombo 3 kali, lalu jeda sebelum kombo berikutnya. Jarak pandang 23 m.' },
   tameng: { nama: 'Tameng', ikon: '🛡️', vision: 27, magic: .9, flinch: .5, effRes: .1, ket: 'Pukulan satu per satu tanpa kombo. Damage jurus lawan dan lama efeknya (pusing, kutukan, bungkam, domba, beku, lambat) berkurang 10%, tersentak karena pukulan setengahnya. Jarak pandang 27 m.' },
-  buku: { nama: 'Buku', ikon: '📖', vision: 32, magic: .85, flinch: 1, ket: 'Pukulan jarak jauh, otomatis ke lawan dalam jangkauan. Damage jurus lawan berkurang 15%. Jarak pandang 32 m.' }
+  buku: { nama: 'Buku', ikon: '📖', vision: 32, magic: .85, flinch: 1, effRes: .15, ket: 'Pukulan jarak jauh, otomatis ke lawan dalam jangkauan. Damage jurus lawan dan lama efeknya (pusing, kutukan, bungkam, domba, beku, lambat) berkurang 15%. Jarak pandang 32 m.' }
 };
-const RES_T = ['doomT', 'silT', 'sheepT', 'frozenT', 'rootT', 'stoneT', 'blindT', 'dribSlowT', 'terrorT', 'slowT']; // efek magic yang lebih singkat untuk Tameng
+const RES_T = ['doomT', 'silT', 'sheepT', 'frozenT', 'rootT', 'stoneT', 'blindT', 'dribSlowT', 'terrorT', 'slowT']; // efek magic yang lebih singkat untuk Tameng dan Buku
 const tipeOf = d => TIPE[(d && (d.baseD || d).tipe)] ? (d.baseD || d).tipe : 'tameng';
 const ORI = ['cyo', 'kazuki', 'lintang', 'zynx-id', 'bara', 'aqua', 'fatih', 'ruciken', 'sadara', 'atahiro', 'kinan', 'robo-kardus']; // jagoan asli buatan sini, tampil di depan; sisanya di belakang sekat
 function stripSep() { const e = document.createElement('div'); e.className = 'stripSep'; const t = document.createElement('span'); t.textContent = 'Jagoan lain'; e.append(t); return e; }
@@ -3898,7 +3898,7 @@ function updateFighter(f) {
   if (f.shSlowT > 0) f.shSlowT--; if (f.blindT > 0) f.blindT--;
   if (f.invisT > 0) f.invisT--; if (f.frozenT > 0) f.frozenT--; if (f.rootT > 0) f.rootT--; if (f.slowT > 0) { f.slowT--; if (f.anim % 6 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.4, .4), f.pos.y + rnd(.2, 1.8), f.pos.z + rnd(-.4, .4), '#ffb6e6', 0, .5, 0, 20, .1)); }
   if (f.fairyT > 0) { f.fairyT--; if (f.anim % 4 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.6, .6), f.pos.y + rnd(.3, 2), f.pos.z + rnd(-.6, .6), f.d.pamungkas.warna, 0, -.6, 0, 24, .1)); }
-  if (f.inv > 0) f.inv--; if (f.shieldT > 0) { f.shieldT--; if (!f.shieldT) f.shieldItem = false; } if (f.swordT > 0) f.swordT--; if (f.hammerT > 0) f.hammerT--; if (f.eyeT > 0) f.eyeT--; if (f.comboT > 0) f.comboT--; if (f.atkCd > 0) f.atkCd--; { const er = TIPE[tipeOf(f.d)].effRes; if (er) { f.resAcc = (f.resAcc || 0) + er / (1 - er); if (f.resAcc >= 1) { f.resAcc -= 1; for (const k of RES_T) if (f[k] > 1) f[k]--; if (f.hsMagic && f.hitstun > 1) f.hitstun--; } } } // Tameng: efek magic berjalan 10% lebih cepat habis if (f.dropT > 0) f.dropT--;
+  if (f.inv > 0) f.inv--; if (f.shieldT > 0) { f.shieldT--; if (!f.shieldT) f.shieldItem = false; } if (f.swordT > 0) f.swordT--; if (f.hammerT > 0) f.hammerT--; if (f.eyeT > 0) f.eyeT--; if (f.comboT > 0) f.comboT--; if (f.atkCd > 0) f.atkCd--; { const er = TIPE[tipeOf(f.d)].effRes; if (er) { f.resAcc = (f.resAcc || 0) + er / (1 - er); if (f.resAcc >= 1) { f.resAcc -= 1; for (const k of RES_T) if (f[k] > 1) f[k]--; if (f.hsMagic && f.hitstun > 1) f.hitstun--; } } } // Tameng dan Buku: efek magic berjalan 10% / 15% lebih cepat habis if (f.dropT > 0) f.dropT--;
   if (f.flash > 0) f.flash--; if (f.speedT > 0) f.speedT--; if (f.dmgShowT > 0) f.dmgShowT--; if (f.hasteT > 0) f.hasteT--; if (f.glowT > 0) f.glowT--; if (f.windSlowT > 0) { f.windSlowT--; if (f.anim % 8 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.4, .4), f.pos.y + rnd(.2, 1.6), f.pos.z + rnd(-.4, .4), '#bfe9ff', 0, .4, 0, 20, .1)); }
   if (f.superT > 0) { f.superT--; if (f.anim % 3 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.6, .6), f.pos.y + rnd(0, 2.4), f.pos.z + rnd(-.6, .6), f.d.pamungkas.warna, 0, 1.8, 0, 22, .1)); }
   if (f.rainT > 0) {
@@ -5846,7 +5846,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 128; // naikkan setiap update, sama dengan version.json
+const BUILD = 129; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
