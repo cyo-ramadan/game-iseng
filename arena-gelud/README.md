@@ -230,3 +230,9 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v126: kristal es
 
 - Item baru **Kristal Es 🧊:** semua lawan dalam lingkaran 5 m di sekitarmu langsung beku 3 detik, sama seperti jurus beku Ruciken (Ruciken hanya setengah lingkaran di depan). Air di sekitarnya juga ikut beku.
+
+## v127: KRL, perahu layar, dan lokomotif bisa dinaiki satu tim
+
+- Item baru **KRL 🚆:** kereta KRL 3 gerbong melaju lurus ke depan dan kamu langsung naik di kepalanya. Kalau menyentuh rel (rel Fatih atau rel lain), KRL berbelok mengikuti rel. Di luar rel, KRL memasang rel di belakangnya. Teman setim bisa ikut naik dengan lompat ke atap gerbong. Lawan yang tertabrak kena 10 damage dan terdorong. Kalau menabrak tembok atau pohon, KRL berhenti.
+- Item baru **Perahu Layar ⛵:** perahu dilempar ke depan. Kalau jatuh di air (sungai, danau, kolam, genangan), perahu berlayar sendiri ke arah acak, tidak mengincar lawan, tapi lawan yang tertabrak kena 8 damage. Pemiliknya bisa naik (lompat atau jalan ke perahu) lalu mengemudikannya dengan tombol arah. Di darat perahu diam. Perahu hilang setelah 15 detik.
+- Lokomotif Fatih sekarang bisa dinaiki teman setimnya juga (satu masinis), dan teman yang naik bisa menjalankannya di atas rel.

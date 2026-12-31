@@ -2914,6 +2914,17 @@ const projMatCache = new Map();
 function pm(key, make) { if (!projMatCache.has(key)) projMatCache.set(key, make()); return projMatCache.get(key); }
 function trainMesh(shape, col) { // lokomotif uap kecil dan sinkansen (kepala lancip + gerbong), menghadap +z
   const g = new THREE.Group();
+  if (shape === 'krlHead' || shape === 'krlCar') { // KRL: gerbong putih perak dengan garis merah dan kuning, jendela gelap, pantograf di atap
+    const body = pm('krlBody', () => toon('#eef1f4')), win = pm('krlWin', () => toon('#1c2a3a', { emissive: '#0a1420' })), red = pm('krlRed', () => toon('#d62828')), yel = pm('krlYel', () => toon('#ffcc33')), dark = pm('krlDark', () => toon('#2b2f36')), steel = pm('krlSteel', () => toon('#9aa3ad'));
+    const b = withOutline(new THREE.Mesh(geo('krlBox', () => new THREE.BoxGeometry(1.3, 1.35, 3)), body), 1.02); b.position.y = .42; g.add(b);
+    for (const x of [-.655, .655]) { const w = new THREE.Mesh(geo('krlWinS', () => new THREE.BoxGeometry(.02, .42, 2.6)), win); w.position.set(x, .7, 0); g.add(w); const r = new THREE.Mesh(geo('krlStripe', () => new THREE.BoxGeometry(.02, .12, 3)), red); r.position.set(x, .3, 0); g.add(r); const y = new THREE.Mesh(geo('krlStripe2', () => new THREE.BoxGeometry(.02, .05, 3)), yel); y.position.set(x, .2, 0); g.add(y);
+      for (const z of [-.75, .75]) { const d = new THREE.Mesh(geo('krlDoor', () => new THREE.BoxGeometry(.025, .95, .5)), steel); d.position.set(x * 1.002, .35, z); g.add(d); } }
+    const roof = new THREE.Mesh(geo('krlRoof', () => new THREE.BoxGeometry(1.2, .1, 2.9)), steel); roof.position.y = 1.14; g.add(roof);
+    for (const z of [-1.05, 1.05]) for (const x of [-.45, .45]) { const wh = new THREE.Mesh(geo('krlWheel', () => new THREE.CylinderGeometry(.2, .2, .12, 12).rotateZ(Math.PI / 2)), dark); wh.position.set(x, -.33, z); g.add(wh); }
+    if (shape === 'krlHead') { const fw = new THREE.Mesh(geo('krlFront', () => new THREE.BoxGeometry(1.1, .5, .02)), win); fw.position.set(0, .72, 1.51); g.add(fw); const fr = new THREE.Mesh(geo('krlFrontR', () => new THREE.BoxGeometry(1.3, .14, .03)), red); fr.position.set(0, .3, 1.51); g.add(fr);
+      for (const x of [-.45, .45]) { const l = new THREE.Mesh(geo('krlLamp', () => new THREE.CylinderGeometry(.07, .07, .04, 10).rotateX(Math.PI / 2)), pm('krlLampM', () => toon('#fff6b0', { emissive: '#ffd23f' }))); l.position.set(x, .1, 1.52); g.add(l); }
+      const pa = new THREE.Mesh(geo('krlPanto', () => new THREE.BoxGeometry(.7, .04, .04)), dark); pa.position.set(0, 1.45, .4); g.add(pa); for (const sx of [-1, 1]) { const arm = new THREE.Mesh(geo('krlPantoA', () => new THREE.BoxGeometry(.03, .34, .03)), dark); arm.position.set(sx * .2, 1.3, .4); arm.rotation.z = sx * .45; g.add(arm); } }
+    return g; }
   if (shape === 'loko') { // lokomotif uap: ketel, cerobong, kubah, kabin masinis, roda merah dengan batang penggerak, bajak depan
     const bodyM = pm('lkBodyM' + col, () => toon(col)), dark = pm('lkCabM', () => toon('#2b2f36')), gold = pm('lkGold', () => toon('#ffcc33')), red = pm('lkRed', () => toon('#c0392b')), steel = pm('lkSteel', () => toon('#9aa3ad'));
     const boiler = withOutline(new THREE.Mesh(geo('lkBoiler', () => new THREE.CylinderGeometry(.36, .36, 1.15, 16).rotateX(Math.PI / 2)), bodyM), 1.04); boiler.position.set(0, .62, .25); g.add(boiler);
@@ -2995,7 +3006,8 @@ function projMesh(shape, col, r) {
   else if (shape === 'basket') m = new THREE.Mesh(PGEO.basket, basketMat());
   else if (shape === 'tenis') { m = new THREE.Group(); m.add(new THREE.Mesh(PGEO.energi, pm('tenisM', () => toon('#d8f03a', { emissive: '#3a4400' })))); // bola tenis kuning-hijau dengan garis putih melengkung
     const seam = new THREE.Mesh(geo('tenisSeam', () => new THREE.TorusGeometry(1.0, .07, 6, 40)), pm('tenisSeamM', () => toon('#ffffff'))); seam.rotation.x = Math.PI / 2.6; seam.scale.set(1.01, 1.01, 1.01); m.add(seam); }
-  else if (shape === 'loko' || shape === 'sinkHead' || shape === 'sinkCar') { const g0 = new THREE.Group(); g0.add(trainMesh(shape, col)); fxGroup.add(g0); return g0; }
+  else if (shape === 'perahu') { const g0 = new THREE.Group(); g0.add(boatMesh(col || '#2a8fd6')); fxGroup.add(g0); return g0; }
+  else if (shape === 'loko' || shape === 'sinkHead' || shape === 'sinkCar' || shape === 'krlHead' || shape === 'krlCar') { const g0 = new THREE.Group(); g0.add(trainMesh(shape, col)); fxGroup.add(g0); return g0; }
   else if (shape === 'magnet') { const g0 = new THREE.Group(); const mm = pm('magM', () => toon('#e63946')), tipM = pm('magTip', () => toon('#d7dde4'));
     const arc = new THREE.Mesh(geo('magArc', () => new THREE.TorusGeometry(.35, .12, 8, 16, Math.PI)), mm); arc.rotation.x = Math.PI / 2; arc.rotation.z = Math.PI; arc.position.y = .4; g0.add(arc);
     for (const sx of [-.35, .35]) { const t = new THREE.Mesh(geo('magTipG', () => new THREE.BoxGeometry(.24, .24, .2)), tipM); t.position.set(sx, .4, .12); g0.add(t); }
@@ -3092,9 +3104,9 @@ function updateRails() {
 }
 function railSegCount(r) { return r.closed ? r.pts.length : r.pts.length - 1; }
 function railSeg(r, i) { const n = r.pts.length; return [r.pts[i], r.pts[(i + 1) % n]]; }
-function railFind(pos, heading) { // rel terdekat yang tersentuh, dengan arah yang paling searah
+function railFind(pos, heading, skip) { // rel terdekat yang tersentuh, dengan arah yang paling searah (skip: rel yang diabaikan)
   let best = null, bd = .75;
-  for (const r of G.rails || []) for (let i = 0; i < railSegCount(r); i++) {
+  for (const r of G.rails || []) if (!skip || !skip.includes(r)) for (let i = 0; i < railSegCount(r); i++) {
     const [a, b] = railSeg(r, i), sx = b[0] - a[0], sz = b[2] - a[2], L2 = sx * sx + sz * sz || .0001;
     const u = clamp(((pos.x - a[0]) * sx + (pos.z - a[2]) * sz) / L2, 0, 1), px = a[0] + sx * u, pz = a[2] + sz * u, py = a[1] + (b[1] - a[1]) * u, d = Math.hypot(pos.x - px, pos.z - pz);
     if (d < bd && Math.abs(pos.y - py) < 1.6) { bd = d; const dir = (sx * heading.x + sz * heading.z) >= 0 ? 1 : -1; best = { r, i, u, dir }; }
@@ -3117,21 +3129,21 @@ function railMove(p, dist) { // geser p sepanjang rel; kembali false kalau ujung
   return true;
 }
 function spawnTrain(f, kind, col) { // lokomotif (1 kendaraan) atau sinkansen (kepala + gerbong)
-  const sink = kind === 'sinkansen', tp = sink ? ULT_TPL.sinkansen : TPL.lokomotif, F = fwd(f), n = sink ? tp.cars : 1;
+  const krl = kind === 'krl', sink = kind === 'sinkansen' || krl, tp = krl ? KRL_T : kind === 'sinkansen' ? ULT_TPL.sinkansen : TPL.lokomotif, F = fwd(f), n = sink ? tp.cars : 1;
   let lead = null;
   for (let k = 0; k < n; k++) {
     const p = { pos: new THREE.Vector3(f.pos.x + F.x * 1.4, f.pos.y + .55, f.pos.z + F.z * 1.4), vel: new THREE.Vector3(F.x * tp.speed, 0, F.z * tp.speed), g: 0, r: sink ? .7 : .75, dmg: tp.dmg, kb: tp.kb,
-      shape: sink ? (k ? 'sinkCar' : 'sinkHead') : 'loko', col, owner: f, life: tp.life, spin: 0, train: true, kind, head: { x: F.x, z: F.z }, railY: .55, hitAt: new Map(), lead, k, path: [] };
+      shape: krl ? (k ? 'krlCar' : 'krlHead') : sink ? (k ? 'sinkCar' : 'sinkHead') : 'loko', col, owner: f, life: tp.life, spin: 0, train: true, kind, head: { x: F.x, z: F.z }, railY: .55, hitAt: new Map(), lead, k, path: [] };
     p.id = ++G.uid; p.mesh = projMesh(p.shape, col, 1); p.mesh.position.copy(p.pos); p.mesh.rotation.y = Math.atan2(F.x, F.z); if (k) p.mesh.visible = false;
     G.proj.push(p); if (!lead) lead = p;
   }
-  sfx(sink ? 'ult' : 'throw');
+  sfx(sink ? 'ult' : 'throw'); return lead;
 }
 function updateTrain(p) {
-  const f = p.owner, sink = p.kind === 'sinkansen', tp = sink ? ULT_TPL.sinkansen : TPL.lokomotif;
+  const f = p.owner, krl = p.kind === 'krl', sink = p.kind === 'sinkansen' || krl, tp = krl ? KRL_T : sink ? ULT_TPL.sinkansen : TPL.lokomotif;
   p.age = (p.age || 0) + 1;
   if (p.lead) { // gerbong: ikut jejak kepala dengan jarak tetap
-    const L = p.lead, back = p.k * 5;
+    const L = p.lead, back = p.k * (krl ? KRL_T.gap : 5);
     if (L.path.length > back) { const q = L.path[L.path.length - 1 - back]; p.pos.set(q[0], q[1], q[2]); p.head = { x: q[3], z: q[4] }; p.mesh.visible = true; }
     if (L.dead) p.dead = true;
     p.life = 999;
@@ -3139,10 +3151,11 @@ function updateTrain(p) {
     const dist = tp.speed * DT; p.life--;
     const drv = !sink && p.rider && p.rider.ride === p && p.rider.human && driveTrain(p, p.rider);
     if (drv) { /* dikendalikan */ }
-    else if (!p.onRail) { const R = railFind(p.pos, p.head); if (R) { p.onRail = R; pop(p.pos.x, p.pos.y + 1.4, p.pos.z, 'IKUT REL!', p.col); } }
+    else if (!p.onRail) { const R = railFind(p.pos, p.head, [p.layRail, p.lastRailT > 0 ? p.lastRail : null]); if (R) { p.onRail = R; p.layRail = null; pop(p.pos.x, p.pos.y + 1.4, p.pos.z, 'IKUT REL!', p.col); } }
+    if (p.lastRailT > 0) p.lastRailT--;
     if (drv) { }
-    else if (p.onRail && !p.onRail.r.dead) { if (!railMove(p, dist)) { p.onRail = null; } else p.life = Math.max(p.life, 40); }
-    else { p.onRail = null; p.pos.x += p.head.x * dist; p.pos.z += p.head.z * dist; const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .6); if (gy > -Infinity) p.pos.y = gy + .55; else p.pos.y -= 6 * DT; }
+    else if (p.onRail && !p.onRail.r.dead && railMove(p, dist)) p.life = Math.max(p.life, 40);
+    else { if (p.onRail) { p.lastRail = p.onRail.r; p.lastRailT = 30; } p.onRail = null; p.pos.x += p.head.x * dist; p.pos.z += p.head.z * dist; const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .6); if (gy > -Infinity) p.pos.y = gy + .55; else p.pos.y -= 6 * DT; if (krl && f && gy > -Infinity) trainLay(p, f); } // KRL di luar rel: memasang rel di belakangnya
     if (p.age > tp.maxLife) p.life = 0;
     if (!drv && !p.onRail && SOLIDS.some(b => !b.off && b !== SOLIDS[0] && p.pos.x > b.x1 && p.pos.x < b.x2 && p.pos.z > b.z1 && p.pos.z < b.z2 && p.pos.y < b.top - .3)) { spark(p.pos.x, p.pos.y + .5, p.pos.z, '#ffd23f', 12); sfx('boom'); p.life = 0; }
     if (p.pos.y < -10) p.life = 0;
@@ -3203,18 +3216,55 @@ function rideStep(f, c) { // naik lokomotif sendiri: tekan lompat di dekatnya (d
   if (f.ride) {
     const L = f.ride, off = c.jump || (G.units && c.guard);
     if (L.dead || off || f.hitstun > 0) { if (!c.jump) f.vel.y = 4; else f.vel.y = f.jumpV; f.onGround = false; L.rider = null; f.ride = null; f.rideCd = 45; return; }
-    f.rideIn = { x: c.mx || 0, z: c.mz || 0 }; L.rider = f;
-    f.pos.set(L.pos.x, L.pos.y + .95, L.pos.z); f.vel.set(0, 0, 0); f.onGround = true; f.jumps = 0; f.yaw = Math.atan2(L.head.x, L.head.z); return;
+    f.rideIn = { x: c.mx || 0, z: c.mz || 0 }; if (L.kind === 'loko' || L.boat) L.rider = f;
+    f.pos.set(L.pos.x, L.pos.y + (L.rideY ?? (L.kind === 'krl' ? KRL_T.rideY : .95)), L.pos.z); f.vel.set(0, 0, 0); f.onGround = true; f.jumps = 0; f.yaw = Math.atan2(L.head.x, L.head.z); return;
   }
   if (f.rideCd > 0) return;
   for (const L of G.proj) {
-    if (!L.train || L.kind !== 'loko' || L.owner !== f || L.dead || L.lead) continue;
-    const d = Math.hypot(L.pos.x - f.pos.x, L.pos.z - f.pos.z), dy = f.pos.y - L.pos.y;
-    const landed = d < .9 && dy > .45 && dy < 1.4 && f.vel.y <= .5, jumped = c.jump && d < 2.6 && Math.abs(dy) < 2.2, walked = G.units && d < 1.3 && Math.abs(dy) < 1.5;
-    if (landed || jumped || walked) { f.ride = L; L.rider = f; f.rideIn = { x: 0, z: 0 }; f.act = null; pop(f.pos.x, f.pos.y + 2.4, f.pos.z, 'NAIK KERETA!', L.col); sfx('jump'); f.pos.set(L.pos.x, L.pos.y + .95, L.pos.z); f.vel.set(0, 0, 0); break; }
+    if (L.boat ? L.dead || L.owner !== f || L.state === 'terbang' : !L.train || L.dead || !L.owner || L.owner.team !== f.team || !(L.kind === 'loko' ? !L.lead : L.kind === 'krl' && L.mesh.visible)) continue; // perahu: hanya pemiliknya // lokomotif Fatih dan KRL bisa dinaiki satu tim
+    if (L.kind === 'loko' && L.rider && L.rider !== f && L.rider.ride === L) continue; // lokomotif hanya muat satu masinis
+    const d = Math.hypot(L.pos.x - f.pos.x, L.pos.z - f.pos.z), dy = f.pos.y - L.pos.y - (L.rideY != null ? L.rideY - .95 : L.kind === 'krl' ? KRL_T.rideY - .95 : 0);
+    const big = L.kind === 'krl' ? 1.6 : 0, landed = d < .9 + big && dy > .45 && dy < 1.4 && f.vel.y <= .5, jumped = c.jump && d < 2.6 + big && Math.abs(dy) < 2.2, walked = (G.units || L.boat) && d < 1.3 + (L.boat ? .2 : 0) && Math.abs(dy) < 1.5;
+    if (landed || jumped || walked) { f.ride = L; if (L.kind === 'loko' || L.boat) L.rider = f; f.rideIn = { x: 0, z: 0 }; f.act = null; pop(f.pos.x, f.pos.y + 2.4, f.pos.z, L.boat ? 'NAIK PERAHU!' : L.kind === 'krl' ? 'NAIK KRL!' : 'NAIK KERETA!', L.col); sfx('jump'); f.pos.set(L.pos.x, L.pos.y + (L.rideY ?? (L.kind === 'krl' ? KRL_T.rideY : .95)), L.pos.z); f.vel.set(0, 0, 0); break; }
   }
 }
 const DRIVE = { speed: 6.5, turn: .09 };
+const BOAT_T = { life: 900, drift: 2.2, drive: 5.5, turn: .07, dmg: 8, kb: 5, hitEvery: 45, r: 1, rideY: .4 }; // item Perahu Layar: 15 detik, di air bergerak sendiri acak, bisa dinaiki dan dikemudikan pemiliknya
+function boatMesh(col) { const g = new THREE.Group();
+  const hullM = pm('boatHull', () => toon('#a8683a')), deck = pm('boatDeck', () => toon('#d9a56a')), sailM = pm('boatSail', () => new THREE.MeshLambertMaterial({ color: '#fbfbf6', side: THREE.DoubleSide })), strM = pm('boatStripe' + col, () => toon(col)), mastM = pm('boatMast', () => toon('#6a4022'));
+  const hull = withOutline(new THREE.Mesh(geo('boatHullG', () => { const sh = new THREE.Shape(); sh.moveTo(-.5, -.9); sh.lineTo(.5, -.9); sh.quadraticCurveTo(.62, .3, 0, 1.15); sh.quadraticCurveTo(-.62, .3, -.5, -.9); const q = new THREE.ExtrudeGeometry(sh, { depth: .38, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 2 }); q.rotateX(Math.PI / 2); q.translate(0, .19, 0); return q; }), hullM), 1.03); g.add(hull);
+  const dk = new THREE.Mesh(geo('boatDeckG', () => new THREE.BoxGeometry(.8, .04, 1.4)), deck); dk.position.set(0, .2, -.1); g.add(dk);
+  const st = new THREE.Mesh(geo('boatStripeG', () => new THREE.BoxGeometry(1.08, .07, 1.5)), strM); st.position.set(0, .05, -.15); g.add(st);
+  const mast = new THREE.Mesh(geo('boatMastG', () => new THREE.CylinderGeometry(.035, .045, 1.9, 8)), mastM); mast.position.set(0, 1.15, .1); g.add(mast);
+  const sail = new THREE.Mesh(geo('boatSailG', () => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([0, .35, 0, 0, 1.95, 0, 0, .35, -1.05], 3)); q.computeVertexNormals(); return q; }), sailM); sail.position.set(0, 0, .08); g.add(sail); g.userData.sail = sail;
+  const jib = new THREE.Mesh(geo('boatJibG', () => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([0, .45, .15, 0, 1.75, .15, 0, .4, .95], 3)); q.computeVertexNormals(); return q; }), pm('boatJib' + col, () => new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide }))); g.add(jib);
+  const flag = new THREE.Mesh(geo('boatFlag', () => new THREE.PlaneGeometry(.25, .14)), strM); flag.position.set(0, 2.08, -.02); g.add(flag);
+  return g; }
+function spawnBoat(f) { autoAim(f, 12, 1.2); const F = fwd(f), sc = scaleOf(f);
+  const p = { boat: true, pos: new THREE.Vector3(f.pos.x + F.x * .8, f.pos.y + 1.4 * sc, f.pos.z + F.z * .8), vel: new THREE.Vector3(F.x * 8, 5, F.z * 8), owner: f, life: BOAT_T.life, state: 'terbang', head: { x: F.x, z: F.z }, hitAt: new Map(), r: BOAT_T.r, rideY: BOAT_T.rideY, turnT: 60, spin: 0, col: '#2a8fd6', dmg: BOAT_T.dmg, shape: 'perahu' };
+  p.id = ++G.uid; p.mesh = new THREE.Group(); p.mesh.add(boatMesh('#2a8fd6')); fxGroup.add(p.mesh); p.mesh.position.copy(p.pos); G.proj.push(p); sfx('throw'); }
+function updateBoat(p) {
+  const T = BOAT_T, f = p.owner; p.life--; if (p.life <= 0) { p.dead = true; return; }
+  if (p.state === 'terbang') { p.vel.y -= 14 * DT; p.pos.addScaledVector(p.vel, DT); const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .5); if (gy > -Infinity && p.pos.y <= gy + .05) { p.pos.y = gy; p.state = pointWet(p.pos.x, p.pos.z, gy) ? 'air' : 'darat'; if (p.state === 'air') { for (let i = 0; i < 10; i++) G.parts.push(mkPart(p.pos.x, p.pos.y + .2, p.pos.z, i % 2 ? '#ffffff' : '#7fd7ff', rnd(-2, 2), rnd(1, 3), rnd(-2, 2), 20, .08)); pop(p.pos.x, p.pos.y + 2.4, p.pos.z, 'PERAHU BERLAYAR!', '#7fd7ff'); } } if (p.pos.y < -12) p.dead = true; }
+  else {
+    const wet = pointWet(p.pos.x, p.pos.z, p.pos.y + .05); if (p.state === 'darat' && wet) p.state = 'air'; if (p.state === 'air' && !wet) p.state = 'darat';
+    const rd = p.rider && p.rider.ride === p ? p.rider : null; let spd = 0;
+    if (p.state === 'air') {
+      if (rd && rd.human) { const inp = rd.rideIn || { x: 0, z: 0 }, il = Math.hypot(inp.x, inp.z); if (il > .15) { const want = Math.atan2(inp.x, inp.z), cur = Math.atan2(p.head.x, p.head.z); let d = Math.atan2(Math.sin(want - cur), Math.cos(want - cur)); const ny = cur + clamp(d, -T.turn * 1.5, T.turn * 1.5); p.head = { x: Math.sin(ny), z: Math.cos(ny) }; spd = T.drive * Math.min(1, il); } } // dikemudikan
+      else { if (--p.turnT <= 0) { p.turnT = rnd(50, 130) | 0; p.wantYaw = Math.atan2(p.head.x, p.head.z) + rnd(-1.6, 1.6); } if (p.wantYaw != null) { const cur = Math.atan2(p.head.x, p.head.z); let d = Math.atan2(Math.sin(p.wantYaw - cur), Math.cos(p.wantYaw - cur)); const ny = cur + clamp(d, -T.turn * .5, T.turn * .5); p.head = { x: Math.sin(ny), z: Math.cos(ny) }; } spd = T.drift; } // berlayar sendiri, arah acak
+      const nx = p.pos.x + p.head.x * spd * DT, nz = p.pos.z + p.head.z * spd * DT;
+      if (spd > 0 && pointWet(nx + p.head.x * .7, nz + p.head.z * .7, p.pos.y + .05)) { p.pos.x = nx; p.pos.z = nz; } else if (spd > 0 && !rd) { p.wantYaw = Math.atan2(-p.head.x, -p.head.z) + rnd(-.8, .8); p.turnT = 90; } // tepi air: putar balik
+      const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .5); if (gy > -Infinity) p.pos.y = gy;
+      if (spd > 0 && G.t % 4 === 0) G.parts.push(mkPart(p.pos.x - p.head.x * .9, p.pos.y + .1, p.pos.z - p.head.z * .9, '#ffffff', rnd(-.5, .5), rnd(.3, 1), rnd(-.5, .5), 18, .06));
+    }
+    p.spd = spd;
+    if (spd > 0 && f) for (const o of enemiesOf(f)) { if (o.ko || o.out || o.ride === p || !hitsCyl(o, p.pos.x, p.pos.y + .4, p.pos.z, p.r)) continue; if ((p.hitAt.get(o) ?? -999) > G.t - T.hitEvery) continue; p.hitAt.set(o, G.t); applyHit(f.out ? null : f, o, T.dmg, new THREE.Vector3(p.head.x, 0, p.head.z), T.kb, 3, { proj: true }); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KETABRAK PERAHU!', '#7fd7ff'); }
+  }
+  const bob = p.state === 'air' ? Math.sin(G.t * .08 + p.id) * .05 : 0; p.mesh.position.set(p.pos.x, p.pos.y + bob, p.pos.z); p.mesh.rotation.y = Math.atan2(p.head.x, p.head.z); p.mesh.rotation.z = p.state === 'air' ? Math.sin(G.t * .05 + p.id) * .06 : 0;
+  const sl = p.mesh.children[0] && p.mesh.children[0].userData.sail; if (sl) sl.rotation.y = Math.sin(G.t * .03 + p.id) * .25;
+  if (p.life < 90) p.mesh.visible = (p.life >> 3) % 2 === 0;
+}
+const KRL_T = { speed: 9, life: 420, maxLife: 720, dmg: 10, kb: 8, cars: 3, gap: 22, rideY: 1.2 }; // item KRL: 3 gerbong, 7 detik (lebih lama kalau di rel)
 function trainLay(p, f) { // jurus Rel sambil naik kereta: rel muncul di belakang kereta
   const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .3), pt = [R2(p.pos.x), R2(gy > -Infinity ? gy : p.pos.y - .55), R2(p.pos.z)];
   let r = p.layRail;
@@ -3368,6 +3418,7 @@ function updateProj() {
       continue;
     }
     if (p.train) { updateTrain(p); if (p.dead) fxGroup.remove(p.mesh); continue; }
+    if (p.boat) { updateBoat(p); if (p.dead) fxGroup.remove(p.mesh); continue; }
     if (p.field) { updateMagnet(p); if (p.dead) fxGroup.remove(p.mesh); continue; }
     if (p.shape === 'misil') { p.life--; updateMissile(p); continue; }
     if (p.pierce) { updatePierce(p); continue; }
@@ -3742,7 +3793,7 @@ function actUpdate(f) {
 function aiItems(f, c, dist) { // komputer memakai item di slot kalau keadaannya cocok
   const sl = f.slots; if (!sl || (!sl[0] && !sl[1])) return;
   for (let k = 0; k < 2; k++) { const it = sl[k]; if (!it) continue;
-    const use = it === 'esteh' ? f.hp < f.maxHp * .55 : it === 'mata' ? dist === null : it === 'sepatu' ? dist === null || dist > 8 : it === 'roket' ? dist !== null && dist < 14 : it === 'pedang' ? dist !== null && dist < 4 && !(f.swordT > 0) : it === 'tameng' ? dist !== null && dist < 3 && !(f.shieldT > 0) : it === 'petasan' ? dist !== null && dist < 2.8 : it === 'tenis' ? dist !== null && dist > 2.5 && dist < 14 : it === 'bolaair' ? dist !== null && dist > 2 && dist < 14 : it === 'meteor' ? dist !== null && dist < 7 : it === 'obat' ? f.hp < f.maxHp * .35 : it === 'love' ? true : it === 'kristales' ? dist !== null && dist < 4.5 : it === 'ghost' ? f.hp < f.maxHp * .4 && dist !== null && dist < 6 : it === 'kail' ? dist !== null && dist > 5 && dist < 16 : it === 'palu' ? dist !== null && dist < 4 && !(f.hammerT > 0) : it === 'petir' ? dist !== null && dist < 12 : it === 'jampasir' ? f.cd.filter(c => c > 180).length >= 2 || f.ultCd > 600 : false;
+    const use = it === 'esteh' ? f.hp < f.maxHp * .55 : it === 'mata' ? dist === null : it === 'sepatu' ? dist === null || dist > 8 : it === 'roket' ? dist !== null && dist < 14 : it === 'pedang' ? dist !== null && dist < 4 && !(f.swordT > 0) : it === 'tameng' ? dist !== null && dist < 3 && !(f.shieldT > 0) : it === 'petasan' ? dist !== null && dist < 2.8 : it === 'tenis' ? dist !== null && dist > 2.5 && dist < 14 : it === 'bolaair' ? dist !== null && dist > 2 && dist < 14 : it === 'meteor' ? dist !== null && dist < 7 : it === 'obat' ? f.hp < f.maxHp * .35 : it === 'love' ? true : it === 'kristales' ? dist !== null && dist < 4.5 : it === 'krl' ? dist !== null && dist > 3 && dist < 14 : it === 'perahu' ? dist !== null && dist < 8 : it === 'ghost' ? f.hp < f.maxHp * .4 && dist !== null && dist < 6 : it === 'kail' ? dist !== null && dist > 5 && dist < 16 : it === 'palu' ? dist !== null && dist < 4 && !(f.hammerT > 0) : it === 'petir' ? dist !== null && dist < 12 : it === 'jampasir' ? f.cd.filter(c => c > 180).length >= 2 || f.ultCd > 600 : false;
     if (use && Math.random() < .5) { c.it[k] = 1; return; } }
 }
 function aiRoam(f, c) { // tidak ada lawan yang kelihatan: kejar tempat terakhir lawan terlihat, kalau tidak ada jelajahi arena
@@ -3926,7 +3977,7 @@ function ringOut(f) {
 }
 
 /* ---- barang ---- */
-const ITEMS = ['esteh', 'bintang', 'kristal', 'sepatu', 'petasan', 'kristal', 'pedang', 'tameng', 'mata', 'roket', 'tenis', 'bolaair', 'jampasir', 'meteor', 'obat', 'palu', 'petir', 'love', 'ghost', 'kail', 'kristales'];
+const ITEMS = ['esteh', 'bintang', 'kristal', 'sepatu', 'petasan', 'kristal', 'pedang', 'tameng', 'mata', 'roket', 'tenis', 'bolaair', 'jampasir', 'meteor', 'obat', 'palu', 'petir', 'love', 'ghost', 'kail', 'kristales', 'krl', 'perahu'];
 const itemPool = () => STAGE.moba ? ITEMS.filter(k => k !== 'love') : ITEMS; // di Perang Menara tidak ada nyawa, jadi tidak ada item love
 const ITEM_T = { pedang: 600, pedangDmg: 1.4, pedangKb: 1.8, tameng: 360, mata: 1200, mataHeal: 25, roket: 3, roketDmg: 9, roketSpd: 13, roketLife: 300, bomR: 3.4, bomDmg: 12, bomKb: 13, bomKbV: 6, metN: 2, metR: 6, metDmg: 9, metStun: 60, metHitR: 1.7, treeDrop: .2, palu: 600, paluChance: .15, paluStun: 60, petirSlow: 120, ghost: 300, kailRange: 17, esR: 5 }; // kristal es: bekukan semua lawan dalam 5 m seperti jurus beku Ruciken // ghost: menghilang 5 detik; rante kail: tarik seperti kait Ruciken dengan jangkauan 17 m (kait Ruciken 11 m) // palu 10 detik: pukulan 15% bikin pusing 1 detik; petir: semua lawan lambat 75% selama 2 detik // treeDrop: peluang pohon rusak menjatuhkan item
 function itemMesh(k) {
@@ -3940,6 +3991,8 @@ function itemMesh(k) {
   else if (k === 'roket') { const rg = misilMesh(); rg.rotation.x = -Math.PI / 2; rg.scale.setScalar(1.6); g.add(rg); }
   else if (k === 'kristal') { const m = new THREE.Mesh(geo('iCrys', () => new THREE.OctahedronGeometry(.3)), pm('iCrysM', () => toon('#b98cff', { emissive: '#3a1f66' }))); m.scale.set(1, 1.5, 1); g.add(m); }
   else if (k === 'sepatu') { const m = new THREE.Mesh(geo('iShoe', () => new THREE.BoxGeometry(.5, .25, .3)), pm('iShoeM', () => toon('#3aa0ff'))); const s = new THREE.Mesh(geo('iSole', () => new THREE.BoxGeometry(.52, .08, .32)), pm('iSoleM', () => toon('#ffffff'))); s.position.y = -.12; g.add(m, s); }
+  else if (k === 'perahu') { const b = boatMesh('#2a8fd6'); b.scale.setScalar(.3); b.position.y = -.25; g.add(b); } // perahu layar mini
+  else if (k === 'krl') { const t = trainMesh('krlHead', '#ffffff'); t.scale.setScalar(.28); t.position.y = -.1; g.add(t); } // KRL mini
   else if (k === 'kristales') { const im = pm('iIceM', () => new THREE.MeshStandardMaterial({ color: '#bff0ff', emissive: '#2a8ac0', emissiveIntensity: .5, transparent: true, opacity: .8, roughness: .05, metalness: .1 }));
     for (const [x, y, z, sc, rz] of [[0, .05, 0, 1, 0], [.14, -.05, .04, .6, -.5], [-.13, -.06, -.03, .65, .45], [.03, -.1, .14, .45, .2]]) { const c = new THREE.Mesh(geo('iIceC', () => new THREE.OctahedronGeometry(.16)), im); c.position.set(x, y, z); c.scale.set(sc, sc * 2, sc); c.rotation.z = rz; g.add(c); }
     const gl = glowSprite('#9fe8ff', .7); gl.material.opacity = .5; g.add(gl); g.userData.glow = gl; } // kristal es biru bening
@@ -3973,9 +4026,9 @@ function itemMesh(k) {
   halo.rotation.x = -Math.PI / 2; halo.position.y = -.35; g.add(halo);
   fxGroup.add(g); return g;
 }
-const SLOT_ITEM = { esteh: 1, sepatu: 1, petasan: 1, pedang: 1, tameng: 1, mata: 1, roket: 1, tenis: 1, bolaair: 1, jampasir: 1, meteor: 1, obat: 1, palu: 1, petir: 1, love: 1, ghost: 1, kail: 1, kristales: 1 }; // item yang disimpan di 2 slot; bintang dan kristal langsung terpakai
-const ITEM_NM = { kristales: 'Kristal Es', ghost: 'Ghost', kail: 'Rante Kail', love: 'Love', palu: 'Palu', petir: 'Petir', obat: 'Kotak Obat', bolaair: 'Bola Air', jampasir: 'Jam Pasir', meteor: 'Meteor', esteh: 'Es Teh', sepatu: 'Sepatu', petasan: 'Bom', pedang: 'Pedang', tameng: 'Tameng', mata: 'Mata Elang', roket: 'Roket', tenis: 'Bola Tenis' };
-const ITEM_IKON = { kristales: '🧊', ghost: '👻', kail: '⛓️', love: '❤️', palu: '🔨', petir: '⚡', obat: '🩹', bolaair: '💧', jampasir: '⏳', meteor: '🌑', esteh: '🧋', sepatu: '👟', petasan: '💣', pedang: '🗡️', tameng: '🛡️', mata: '👁️', roket: '🚀', tenis: '🎾' };
+const SLOT_ITEM = { esteh: 1, sepatu: 1, petasan: 1, pedang: 1, tameng: 1, mata: 1, roket: 1, tenis: 1, bolaair: 1, jampasir: 1, meteor: 1, obat: 1, palu: 1, petir: 1, love: 1, ghost: 1, kail: 1, kristales: 1, krl: 1, perahu: 1 }; // item yang disimpan di 2 slot; bintang dan kristal langsung terpakai
+const ITEM_NM = { perahu: 'Perahu Layar', krl: 'KRL', kristales: 'Kristal Es', ghost: 'Ghost', kail: 'Rante Kail', love: 'Love', palu: 'Palu', petir: 'Petir', obat: 'Kotak Obat', bolaair: 'Bola Air', jampasir: 'Jam Pasir', meteor: 'Meteor', esteh: 'Es Teh', sepatu: 'Sepatu', petasan: 'Bom', pedang: 'Pedang', tameng: 'Tameng', mata: 'Mata Elang', roket: 'Roket', tenis: 'Bola Tenis' };
+const ITEM_IKON = { perahu: '⛵', krl: '🚆', kristales: '🧊', ghost: '👻', kail: '⛓️', love: '❤️', palu: '🔨', petir: '⚡', obat: '🩹', bolaair: '💧', jampasir: '⏳', meteor: '🌑', esteh: '🧋', sepatu: '👟', petasan: '💣', pedang: '🗡️', tameng: '🛡️', mata: '👁️', roket: '🚀', tenis: '🎾' };
 function useSlot(f, k) { // pakai item di slot k: efeknya sama seperti dulu saat dipungut
   const it = f.slots[k]; if (!it) return; f.slots[k] = null; sfx('item');
   const P = [f.pos.x, f.pos.y + 2.6 + mountY(f), f.pos.z];
@@ -3990,6 +4043,8 @@ function useSlot(f, k) { // pakai item di slot k: efeknya sama seperti dulu saat
     for (let i = 0; i < 14; i++) G.parts.push(mkPart(x, y + .6, z, i % 3 ? '#2a2a2e' : '#ff7a2a', rnd(-5, 5), rnd(2, 6), rnd(-5, 5), 26, .14));
     for (const o of enemiesOf(f)) { if (o.ko || o.out || Math.hypot(o.pos.x - x, o.pos.z - z) > T.bomR || Math.abs(o.pos.y - y) > 2.5) continue; const dir = new THREE.Vector3(o.pos.x - x, 0, o.pos.z - z); if (dir.lengthSq() < .01) dir.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)); dir.normalize(); if (applyHit(f, o, T.bomDmg, dir, T.bomKb, T.bomKbV)) { o.pushT = 40; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'TERDORONG!', '#ffb347'); } }
     for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - x, u.z - z) < T.bomR + u.r) yoyoHit(f, u, T.bomDmg); } // bom: meledak di sekitar, lawan terdorong keluar
+  else if (it === 'perahu') { spawnBoat(f); pop(...P, '⛵ PERAHU LAYAR!', '#7fd7ff'); }
+  else if (it === 'krl') { autoAim(f, 16, 1.2); const L = spawnTrain(f, 'krl', '#d62828'); pop(...P, '🚆 KRL DATANG! naik bareng tim', '#ff8a8a'); if (L && !f.ride) { f.ride = L; f.rideIn = { x: 0, z: 0 }; f.act = null; f.pos.set(L.pos.x, L.pos.y + KRL_T.rideY, L.pos.z); } } // KRL: kamu langsung naik di kepala kereta, teman setim bisa ikut naik
   else if (it === 'kristales') { const tp = TPL.beku, R = ITEM_T.esR, x = f.pos.x, y = f.pos.y, z = f.pos.z; sfx('block'); coldMist(x, y, z, f.yaw, R); coldMist(x, y, z, f.yaw + Math.PI, R); { const yw = f.yaw; freezeWater(f, R); f.yaw = yw + Math.PI; freezeWater(f, R); f.yaw = yw; } ring(x, y + .06, z, R, '#8fe3ff'); pop(...P, '🧊 KRISTAL ES!', '#8fe3ff');
     for (const sh of enemyShades(f)) { if (Math.hypot(sh.x - x, sh.z - z) > R || Math.abs(sh.y - y) > 2) continue; sh.hp -= tp.dmg; shadeFx(sh, { frozen: tp.frames }); if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'bayangan hilang', '#b9a6ff'); } }
     for (const o of enemiesOf(f)) { const dx = o.pos.x - x, dz = o.pos.z - z; if (o.ko || o.out || Math.hypot(dx, dz) > R || Math.abs(o.pos.y - y) > 2) continue; if (applyHit(f, o, tp.dmg, new THREE.Vector3(dx, 0, dz).normalize(), .5, 0)) { o.frozenT = tp.frames; o.hitstun = 0; o.vel.x = o.vel.z = 0; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'BEKU!', '#8fe3ff'); } } } // kristal es: lingkaran penuh 5 m
@@ -5053,7 +5108,7 @@ function updateTouchState() {
     el.style.setProperty('--cdp', on ? (f.cd[i] / tot * 360).toFixed(0) + 'deg' : '0deg'); el.dataset.s = on ? Math.ceil(f.cd[i] / 60) : '';
     if (f.sk) { const lk = !(f.sk[i] > 0); el.classList.toggle('locked', lk); if (lk) el.dataset.s = '🔒'; el.dataset.lv = f.sk[i] > 0 ? '●'.repeat(f.sk[i]) : ''; } else { el.classList.remove('locked'); el.dataset.lv = ''; }
   }
-  for (let k = 0; k < 2; k++) { const el = $('#tI' + k), it = f.slots && f.slots[k], key = it || ''; if (el.dataset.it !== key) { el.dataset.it = key; el.innerHTML = ''; const e = document.createElement('span'); e.className = 'e'; e.textContent = it ? ITEM_IKON[it] : '＋'; const l = document.createElement('span'); l.textContent = it ? ({ tenis: 'Tenis', esteh: 'Es Teh', bolaair: 'Bola Air', jampasir: 'Jam Pasir', obat: 'Obat' }[it] || ITEM_NM[it].split(' ')[0]) : 'kosong'; el.append(e, l); } el.classList.toggle('kosong', !it); }
+  for (let k = 0; k < 2; k++) { const el = $('#tI' + k), it = f.slots && f.slots[k], key = it || ''; if (el.dataset.it !== key) { el.dataset.it = key; el.innerHTML = ''; const e = document.createElement('span'); e.className = 'e'; e.textContent = it ? ITEM_IKON[it] : '＋'; const l = document.createElement('span'); l.textContent = it ? ({ tenis: 'Tenis', esteh: 'Es Teh', bolaair: 'Bola Air', jampasir: 'Jam Pasir', obat: 'Obat', perahu: 'Perahu' }[it] || ITEM_NM[it].split(' ')[0]) : 'kosong'; el.append(e, l); } el.classList.toggle('kosong', !it); }
   for (let i = 0; i < 5; i++) { const up = $('#tUp' + i), b = $(i === 4 ? '#tX' : '#tS' + i); if (!up || !b) continue; const ok = !!(f.sk && canUpSkill(f, i) && !f.ko); up.style.display = ok ? 'block' : 'none'; if (ok) { up.style.left = (parseFloat(b.style.left) + parseFloat(b.style.width) - 22) + 'px'; up.style.top = (parseFloat(b.style.top) - 10) + 'px'; } } // tombol + untuk buka atau naikkan jurus
   { const x = $('#tX'); if (f.sk) { x.classList.toggle('locked', !(f.ultLv > 0)); x.dataset.lv = f.ultLv > 0 ? '●'.repeat(f.ultLv) : ''; } else { x.classList.remove('locked'); x.dataset.lv = ''; } }
   const uOn = f.ultCd > 0, cp = f.copyT > 0, uRdy = f.maxMana ? f.ultLv > 0 && f.mana >= MOBA.mana.ult : f.energy >= 100; $('#tX').classList.toggle('rdy', (uRdy && !uOn) || cp); $('#tX').classList.toggle('cd', !cp && (!uRdy || uOn));
@@ -5662,9 +5717,9 @@ function syncClientMeshes(s) {
   for (const a of s.p) {
     seen.add(a[0]); let m = G.pmap.get(a[0]);
     if (!m) { m = projMesh(a[4], a[5], a[6]); G.pmap.set(a[0], m); m.userData.shape = a[4]; }
-    m.position.set(a[1], a[2], a[3]); if (!['misil', 'loko', 'sinkHead', 'sinkCar', 'magnet', 'fajar'].includes(a[4])) m.rotation.y += .25; else if (a[4] === 'magnet') m.rotation.y += .1;
+    m.position.set(a[1], a[2], a[3]); if (!['misil', 'loko', 'sinkHead', 'sinkCar', 'krlHead', 'krlCar', 'magnet', 'fajar'].includes(a[4])) m.rotation.y += .25; else if (a[4] === 'magnet') m.rotation.y += .1;
     if (a[4] === 'fajar') { flapBird(m, G.t); if (G.t % 2) G.parts.push(mkPart(a[1] + rnd(-a[6], a[6]), a[2], a[3] + rnd(-a[6], a[6]), G.t % 4 ? '#bff5e0' : '#ffffff', 0, rnd(-.3, .6), 0, 16, .12 + a[6] * .06)); }
-    if (['loko', 'sinkHead', 'sinkCar', 'fajar'].includes(a[4])) { const lp = m.userData.lp; if (lp && (Math.abs(a[1] - lp[0]) + Math.abs(a[3] - lp[2]) > .01)) m.rotation.y = Math.atan2(a[1] - lp[0], a[3] - lp[2]); m.userData.lp = [a[1], a[2], a[3]]; }
+    if (['loko', 'sinkHead', 'sinkCar', 'krlHead', 'krlCar', 'fajar'].includes(a[4])) { const lp = m.userData.lp; if (lp && (Math.abs(a[1] - lp[0]) + Math.abs(a[3] - lp[2]) > .01)) m.rotation.y = Math.atan2(a[1] - lp[0], a[3] - lp[2]); m.userData.lp = [a[1], a[2], a[3]]; }
     if (a[4] === 'misil') { const lp = m.userData.lp; if (lp) m.lookAt(a[1] + (a[1] - lp[0]) * 5, a[2] + (a[2] - lp[1]) * 5, a[3] + (a[3] - lp[2]) * 5); m.userData.lp = [a[1], a[2], a[3]]; if (G.t % 2) G.parts.push(mkPart(a[1], a[2], a[3], '#cfcfcf', rnd(-.3, .3), rnd(0, .5), rnd(-.3, .3), 18, .1)); }
     if (a[4] === 'kait' && G.fighters[a[7]]) { const ow = G.fighters[a[7]]; m.userData.chainH = m.userData.chainH || {}; drawChain(m.userData.chainH, new THREE.Vector3(ow.pos.x, ow.pos.y + 1.15, ow.pos.z), m.position); }
     if (a[4] === 'energi' && G.t % 2) G.parts.push(mkPart(a[1], a[2], a[3], a[5], rnd(-.6, .6), rnd(-.6, .6), rnd(-.6, .6), 14, .08));
@@ -5784,7 +5839,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 126; // naikkan setiap update, sama dengan version.json
+const BUILD = 127; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
