@@ -193,6 +193,15 @@ html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
     <button class="chip" data-v="tim">&#128101; 2 lawan 2</button>
     <button class="chip" data-v="latihan">&#127919; Latihan</button>
     <button class="chip" data-v="menara">&#127984; Perang Menara 5 lawan 5 (ala ML)</button>
+    <button class="chip" data-v="kill">&#127942; Banyak-banyakan Kill (nyawa tak terbatas)</button>
+  </div>
+  <div id="killBox" style="display:none">
+    <h3>Lama pertandingan</h3>
+    <div class="chips" id="cKillT">
+      <button class="chip on" data-v="5">&#9201;&#65039; 5 menit</button>
+      <button class="chip" data-v="10">&#9201;&#65039; 10 menit</button>
+    </div>
+    <p>Semua lawan semua. Kalah langsung bangkit lagi, yang dihitung siapa paling banyak KO lawan sampai waktu habis.</p>
   </div>
   <p id="menaraBox" style="display:none">3 jalur, 2 menara per jalur, markas di dataran tinggi, pasukan keluar tiap 30 detik. Pandangan ala Dota: pohon menghalangi, dari sungai tidak bisa melihat ke atas. Hancurkan markas lawan untuk menang.</p>
   <div id="stageBox">
@@ -398,6 +407,6 @@ window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.fi
 window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
 setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
 </script>
-<script type="module" src="game.js?v=127"></script>
+<script type="module" src="game.js?v=128"></script>
 </body>
 </html>

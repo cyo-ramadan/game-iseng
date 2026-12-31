@@ -2417,7 +2417,7 @@ function startMatch(cfg, asClient) {
   setStage(cfg.stage || 'gudang');
   if (G && G.rails) G.rails.forEach(railRemove);
   G = { cfg, net: asClient ? 'client' : (cfg.online ? 'host' : null), fighters: [], proj: [], parts: [], rings: [], pops: [], items: [], hiddenObjs: [], gates: [], snakes: [], doves: [], bolts: [], shades: [], shadeSeq: 0, rails: [], railVer: 0, railSent: -1, evq: [], uid: 0,
-    timer: cfg.mode === 'latihan' || cfg.mode === 'menara' ? -1 : STAGE.timer * 60, hitstop: 0, shake: 0, cutin: null, itemT: 600, endT: 0, over: false, t: 0, banner: { text: 'GELUD!', t: 80 }, me: cfg.meIndex || 0, teams: cfg.mode === 'tim' || cfg.mode === 'menara' };
+    timer: cfg.mode === 'latihan' || cfg.mode === 'menara' ? -1 : cfg.mode === 'kill' ? (cfg.killMin || 5) * 3600 : STAGE.timer * 60, kill: cfg.mode === 'kill', hitstop: 0, shake: 0, cutin: null, itemT: 600, endT: 0, over: false, t: 0, banner: { text: 'GELUD!', t: 80 }, me: cfg.meIndex || 0, teams: cfg.mode === 'tim' || cfg.mode === 'menara' };
   const L = buildList(cfg);
   L.forEach((e, i) => {
     const same = L.slice(0, i).some(o => o.d.id === e.d.id);
@@ -2527,10 +2527,15 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   checkKO(o, att);
   return true;
 }
+function creditKill(o) { // mode Banyak-banyakan Kill: yang terakhir memukul dapat 1 kill
+  if (!G.kill || G.over) return; o.deaths = (o.deaths || 0) + 1; const k = o.lastHitBy;
+  if (k && k !== o && k.team !== o.team && G.fighters.includes(k)) { k.kills = (k.kills || 0) + 1; pop(k.pos.x, k.pos.y + 3, k.pos.z, '+1 KILL (' + k.kills + ')', '#ffcc33'); }
+  o.lastHitBy = null;
+}
 function checkKO(o, att) {
   if (o.dummy) { if (o.hp < 1) o.hp = o.maxHp; return; }
   if (o.hp <= 0 && !o.ko) {
-    o.hp = 0; o.ko = true; o.koT = 100; o.act = null; o.vel.y = 9;
+    o.hp = 0; o.ko = true; o.koT = 100; o.act = null; o.vel.y = 9; creditKill(o);
     if (o.doomT > 0 && o.doomBy && !o.doomBy.out && G.net !== 'client') spawnPanglima(o.doomBy, o); o.doomT = 0;
     if (o.slots) { o.slots.forEach((k, i) => { if (k) dropItem(k, o.pos.x + (i ? .8 : -.8), o.pos.y, o.pos.z); }); o.slots = [null, null]; } // item di slot jatuh ke tanah
     const d = att ? new THREE.Vector3(o.pos.x - att.pos.x, 0, o.pos.z - att.pos.z).normalize() : new THREE.Vector3(1, 0, 0);
@@ -3962,23 +3967,23 @@ function updateFighter(f) {
 }
 function reviveFighter(f) { // nyawa berkurang satu, bangkit lagi di salah satu titik muncul
   if (G.units) { f.ko = false; f.out = false; f.koT = 0; f.hp = f.maxHp; f.act = null; f.hitstun = 0; f.guarding = false; f.vel.set(0, 0, 0); f.superT = 0; const sp = STAGE.spawns[f.team * 5 + ((Math.random() * 5) | 0)]; f.pos.set(sp[0], 4, sp[1]); f.inv = 120; f.aiPlan.back = false; pop(f.pos.x, f.pos.y + 2.5, f.pos.z, f.d.nama + ' HIDUP LAGI', '#7dff9b'); sfx('heal'); return; }
-  f.lives--; f.ko = false; f.out = false; f.koT = 0; f.hp = f.maxHp; f.doveT = 0; f.doveHits = 0; f.act = null; f.hitstun = 0; f.guarding = false; f.vel.set(0, 0, 0); f.superT = 0;
+  if (!G.kill) f.lives--; f.ko = false; f.out = false; f.koT = 0; f.hp = f.maxHp; f.doveT = 0; f.doveHits = 0; f.act = null; f.hitstun = 0; f.guarding = false; f.vel.set(0, 0, 0); f.superT = 0;
   const sps = STAGE.spawns, sp = sps[(Math.random() * sps.length) | 0];
   f.pos.set(sp[0] + rnd(-1, 1), 4, sp[1] + rnd(-1, 1)); f.inv = 150;
   if (G.domain) G.domain.trapped = G.domain.trapped.filter(o => o !== f);
-  pop(f.pos.x, f.pos.y + 2.5, f.pos.z, f.d.nama + ' BANGKIT! sisa ' + f.lives + ' nyawa', '#7dff9b'); sfx('heal');
+  pop(f.pos.x, f.pos.y + 2.5, f.pos.z, G.kill ? f.d.nama + ' BANGKIT LAGI' : f.d.nama + ' BANGKIT! sisa ' + f.lives + ' nyawa', '#7dff9b'); sfx('heal');
 }
 function ringOut(f) {
   if (f.dummy) { const rp = STAGE.respawn; f.pos.set(rp[0], rp[1], rp[2]); f.vel.set(0, 0, 0); return; }
   f.hp -= 20; pop(0, 5, 0, f.d.nama + ' JATUH! -20', '#ff8a8a'); G.shake = .4; sfx('big');
   if (f.lastHitBy && !f.lastHitBy.ko) f.lastHitBy.energy = Math.min(100, f.lastHitBy.energy + 25 * chargeOf(f.lastHitBy));
-  if (f.hp <= 0) { f.hp = 0; G.banner = { text: 'KO!', t: 70 }; sfx('ko'); if (f.lives > 1) { reviveFighter(f); return; } f.lives = 0; f.ko = true; f.out = true; return; }
+  if (f.hp <= 0) { f.hp = 0; creditKill(f); G.banner = { text: 'KO!', t: 70 }; sfx('ko'); if (f.lives > 1) { reviveFighter(f); return; } f.lives = 0; f.ko = true; f.out = true; return; }
   const rp = STAGE.respawn; f.pos.set(rp[0] + rnd(-2, 2), rp[1], rp[2] + rnd(-1, 1)); f.vel.set(0, 0, 0); f.inv = 120; f.act = null; f.hitstun = 0;
 }
 
 /* ---- barang ---- */
 const ITEMS = ['esteh', 'bintang', 'kristal', 'sepatu', 'petasan', 'kristal', 'pedang', 'tameng', 'mata', 'roket', 'tenis', 'bolaair', 'jampasir', 'meteor', 'obat', 'palu', 'petir', 'love', 'ghost', 'kail', 'kristales', 'krl', 'perahu'];
-const itemPool = () => STAGE.moba ? ITEMS.filter(k => k !== 'love') : ITEMS; // di Perang Menara tidak ada nyawa, jadi tidak ada item love
+const itemPool = () => STAGE.moba || (G && G.kill) ? ITEMS.filter(k => k !== 'love') : ITEMS; // di Perang Menara tidak ada nyawa, jadi tidak ada item love
 const ITEM_T = { pedang: 600, pedangDmg: 1.4, pedangKb: 1.8, tameng: 360, mata: 1200, mataHeal: 25, roket: 3, roketDmg: 9, roketSpd: 13, roketLife: 300, bomR: 3.4, bomDmg: 12, bomKb: 13, bomKbV: 6, metN: 2, metR: 6, metDmg: 9, metStun: 60, metHitR: 1.7, treeDrop: .2, palu: 600, paluChance: .15, paluStun: 60, petirSlow: 120, ghost: 300, kailRange: 17, esR: 5 }; // kristal es: bekukan semua lawan dalam 5 m seperti jurus beku Ruciken // ghost: menghilang 5 detik; rante kail: tarik seperti kait Ruciken dengan jangkauan 17 m (kait Ruciken 11 m) // palu 10 detik: pukulan 15% bikin pusing 1 detik; petir: semua lawan lambat 75% selama 2 detik // treeDrop: peluang pohon rusak menjatuhkan item
 function itemMesh(k) {
   const g = new THREE.Group();
@@ -4638,7 +4643,8 @@ function step() {
     if (G.cfg.mode !== 'latihan' && !G.units && (teamsAlive.size <= 1 || G.timer === 0 || meDead && G.cfg.mode === 'duel')) {
       G.over = true; G.endT = 110;
       let win = alive.length === 1 ? alive[0] : null;
-      if (!win) { const cand = alive.length ? alive : G.fighters; win = cand.reduce((a, b) => b.lives + b.hp / b.maxHp > a.lives + a.hp / a.maxHp ? b : a); }
+      if (G.kill) win = G.fighters.reduce((a, b) => { const sa = (a.kills || 0) * 1000 - (a.deaths || 0), sb = (b.kills || 0) * 1000 - (b.deaths || 0); return sb > sa ? b : a; }); // paling banyak kill, seri: paling sedikit kalah
+      else if (!win) { const cand = alive.length ? alive : G.fighters; win = cand.reduce((a, b) => b.lives + b.hp / b.maxHp > a.lives + a.hp / a.maxHp ? b : a); }
       if (G.timer === 0) G.banner = { text: 'WAKTU HABIS!', t: 90 };
       G.winner = win; for (const f of alive) if (f.team === win.team) { f.win = true; f.act = null; }
     }
@@ -4910,7 +4916,7 @@ function drawHUD() {
       const hw = cw - 44, hpR = clamp(f.hp / f.maxHp, 0, 1);
       hc.fillStyle = '#3b1020'; rr2(hc, x + 39, y + 17, hw, 7, 3); hc.fill(); hc.fillStyle = hpR > .5 ? '#57d98a' : hpR > .25 ? '#ffcc33' : '#ff5a5a'; if (hpR > 0) { rr2(hc, x + 39, y + 17, Math.max(5, hw * hpR), 7, 3); hc.fill(); }
       hc.fillStyle = f.maxMana ? '#4aa8ff' : f.energy >= 100 && !(f.ultCd > 0) ? '#ffcc33' : f.energy >= 100 ? '#9a8a5a' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 39, y + 27, Math.max(4, hw * .55 * f.energy / 100), 5, 2); hc.fill(); }
-      hc.textAlign = 'right'; hc.font = '9px system-ui'; let hs = ''; if (f.lv) hs = 'Lv ' + f.lv; else for (let k = 0; k < Math.max(3, f.lives); k++) hs += k < f.lives ? '❤️' : '🖤'; hc.fillText(hs, x + cw - 3, y + 33);
+      hc.textAlign = 'right'; hc.font = '9px system-ui'; let hs = ''; if (f.lv) hs = 'Lv ' + f.lv; else if (G.kill) hs = '⚔️ ' + (f.kills || 0) + ' kill'; else for (let k = 0; k < Math.max(3, f.lives); k++) hs += k < f.lives ? '❤️' : '🖤'; hc.fillText(hs, x + cw - 3, y + 33);
     });
   } else G.fighters.forEach((f, i) => {
     let x = (HW - (n * (w + 8) - 8)) / 2 + i * (w + 8); if (n === 2) x = i === 0 ? 12 : HW - 12 - w;
@@ -4921,14 +4927,14 @@ function drawHUD() {
     const hw = w - 62, hpR = clamp(f.hp / f.maxHp, 0, 1);
     hc.fillStyle = '#3b1020'; rr2(hc, x + 56, y + 23, hw, 11, 5); hc.fill();
     hc.fillStyle = hpR > .5 ? '#57d98a' : hpR > .25 ? '#ffcc33' : '#ff5a5a'; if (hpR > 0) { rr2(hc, x + 56, y + 23, Math.max(8, hw * hpR), 11, 5); hc.fill(); }
-    if (!f.dummy) { hc.textAlign = 'right'; hc.font = '13px system-ui'; let hs = ''; if (f.lv) hs = 'Lv ' + f.lv; else for (let k = 0; k < Math.max(3, f.lives); k++) hs += k < f.lives ? '❤️' : '🖤'; hc.fillText(hs, x + w - 6, y + 18); hc.textAlign = 'left'; }
+    if (!f.dummy) { hc.textAlign = 'right'; hc.font = '13px system-ui'; let hs = ''; if (f.lv) hs = 'Lv ' + f.lv; else if (G.kill) hs = '⚔️ ' + (f.kills || 0) + ' kill'; else for (let k = 0; k < Math.max(3, f.lives); k++) hs += k < f.lives ? '❤️' : '🖤'; hc.fillText(hs, x + w - 6, y + 18); hc.textAlign = 'left'; }
     if (f.dummy) { if (f.dmgShowT > 0) { hc.fillStyle = '#ffcc33'; hc.font = '800 12px "Baloo 2"'; hc.fillText('kombo ' + Math.round(f.dmgShow), x + 56, y + 49); } }
     else { hc.fillStyle = '#2a1840'; rr2(hc, x + 56, y + 38, hw, 8, 4); hc.fill(); hc.fillStyle = f.maxMana ? '#4aa8ff' : f.energy >= 100 && !(f.ultCd > 0) ? (G.t >> 3) % 2 ? '#fff3b0' : '#ffcc33' : f.energy >= 100 ? '#9a8a5a' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 56, y + 38, Math.max(6, hw * f.energy / 100), 8, 4); hc.fill(); } }
   });
   hc.globalAlpha = 1;
   if (G.timer >= 0) {
     hc.textAlign = 'center'; hc.font = '800 30px "Baloo 2",system-ui'; hc.fillStyle = G.timer < 600 ? '#ff6b6b' : '#fff'; hc.lineWidth = 5; hc.strokeStyle = '#1d1238';
-    const tx = n === 2 ? HW / 2 : (STAGE.follow ? HW / 2 : HW - 34), ty = n === 2 ? 46 : n > 4 ? 124 : (STAGE.follow ? 98 : 96); hc.strokeText(Math.ceil(G.timer / 60), tx, ty); hc.fillText(Math.ceil(G.timer / 60), tx, ty);
+    const tx = n === 2 ? HW / 2 : (STAGE.follow ? HW / 2 : HW - 34), ty = n === 2 ? 46 : n > 4 ? 124 : (STAGE.follow ? 98 : 96); const tsec = Math.ceil(G.timer / 60), ttx = G.kill ? Math.floor(tsec / 60) + ':' + String(tsec % 60).padStart(2, '0') : tsec; hc.strokeText(ttx, tx, ty); hc.fillText(ttx, tx, ty);
   }
   if (STAGE.follow) { // peta kecil
     const bb = STAGE.bounds, mw = 140, mh = mw * (bb.z2 - bb.z1) / (bb.x2 - bb.x1), mx0 = HW - mw - 12, my0 = 70;
@@ -5191,7 +5197,7 @@ function drawMenuHero() {
 }
 
 /* ================= PILIH JAGOAN ================= */
-const SEL = { mine: 'cyo', foe: 'acak', mode: 'duel', diff: 1, stage: 'salju' };
+const SEL = { mine: 'cyo', foe: 'acak', mode: 'duel', diff: 1, stage: 'salju', killMin: 5 };
 const cardCache = new Map();
 function cardImg(d, foe) { const k = JSON.stringify(d) + foe; if (!cardCache.has(k)) cardCache.set(k, snapshotChar(d, null, foe ? 'foe' : 'card')); return cardCache.get(k); }
 function cardFor(d, foe) {
@@ -5202,7 +5208,7 @@ function cardFor(d, foe) {
   const tp = document.createElement('i'); tp.textContent = TIPE[tipeOf(d)].ikon; tp.title = 'Tipe ' + TIPE[tipeOf(d)].nama; tp.style.cssText = 'position:absolute;top:4px;left:6px;font-style:normal;font-size:13px'; el.style.position = 'relative'; // tanda tipe jagoan di pojok kartu
   el.append(cvs, b, s, tp); return el;
 }
-const MODE_NM = { duel: '1 lawan 1', rame: 'Rame-rame', tim: '2 lawan 2', latihan: 'Latihan', menara: 'Perang Menara 5 lawan 5' }, STAGE_NM = { salju: 'Lembah Salju', gudang: 'Atap Gudang', hutan: 'Hutan Air Terjun', gurun: 'Padang Pasir', lembah: 'Lembah Tiga Jalur' }, DIFF_NM = ['Gampang', 'Sedang', 'Susah'];
+const MODE_NM = { duel: '1 lawan 1', rame: 'Rame-rame', tim: '2 lawan 2', latihan: 'Latihan', menara: 'Perang Menara 5 lawan 5', kill: 'Banyak-banyakan Kill' }, STAGE_NM = { salju: 'Lembah Salju', gudang: 'Atap Gudang', hutan: 'Hutan Air Terjun', gurun: 'Padang Pasir', lembah: 'Lembah Tiga Jalur' }, DIFF_NM = ['Gampang', 'Sedang', 'Susah'];
 function updateOptSum(list) { const el = $('#optSum'); if (!el) return; list = list || allChars();
   const parts = [MODE_NM[SEL.mode] || SEL.mode]; if (SEL.mode !== 'latihan') parts.push(SEL.mode === 'menara' ? STAGE_NM.lembah : STAGE_NM[SEL.stage] || SEL.stage, DIFF_NM[SEL.diff] || '');
   if (SEL.mode === 'duel') { const f = list.find(c => c.id === SEL.foe); parts.push('Lawan: ' + (f ? f.nama : 'Acak')); }
@@ -5222,7 +5228,7 @@ function buildSelect() {
   const ac = document.createElement('div'); ac.style.cssText = 'aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:54px'; ac.textContent = '🎲';
   const ab = document.createElement('b'); ab.textContent = 'Acak'; acak.append(ac, ab); acak.onclick = () => { SEL.foe = 'acak'; buildSelect(); }; gf.append(acak);
   for (const d of oriSort(list)) { if (!ORI.includes(d.id) && !gf.querySelector('.stripSep')) gf.append(stripSep()); const el = cardFor(d, true); if (d.id === SEL.foe) el.classList.add('sel'); el.onclick = () => { SEL.foe = d.id; buildSelect(); }; gf.append(el); }
-  $('#foeBox').style.display = SEL.mode === 'duel' ? '' : 'none'; $('#diffBox').style.display = SEL.mode === 'latihan' ? 'none' : ''; $('#stageBox').style.display = SEL.mode === 'latihan' || SEL.mode === 'menara' ? 'none' : ''; { const mb = $('#menaraBox'); if (mb) mb.style.display = SEL.mode === 'menara' ? '' : 'none'; }
+  $('#foeBox').style.display = SEL.mode === 'duel' ? '' : 'none'; $('#diffBox').style.display = SEL.mode === 'latihan' ? 'none' : ''; $('#stageBox').style.display = SEL.mode === 'latihan' || SEL.mode === 'menara' ? 'none' : ''; { const mb = $('#menaraBox'); if (mb) mb.style.display = SEL.mode === 'menara' ? '' : 'none'; } { const kb = $('#killBox'); if (kb) kb.style.display = SEL.mode === 'kill' ? '' : 'none'; }
   const d = list.find(c => c.id === SEL.mine), box = $('#skillInfo'); box.textContent = ''; box.scrollTop = 0;
   { const hc = $('#heroC'); if (hc && hc.getContext) { const x = hc.getContext('2d'); x.clearRect(0, 0, 256, 256); x.drawImage(cardImg(d, false), 0, 0, 256, 256); }
     $('#heroName').textContent = TIPE[tipeOf(d)].ikon + ' ' + d.nama; $('#heroName').title = 'Tipe ' + TIPE[tipeOf(d)].nama; $('#heroSub').textContent = d.julukan || (d.pembuat ? 'buatan ' + d.pembuat : '');
@@ -5242,6 +5248,7 @@ function buildSelect() {
   { const sel = $('#gMine .card.sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
 $$('#cMode .chip').forEach(b => b.onclick = () => { SEL.mode = b.dataset.v; $$('#cMode .chip').forEach(x => x.classList.toggle('on', x === b)); buildSelect(); });
+$$('#cKillT .chip').forEach(b => b.onclick = () => { SEL.killMin = +b.dataset.v; $$('#cKillT .chip').forEach(x => x.classList.toggle('on', x === b)); buildSelect(); });
 $$('#cDiff .chip').forEach(b => b.onclick = () => { SEL.diff = +b.dataset.v; $$('#cDiff .chip').forEach(x => x.classList.toggle('on', x === b)); updateOptSum(); });
 $$('#cStage .chip').forEach(b => b.onclick = () => { SEL.stage = b.dataset.v; $$('#cStage .chip').forEach(x => x.classList.toggle('on', x === b)); updateOptSum(); });
 $('#bFight').onclick = () => {
@@ -5250,7 +5257,7 @@ $('#bFight').onclick = () => {
   if (SEL.mode === 'latihan') foes = [list.find(c => c.id === 'robo-kardus') || pool[0]];
   else if (SEL.mode === 'duel') foes = [SEL.foe === 'acak' ? pick(pool) : list.find(c => c.id === SEL.foe)];
   else { const bag = []; foes = [...Array(SEL.mode === 'menara' ? 9 : SEL.stage === 'gurun' ? 9 : SEL.stage === 'hutan' ? 7 : 3)].map(() => { if (!bag.length) bag.push(...pool.slice().sort(() => Math.random() - .5)); return bag.pop(); }); }
-  tryFullscreen(); startMatch({ mine, foes, mode: SEL.mode, diff: SEL.diff, stage: SEL.mode === 'latihan' ? 'gudang' : SEL.mode === 'menara' ? 'lembah' : SEL.stage });
+  tryFullscreen(); startMatch({ mine, foes, mode: SEL.mode, diff: SEL.diff, killMin: SEL.killMin, stage: SEL.mode === 'latihan' ? 'gudang' : SEL.mode === 'menara' ? 'lembah' : SEL.stage });
 };
 
 /* ================= HASIL ================= */
@@ -5259,7 +5266,7 @@ function showResult(netSlot) {
   const title = G.teams ? (w.team === me.team ? 'TIMMU MENANG!' : 'TIM ' + TEAM_NAMA[w.team].toUpperCase() + ' MENANG') : (w === me ? 'KAMU MENANG!' : w.d.nama.toUpperCase() + ' MENANG');
   if (G.net === 'host') netResult(w.slot);
   $('#winT').textContent = title;
-  $('#winQ').textContent = '"' + w.d.kataMenang + '"';
+  $('#winQ').textContent = G.kill ? G.fighters.slice().sort((a, b) => (b.kills || 0) - (a.kills || 0) || (a.deaths || 0) - (b.deaths || 0)).slice(0, 5).map((f, i) => (i + 1) + '. ' + f.d.nama + ' ' + (f.kills || 0) + ' kill').join('  ·  ') : '"' + w.d.kataMenang + '"';
   const img = snapshotChar(w.d, w.alt, 'card', { t: 0, armF: -Math.PI / 2 - .2, armB: -2.6, legF: .1, legB: -.1, face: 'senang' });
   const c = $('#winC').getContext('2d'); c.clearRect(0, 0, 360, 300); c.drawImage(img, 30, 0, 300, 300);
   $('#pauseBtn').style.display = 'none'; $('#micBtn').style.display = 'none';
@@ -5839,7 +5846,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 127; // naikkan setiap update, sama dengan version.json
+const BUILD = 128; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
