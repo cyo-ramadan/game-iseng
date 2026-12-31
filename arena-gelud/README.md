@@ -215,3 +215,14 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
   - **Meteor 🌑:** 2 batu angkasa biru jatuh di dekatmu dan mengincar lawan. Masing-masing 9 damage dan pusing 1 detik, tanpa api. Bentuknya bersegi dengan kristal es dan ekor cahaya biru, beda dari meteor api Bara.
   - **Kotak Obat 🩹:** darah langsung penuh (di Perang Menara mana juga penuh).
 - Komputer juga memakai item-item baru ini saat keadaannya cocok.
+
+## v125: palu, petir, love, ghost, rante kail, dan godam air Aqua
+
+- Item baru:
+  - **Palu 🔨:** 10 detik membawa palu. Selama itu tiap pukulan biasa punya peluang 15% bikin lawan pusing 1 detik.
+  - **Petir ⚡:** semua lawan tersambar petir kuning di kepala, gerak dan serangannya 75% lebih lambat selama 2 detik.
+  - **Love ❤️:** tambah 1 nyawa (hati di atas bisa lebih dari 3). Tidak muncul di Perang Menara karena di sana tidak ada nyawa.
+  - **Ghost 👻:** menghilang 5 detik. Seperti jurus menghilang, memukul membuatmu kelihatan lagi.
+  - **Rante Kail ⛓️:** menarik lawan seperti kait Ruciken, tapi jangkauannya 17 m (kait Ruciken 11 m).
+- Pukulan Aqua sekarang membentuk godam air di tangan: diangkat dengan dua tangan lalu dihantamkan, dengan cipratan air di depan.
+- Semua item baru juga bisa jatuh dari pohon yang rusak dan dipakai komputer.
