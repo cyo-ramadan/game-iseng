@@ -49,6 +49,7 @@ const TPL = {
   gegas:     { cd: 720, frames: 180, radius: 4.5, mul: 1.5, stunR: 2.6, stun: 45 }, // Atahiro: lari +50% selama 3 detik untuk diri sendiri dan teman di dekatnya
   ombak:     { cd: 420, dmg: 9, kb: 5, kbV: 3, speed: 15, range: 12, minFrames: 5, hitR: 1.3, pud: 1.6, every: .8 }, // Aqua: tahan = melesat jadi ombak (maks 12 m), tembus lawan dan pohon, jejaknya jadi air
   sawit:     { cd: 600, speed: 18, range: 16, dmg: 8, r: .55, stun: 180, endStun: 30, oilEvery: 2.6, oilR: 1.15, oilLife: 480 }, // Dr. Wo: dua tandan sawit bertali, menyeret lawan sampai nancap, menumpahkan minyak licin
+  kopdes:    { cd: 1200, hp: 40, life: 900, R: 5, regen: 4, dmg: 3, enterR: 2.4 }, // Dr. Wo: Kopdes 15 detik, darah 40; tim bisa sembunyi di dalam; dalam 5 m teman pulih 4/detik, lawan kena 3/detik
   joget:     { cd: 720, frames: 300, r: 1.8, dmg: 3, kb: 9, kbV: 6, every: 24 }, // Dr. Wo: joget sambil berputar 5 detik, lawan yang kena terpental-pental
   bolaair:   { cd: 240, dmg: 6, kb: 3, speed: 15, size: .38, pud: 2.6 }, // Aqua: bola air, pecah jadi genangan air
   arus:      { regenEvery: 60, regen: 1 }, // Aqua (pasif): di air tidak melambat dan darah +1 tiap detik
@@ -64,13 +65,13 @@ const TPL = {
   gayabebas: { mul: .06, max: 5, frames: 180 } // Kinan (pasif): tiap serangan yoyo kena, lari +6% selama 3 detik, menumpuk sampai 5 kali
 };
 const PUDDLE_LIFE = 480; // genangan air dari jurus Aqua: 8 detik
-const JENIS_LABEL = { sawit: 'Lempar sawit bertali, menyeret lawan', joget: 'Joget berputar 5 detik', jejakapi: 'Jejak api 6 detik', meteor: 'Hujan meteor acak', dribel: 'Eurostep zig-zag menembus lawan', kunang: 'Bola kunang, tekan lagi untuk pindah', sunyi: 'Ledakan yang membungkam jurus lawan', bayang: 'Lolos dari serangan sesaat', yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
-const JENIS_IKON = { sawit: '🌴', joget: '🕺', jejakapi: '🔥', meteor: '☄️', dribel: '💨', kunang: '🔮', sunyi: '🔇', bayang: '👻', yoyo: '🪀', pantul: '💫', domba: '🐑', ular: '🐍', dara: '🕊️', perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆', sinarfajar: '🌪️', hentak: '💥', gegas: '💨', ombak: '🌊', bolaair: '💧' };
+const JENIS_LABEL = { kopdes: 'Kopdes: tempat sembunyi, pulih, dan melukai lawan', sawit: 'Lempar sawit bertali, menyeret lawan', joget: 'Joget berputar 5 detik', jejakapi: 'Jejak api 6 detik', meteor: 'Hujan meteor acak', dribel: 'Eurostep zig-zag menembus lawan', kunang: 'Bola kunang, tekan lagi untuk pindah', sunyi: 'Ledakan yang membungkam jurus lawan', bayang: 'Lolos dari serangan sesaat', yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
+const JENIS_IKON = { kopdes: '🏪', sawit: '🌴', joget: '🕺', jejakapi: '🔥', meteor: '☄️', dribel: '💨', kunang: '🔮', sunyi: '🔇', bayang: '👻', yoyo: '🪀', pantul: '💫', domba: '🐑', ular: '🐍', dara: '🕊️', perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆', sinarfajar: '🌪️', hentak: '💥', gegas: '💨', ombak: '🌊', bolaair: '💧' };
 const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
 const ULT_CD = { kebun: 40, kutuk: 40, jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
-const ULT_TPL = { kebun: { frames: 360, R: 7, n: 14, dmg: 6, kb: 13, kbV: 5, every: 24 }, kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { kebun: { frames: 360, R: 7, n: 28, dmg: 6, kb: 13, kbV: 5, every: 24 }, kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
   pedang: { nama: 'Pedang', ikon: '⚔️', vision: 23, magic: 1, flinch: 1, ket: 'Pukulan bisa kombo 3 kali, lalu jeda sebelum kombo berikutnya. Jarak pandang 23 m.' },
@@ -2642,7 +2643,8 @@ function useSkill(f, i) {
     case 'ombak': a.dur = 9999; a.i = i; a.dist = 0; sfx('dash'); break;
     case 'bolaair': a.dur = 20; break;
     case 'sawit': a.dur = 16; break;
-    case 'joget': a.dur = 6; f.jogetT = tp.frames; f.jogetHit = new Map(); sfx('ult'); pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'JOGET!', '#ffcc33'); break;
+    case 'kopdes': a.dur = 14; spawnKopdes(f); break;
+    case 'joget': a.dur = 6; f.jogetT = tp.frames; f.jogetHit = new Map(); sfx('ult'); pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'OK GAS!', '#ffcc33'); break;
     case 'yoyo': a.dur = 14; spawnYoyo(f, j); break;
     case 'kunang': a.dur = 14; spawnKunang(f, j); break;
     case 'jejakapi': a.dur = 10; f.trailOn = true; f.trailT = TPL.jejakapi.dur; f.trailPt = null; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'JEJAK BARA NYALA', j.warna); sfx('energi'); break;
@@ -2746,7 +2748,7 @@ function useUlt(f) {
 
 /* ---- lingkungan Lembah Salju: boneka salju, pohon, danau es ---- */
 const ENV_T = { marah: 120, bangun: 480, snowSpd: 4.2, snowDmg: 9, treeHp: 3, treeDmg: 12, treeStun: 120, treeBack: 600, lakeHits: 6, lakeWater: 900 };
-function shadeFx(sh, o) { // efek jurus ke bayangan: beku, tahan, pusing, gelap, lambat
+function shadeFx(sh, o) { if (sh.kopdes) return; // efek jurus ke bayangan: beku, tahan, pusing, gelap, lambat
   if (!sh || sh.dead) return;
   if (o.frozen) { sh.frozenT = Math.max(sh.frozenT || 0, o.frozen); pop(sh.x, sh.y + 2.6, sh.z, 'BEKU!', '#8fe3ff'); }
   if (o.root) sh.rootT = Math.max(sh.rootT || 0, o.root);
@@ -2776,7 +2778,7 @@ function hitShades(att, x, y, z, r, dd, w, dmg) { // bayangan bisa dipukul lawan
     const dd2 = dmg || (dd && dd.dmg) || 4 * (w || 1); sh.hp -= dd2; hit = true;
     if (sh.kind === 'panglima') { const px = sh.x - (att.pos ? att.pos.x : x), pz = sh.z - (att.pos ? att.pos.z : z), pl = Math.hypot(px, pz) || 1; shadeFx(sh, { stun: TPL.panglima.hitstun, push: [px / pl, pz / pl], pushD: .35 }); sh.punchT = 0; } // Panglima Bara seperti jagoan: tertahan saat kena pukulan atau jurus
     if (dd && dd.pos && dd.vel) shadeFx(sh, { blind: dd.shape === 'gelap' ? TPL.proyektil.blindT || 240 : 0, root: dd.hold ? ULT_TPL.peri.rootT : 0, slow: dd.hold ? ULT_TPL.peri.holdT : 0, stun: dd.hold ? 0 : 10, push: [dd.vel.x, dd.vel.z], pushD: Math.min(1.2, (dd.kb || 2) * .25) }); pop(sh.x, sh.y + 2.3, sh.z, Math.round(dd2), '#cfc6e6'); spark(sh.x, sh.y + 1.2, sh.z, '#2a2238', 6); sfx('hit');
-    if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, sh.kind === 'panglima' ? 'Panglima Bara kalah' : 'bayangan hilang', sh.kind === 'panglima' ? '#ff7a2a' : '#b9a6ff'); }
+    if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, sh.kind === 'panglima' ? 'Panglima Bara kalah' : sh.kopdes ? 'KOPDES ROBOH' : 'bayangan hilang', sh.kind === 'panglima' ? '#ff7a2a' : '#b9a6ff'); }
   }
   return hit;
 }
@@ -3384,6 +3386,34 @@ function jogetTick(f) { // joget berputar: lawan yang tersenggol terpental-penta
   if (G.t % 6 === 0) hitShades(f, f.pos.x, f.pos.y + 1, f.pos.z, R, null, 1, tp.dmg);
   if (G.units && G.t % tp.every === 0) for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - f.pos.x, u.z - f.pos.z) < R + u.r) yoyoHit(f, u, tp.dmg);
   if (G.t % 8 === 0) G.parts.push(mkPart(f.pos.x + rnd(-1, 1), f.pos.y + rnd(.3, 2), f.pos.z + rnd(-1, 1), pick(['#ffcc33', '#ff5a7a', '#5ad1ff', '#7dff9b']), rnd(-1, 1), rnd(1, 2.5), rnd(-1, 1), 26, .08)); // konfeti joget
+}
+function kopdesMesh() { // Kopdes: warung koperasi kecil berdinding krem, atap hijau, papan nama, pintu, dan jendela beratap belang
+  const g = new THREE.Group(), wall = pm('kdWall', () => toon('#f3e6c4')), roofM = pm('kdRoof', () => toon('#2f8a3a')), trim = pm('kdTrim', () => toon('#ffffff')), door = pm('kdDoor', () => toon('#6a3f22')), glass = pm('kdGlass', () => toon('#8fd3ff', { emissive: '#1a3a50' }));
+  const sign = pm('kdSign', () => toon('#ffffff', { map: canvasTex('kopdesSign', 256, 64, (c, w, h) => { c.fillStyle = '#c62828'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.font = 'bold 42px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('KOPDES', w / 2, h / 2 + 2); }) }));
+  const awn = pm('kdAwn', () => toon('#ffffff', { map: canvasTex('kopdesAwn', 64, 16, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#ffffff' : '#c62828'; c.fillRect(i * w / 8, 0, w / 8, h); } }) }));
+  const body = withOutline(new THREE.Mesh(geo('kdBody', () => new THREE.BoxGeometry(2.4, 1.8, 2)), wall), 1.02); body.position.y = .9; g.add(body);
+  const roof = withOutline(new THREE.Mesh(geo('kdRoofG', () => { const sh = new THREE.Shape(); sh.moveTo(-1.45, 0); sh.lineTo(1.45, 0); sh.lineTo(0, .9); sh.lineTo(-1.45, 0); const q = new THREE.ExtrudeGeometry(sh, { depth: 2.3, bevelEnabled: false }); q.translate(0, 0, -1.15); return q; }), roofM), 1.02); roof.position.y = 1.8; g.add(roof);
+  const dr = new THREE.Mesh(geo('kdDoorG', () => new THREE.BoxGeometry(.6, 1.15, .04)), door); dr.position.set(-.5, .58, 1.01); g.add(dr);
+  const wn = new THREE.Mesh(geo('kdWin', () => new THREE.BoxGeometry(.8, .55, .04)), glass); wn.position.set(.5, .95, 1.01); g.add(wn);
+  const aw = new THREE.Mesh(geo('kdAwnG', () => new THREE.BoxGeometry(1, .05, .45)), awn); aw.position.set(.5, 1.32, 1.2); aw.rotation.x = .35; g.add(aw);
+  const sg = new THREE.Mesh(geo('kdSignG', () => new THREE.BoxGeometry(1.6, .4, .05)), sign); sg.position.set(0, 1.6, 1.04); g.add(sg);
+  for (const x of [-1.2, 1.2]) { const p = new THREE.Mesh(geo('kdTrimG', () => new THREE.BoxGeometry(.08, 1.8, .08)), trim); p.position.set(x, .9, 1.0); g.add(p); }
+  return g; }
+function spawnKopdes(f) {
+  const T = TPL.kopdes, F = fwd(f), x = f.pos.x + F.x * 2.2, z = f.pos.z + F.z * 2.2, gy = groundAt(x, z, f.pos.y + 2), y = gy > -Infinity ? gy : f.pos.y;
+  const old = G.shades.find(s => s.kopdes && !s.dead && s.owner === f); if (old) old.dead = true; // satu Kopdes per Dr. Wo
+  G.shades.push({ id: ++G.shadeSeq, kind: 'kopdes', kopdes: true, owner: f, team: f.team, x, y, z, yaw: f.yaw + Math.PI, hp: T.hp, maxHp: T.hp, life: T.life, anim: 0, inside: [], cd: 0 });
+  sfx('build'); pop(x, y + 2.8, z, 'KOPDES BUKA!', '#7dff9b'); ring(x, y + .06, z, T.R, '#7dff9b');
+}
+function kopdesExit(f, K) { f.sucked = null; K.inside = K.inside.filter(o => o !== f); const a = Math.random() * 6.28; f.pos.set(K.x + Math.sin(K.yaw) * 1.6 + Math.sin(a) * .3, K.y + .1, K.z + Math.cos(K.yaw) * 1.6 + Math.cos(a) * .3); f.vel.set(0, 0, 0); f.inv = Math.max(f.inv || 0, 20); pop(f.pos.x, f.pos.y + 2.4, f.pos.z, 'KELUAR KOPDES', '#7dff9b'); }
+function kopdesEject(K) { K.ejected = true; for (const o of K.inside.slice()) if (o.sucked === K) kopdesExit(o, K); K.inside = []; spark(K.x, K.y + 1, K.z, '#f3e6c4', 16); }
+function kopdesStep(K) {
+  const T = TPL.kopdes; K.life--; K.anim++; if (K.hp <= 0 || K.life <= 0 || !K.owner) { K.dead = true; kopdesEject(K); pop(K.x, K.y + 2.6, K.z, K.hp <= 0 ? 'KOPDES ROBOH' : 'KOPDES TUTUP', '#f3e6c4'); return; }
+  if (G.t % 60 === 0 && G.net !== 'client') { const f = K.owner;
+    for (const o of G.fighters) { if (o.ko || o.out || Math.hypot(o.pos.x - K.x, o.pos.z - K.z) > T.R || Math.abs(o.pos.y - K.y) > 3) continue;
+      if (o.team === K.team) { if (o.hp < o.maxHp) { const add = Math.min(T.regen, o.maxHp - o.hp); o.hp += add; pop(o.pos.x, o.pos.y + 2.4, o.pos.z, '+' + add, '#7dff9b'); } }
+      else if (!o.sucked) applyHit(f.out ? null : f, o, T.dmg, new THREE.Vector3(o.pos.x - K.x, 0, o.pos.z - K.z).normalize(), 0, 0, { soft: true, fixed: true }); }
+    ring(K.x, K.y + .06, K.z, T.R, '#7dff9b'); }
 }
 function sawitMesh() { // dua tandan sawit dihubungkan tali (bukan tombak)
   const g = new THREE.Group(), fr = pm('sawitFr', () => toon('#a8321a', { emissive: '#2a0804' })), frD = pm('sawitFrD', () => toon('#2a120a')), stalk = pm('sawitSt', () => toon('#6a5a2a')), rope = pm('sawitRope', () => toon('#c9a66b'));
@@ -4011,6 +4041,7 @@ function aiThink(f) {
     if (j.jenis === 'bolaair' && dist > 2.5 && dist < 13 && level) c.s[i] = 1;
     if (j.jenis === 'sawit' && dist > 3 && dist < 14 && level) c.s[i] = 1;
     if (j.jenis === 'joget' && dist < 2.6 && level) c.s[i] = 1;
+    if (j.jenis === 'kopdes' && (f.hp < f.maxHp * .6 || dist < 5)) c.s[i] = 1;
     if (j.jenis === 'yoyo' && dist < 8.5) c.s[i] = 1;
     if (j.jenis === 'kunang' && !f.orb && dist > 3 && dist < 13 && level) c.s[i] = 1;
     if (j.jenis === 'sunyi' && dist < 3.3 && level) c.s[i] = 1;
@@ -4027,6 +4058,9 @@ function updateFighter(f) {
   f.anim++;
   if (f.fajarAct && f.act !== f.fajarAct) { const a = f.fajarAct; f.fajarAct = null; // Sinar Fajar terputus (stun, beku, domba, dll): isian yang sudah ditahan langsung lepas, tidak hangus
     if (!a.end && !f.ko && !f.out && !f.sucked && f.d.jurus[a.i] === a.j) { a.end = a.t; fireFajarFrom(f, a.j, a.t, f.pos.x, f.pos.y, f.pos.z, a.aimYaw ?? f.yaw); f.cd[a.i] = Math.round(cdOf(a.j) * (f.glowT > 0 ? ULT_TPL.cahaya.cdMul : 1)); pop(f.pos.x, f.pos.y + 3.3 + mountY(f), f.pos.z, 'LEPAS!', a.j.warna); } }
+  { const c = f.ctrl || {}, ai = !f.human && !f.remote, inK = f.sucked && f.sucked.kopdes, kTap = ai ? (inK ? f.hp >= f.maxHp * .9 : f.hp < f.maxHp * .4 && !!c.atk) : c.atk; // Kopdes: tekan pukul di dekat Kopdes tim sendiri untuk masuk, tekan lagi untuk keluar
+    if (f.sucked && f.sucked.kopdes) { const K = f.sucked; if (kTap || K.dead) { kopdesExit(f, K); c.atk = 0; f.atkCd = Math.max(f.atkCd || 0, 12); } else { f.pos.set(K.x, K.y, K.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } }
+    else if (kTap && !f.sucked && !f.ko && !f.out && G.shades) { const K = G.shades.find(s => s.kopdes && !s.dead && s.team === f.team && Math.hypot(s.x - f.pos.x, s.z - f.pos.z) < TPL.kopdes.enterR && Math.abs(s.y - f.pos.y) < 1.5); if (K && !(f.atkCd > 0)) { c.atk = 0; f.sucked = K; K.inside.push(f); f.act = null; f.invisT = 0; pop(K.x, K.y + 2.8, K.z, 'MASUK KOPDES', '#7dff9b'); sfx('jump'); return; } } }
   if (f.sucked) { const g = f.sucked; f.pos.set(g.x, g.y - 1, g.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } // terhisap gerbang: menunggu gerbang tertutup
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
@@ -4642,8 +4676,9 @@ function updateShades() {
   if (!G.shades.length) return;
   const tp = TPL.lesat.shade;
   for (const sh of G.shades) {
-    if (sh.dead) continue;
-    if (sh.sucked) { sh.x = sh.sucked.x; sh.z = sh.sucked.z; continue; } // terhisap Gerbang Langit: menunggu gerbang tertutup
+    if (sh.dead) { if (sh.kopdes && !sh.ejected) kopdesEject(sh); continue; }
+    if (sh.sucked) { sh.x = sh.sucked.x; sh.z = sh.sucked.z; continue; }
+    if (sh.kind === 'kopdes') { kopdesStep(sh); continue; }
     sh.life--; sh.anim++; if (sh.punchT > 0) sh.punchT--;
     if (sh.kind === 'klon') { cloneStep(sh); continue; }
     if (sh.kind === 'panglima') { panglimaStep(sh); continue; }
@@ -4673,6 +4708,7 @@ function updateShades() {
 }
 function syncShades() {
   for (const sh of G.shades) {
+    if (sh.kind === 'kopdes') { if (!sh.P) { sh.P = { root: kopdesMesh(), own: [], mats: [] }; scene.add(sh.P.root); } sh.P.root.position.set(sh.x, sh.y, sh.z); sh.P.root.rotation.y = sh.yaw; sh.P.root.visible = !sh.sucked; const sc = Math.min(1, (TPL.kopdes.life - sh.life + 1) / 12); sh.P.root.scale.setScalar(sc); continue; }
     const mdl = sh.model || sh.tgt;
     if (!sh.P) { sh.P = sh.kind === 'panglima' ? (() => { const P = buildSmoothDemon(mdl.d); scene.add(P.root); return P; })() : shadeMesh(mdl.d);
       if (sh.kind === 'klon' && sh.P.head) { const em = pm('klonEye', () => new THREE.MeshBasicMaterial({ color: '#d9c2ff' })); for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('terEyeS', () => new THREE.SphereGeometry(.07, 8, 6)), em); e.position.set(sx * .13, .03, .31); e.scale.set(1, .7, 1); sh.P.head.add(e); } }
@@ -5994,7 +6030,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 133; // naikkan setiap update, sama dengan version.json
+const BUILD = 134; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

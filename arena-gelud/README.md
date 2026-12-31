@@ -272,3 +272,9 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Pamungkas Dr. Wo sekarang **Domain Sawit Expansion**: muncul arena bulat selebar 14 m (jari-jari 7 m) di sekeliling Dr. Wo, dikelilingi 14 monster pohon sawit hidup selama 6 detik. Lawan yang ada di dalam dan sampai ke pinggir digebuk monster sawit (6 damage) dan terpental masuk lagi. Lawan dari luar yang mendekat ditolak keluar.
 - Pukulan ompreng: dua tangan mengangkat ompreng lalu dihentakkan sampai ke lantai, dengan riak di tanah.
 - Topeng Dr. Wo sekarang besi abu-abu gelap.
+
+## v134
+- Dr. Wo jurus 3 sekarang **Kopdes** (ganti Ledakan Hijau): muncul warung koperasi berdarah 40 selama 15 detik. Dr. Wo dan tim bisa masuk untuk sembunyi dengan tombol pukul di dekat Kopdes, dan keluar dengan tombol pukul lagi. Dalam radius 5 m teman pulih 4 darah per detik (yang sembunyi di dalam juga), lawan kena 3 damage per detik. Kalau Kopdes roboh atau waktunya habis, yang di dalam keluar sendiri.
+- Jurus 2 namanya sekarang **Ok Gas**.
+- Domain Sawit Expansion: monster sawit dirapatkan jadi 28 pohon.
+- Minyak dari Lempar Sawit tetap bertahan 8 detik.

@@ -108,18 +108,18 @@
           "ket": "Dua tandan sawit bertali dilempar lurus 16 m. Lawan yang kena terikat dan terseret sampai nancap di pohon atau bangunan, lalu pusing 3 detik. Jalurnya licin."
         },
         {
-          "nama": "Joget Oke Gas",
+          "nama": "Ok Gas",
           "jenis": "joget",
           "warna": "#ffcc33",
           "ikon": "🕺",
-          "ket": "Joget berputar 5 detik: lawan yang tersenggol terpental-pental. Selama joget kebal efek magic dan tidak tersentak, damage masuk berkurang 50%."
+          "ket": "Joget berputar 5 detik: lawan yang tersenggol terpental-pental. Selama itu kebal efek magic, tidak tersentak, tidak licin, damage masuk berkurang 50%."
         },
         {
-          "nama": "Ledakan Hijau",
-          "jenis": "ledakan",
-          "warna": "#3ddc84",
-          "ikon": "💥",
-          "ket": "Ledakan sihir di sekeliling badan, lawan di dekatnya terpental."
+          "nama": "Kopdes",
+          "jenis": "kopdes",
+          "warna": "#7dff9b",
+          "ikon": "🏪",
+          "ket": "Munculkan Kopdes (darah 40) selama 15 detik. Tim bisa sembunyi di dalam dengan tombol pukul. Dalam 5 m teman pulih 4 darah/detik, lawan kena 3 damage/detik."
         }
       ],
       "pamungkas": {
