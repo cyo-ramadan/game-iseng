@@ -2530,7 +2530,6 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (G.units && att && att !== o) dmg *= opt.normal ? MOBA.normMul : MOBA.skillMul * (att.skMulT > 0 ? att.skMulNow : 1); // Perang Menara: angka ala ML
   if (!opt.fixed) dmg *= att ? (att.lvMul || 1) * att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) * (att.swordT > 0 && !opt.proj ? ITEM_T.pedangDmg : 1) : 1;
   if (att && att !== o && !opt.normal && o.d) dmg *= TIPE[tipeOf(o.d)].magic; // tipe Tameng dan Buku tahan jurus (magic)
-  if (o.jogetT > 0) dmg *= .5; // Joget Oke Gas: damage yang masuk berkurang 50%
   if (!opt.fixed && o.armorPct) dmg *= 1 - o.armorPct / 100; // armor: kurangi damage pukulan, jurus, dan senjata (bukan damage tetap)
   if (att && att.swordT > 0 && !opt.proj) { kbH = Math.max(kbH, 4) * ITEM_T.pedangKb; kbV = Math.max(kbV, 3) * 1.3; }
   if (opt.push) { if (o.stoneT > 0 || o.jogetT > 0) return false; const low = 1 + .7 * (1 - Math.max(0, o.hp) / o.maxHp); // cuma terpental: tanpa damage, tanpa stun, jurus yang sedang jalan tidak terputus
@@ -6086,7 +6085,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 145; // naikkan setiap update, sama dengan version.json
+const BUILD = 146; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

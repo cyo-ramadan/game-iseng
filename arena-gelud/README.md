@@ -315,3 +315,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v145
 - Ok Gas: Dr. Wo joget tanpa ompreng (tangan kosong). Ompreng muncul lagi saat joget selesai.
+
+## v146
+- Ok Gas: pengurangan damage 50% dihapus. Selama joget tetap kebal efek magic, tidak tersentak, dan tidak licin.
