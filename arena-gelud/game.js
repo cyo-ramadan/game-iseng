@@ -68,9 +68,9 @@ const JENIS_LABEL = { sawit: 'Lempar sawit bertali, menyeret lawan', joget: 'Jog
 const JENIS_IKON = { sawit: '🌴', joget: '🕺', jejakapi: '🔥', meteor: '☄️', dribel: '💨', kunang: '🔮', sunyi: '🔇', bayang: '👻', yoyo: '🪀', pantul: '💫', domba: '🐑', ular: '🐍', dara: '🕊️', perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆', sinarfajar: '🌪️', hentak: '💥', gegas: '💨', ombak: '🌊', bolaair: '💧' };
 const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
-const ULT_CD = { kutuk: 40, jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
+const ULT_CD = { kebun: 40, kutuk: 40, jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
-const ULT_TPL = { kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
+const ULT_TPL = { kebun: { frames: 360, R: 7, n: 14, dmg: 6, kb: 13, kbV: 5, every: 24 }, kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
   pedang: { nama: 'Pedang', ikon: '⚔️', vision: 23, magic: 1, flinch: 1, ket: 'Pukulan bisa kombo 3 kali, lalu jeda sebelum kombo berikutnya. Jarak pandang 23 m.' },
@@ -610,7 +610,7 @@ function buildModel(d, opt = {}) {
     const hoodIn = new THREE.Mesh(geo('drwoHoodIn', () => new THREE.SphereGeometry(.44, 22, 14, Math.PI * .8, Math.PI * 1.4, 0, Math.PI * .64)), greenIn); hoodIn.position.copy(hood.position); hoodIn.scale.copy(hood.scale); parts.head.add(hoodIn);
     const cloak = withOutline(new THREE.Mesh(geo('drwoCloak', () => new THREE.CylinderGeometry(.48, .66, 1.25, 20, 1, true, Math.PI * .5, Math.PI)), green), 1.02); cloak.position.set(0, .82, -.04); cloak.scale.set(1.15, 1, 1.25); body.add(cloak); parts.cloak = cloak;
     const clasp = new THREE.Mesh(geo('drwoClasp', () => new THREE.CylinderGeometry(.05, .05, .03, 12).rotateX(Math.PI / 2)), M('#c9a24a', { emissive: '#3a2a00' })); for (const sx of [-1, 1]) { const c = clasp.clone(); c.position.set(sx * .3, 1.4, .15); body.add(c); }
-    const bronze = M('#8c5e2c', { emissive: '#1e1206' }), dark = M('#120d08'), glow = M('#7dffb0', { emissive: '#2aff8a' });
+    const bronze = M('#5c636b', { emissive: '#14171a' }) /* topeng besi abu-abu gelap */, dark = M('#120d08'), glow = M('#7dffb0', { emissive: '#2aff8a' });
     const mask = withOutline(new THREE.Mesh(geo('drwoMask', () => { const g = new THREE.SphereGeometry(.375, 22, 16, Math.PI * .05, Math.PI * .9, Math.PI * .18, Math.PI * .66); return g; }), bronze), 1.02); mask.position.set(0, -.01, .02); parts.head.add(mask);
     const brow = new THREE.Mesh(geo('drwoBrow', () => new THREE.TorusGeometry(.2, .025, 6, 18, Math.PI * .7)), bronze); brow.position.set(0, .07, .37); brow.rotation.z = Math.PI * .15; parts.head.add(brow);
     for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo('drwoEye', () => new THREE.CircleGeometry(.065, 16)), dark); e.position.set(sx * .12, .07, .378); e.rotation.set(-.17, sx * .33, 0); parts.head.add(e); const g2 = new THREE.Mesh(geo('drwoEyeG', () => new THREE.CircleGeometry(.022, 10)), glow); g2.position.set(sx * .12, .07, .383); g2.rotation.set(-.17, sx * .33, 0); parts.head.add(g2); }
@@ -2332,7 +2332,7 @@ function mobaAtkPose(f, a, p, tt) {
   if (st === 'dorong') { // dorong dua tangan sambil melompat kecil
     p.bob = arc * (step === 3 ? .5 : .22); p.armF = p.armB = tt < 3 ? 1.3 : -.05; p.elbF = p.elbB = tt < 3 ? 1.8 : .05; p.kneeF = p.kneeB = arc * 1.2; p.spreadF = p.spreadB = -.35; p.tilt = .35 * hit; p.legF = .6 * arc; p.legB = -.6 * arc; return true; }
   if (st === 'ompreng') { // Dr. Wo: ompreng besar diangkat ke atas kepala lalu dipukulkan ke depan
-    p.armF = tt < 5 ? -2.8 : -2.8 + Math.min(1, (tt - 5) / 3) * 3.9; p.elbF = tt < 5 ? 1.2 : .1; p.spreadF = .1; p.armB = .9; p.elbB = 1; p.tilt = tt < 5 ? -.2 : .4 * Math.min(1, (tt - 5) / 3); p.twist = tt < 5 ? -.35 : .25; p.legF = .5; p.legB = -.4; p.kneeB = .5; return true; }
+    const k2 = tt < 5 ? 0 : Math.min(1, (tt - 5) / 3); p.armF = p.armB = -2.9 + k2 * 3.5; p.elbF = p.elbB = tt < 5 ? .9 : .1; p.spreadF = p.spreadB = -.38; p.tilt = tt < 5 ? -.25 : .75 * k2; p.bob = tt < 5 ? .05 : -.12 * k2; p.kneeF = p.kneeB = tt < 5 ? .2 : .9 * k2; p.legF = .25; p.legB = -.25; p.squash = tt > 7 && tt < 11 ? .9 : 1; return true; } // dua tangan mengangkat ompreng lalu dihentakkan sampai ke lantai
   if (st === 'godam') { // Aqua: air membentuk godam di tangan, diangkat tinggi dengan dua tangan lalu dihantamkan ke depan
     p.godam = Math.min(1, (tt + 1) / 4) * (tt > D - 3 ? Math.max(0, (D - tt) / 3) : 1); p.armF = p.armB = tt < 5 ? -2.9 : -2.9 + Math.min(1, (tt - 5) / 3) * 3.7; p.elbF = p.elbB = tt < 5 ? 1.1 : .15; p.spreadF = p.spreadB = -.25;
     p.tilt = tt < 5 ? -.25 : .5 * Math.min(1, (tt - 5) / 3); p.bob = tt < 5 ? arc * .15 : 0; p.squash = tt > 7 && tt < 11 ? .9 : 1; p.legF = .5; p.legB = -.4; p.kneeF = tt > 7 && tt < 12 ? .6 : .2; p.kneeB = .5; return true; }
@@ -2346,7 +2346,7 @@ function mobaAtkFx(f, a) { // efek pukulan: busur tebasan, garis yoyo, dan cinci
   if (!G.slashes) G.slashes = []; const st = atkStyle(f), F = fwd(f), sc = scaleOf(f);
   if (st === 'cambuk') return; // lecutan cambuk punya efek sendiri di ujung tali
   if (st === 'banting') { ring(f.pos.x + F.x * 1, f.pos.y + .08, f.pos.z + F.z * 1, 1.6, '#ffe08a'); return; }
-  if (st === 'ompreng') { const x = f.pos.x + F.x * 1.2 * sc, z = f.pos.z + F.z * 1.2 * sc, y = f.pos.y + .9 * sc; spark(x, y, z, '#e8eef5', 10); for (let i = 0; i < 6; i++) G.parts.push(mkPart(x, y, z, i % 2 ? '#ffffff' : '#c9d2dc', rnd(-3, 3), rnd(1, 3), rnd(-3, 3), 14, .05)); return; } // dentang ompreng
+  if (st === 'ompreng') { const x = f.pos.x + F.x * 1.1 * sc, z = f.pos.z + F.z * 1.1 * sc, y = f.pos.y + .12; ring(x, f.pos.y + .06, z, 1.1 * sc, '#e8eef5'); spark(x, y, z, '#e8eef5', 10); for (let i = 0; i < 6; i++) G.parts.push(mkPart(x, y, z, i % 2 ? '#ffffff' : '#c9d2dc', rnd(-3, 3), rnd(1, 3), rnd(-3, 3), 14, .05)); return; } // dentang ompreng
   if (st === 'godam') { const x = f.pos.x + F.x * 1.3 * sc, z = f.pos.z + F.z * 1.3 * sc, y = f.pos.y + .08; ring(x, y, z, 1.3 * sc, '#8fd8ff'); for (let i = 0; i < 14; i++) G.parts.push(mkPart(x + rnd(-.3, .3), y + .2, z + rnd(-.3, .3), i % 3 ? '#3fa9f5' : '#ffffff', rnd(-2.5, 2.5), rnd(2, 4.5), rnd(-2.5, 2.5), 22, rnd(.06, .11))); return; } // godam air menghantam: cipratan air
   const col = st === 'kunai' ? '#cfe8ff' : st === 'tebas' ? '#ffffff' : st === 'tampar' ? '#8fd8ff' : st === 'yoyo' ? '#ff7ac8' : st === 'tinju' ? '#fff3b0' : st === 'dorong' ? '#ffd28a' : '#ffffff';
   const m = new THREE.Mesh(geo('slashArc', () => new THREE.TorusGeometry(1.05, .07, 4, 18, Math.PI * .85)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, depthWrite: false }));
@@ -2723,6 +2723,7 @@ function useUlt(f) {
   if (u.jenis === 'mode_super') { f.superT = ULT_TPL.mode_super.frames; if (u.hujan) { f.rainT = 170; f.rainShape = u.hujan; } }
   else if (u.jenis === 'hujan') { f.rainT = ULT_TPL.hujan.frames; f.rainShape = u.hujan || 'bintang'; }
   else if (u.jenis === 'arena') startDomain(f);
+  else if (u.jenis === 'kebun') openKebun(f);
   else if (u.jenis === 'gerbang') openGate(f);
   else if (u.jenis === 'kadabra') { const T = ULT_TPL.kadabra, o = kadabraTarget(f); if (o) { f.yaw = Math.atan2(o.pos.x - f.pos.x, o.pos.z - f.pos.z); const sc = scaleOf(f);
       G.bolts.push({ id: ++G.uid, a: [f.pos.x + Math.sin(f.yaw) * .4, f.pos.y + 1.9 * sc, f.pos.z + Math.cos(f.yaw) * .4], b: [o.pos.x, o.pos.y + 1.1, o.pos.z], t: 0 }); G.shake = Math.max(G.shake, .4); sfx('boom');
@@ -2896,6 +2897,40 @@ function startDomain(f) {
   D.walls = [ { x1: D.x1 - W, x2: D.x1, z1: D.z1 - W, z2: D.z2 + W, top, bottom: bot }, { x1: D.x2, x2: D.x2 + W, z1: D.z1 - W, z2: D.z2 + W, top, bottom: bot },
     { x1: D.x1, x2: D.x2, z1: D.z1 - W, z2: D.z1, top, bottom: bot }, { x1: D.x1, x2: D.x2, z1: D.z2, z2: D.z2 + W, top, bottom: bot } ];
   G.domain = D; buildDomainMesh(D, f.d.pamungkas.warna); sfx('boom'); G.shake = .4;
+}
+function palmMonsterMesh() { // monster pohon sawit hidup: batang bersisik, mahkota pelepah, mata marah, dua pelepah jadi tangan
+  const g = new THREE.Group(), trunkM = pm('pmTrunk', () => toon('#6b4a2a')), ringM = pm('pmRing', () => toon('#4a3018')), leafM = pm('pmLeaf', () => toon('#2f8a3a', { side: THREE.DoubleSide })), leafD = pm('pmLeafD', () => toon('#1f6a2a', { side: THREE.DoubleSide })), eyeW = pm('pmEyeW', () => new THREE.MeshBasicMaterial({ color: '#fff6d0' })), eyeB = pm('pmEyeB', () => new THREE.MeshBasicMaterial({ color: '#1a0a00' })), fruitM = pm('sawitFr', () => toon('#a8321a', { emissive: '#2a0804' }));
+  const body = new THREE.Group(); g.add(body); g.userData.body = body;
+  const trunk = withOutline(new THREE.Mesh(geo('pmTrunkG', () => new THREE.CylinderGeometry(.26, .36, 3, 10)), trunkM), 1.04); trunk.position.y = 1.5; body.add(trunk);
+  for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(geo('pmRingG', () => new THREE.TorusGeometry(.3, .035, 5, 12).rotateX(Math.PI / 2)), ringM); r.position.y = .4 + i * .45; r.scale.setScalar(1 - i * .04); body.add(r); }
+  const leafG = geo('pmLeafG', () => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(.35, .6, .08, 1.7); sh.quadraticCurveTo(-.2, .6, 0, 0); return new THREE.ShapeGeometry(sh, 6); });
+  for (let i = 0; i < 9; i++) { const lf = new THREE.Mesh(leafG, i % 2 ? leafM : leafD), piv = new THREE.Group(); piv.position.y = 3; piv.rotation.y = i / 9 * Math.PI * 2; lf.rotation.x = -1.15 - (i % 3) * .12; piv.add(lf); body.add(piv); }
+  for (let i = 0; i < 5; i++) { const fr = new THREE.Mesh(geo('pmFruit', () => new THREE.SphereGeometry(.09, 7, 6)), fruitM); fr.position.set(Math.cos(i * 1.3) * .2, 2.85, Math.sin(i * 1.3) * .2); body.add(fr); }
+  for (const sx of [-1, 1]) { const ew = new THREE.Mesh(geo('pmEye', () => new THREE.SphereGeometry(.09, 10, 8)), eyeW); ew.position.set(sx * .12, 2.25, .27); body.add(ew); const eb = new THREE.Mesh(geo('pmPupil', () => new THREE.SphereGeometry(.045, 8, 6)), eyeB); eb.position.set(sx * .12, 2.25, .35); body.add(eb);
+    const br = new THREE.Mesh(geo('pmBrow', () => new THREE.BoxGeometry(.16, .035, .04)), ringM); br.position.set(sx * .12, 2.38, .32); br.rotation.z = sx * -.45; body.add(br); }
+  const mouth = new THREE.Mesh(geo('pmMouth', () => new THREE.BoxGeometry(.2, .05, .04)), eyeB); mouth.position.set(0, 2.05, .32); body.add(mouth);
+  g.userData.arms = []; for (const sx of [-1, 1]) { const arm = new THREE.Group(); arm.position.set(sx * .3, 1.9, 0); const lf = new THREE.Mesh(leafG, leafM); lf.scale.setScalar(.8); lf.rotation.z = sx * -2.2; arm.add(lf); body.add(arm); g.userData.arms.push(arm); }
+  return g; }
+function openKebun(f) { // pamungkas Dr. Wo: arena dikelilingi monster pohon sawit; lawan di pinggir digebuk masuk lagi
+  const T = ULT_TPL.kebun, x = f.pos.x, z = f.pos.z, gy0 = groundAt(x, z, f.pos.y + 2), y = gy0 > -Infinity ? gy0 : f.pos.y;
+  const K = { id: ++G.uid, owner: f, x, z, y, t: T.frames, R: T.R, trees: [], hitAt: new Map(), inside: new Set(enemiesOf(f).filter(o => !o.ko && !o.out && Math.hypot(o.pos.x - x, o.pos.z - z) < T.R).map(o => o.slot)) };
+  for (let i = 0; i < T.n; i++) { const a = i / T.n * Math.PI * 2, tx = x + Math.sin(a) * T.R, tz = z + Math.cos(a) * T.R, tg = groundAt(tx, tz, y + 3), m = palmMonsterMesh(); m.position.set(tx, (tg > -Infinity ? tg : y) - 3, tz); m.rotation.y = a + Math.PI; fxGroup.add(m); K.trees.push({ m, a, x: tx, z: tz, y: tg > -Infinity ? tg : y, smack: 0, ph: rnd(0, 6.28) }); }
+  const soil = new THREE.Mesh(geo('kebunSoil', () => new THREE.RingGeometry(.86, 1.06, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: '#4a3018', transparent: true, opacity: .55, depthWrite: false })); soil.scale.setScalar(T.R); soil.position.set(x, y + .04, z); fxGroup.add(soil); K.soil = soil;
+  (G.kebuns || (G.kebuns = [])).push(K); sfx('ult'); G.shake = Math.max(G.shake, .35); G.banner = { text: 'DOMAIN SAWIT EXPANSION!', t: 90 };
+}
+function updateKebuns() {
+  if (!G.kebuns || !G.kebuns.length) return; const T = ULT_TPL.kebun;
+  for (const K of G.kebuns) { K.t--; const f = K.owner, rise = Math.min(1, (T.frames - K.t) / 20), sink = Math.min(1, K.t / 20);
+    for (const tr of K.trees) { tr.m.position.y = tr.y - 3 * (1 - Math.min(rise, sink)); const b = tr.m.userData.body; if (tr.smack > 0) tr.smack--; b.rotation.x = tr.smack > 0 ? Math.sin(tr.smack / 12 * Math.PI) * .55 : Math.sin(G.t * .05 + tr.ph) * .05; for (const arm of tr.m.userData.arms) arm.rotation.x = tr.smack > 0 ? -1.2 * Math.sin(tr.smack / 12 * Math.PI) : Math.sin(G.t * .08 + tr.ph) * .15; }
+    if (K.t > 0 && rise >= 1 && f && !f.out && G.net !== 'client') for (const o of G.fighters) { if (o.ko || o.out || o.sucked || o.team === f.team) continue;
+      const dx = o.pos.x - K.x, dz = o.pos.z - K.z, d = Math.hypot(dx, dz), inn = K.inside.has(o.slot); if (Math.abs(o.pos.y - K.y) > 4) continue;
+      if (inn ? d > K.R - .9 : d < K.R + .7 && d > K.R - 1.5) { // terkurung di dalam: digebuk masuk lagi; dari luar: ditolak keluar
+        const dir = new THREE.Vector3(inn ? -dx : dx, 0, inn ? -dz : dz).normalize(); if (inn && d > K.R + .3) { o.pos.x = K.x + dx / d * (K.R - .5); o.pos.z = K.z + dz / d * (K.R - .5); }
+        if ((K.hitAt.get(o) ?? -999) > G.t - T.every) continue; K.hitAt.set(o, G.t);
+        let best = null, bd = 1e9; for (const tr of K.trees) { const q = Math.hypot(tr.x - o.pos.x, tr.z - o.pos.z); if (q < bd) { bd = q; best = tr; } } if (best) best.smack = 12;
+        applyHit(f, o, T.dmg, dir, T.kb, T.kbV); if (o.jogetT > 0 || o.stoneT > 0) { o.vel.x = dir.x * T.kb; o.vel.z = dir.z * T.kb; } sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, inn ? 'DIGEBUK SAWIT!' : 'DITOLAK SAWIT!', '#7dff9b'); } }
+    if (K.t <= 0) { for (const tr of K.trees) fxGroup.remove(tr.m); fxGroup.remove(K.soil); K.dead = true; } }
+  G.kebuns = G.kebuns.filter(K => !K.dead);
 }
 function endDomain() { if (G) G.domain = null; if (domainGroup) { scene.remove(domainGroup); domainGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); domainGroup = null; } }
 function buildDomainMesh(D, col) {
@@ -4747,7 +4782,7 @@ function step() {
   for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { if (G.units) aiMoba(f); else aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; c.it = [0, 0]; } }
   for (const f of G.fighters) if (!f.out) updateFighter(f);
   if (G.puddles) { for (const p of G.puddles) p.life--; G.puddles = G.puddles.filter(p => p.life > 0); }
-  separate(); updateAuras(); updateRails(); updateOils(); updateProj(); updateYoyos(); updateLintang(); updateBara(); FLAME_T.value = G.t / 60; updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); mobaStep(); updateFx();
+  separate(); updateAuras(); updateRails(); updateOils(); updateKebuns(); updateProj(); updateYoyos(); updateLintang(); updateBara(); FLAME_T.value = G.t / 60; updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); mobaStep(); updateFx();
   if (G.shake > 0) G.shake *= .88;
   if (G.timer > 0 && !G.over) G.timer--;
   if (!G.over) {
@@ -5959,7 +5994,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 132; // naikkan setiap update, sama dengan version.json
+const BUILD = 133; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

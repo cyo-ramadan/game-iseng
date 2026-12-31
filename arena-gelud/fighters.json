@@ -75,7 +75,7 @@
       "pembuat": "Arena Gelud",
       "tipe": "tameng",
       "serang": "dekat",
-      "cerita": "Dokter ahli sihir bertopeng perunggu. Bajunya setelan safari krem, jubahnya hijau, langkahnya pelan tapi sihirnya berat.",
+      "cerita": "Dokter ahli sihir bertopeng besi. Bajunya setelan safari krem, jubahnya hijau, langkahnya pelan tapi sihirnya berat.",
       "tampilan": {
         "kepala": "bulat",
         "kulit": "#d9a27a",
@@ -123,11 +123,11 @@
         }
       ],
       "pamungkas": {
-        "nama": "Hujan Petir Hijau",
-        "jenis": "hujan",
-        "warna": "#3ddc84",
-        "hujan": "petir",
-        "ket": "Petir hijau turun bertubi-tubi di sekitar lawan."
+        "nama": "Domain Sawit Expansion",
+        "jenis": "kebun",
+        "warna": "#2f8a3a",
+        "hujan": "",
+        "ket": "Arena selebar 14 m dikelilingi 14 monster pohon sawit hidup selama 6 detik. Lawan yang ke pinggir digebuk 6 damage dan terpental masuk lagi. Lawan dari luar ditolak."
       },
       "kataMenang": "Topeng ini belum pernah kalah."
     },

@@ -266,3 +266,9 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Jurus 1 **Lempar Sawit**: dua tandan sawit dihubungkan tali dilempar lurus sampai 16 m. Lawan yang kena terikat tali dan ikut terseret. Kalau sawit menabrak pohon, peti, tembok, atau menara, lawan nancap dan pusing 3 detik. Kalau tidak menabrak apa-apa, lawan lepas di ujung dengan pusing sebentar. Sepanjang jalurnya tumpah minyak sawit di beberapa titik yang licin seperti es selama 8 detik.
 - Jurus 2 **Joget Oke Gas**: Dr. Wo joget sambil berputar 5 detik (tangan diayun naik turun bergantian, konfeti). Lawan yang tersenggol terpental-pental. Selama joget Dr. Wo kebal efek magic (pusing, beku, bungkam, kutukan, lambat, dll), tidak tersentak atau terpental, tidak licin di es atau minyak, dan damage yang masuk berkurang 50%.
 - Jurus 3 Ledakan Hijau dan pamungkas Hujan Petir Hijau tetap.
+
+## v133: pamungkas Domain Sawit Expansion dan topeng besi
+
+- Pamungkas Dr. Wo sekarang **Domain Sawit Expansion**: muncul arena bulat selebar 14 m (jari-jari 7 m) di sekeliling Dr. Wo, dikelilingi 14 monster pohon sawit hidup selama 6 detik. Lawan yang ada di dalam dan sampai ke pinggir digebuk monster sawit (6 damage) dan terpental masuk lagi. Lawan dari luar yang mendekat ditolak keluar.
+- Pukulan ompreng: dua tangan mengangkat ompreng lalu dihentakkan sampai ke lantai, dengan riak di tanah.
+- Topeng Dr. Wo sekarang besi abu-abu gelap.
