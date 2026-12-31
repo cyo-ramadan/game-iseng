@@ -119,7 +119,7 @@
           "jenis": "kopdes",
           "warna": "#7dff9b",
           "ikon": "🏪",
-          "ket": "Munculkan Kopdes (darah 40) selama 15 detik. Tim bisa sembunyi di dalam dengan tombol pukul. Dalam 5 m teman pulih 4 darah/detik, lawan kena 3 damage/detik."
+          "ket": "Munculkan Kopdes (darah 15) selama 15 detik. Tim bisa sembunyi di dalam dengan tombol pukul, jeda jurus tetap berjalan. Dalam 5 m teman pulih 6 darah/detik."
         }
       ],
       "pamungkas": {

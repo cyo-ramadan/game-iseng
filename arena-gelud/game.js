@@ -49,7 +49,7 @@ const TPL = {
   gegas:     { cd: 720, frames: 180, radius: 4.5, mul: 1.5, stunR: 2.6, stun: 45 }, // Atahiro: lari +50% selama 3 detik untuk diri sendiri dan teman di dekatnya
   ombak:     { cd: 420, dmg: 9, kb: 5, kbV: 3, speed: 15, range: 12, minFrames: 5, hitR: 1.3, pud: 1.6, every: .8 }, // Aqua: tahan = melesat jadi ombak (maks 12 m), tembus lawan dan pohon, jejaknya jadi air
   sawit:     { cd: 600, speed: 18, range: 16, dmg: 8, r: .55, stun: 180, endStun: 30, oilEvery: 2.6, oilR: 1.15, oilLife: 480 }, // Dr. Wo: dua tandan sawit bertali, menyeret lawan sampai nancap, menumpahkan minyak licin
-  kopdes:    { cd: 1200, hp: 40, life: 900, R: 5, regen: 4, dmg: 3, enterR: 2.4 }, // Dr. Wo: Kopdes 15 detik, darah 40; tim bisa sembunyi di dalam; dalam 5 m teman pulih 4/detik, lawan kena 3/detik
+  kopdes:    { cd: 1200, hp: 15, life: 900, R: 5, regen: 6, enterR: 2.4 }, // Dr. Wo: Kopdes 15 detik, darah 15; tim bisa sembunyi di dalam; dalam 5 m teman pulih 6/detik
   joget:     { cd: 720, frames: 300, r: 1.8, dmg: 3, kb: 9, kbV: 6, every: 24 }, // Dr. Wo: joget sambil berputar 5 detik, lawan yang kena terpental-pental
   bolaair:   { cd: 240, dmg: 6, kb: 3, speed: 15, size: .38, pud: 2.6 }, // Aqua: bola air, pecah jadi genangan air
   arus:      { regenEvery: 60, regen: 1 }, // Aqua (pasif): di air tidak melambat dan darah +1 tiap detik
@@ -65,7 +65,7 @@ const TPL = {
   gayabebas: { mul: .06, max: 5, frames: 180 } // Kinan (pasif): tiap serangan yoyo kena, lari +6% selama 3 detik, menumpuk sampai 5 kali
 };
 const PUDDLE_LIFE = 480; // genangan air dari jurus Aqua: 8 detik
-const JENIS_LABEL = { kopdes: 'Kopdes: tempat sembunyi, pulih, dan melukai lawan', sawit: 'Lempar sawit bertali, menyeret lawan', joget: 'Joget berputar 5 detik', jejakapi: 'Jejak api 6 detik', meteor: 'Hujan meteor acak', dribel: 'Eurostep zig-zag menembus lawan', kunang: 'Bola kunang, tekan lagi untuk pindah', sunyi: 'Ledakan yang membungkam jurus lawan', bayang: 'Lolos dari serangan sesaat', yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
+const JENIS_LABEL = { kopdes: 'Kopdes: tempat sembunyi dan pulih', sawit: 'Lempar sawit bertali, menyeret lawan', joget: 'Joget berputar 5 detik', jejakapi: 'Jejak api 6 detik', meteor: 'Hujan meteor acak', dribel: 'Eurostep zig-zag menembus lawan', kunang: 'Bola kunang, tekan lagi untuk pindah', sunyi: 'Ledakan yang membungkam jurus lawan', bayang: 'Lolos dari serangan sesaat', yoyo: 'Yoyo menempel ke lawan', pantul: 'Loncat ke lawan, bisa dua kali', domba: 'Ubah lawan jadi domba', ular: 'Sinar ular zigzag', dara: 'Tameng merpati (pindah)', perisai: 'Tameng depan + hentakan', tusuk: 'Tusukan pelempar', sinarsuci: 'Sinar tahan (heal/damage)', klon: 'Klon bayangan', lesat: 'Lesat tahan + bayangan', rel: 'Jalan pasang rel', lokomotif: 'Lempar lokomotif', magnet: 'Medan magnet',  pulihtim: 'Pulihkan teman', hilang: 'Menghilang', kait: 'Kait tarik', beku: 'Beku setengah lingkaran', basket: 'Bola basket mantul', layup: 'Lay up', proyektil: 'Lempar', terjang: 'Terjang', roket: 'Roket ke atas', hantam: 'Hantam tanah', tameng: 'Tameng', ledakan: 'Ledakan', pulih: 'Pulih darah', sinar: 'Sinar', sinarfajar: 'Sabit angin (tahan)', hentak: 'Bom angin (tahan)', gegas: 'Lari cepat bareng tim', ombak: 'Jadi ombak (tahan)', bolaair: 'Bola air' };
 const JENIS_IKON = { kopdes: '🏪', sawit: '🌴', joget: '🕺', jejakapi: '🔥', meteor: '☄️', dribel: '💨', kunang: '🔮', sunyi: '🔇', bayang: '👻', yoyo: '🪀', pantul: '💫', domba: '🐑', ular: '🐍', dara: '🕊️', perisai: '🛡️', tusuk: '🗡️', sinarsuci: '✨', klon: '👥', lesat: '🌑', rel: '🛤️', lokomotif: '🚂', magnet: '🧲',  pulihtim: '💚', hilang: '👻', kait: '🪝', beku: '🧊', basket: '🏀', layup: '⛹️', proyektil: '🎯', terjang: '💨', roket: '🚀', hantam: '💥', tameng: '🛡️', ledakan: '💫', pulih: '❤️', sinar: '🔆', sinarfajar: '🌪️', hentak: '💥', gegas: '💨', ombak: '🌊', bolaair: '💧' };
 const BENTUK = ['energi', 'gelap', 'kardus', 'bola', 'basket', 'bintang', 'daun', 'api', 'es', 'hati', 'petir'];
 const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀', bintang: '⭐', daun: '🍃', api: '🔥', es: '❄️', hati: '❤️', petir: '⚡' };
@@ -3423,7 +3423,7 @@ function kopdesStep(K) {
   if (G.t % 60 === 0 && G.net !== 'client') { const f = K.owner;
     for (const o of G.fighters) { if (o.ko || o.out || Math.hypot(o.pos.x - K.x, o.pos.z - K.z) > T.R || Math.abs(o.pos.y - K.y) > 3) continue;
       if (o.team === K.team) { if (o.hp < o.maxHp) { const add = Math.min(T.regen, o.maxHp - o.hp); o.hp += add; pop(o.pos.x, o.pos.y + 2.4, o.pos.z, '+' + add, '#7dff9b'); } }
-      else if (!o.sucked) applyHit(f.out ? null : f, o, T.dmg, new THREE.Vector3(o.pos.x - K.x, 0, o.pos.z - K.z).normalize(), 0, 0, { soft: true, fixed: true }); }
+    }
     ring(K.x, K.y + .06, K.z, T.R, '#7dff9b'); }
 }
 function sawitMesh() { // dua tandan sawit dihubungkan tali (bukan tombak)
@@ -4052,7 +4052,7 @@ function aiThink(f) {
     if (j.jenis === 'bolaair' && dist > 2.5 && dist < 13 && level) c.s[i] = 1;
     if (j.jenis === 'sawit' && dist > 3 && dist < 14 && level) c.s[i] = 1;
     if (j.jenis === 'joget' && dist < 2.6 && level) c.s[i] = 1;
-    if (j.jenis === 'kopdes' && (f.hp < f.maxHp * .6 || dist < 5)) c.s[i] = 1;
+    if (j.jenis === 'kopdes' && f.hp < f.maxHp * .6) c.s[i] = 1;
     if (j.jenis === 'yoyo' && dist < 8.5) c.s[i] = 1;
     if (j.jenis === 'kunang' && !f.orb && dist > 3 && dist < 13 && level) c.s[i] = 1;
     if (j.jenis === 'sunyi' && dist < 3.3 && level) c.s[i] = 1;
@@ -4070,7 +4070,7 @@ function updateFighter(f) {
   if (f.fajarAct && f.act !== f.fajarAct) { const a = f.fajarAct; f.fajarAct = null; // Sinar Fajar terputus (stun, beku, domba, dll): isian yang sudah ditahan langsung lepas, tidak hangus
     if (!a.end && !f.ko && !f.out && !f.sucked && f.d.jurus[a.i] === a.j) { a.end = a.t; fireFajarFrom(f, a.j, a.t, f.pos.x, f.pos.y, f.pos.z, a.aimYaw ?? f.yaw); f.cd[a.i] = Math.round(cdOf(a.j) * (f.glowT > 0 ? ULT_TPL.cahaya.cdMul : 1)); pop(f.pos.x, f.pos.y + 3.3 + mountY(f), f.pos.z, 'LEPAS!', a.j.warna); } }
   { const c = f.ctrl || {}, ai = !f.human && !f.remote, inK = f.sucked && f.sucked.kopdes, kTap = ai ? (inK ? f.hp >= f.maxHp * .9 : f.hp < f.maxHp * .4 && !!c.atk) : c.atk; // Kopdes: tekan pukul di dekat Kopdes tim sendiri untuk masuk, tekan lagi untuk keluar
-    if (f.sucked && f.sucked.kopdes) { const K = f.sucked; if (kTap || K.dead) { kopdesExit(f, K); c.atk = 0; f.atkCd = Math.max(f.atkCd || 0, 12); } else { f.pos.set(K.x, K.y, K.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } }
+    if (f.sucked && f.sucked.kopdes) { const K = f.sucked; if (kTap || K.dead) { kopdesExit(f, K); c.atk = 0; f.atkCd = Math.max(f.atkCd || 0, 12); } else { f.pos.set(K.x, K.y, K.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; f.anim++; for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--; if (f.cdForm) for (const k in f.cdForm) if (k !== (f.form || 'asli')) { const C = f.cdForm[k]; for (let i = 0; i < 4; i++) if (C[i] > 0) C[i]--; } if (f.ultCd > 0) f.ultCd--; return; } } // di dalam Kopdes: jeda jurus dan pamungkas tetap berjalan
     else if (kTap && !f.sucked && !f.ko && !f.out && G.shades) { const K = G.shades.find(s => s.kopdes && !s.dead && s.team === f.team && Math.hypot(s.x - f.pos.x, s.z - f.pos.z) < TPL.kopdes.enterR && Math.abs(s.y - f.pos.y) < 1.5); if (K && !(f.atkCd > 0)) { c.atk = 0; f.sucked = K; K.inside.push(f); f.act = null; f.invisT = 0; pop(K.x, K.y + 2.8, K.z, 'MASUK KOPDES', '#7dff9b'); sfx('jump'); return; } } }
   if (f.sucked) { const g = f.sucked; f.pos.set(g.x, g.y - 1, g.z); f.vel.set(0, 0, 0); f.act = null; f.hitstun = 0; return; } // terhisap gerbang: menunggu gerbang tertutup
   if (f.frontT > 0) f.frontT--;
@@ -6045,7 +6045,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 136; // naikkan setiap update, sama dengan version.json
+const BUILD = 137; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
