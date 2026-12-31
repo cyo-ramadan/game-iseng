@@ -325,3 +325,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - Tombol pamungkas jadi Wujud Super: pengukur penuh = jagoan membesar, bersinar, pukulan 1,5x, lari lebih cepat, tahan sentakan kecil, selama 10 detik.
 - Bahaya arena bergantian tiap 30 detik, masing-masing 8 detik: Lantai Panas (3 titik api, 3 damage per detik), Angin Kencang (semua terdorong ke satu sisi), Hujan Batu (batu jatuh dengan tanda merah, 8 damage).
 - Peti item jatuh acak. Pertandingan 3 menit, nyawa tak terbatas, yang paling banyak KO menang.
+
+## v148
+- Ok Gas: pingpong di Domain Sawit baru jalan setelah lawan kena 3 pukulan beruntun dari Dr. Wo (jeda antar pukulan paling lama 1,5 detik), tanpa batas jumlah pingpong.
+- Selama Ok Gas, Dr. Wo kena damage 120%. Tetap kebal efek magic, tidak tersentak, dan tidak licin.
