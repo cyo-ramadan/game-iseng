@@ -226,3 +226,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
   - **Rante Kail ⛓️:** menarik lawan seperti kait Ruciken, tapi jangkauannya 17 m (kait Ruciken 11 m).
 - Pukulan Aqua sekarang membentuk godam air di tangan: diangkat dengan dua tangan lalu dihantamkan, dengan cipratan air di depan.
 - Semua item baru juga bisa jatuh dari pohon yang rusak dan dipakai komputer.
+
+## v126: kristal es
+
+- Item baru **Kristal Es 🧊:** semua lawan dalam lingkaran 5 m di sekitarmu langsung beku 3 detik, sama seperti jurus beku Ruciken (Ruciken hanya setengah lingkaran di depan). Air di sekitarnya juga ikut beku.
