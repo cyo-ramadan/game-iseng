@@ -29,3 +29,6 @@
 - Lawan komputer menyerang unit: kalau tidak ada jagoan lawan yang kelihatan, dia mendatangi Kopdes atau monster sawit permanen terdekat yang kelihatan (sampai 30 m) lalu menyerangnya. Kalau ada jagoan yang kelihatan, jagoan tetap diutamakan. Di Perang Menara, bot juga menyerang unit itu kalau dalam 9 m dan tidak ada jagoan lawan di dekatnya.
 - Penanda di atas Kopdes dan kereta/kendaraan: lingkaran warna tim dengan dua huruf nama jagoan yang ada di dalam atau sedang naik. Kelihatan kedua tim selama kendaraannya kelihatan.
 - Jagoan di dalam Kopdes tetap muncul di peta kecil di posisi Kopdes, kelihatan lawan selama Kopdes kelihatan oleh mereka.
+
+## v159
+- Penanda isi di atas Kopdes dan kereta/kendaraan sekarang memakai gambar kepala jagoan (sama dengan gambar di bar darah atas), dengan cincin warna tim. Jagoanmu sendiri diberi lingkar putih tambahan.

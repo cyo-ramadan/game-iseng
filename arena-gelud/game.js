@@ -5329,13 +5329,13 @@ const _v = new THREE.Vector3();
 function insideBadges(hc) { // penanda siapa yang ada di dalam Kopdes atau di kereta/kendaraan; kelihatan kedua tim selama kendaraannya kelihatan
   const vw = G.fighters[G.me], groups = new Map();
   for (const f of G.fighters) { if (f.out || f.ko) continue; const V = f.sucked && f.sucked.kopdes ? f.sucked : f.ride; if (!V || V.dead) continue; if (!groups.has(V)) groups.set(V, []); groups.get(V).push(f); }
-  for (const [V, L] of groups) { const isK = !!V.kopdes, x = isK ? V.x : V.pos.x, z = isK ? V.z : V.pos.z, top = isK ? (V.solid ? V.solid.top : V.y + 2.45) : V.pos.y + 1.6, y = top + (isK ? 1.1 : 1.6);
+  for (const [V, L] of groups) { const isK = !!V.kopdes, x = isK ? V.x : V.pos.x, z = isK ? V.z : V.pos.z, top = isK ? (V.solid ? V.solid.top : V.y + 2.45) : V.pos.y + 1.6, y = top + (isK ? 1.1 : 2.9);
     const friendly = vw && L.some(o => o.team === vw.team); if (!friendly && !viewerSeesPoint(x, top + .3, z)) continue;
-    const s = toScreen(x, y, z); if (!s.ok) continue; const R = 12, gap = 4, w = L.length * (R * 2 + gap) - gap; let cx = s.x - w / 2 + R;
-    hc.fillStyle = 'rgba(20,12,40,.72)'; rr2(hc, s.x - w / 2 - 6, s.y - R - 6, w + 12, R * 2 + 12, 12); hc.fill();
+    const s = toScreen(x, y, z); if (!s.ok) continue; const R = 18, gap = 4, w = L.length * (R * 2 + gap) - gap; let cx = s.x - w / 2 + R;
+    hc.fillStyle = 'rgba(20,12,40,.72)'; rr2(hc, s.x - w / 2 - 6, s.y - R - 6, w + 12, R * 2 + 12, 14); hc.fill();
     hc.beginPath(); hc.moveTo(s.x - 6, s.y + R + 6); hc.lineTo(s.x + 6, s.y + R + 6); hc.lineTo(s.x, s.y + R + 13); hc.fill();
-    for (const o of L) { hc.fillStyle = colOf(o); hc.beginPath(); hc.arc(cx, s.y, R, 0, 7); hc.fill(); hc.lineWidth = 2; hc.strokeStyle = o.slot === G.me ? '#ffffff' : 'rgba(255,255,255,.6)'; hc.stroke();
-      hc.fillStyle = '#ffffff'; hc.font = '800 11px "Baloo 2",system-ui'; hc.textBaseline = 'middle'; hc.fillText((o.d.nama || '?').replace(/^(Dr\.?\s*)/, 'D').slice(0, 2).toUpperCase(), cx, s.y + 1); hc.textBaseline = 'alphabetic'; cx += R * 2 + gap; } } }
+    for (const o of L) { hc.save(); hc.beginPath(); hc.arc(cx, s.y, R - 2, 0, 7); hc.clip(); hc.fillStyle = '#3a2870'; hc.fillRect(cx - R, s.y - R, R * 2, R * 2); if (o.portrait) hc.drawImage(o.portrait, cx - R + 1, s.y - R + 1, R * 2 - 2, R * 2 - 2); hc.restore(); // gambar kepala jagoan
+      hc.beginPath(); hc.arc(cx, s.y, R - 1, 0, 7); hc.lineWidth = 3; hc.strokeStyle = colOf(o); hc.stroke(); if (o.slot === G.me) { hc.beginPath(); hc.arc(cx, s.y, R + 1.5, 0, 7); hc.lineWidth = 1.5; hc.strokeStyle = '#ffffff'; hc.stroke(); } cx += R * 2 + gap; } } }
 function toScreen(x, y, z) { _v.set(x, y, z).project(camera); return { x: (_v.x + 1) / 2 * HW, y: (1 - _v.y) / 2 * HH, ok: _v.z < 1 }; }
 function drawHUD() {
   hc.setTransform(1, 0, 0, 1, 0, 0); hc.clearRect(0, 0, hud.width, hud.height);
@@ -6298,7 +6298,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 158; // naikkan setiap update, sama dengan version.json
+const BUILD = 159; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
