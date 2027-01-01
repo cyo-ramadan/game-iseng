@@ -1947,7 +1947,7 @@ const MOBA = {
   // angka ala ML: darah jagoan x2,5, pukulan biasa x1,6, jurus x2,2, armor 10% + 4% per Tahan (paling besar 40%)
   hpMul: 2.5, normMul: 1.6, skillMul: 2.2, armor0: 10, armorPer: 4, armorMax: 40,
   mana: { base: 300, perLv: 20, regen: 4, skill: 40, perSk: 8, ult: 100 }, // mana ala ML menggantikan bintang: jurus 40 + 8 per level jurus, pamungkas 100, pulih 4 per detik
-  skMax: 5, skDmg: .15, skCd: .06, ultLv: [4, 8, 12], ultDmg: .25 // jurus naik sampai level 5 (paling tinggi setengah level jagoan dibulatkan ke atas), pamungkas terbuka di level 4, naik di 8 dan 12
+  skMax: 5, skDmg: .25, skCd: .08, skSize: .12, ultLv: [4, 8, 12], ultDmg: .35 // jurus naik sampai level 5 (paling tinggi setengah level jagoan dibulatkan ke atas), pamungkas terbuka di level 4, naik di 8 dan 12
 };
 MOBA.neutral.naga = { hp: 650, dmg: 9, n: 1, r: 1.4, h: 3, xp: 160, reach: 7, speed: 2.6, cd: 80, leash: 12, first: 90 * 60, respawn: 150 * 60, nama: 'Naga Bara' };
 MOBA.neutral.raja = { hp: 1700, dmg: 16, n: 1, r: 2, h: 4.6, xp: 260, reach: 3.6, speed: 2.2, cd: 95, leash: 12, first: 240 * 60, respawn: 210 * 60, nama: 'Penjaga Purba', aoe: 3.8 };
@@ -2124,8 +2124,8 @@ function canUpSkill(f, i) { // i = 0..3 jurus, 4 = pamungkas
 function upSkill(f, i) {
   if (!canUpSkill(f, i)) return false; f.sp--;
   const me = f.slot === G.me;
-  if (i === 4) { f.ultLv++; if (me) pop(f.pos.x, f.pos.y + 3.1, f.pos.z, (f.ultLv === 1 ? 'PAMUNGKAS TERBUKA' : 'PAMUNGKAS LEVEL ' + f.ultLv), '#ffcc33'); }
-  else { f.sk[i]++; if (me) pop(f.pos.x, f.pos.y + 3.1, f.pos.z, f.d.jurus[i].nama + (f.sk[i] === 1 ? ' TERBUKA' : ' LEVEL ' + f.sk[i]), '#ffcc33'); }
+  if (i === 4) { f.ultLv++; if (me) pop(f.pos.x, f.pos.y + 3.1, f.pos.z, (f.ultLv === 1 ? 'PAMUNGKAS TERBUKA' : 'PAMUNGKAS LEVEL ' + f.ultLv + ': DAMAGE +' + Math.round(MOBA.ultDmg * (f.ultLv - 1) * 100) + '%'), '#ffcc33'); }
+  else { f.sk[i]++; if (me) pop(f.pos.x, f.pos.y + 3.1, f.pos.z, f.d.jurus[i].nama + (f.sk[i] === 1 ? ' TERBUKA' : ' LEVEL ' + f.sk[i] + ': DAMAGE +' + Math.round(MOBA.skDmg * (f.sk[i] - 1) * 100) + '%, JEDA -' + Math.round(MOBA.skCd * (f.sk[i] - 1) * 100) + '%'), '#ffcc33'); }
   if (f.slot === G.me) sfx('heal'); return true;
 }
 function autoSkill(f) { // komputer: pamungkas kalau bisa, kalau tidak jurus dengan level paling rendah
@@ -2196,7 +2196,7 @@ function mobaHeroKO(o, att) { // jagoan gugur: pengalaman untuk tim lawan di dek
   giveXp(t, o.pos.x, o.pos.z, MOBA.xp.hero + MOBA.xp.perLv * (o.lv - 1), att && att.pos && att.team !== o.team ? att : null);
 }
 /* ---- Perang Lembah: Sekar si siluman rubah, Naga Bara, Penjaga Purba ---- */
-function charmF(o, by) { if (!o || o.ko || o.out || o.stoneT > 0 || o === by) return; if (!(o.charmT > 0)) pop(o.pos.x, o.pos.y + 2.9, o.pos.z, 'TERPESONA!', '#ff7ac8'); o.charmT = Math.max(o.charmT || 0, 96); o.charmBy = by; o.act = null; }
+function charmF(o, by, t = 96) { if (!o || o.ko || o.out || o.stoneT > 0 || o === by) return; if (!(o.charmT > 0)) pop(o.pos.x, o.pos.y + 2.9, o.pos.z, 'TERPESONA!', '#ff7ac8'); o.charmT = Math.max(o.charmT || 0, t); o.charmBy = by; o.act = null; }
 let FOX_ORB_M = null;
 function foxShot(f, tg, k) {
   const T = ULT_TPL.ekor;
@@ -2204,18 +2204,18 @@ function foxShot(f, tg, k) {
   if (!FOX_ORB_M) FOX_ORB_M = new THREE.MeshBasicMaterial({ color: '#ffb347' });
   const m = new THREE.Mesh(geo('foxOrb', () => new THREE.IcosahedronGeometry(.28, 1)), FOX_ORB_M), a = f.yaw + Math.PI + (k - 1) * .8;
   m.position.set(f.pos.x + Math.sin(a) * .9, f.pos.y + 1.7, f.pos.z + Math.cos(a) * .9); fxGroup.add(m);
-  G.mobaShots.push({ m, tg, dmg: T.dmg * (1 + MOBA.ultDmg * ((f.ultLv || 1) - 1)), src: f, spd: 15, fox: true });
+  G.mobaShots.push({ m, tg, dmg: T.dmg, src: f, spd: 15, fox: true, skMul: 1 + MOBA.ultDmg * ((f.ultLv || 1) - 1) }); // damage ikut level pamungkas
 }
 function foxHit(s) { const f = s.src, tg = s.tg; if (!f || f.out) return; spark(s.m.position.x, s.m.position.y, s.m.position.z, '#ffb347', 8);
-  if (tg.pos) { if (tg.ko || tg.out) return; const d = new THREE.Vector3(tg.pos.x - s.m.position.x, 0, tg.pos.z - s.m.position.z); if (d.lengthSq() < .001) d.set(1, 0, 0); d.normalize(); applyHit(f, tg, s.dmg, d, 1.5, 1, { proj: true }); }
-  else damageUnit(tg, s.dmg * MOBA.skillMul * (f.lvMul || 1), f);
+  if (tg.pos) { if (tg.ko || tg.out) return; const d = new THREE.Vector3(tg.pos.x - s.m.position.x, 0, tg.pos.z - s.m.position.z); if (d.lengthSq() < .001) d.set(1, 0, 0); d.normalize(); applyHit(f, tg, s.dmg, d, 1.5, 1, { proj: true, skMul: s.skMul }); }
+  else damageUnit(tg, s.dmg * MOBA.skillMul * (f.lvMul || 1) * (s.skMul || 1), f);
   if (!f.ko && f.hp > 0) f.hp = Math.min(f.maxHp, f.hp + f.maxHp * ULT_TPL.ekor.heal); } // api rubah yang kena memulihkan sedikit darah Sekar
 function foxUltTick(f) {
   const T = ULT_TPL.ekor; f.foxT--; if (f.ko || f.out) { f.foxT = 0; return; }
   if (f.anim % 3 === 0) G.parts.push(mkPart(f.pos.x + rnd(-.8, .8), f.pos.y + rnd(.4, 1.8), f.pos.z + rnd(-.8, .8), f.anim % 6 ? '#ff9a3d' : '#fff1c9', 0, 1.2, 0, 22, .12));
   if (f.foxT % T.every) return;
-  const pick = enemiesOf(f).filter(o => !o.sucked && !(o.invisT > 0) && o.pos.distanceTo(f.pos) < T.range && teamSees(f.team, o)).sort((a, b) => a.pos.distanceTo(f.pos) - b.pos.distanceTo(f.pos)).slice(0, T.n);
-  if (G.units && pick.length < T.n) for (const u of G.units.filter(u => !u.dead && u.team !== f.team && (u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - f.pos.x, u.z - f.pos.z) < T.range && unitSeen(f.team, u)).sort((a, b) => Math.hypot(a.x - f.pos.x, a.z - f.pos.z) - Math.hypot(b.x - f.pos.x, b.z - f.pos.z))) { if (pick.length >= T.n) break; pick.push(u); }
+  const pick = enemiesOf(f).filter(o => !o.sucked && !(o.invisT > 0) && o.pos.distanceTo(f.pos) < T.range && teamSees(f.team, o)).sort((a, b) => a.pos.distanceTo(f.pos) - b.pos.distanceTo(f.pos)).slice(0, T.n + Math.max(0, (f.ultLv || 1) - 1));
+  if (G.units && pick.length < T.n + Math.max(0, (f.ultLv || 1) - 1)) for (const u of G.units.filter(u => !u.dead && u.team !== f.team && (u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - f.pos.x, u.z - f.pos.z) < T.range && unitSeen(f.team, u)).sort((a, b) => Math.hypot(a.x - f.pos.x, a.z - f.pos.z) - Math.hypot(b.x - f.pos.x, b.z - f.pos.z))) { if (pick.length >= T.n + Math.max(0, (f.ultLv || 1) - 1)) break; pick.push(u); }
   pick.forEach((o, k) => foxShot(f, o, k)); if (pick.length && f.slot === G.me) sfx('energi');
 }
 function buildFoxParts(parts, M, head, body, t) { // telinga rubah runcing dan ekor berbulu: 3 ekor biasa, 9 ekor menyala saat Sembilan Ekor
@@ -2288,7 +2288,7 @@ function hitUnits(att, x, y, z, r, dd, w, dmg) { // serangan jagoan mengenai pas
     if (u.dead || u.team === att.team || u.kind === 'fountain' || y > u.y + u.h + .4 || y < u.y - 1 || Math.hypot(x - u.x, z - u.z) > r + u.r) continue;
     if (dd) { const m = dd.unitAt || (dd.unitAt = new Set()); if (m.has(u.id)) continue; m.add(u.id); }
     let d2 = dmg || (dd && dd.dmg) || 4 * (w || 1); if (!dmg && att.dmgMul) d2 *= att.dmgMul; d2 *= att.lvMul || 1;
-    d2 *= dd && (dd.kind === 'pukul' || dd.kind === 'udara' || dd.kind === 'tongkat' || dd.normal) ? MOBA.normMul : MOBA.skillMul * (att.skMulT > 0 ? att.skMulNow : 1);
+    d2 *= dd && (dd.kind === 'pukul' || dd.kind === 'udara' || dd.kind === 'tongkat' || dd.normal) ? MOBA.normMul : MOBA.skillMul * ((dd && dd.skMul) || (att.skMulT > 0 ? att.skMulNow : 1));
     damageUnit(u, d2, att); spark(u.x, u.y + .9, u.z, '#fff3b0', 5); hit = true;
   }
   if (hit) sfx('hit');
@@ -2678,7 +2678,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
   if (o.frontT > 0 && att && att !== o && frontOf(o, att.pos)) { spark(o.pos.x + fwd(o).x * .8, o.pos.y + 1.1, o.pos.z + fwd(o).z * .8, '#ffe58a', 8); sfx('block'); if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'TERTAHAN', '#ffe58a'); o.missT = 12; } return false; }
   if (G.units && att && att !== o && G.buffNaga && G.buffNaga[att.team] > 0) dmg *= MOBA.buff.nagaDmg; // Berkah Naga
-  if (G.units && att && att !== o) dmg *= opt.normal ? MOBA.normMul : MOBA.skillMul * (att.skMulT > 0 ? att.skMulNow : 1); // Perang Menara: angka ala ML
+  if (G.units && att && att !== o) dmg *= opt.normal ? MOBA.normMul : MOBA.skillMul * (opt.skMul || (att.skMulT > 0 ? att.skMulNow : 1)); // Perang Menara: angka ala ML
   if (!opt.fixed) dmg *= att ? (att.lvMul || 1) * att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) * (att.swordT > 0 && !opt.proj ? ITEM_T.pedangDmg : 1) : 1;
   if (att && att !== o && !opt.normal && o.d) dmg *= TIPE[tipeOf(o.d)].magic; // tipe Tameng dan Buku tahan jurus (magic)
   if (!opt.fixed && o.armorPct) dmg *= 1 - o.armorPct / 100; // armor: kurangi damage pukulan, jurus, dan senjata (bukan damage tetap)
@@ -2766,7 +2766,7 @@ function useSkill(f, i) {
   if (!j || (f.cd[i] > 0 && !recast) || f.sheepT > 0 || f.stoneT > 0) return;
   if (j.jenis === 'kopdes' && f.jogetT > 0) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Lagi joget!', '#ffcc33'); f.ultMsgT = 40; } return; } // Kopdes butuh gerakan memanggil: tidak bisa selama Ok Gas, jeda tidak jalan
   if (G.units && f.sk && !(f.sk[i] > 0)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Jurus belum dipelajari', '#cfd8e3'); f.ultMsgT = 40; } return; } // Perang Menara: jurus dibuka lewat poin level
-  const skLv = G.units && f.sk ? f.sk[i] : 1;
+  const skLv = G.units && f.sk ? f.sk[i] : 1; f.lastSkLv = skLv;
   if (G.units && f.maxMana && !recast) { const cost = MOBA.mana.skill + MOBA.mana.perSk * (skLv - 1); if (f.mana < cost) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Mana kurang', '#7fb8ff'); f.ultMsgT = 40; } return; } f.mana -= cost; }
   const tp = TPL[j.jenis];
   if (j.jenis === 'domba') { autoAim(f, TPL.domba.range * scaleOf(f), 1.2); if (!dombaTarget(f)) { if (!f.ultMsgT) { pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'Tidak ada sasaran', '#c77dff'); f.ultMsgT = 40; } return; } }
@@ -2896,7 +2896,7 @@ function useUlt(f) {
   else if (u.jenis === 'tiru') { const tg = nearestHero(f); f.ultCd = 0; f.copyT = ULT_TPL.tiru.frames; f.copyOf = tg; startMorph(f, 'copy'); pop(f.pos.x, f.pos.y + 3, f.pos.z, 'TIRU WUJUD: ' + (tg.baseD || tg.d).nama.toUpperCase(), u.warna); } // jeda pamungkas baru mulai setelah 20 detik habis
   else if (u.jenis === 'cahaya') { const T = ULT_TPL.cahaya; f.glowT = T.frames; for (let k = 0; k < 4; k++) f.cd[k] = Math.ceil(f.cd[k] * T.cdMul);
     ring(f.pos.x, f.pos.y + .08, f.pos.z, 4, '#ffffff'); G.shake = Math.max(G.shake, .25); pop(f.pos.x, f.pos.y + 3.2, f.pos.z, 'WUJUD CAHAYA!', u.warna); }
-  else if (u.jenis === 'ekor') { f.foxT = ULT_TPL.ekor.frames; ring(f.pos.x, f.pos.y + .08, f.pos.z, 3.5, u.warna); G.shake = Math.max(G.shake, .25); pop(f.pos.x, f.pos.y + 3.2, f.pos.z, 'SEMBILAN EKOR!', u.warna); }
+  else if (u.jenis === 'ekor') { f.foxT = ULT_TPL.ekor.frames + 60 * Math.max(0, (f.ultLv || 1) - 1); ring(f.pos.x, f.pos.y + .08, f.pos.z, 3.5, u.warna); G.shake = Math.max(G.shake, .25); pop(f.pos.x, f.pos.y + 3.2, f.pos.z, 'SEMBILAN EKOR!', u.warna); }
   else if (u.jenis === 'peri') { if (!f.auraOn && f.d.pasif && f.d.pasif.jenis === 'aura_pulih') pop(f.pos.x, f.pos.y + 3.4, f.pos.z, 'AURA PENYEMBUH AKTIF', f.d.pasif.warna); f.auraOn = true; f.fairyT = ULT_TPL.peri.frames; f.fairyUp = 0; f.vel.y = 7; f.onGround = false; f.act = null; pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'JADI PERI!', u.warna); }
   else f.act = { kind: 'ledakanBesar', t: 0, dur: 44, hits: new Set() };
 }
@@ -3363,11 +3363,13 @@ function spawnWaterBall(f, j) {
   p.id = ++G.uid; p.mesh = projMesh('air', j.warna, p.r); p.mesh.position.copy(p.pos); G.proj.push(p); sfx('throw');
 }
 function spawnProj(f, j) {
-  const tp = TPL.proyektil, sc = scaleOf(f), F0 = fwd(f), nP = j.jumlah || 1;
-  const r = tp.size * sc * (j.bentuk === 'energi' || j.bentuk === 'gelap' ? 1.6 : 1);
+  const lvS = G.units ? Math.max(1, f.lastSkLv || 1) : 1, tp = TPL.proyektil, sc = scaleOf(f), F0 = fwd(f), nP = (j.jumlah || 1) + (j.jumlah ? Math.floor((lvS - 1) / 2) : 0); // Perang Lembah: tiap level jurus bola lebih besar dan cepat; Api Rubah tambah 1 bola di level 3 dan 5
+  const r = tp.size * sc * (j.bentuk === 'energi' || j.bentuk === 'gelap' ? 1.6 : 1) * (1 + MOBA.skSize * (lvS - 1));
   for (let q = 0; q < nP; q++) { const off = nP > 1 ? (q - (nP - 1) / 2) * .2 : 0, cs = Math.cos(off), sn = Math.sin(off), F = { x: F0.x * cs + F0.z * sn, z: -F0.x * sn + F0.z * cs };
   const p = { pos: new THREE.Vector3(f.pos.x + F.x * .7, f.pos.y + 1.25 * sc, f.pos.z + F.z * .7), vel: new THREE.Vector3(F.x * tp.speed, j.lengkung ? 6 : 0, F.z * tp.speed), g: j.lengkung ? 14 : 0, r, dmg: j.dmg || tp.dmg, fixedDmg: !!j.dmg, kb: tp.kb, shape: j.bentuk, col: j.warna, owner: f, life: 120, spin: rnd(4, 8) };
-  if (j.pesona) p.pesona = true;
+  if (G.units) p.skMul = 1 + MOBA.skDmg * (lvS - 1); // damage ikut level jurus saat dilempar
+  if (j.pesona) { p.pesona = true; p.pesonaT = 96 + 18 * (lvS - 1); }
+  if (lvS > 1) { p.vel.x *= 1 + .05 * (lvS - 1); p.vel.z *= 1 + .05 * (lvS - 1); }
   p.id = ++G.uid; p.mesh = projMesh(j.bentuk, j.warna, r); p.mesh.position.copy(p.pos); G.proj.push(p); }
   sfx(j.bentuk === 'energi' || j.bentuk === 'gelap' ? 'energi' : 'throw');
 }
@@ -3949,8 +3951,8 @@ function updateProj() {
         if (o.shieldT > 0 || (o.frontT > 0 && frontOf(o, p.pos))) { p.vel.x *= -1.1; p.vel.z *= -1.1; p.owner = o; sfx('block'); spark(p.pos.x, p.pos.y, p.pos.z, o.frontT > 0 ? '#ffe58a' : '#9be7ff', 6); if (o.frontT > 0) pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MEMANTUL!', '#ffe58a'); break; }
         const at = p.owner && !p.owner.out ? p.owner : null;
         const dir = new THREE.Vector3(p.vel.x, 0, p.vel.z); if (dir.lengthSq() < .01) dir.set(o.pos.x - p.pos.x, 0, o.pos.z - p.pos.z); if (dir.lengthSq() < .0001) dir.set(1, 0, 0); dir.normalize();
-        const ok = applyHit(at, o, p.dmg, dir, p.kb, p.hold ? 0 : 4, { proj: true, blind: p.shape === 'gelap', fixed: !!p.fixedDmg, normal: !!p.normal });
-        if (ok && p.pesona) charmF(o, at);
+        const ok = applyHit(at, o, p.dmg, dir, p.kb, p.hold ? 0 : 4, { proj: true, blind: p.shape === 'gelap', fixed: !!p.fixedDmg, normal: !!p.normal, skMul: p.skMul });
+        if (ok && p.pesona) charmF(o, at, p.pesonaT);
         if (ok && p.hold) { o.slowT = ULT_TPL.peri.holdT; o.rootT = ULT_TPL.peri.rootT; o.vel.x = o.vel.z = 0; pop(o.pos.x, o.pos.y + 2.4, o.pos.z, 'TERTAHAN', '#ffb6e6'); }
         p.dead = true; break;
       }
@@ -4813,18 +4815,34 @@ function cloneStep(sh) {
   if (gy > -50 && sh.y <= gy) { sh.y = gy; sh.vy = 0; sh.air = false; } else sh.air = true;
   if (sh.y < -12) { sh.dead = true; return; }
   if (shadeTick(sh)) return;
-  let o = sh.tgt; if (!o || o.ko || o.out || !shadeVisible(o, me)) { const es = enemiesOf(me).filter(e => !e.ko && !e.out && shadeVisible(e, me)); sh.tgt = o = es.length ? es[Math.random() * es.length | 0] : null; }
-  if (!o) { sh.moving = false; return; }
-  const dx = o.pos.x - sh.x, dz = o.pos.z - sh.z, d = Math.hypot(dx, dz) || .001;
-  sh.yaw = Math.atan2(dx, dz); sh.moving = d > sh.reach * .8 && sh.shootT <= 0 && !(sh.rootT > 0);
-  if (sh.moving) { const st = Math.min(d - sh.reach * .7, me.run * (sh.slowT > 0 ? .5 : 1) * DT), nx = sh.x + dx / d * st, nz = sh.z + dz / d * st, ng = groundAt(nx, nz, sh.y + .4); // jangan jalan ke luar arena
+  let o = sh.tgt;
+  if (G.units) { // Perang Lembah: klon langsung menyerang yang terdekat (jagoan dulu, lalu pasukan, monster hutan, dan menara), kalau kosong ikut di dekat pemiliknya
+    const bad = !o || (o.pos ? (o.ko || o.out || !shadeVisible(o, me)) : o.dead); if (bad || (G.t + sh.id) % 20 === 0) o = sh.tgt = cloneTarget(sh, me); }
+  else if (!o || o.ko || o.out || !shadeVisible(o, me)) { const es = enemiesOf(me).filter(e => !e.ko && !e.out && shadeVisible(e, me)); sh.tgt = o = es.length ? es[Math.random() * es.length | 0] : null; }
+  if (!o) { const fx = me.pos.x - sh.x, fz = me.pos.z - sh.z, fd = Math.hypot(fx, fz); sh.moving = !!G.units && fd > 2.5 && !me.ko && !(sh.rootT > 0);
+    if (sh.moving) { const st = Math.min(fd - 2, me.run * DT), nx = sh.x + fx / fd * st, nz = sh.z + fz / fd * st, ng = groundAt(nx, nz, sh.y + .4); if (ng > sh.y - 2.5) { sh.x = nx; sh.z = nz; sh.yaw = Math.atan2(fx, fz); } else sh.moving = false; }
+    return; }
+  const hero = !!o.pos, ox = hero ? o.pos.x : o.x, oy = hero ? o.pos.y : o.y, oz = hero ? o.pos.z : o.z, reach = sh.reach + (hero ? 0 : o.r || 0);
+  const dx = ox - sh.x, dz = oz - sh.z, d = Math.hypot(dx, dz) || .001;
+  sh.yaw = Math.atan2(dx, dz); sh.moving = d > reach * .8 && sh.shootT <= 0 && !(sh.rootT > 0);
+  if (sh.moving) { const st = Math.min(d - reach * .7, me.run * (sh.slowT > 0 ? .5 : 1) * DT), nx = sh.x + dx / d * st, nz = sh.z + dz / d * st, ng = groundAt(nx, nz, sh.y + .4); // jangan jalan ke luar arena
     if (ng > sh.y - 2.5) { sh.x = nx; sh.z = nz; } else sh.moving = false; }
-  if (!sh.air && ((o.pos.y - sh.y > 1.2 && d < 6) || Math.random() < .006)) { sh.vy = T.jumpV; sh.air = true; }
-  if (--sh.cd <= 0 && d < sh.reach && Math.abs(o.pos.y - sh.y) < 1.6) {
+  if (!sh.air && ((oy - sh.y > 1.2 && d < 6 && hero) || (!G.units && Math.random() < .006))) { sh.vy = T.jumpV; sh.air = true; }
+  if (--sh.cd <= 0 && d < reach && (Math.abs(oy - sh.y) < 1.6 || !hero)) {
     sh.cd = T.punchEvery; sh.punchT = 10;
-    if (sh.blindT > 0 && Math.random() < TPL.proyektil.blindMiss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS (GELAP)', '#b48cff'); o.missT = 12; } }
-    else applyHit(me, o, sh.dmg, new THREE.Vector3(dx / d, 0, dz / d), 4, 3, { fixed: true, shade: true });
-  } else if (d > 4 && d < 13 && sh.cdB <= 0 && !sh.air) { sh.cdB = T.orbEvery; sh.shootT = 14; cloneOrb(sh, dx / d, dz / d); }
+    if (sh.blindT > 0 && Math.random() < TPL.proyektil.blindMiss) { if (hero && !o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS (GELAP)', '#b48cff'); o.missT = 12; } }
+    else if (hero) applyHit(me, o, sh.dmg, new THREE.Vector3(dx / d, 0, dz / d), 4, 3, { fixed: true, shade: true });
+    else damageUnit(o, sh.dmg * MOBA.skillMul, me);
+  } else if (hero && d > 4 && d < 13 && sh.cdB <= 0 && !sh.air) { sh.cdB = T.orbEvery; sh.shootT = 14; cloneOrb(sh, dx / d, dz / d); }
+}
+function cloneTarget(sh, me) { // sasaran klon di Perang Lembah: jagoan lawan terdekat (13 m), kalau tidak ada pasukan, monster hutan, atau bangunan yang tidak kebal (10 m)
+  let best = null, bd = 13;
+  for (const e of enemiesOf(me)) { if (e.ko || e.out || !shadeVisible(e, me)) continue; const d = Math.hypot(e.pos.x - sh.x, e.pos.z - sh.z); if (d < bd) { bd = d; best = e; } }
+  if (best) return best; bd = 10;
+  for (const u of G.units) { if (u.dead || u.team === me.team || u.kind === 'fountain' || (isBld(u) && unitGuarded(u)) || ((u.kind === 'creep' || u.kind === 'neutral') && !unitSeen(me.team, u))) continue;
+    if (u.kind === 'neutral' && !u.tg && Math.hypot(me.pos.x - u.x, me.pos.z - u.z) > 8) continue; // monster hutan hanya kalau pemiliknya sedang di kemah itu
+    const d = Math.hypot(u.x - sh.x, u.z - sh.z) - u.r; if (d < bd) { bd = d; best = u; } }
+  return best;
 }
 function cloneOrb(sh, ux, uz) { // klon juga menembakkan bola hitam
   const tp = TPL.proyektil, me = sh.owner, j = me.d.jurus.find(j => j.bentuk === 'gelap') || { warna: '#9b5cff' }, r = tp.size * 1.6;

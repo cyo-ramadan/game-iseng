@@ -13,14 +13,17 @@ Main di: https://cyo-ramadan.github.io/game-iseng/perang-lembah/ (setelah dipasa
 - Komputer ikut berburu: pemburu hutan mengincar Naga Bara mulai level 4 dan Penjaga Purba mulai level 7, teman di dekatnya membantu.
 - Ikon 🐉 dan 👑 di peta kecil, nama monster di atas bar darahnya, dan sisa waktu berkah di pojok kiri bawah.
 
+- **Jurus naik level terasa:** tiap level jurus damage +25% (level 5 = 2x lipat) dan jeda -8%. Bola jurus makin besar dan cepat. Pamungkas +35% damage tiap level.
+- **Klon Bayangan langsung menyerang:** klon mengincar lawan terdekat, jagoan dulu (13 m), kalau tidak ada pasukan, monster hutan yang sedang dilawan, atau menara yang tidak kebal (10 m). Kalau kosong, klon ikut di dekat pemiliknya.
+
 ## Sekar, Siluman Rubah (jagoan baru)
 
 Tipe Buku (serangan jarak jauh). Telinga rubah runcing dan 3 ekor jingga berujung putih.
 
-- **Api Rubah:** tiga bola api melesat menyebar ke depan. Jeda 5 detik.
+- **Api Rubah:** tiga bola api melesat menyebar ke depan, jadi empat di level 3 dan lima di level 5. Jeda 5 detik.
 - **Lompat Rubah:** menerjang cepat ke depan, menabrak dan mementalkan lawan. Jeda 7 detik.
-- **Pesona Rubah:** kecupan berbentuk hati. Jagoan lawan yang kena terpesona 1,6 detik: berjalan pelan mendekati Sekar dan tidak bisa memukul atau pakai jurus. Jeda 11 detik.
-- **Sembilan Ekor (pamungkas):** ekor jadi sembilan dan menyala selama 7 detik, lari 25% lebih cepat, tiap 0,6 detik tiga api rubah mengejar lawan terdekat (10 m). Tiap api yang kena memulihkan sedikit darah Sekar. Jeda 40 detik.
+- **Pesona Rubah:** kecupan berbentuk hati. Jagoan lawan yang kena terpesona 1,6 detik (+0,3 detik tiap level): berjalan pelan mendekati Sekar dan tidak bisa memukul atau pakai jurus. Jeda 11 detik.
+- **Sembilan Ekor (pamungkas):** ekor jadi sembilan dan menyala selama 7 detik (+1 detik tiap level pamungkas), lari 25% lebih cepat, tiap 0,6 detik tiga api rubah (+1 tiap level pamungkas) mengejar lawan terdekat (10 m). Tiap api yang kena memulihkan sedikit darah Sekar. Jeda 40 detik.
 
 ## Catatan teknis
 
