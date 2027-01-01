@@ -5177,7 +5177,7 @@ function syncVisuals() {
   syncSlashes(); mobaVisual(); syncPuddles(); syncDim(); syncHidden(); updateFog(); syncSnakes(); syncDoves(); syncBolts(); syncShades(); syncGates(); updateAfterimages();
   for (const f of G.fighters) {
     const P = f.P, viewer = G.fighters[G.me], friendly = f === viewer || (viewer && viewer.team === f.team), hidden = (f.invisT > 0 && !friendly && !(viewer && viewer.eyeT > 0)) || (!friendly && !viewerSees(f)); // tak terlihat: menghilang atau tertutup kabut
-    const vis = !f.out && !hidden && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2);
+    const vis = !f.out && !hidden && !(f.ride && f.ride.train && !f.ride.dead) && !(f.inv > 0 && !f.dummy && !f.ko && (f.inv >> 2) % 2); // naik kereta: badan di dalam kereta, yang kelihatan gambar kepala di atasnya
     P.root.visible = vis; setGhost(P, (f.invisT > 0 && friendly) || f.bayangT > 0); setGlowForm(P, f.glowT > 0 && !(f.invisT > 0));
     if (!P.sword && f.swordT > 0) { const sw = new THREE.Group(); const bl = new THREE.Mesh(geo('hBlade', () => new THREE.BoxGeometry(.07, .75, .025)), pm('iBladeM', () => toon('#e6edf5', { emissive: '#334455' }))); bl.position.y = -.42; const gd = new THREE.Mesh(geo('hGuard', () => new THREE.BoxGeometry(.24, .05, .06)), pm('iGuardM', () => toon('#ffcc33'))); gd.position.y = -.05; sw.add(bl, gd); sw.position.set(0, -.68, .1); sw.rotation.x = -Math.PI / 2; handAdd(P, sw); P.sword = sw; }
     if (P.sword) P.sword.visible = f.swordT > 0;
@@ -5329,7 +5329,7 @@ const _v = new THREE.Vector3();
 function insideBadges(hc) { // penanda siapa yang ada di dalam Kopdes atau di kereta/kendaraan; kelihatan kedua tim selama kendaraannya kelihatan
   const vw = G.fighters[G.me], groups = new Map();
   for (const f of G.fighters) { if (f.out || f.ko) continue; const V = f.sucked && f.sucked.kopdes ? f.sucked : f.ride; if (!V || V.dead) continue; if (!groups.has(V)) groups.set(V, []); groups.get(V).push(f); }
-  for (const [V, L] of groups) { const isK = !!V.kopdes, x = isK ? V.x : V.pos.x, z = isK ? V.z : V.pos.z, top = isK ? (V.solid ? V.solid.top : V.y + 2.45) : V.pos.y + 1.6, y = top + (isK ? 1.1 : 2.9);
+  for (const [V, L] of groups) { const isK = !!V.kopdes, x = isK ? V.x : V.pos.x, z = isK ? V.z : V.pos.z, top = isK ? (V.solid ? V.solid.top : V.y + 2.45) : V.pos.y + 1.6, y = top + (isK ? 1.1 : V.train ? 1.3 : 2.9);
     const friendly = vw && L.some(o => o.team === vw.team); if (!friendly && !viewerSeesPoint(x, top + .3, z)) continue;
     const s = toScreen(x, y, z); if (!s.ok) continue; const R = 18, gap = 4, w = L.length * (R * 2 + gap) - gap; let cx = s.x - w / 2 + R;
     hc.fillStyle = 'rgba(20,12,40,.72)'; rr2(hc, s.x - w / 2 - 6, s.y - R - 6, w + 12, R * 2 + 12, 14); hc.fill();
@@ -5343,7 +5343,7 @@ function drawHUD() {
   const dpr = hud.width / VW; hc.setTransform(HS * dpr, 0, 0, HS * dpr, 0, 0);
   hc.textAlign = 'center';
   for (const f of G.fighters) {
-    const vw = G.fighters[G.me]; if (f.out || f.ko || (f.sucked && f.sucked.kopdes) || (f.invisT > 0 && f.team !== vw.team && !(vw.eyeT > 0)) || !viewerSees(f)) continue;
+    const vw = G.fighters[G.me]; if (f.out || f.ko || (f.sucked && f.sucked.kopdes) || (f.ride && f.ride.train && !f.ride.dead) || (f.invisT > 0 && f.team !== vw.team && !(vw.eyeT > 0)) || !viewerSees(f)) continue;
     const s = toScreen(f.pos.x, f.pos.y + (2.55 + mountY(f)) * scaleOf(f), f.pos.z); if (!s.ok) continue;
     if (vw.eyeT > 0 && f.team !== vw.team) { const bw = 46, fr = Math.max(0, f.hp) / f.maxHp; hc.fillStyle = 'rgba(20,10,40,.8)'; hc.fillRect(s.x - bw / 2, s.y - 24, bw, 7); hc.fillStyle = fr > .5 ? '#7dff9b' : fr > .25 ? '#ffd23f' : '#ff6b6b'; hc.fillRect(s.x - bw / 2 + 1, s.y - 23, (bw - 2) * fr, 5); if (f.invisT > 0) { hc.font = '800 12px "Baloo 2",system-ui'; hc.fillStyle = '#c9a8ff'; hc.fillText('👁 menghilang', s.x, s.y - 28); } }
     hc.fillStyle = colOf(f); hc.font = '800 14px "Baloo 2",system-ui';
@@ -6298,7 +6298,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 159; // naikkan setiap update, sama dengan version.json
+const BUILD = 160; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

@@ -32,3 +32,6 @@
 
 ## v159
 - Penanda isi di atas Kopdes dan kereta/kendaraan sekarang memakai gambar kepala jagoan (sama dengan gambar di bar darah atas), dengan cincin warna tim. Jagoanmu sendiri diberi lingkar putih tambahan.
+
+## v160
+- Jagoan yang naik kereta (lokomotif Fatih dan item KRL) sekarang ada di dalam kereta, badannya tidak kelihatan di atas kereta. Siapa yang di dalam ditunjukkan gambar kepala di atas kereta, tanpa tulisan nama yang bertumpuk. Mengemudikan, kena serangan, dan turun (tombol lompat) tetap seperti sebelumnya. Perahu Layar tetap dinaiki di atasnya.
