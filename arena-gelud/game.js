@@ -1640,7 +1640,7 @@ function spawnMeteors(f, j) {
   }
   pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'HUJAN METEOR!', j.warna); sfx('ult');
 }
-function spawnStarRocks(f) { // item Meteor: 2 batu angkasa biru jatuh di dekat, mengincar lawan kalau ada
+function spawnStarRocks(f) { // item Meteor: 3 batu angkasa biru jatuh di dekat, mengincar lawan kalau ada
   const T = ITEM_T; if (!G.meteors) G.meteors = [];
   const foes = enemiesOf(f).filter(o => !o.ko && !o.out && Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) < T.metR + 2).sort(() => Math.random() - .5);
   for (let k = 0; k < T.metN; k++) {
@@ -1668,6 +1668,7 @@ function starRockLand(M) {
     for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - x, u.z - z) < T.metHitR + u.r) yoyoHit(f, u, T.metDmg);
     hitShades(f, x, y + 1, z, T.metHitR, null, 1, T.metDmg);
   }
+  addFire(x, z, y, T.metFireR, T.metFire, f); // setelah jatuh: area api 5 detik (1 damage/detik, padam kena air)
 }
 function meteorMesh() {
   const g = new THREE.Group();
@@ -2992,26 +2993,62 @@ function rusuhStep() { // bahaya Arena Rusuh, bergantian tiap 30 detik: lantai p
   H.rocks = H.rocks.filter(r => !r.dead);
   if (--H.t <= 0) { H.kind = null; H.next = T.hzEvery - T.hzDur; H.zones = []; }
 }
+const PALM_SHOUT = ['Heeeeyy!!!!', 'Antek-Antek', 'Antek Asing!']; // teriakan monster sawit waktu menggebuk (dari cyo)
+const PALM_BONUS = { max: 4, R: 1.9, every: 60, dmg: 6, kb: 5, kbV: 3, burn: 360, gone: 120 }; // monster sawit yang dapat kill: tinggal di map; api 6 detik = gosong
+function palmShout(tr) { if ((tr.shoutAt ?? -999) > G.t - 18) return; tr.shoutAt = G.t; pop(tr.x + rnd(-.3, .3), tr.y + 3.9, tr.z, pick(PALM_SHOUT), pick(['#ffdd55', '#ff7a5a', '#9dff7a'])); }
+function palmKillCheck(tr, o, ko0) { if (!ko0 && o.ko && !tr.kill) { tr.kill = true; pop(tr.x, tr.y + 4.6, tr.z, 'MONSTER SAWIT DAPAT KILL!', '#ff5a5a'); } }
+function palmBonusAdd(tr, f, K) { // domain lepas: monster yang dapat kill jadi unit bonus permanen tim Dr. Wo
+  tr.owner = f; tr.team = f.team; tr.hitAt = new Map(); tr.K = null; tr.m.position.y = tr.y; (G.palmBonus || (G.palmBonus = [])).push(tr);
+  pop(tr.x, tr.y + 4.2, tr.z, 'MONSTER SAWIT TINGGAL!', '#7dff9b'); spark(tr.x, tr.y + 1.5, tr.z, '#7dff9b', 10);
+  const mine = G.palmBonus.filter(q => q.owner === f && !q.dead); while (mine.length > PALM_BONUS.max) palmRemove(mine.shift()); }
+function palmRemove(tr) { if (tr.dead) return; tr.dead = true; fxGroup.remove(tr.m); if (tr.burnFx) { fxGroup.remove(tr.burnFx); tr.burnFx = null; } spark(tr.x, tr.y + 1.5, tr.z, '#6a5a3a', 10);
+  if (G.kebuns) for (const K of G.kebuns) { const i = K.trees.indexOf(tr); if (i >= 0) K.trees.splice(i, 1); }
+  for (const o of G.fighters) if (o.palmPin && o.palmPin.tr === tr) palmPinEnd(o); }
+function palmChar(tr) { // kena api 6 detik: gosong hitam, terbakar sebentar, lalu hilang
+  tr.charT = 0; tr.m.traverse(o => { if (o.isMesh && o.material && o.material !== OUTLINE) o.material = BURNT_M(); });
+  const fg = new THREE.Group(); for (let i = 0; i < 6; i++) { const sp = flameSprite(); sp.userData = { y: .6 + i * .5, x: rnd(-.5, .5), z: rnd(-.5, .5), ph: rnd(0, 6.28), h: rnd(1, 1.6) }; fg.add(sp); } fg.position.set(tr.x, tr.y, tr.z); fxGroup.add(fg); tr.burnFx = fg;
+  pop(tr.x, tr.y + 4.2, tr.z, 'MONSTER SAWIT GOSONG!', '#ff7a2a'); }
+function palmAnim(tr) { const b = tr.m.userData.body; if (tr.smack > 0) tr.smack--; b.rotation.x = tr.smack > 0 ? Math.sin(tr.smack / 12 * Math.PI) * .55 : Math.sin(G.t * .05 + tr.ph) * .05; for (const arm of tr.m.userData.arms) arm.rotation.x = tr.smack > 0 ? -1.2 * Math.sin(tr.smack / 12 * Math.PI) : Math.sin(G.t * .08 + tr.ph) * .15; }
+function updatePalms() { // semua monster sawit (di domain dan yang tinggal): bisa gosong kena api, bisa tersedot Gerbang Langit; yang tinggal ikut menggebuk lawan
+  const list = []; if (G.kebuns) for (const K of G.kebuns) if (K.t > 20 && ULT_TPL.kebun.frames - K.t >= 20 && K.owner) for (const tr of K.trees) { tr.team = K.owner.team; list.push(tr); }
+  if (G.palmBonus) { for (const tr of G.palmBonus) if (!tr.dead) { palmAnim(tr); list.push(tr); } G.palmBonus = G.palmBonus.filter(tr => !tr.dead); }
+  const host = G.net !== 'client', GT = ULT_TPL.gerbang;
+  for (const tr of list) { if (tr.dead) continue;
+    if (tr.burnFx) for (const sp of tr.burnFx.children) { const u = sp.userData, fl = .8 + .3 * Math.sin(G.t * .35 + u.ph); sp.position.set(u.x, u.y + u.h * fl / 2, u.z); sp.scale.set(u.h * .6, u.h * fl, 1); }
+    if (tr.charT !== undefined) { if (host && ++tr.charT >= PALM_BONUS.gone) { pop(tr.x, tr.y + 3, tr.z, 'monster sawit habis terbakar', '#9a7a6a'); palmRemove(tr); } continue; }
+    if (!host) continue;
+    if (G.fires && G.fires.some(F => !F.dead && Math.abs(F.y - tr.y) < 1.5 && Math.hypot(F.x - tr.x, F.z - tr.z) < F.r + .7) && (tr.fireT = (tr.fireT || 0) + 1) >= PALM_BONUS.burn) { palmChar(tr); continue; }
+    let gone = false; for (const g of G.gates) { if (g.pre > 0 || g.dead || !g.owner || g.owner.team === tr.team) continue; const dx = g.x - tr.x, dz = g.z - tr.z, d = Math.hypot(dx, dz); if (d > GT.R) continue;
+      const st = Math.min(d, GT.strong * .8 * (1 - d / GT.R * .4) * DT); tr.x += dx / (d || 1) * st; tr.z += dz / (d || 1) * st; tr.m.position.x = tr.x; tr.m.position.z = tr.z; tr.m.rotation.z = Math.sin(G.t * .4) * .15; // dicabut dan tersedot gerbang
+      if (d < GT.capR + .4) { pop(g.x, g.y + 2, g.z, 'TERHISAP!', '#ffe58a'); palmRemove(tr); gone = true; break; } }
+    if (gone || !tr.owner || tr.K !== null) continue;
+    for (const o of G.fighters) { if (o.ko || o.out || o.sucked || o.team === tr.team || Math.abs(o.pos.y - tr.y) > 2.5) continue; const dx = o.pos.x - tr.x, dz = o.pos.z - tr.z, d = Math.hypot(dx, dz); if (d > PALM_BONUS.R) continue; // monster yang tinggal menggebuk lawan yang mendekat
+      if ((tr.hitAt.get(o) ?? -999) > G.t - PALM_BONUS.every) continue; tr.hitAt.set(o, G.t); tr.smack = 12; const ko0 = o.ko;
+      applyHit(tr.owner.out ? null : tr.owner, o, PALM_BONUS.dmg, new THREE.Vector3(dx / (d || 1), 0, dz / (d || 1)), PALM_BONUS.kb, PALM_BONUS.kbV, { fixed: true }); palmShout(tr); sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'DIGEBUK SAWIT!', '#7dff9b'); } }
+}
+function kebunEscaper(o) { // yang bisa keluar dari Domain Sawit (pilihan cyo): Gelombang Air Aqua, flicker Tameng Merpati Sadara, Wujud Peri Ruciken (terbang)
+  return !!((o.act && o.act.j && o.act.j.jenis === 'ombak' && o.act.beam) || o.fairyT > 0 || (o.flickAt !== undefined && G.t - o.flickAt < 6)); }
 function updateKebuns() {
   if (!G.kebuns || !G.kebuns.length) return; const T = ULT_TPL.kebun;
   for (const K of G.kebuns) { K.t--; const f = K.owner, rise = Math.min(1, (T.frames - K.t) / 20), sink = Math.min(1, K.t / 20);
-    for (const tr of K.trees) { tr.m.position.y = tr.y - 3 * (1 - Math.min(rise, sink)); const b = tr.m.userData.body; if (tr.smack > 0) tr.smack--; b.rotation.x = tr.smack > 0 ? Math.sin(tr.smack / 12 * Math.PI) * .55 : Math.sin(G.t * .05 + tr.ph) * .05; for (const arm of tr.m.userData.arms) arm.rotation.x = tr.smack > 0 ? -1.2 * Math.sin(tr.smack / 12 * Math.PI) : Math.sin(G.t * .08 + tr.ph) * .15; }
+    for (const tr of K.trees) { tr.m.position.y = tr.y - 3 * (1 - (tr.kill ? rise : Math.min(rise, sink))); const b = tr.m.userData.body; if (tr.smack > 0) tr.smack--; b.rotation.x = tr.smack > 0 ? Math.sin(tr.smack / 12 * Math.PI) * .55 : Math.sin(G.t * .05 + tr.ph) * .05; for (const arm of tr.m.userData.arms) arm.rotation.x = tr.smack > 0 ? -1.2 * Math.sin(tr.smack / 12 * Math.PI) : Math.sin(G.t * .08 + tr.ph) * .15; }
     if (K.t > 0 && rise >= 1 && f && !f.out && G.net !== 'client') for (const o of G.fighters) { if ((o.ko || o.out) && o.palmPin) palmPinEnd(o); if (o.ko || o.out || o.sucked || o.team === f.team) continue;
       if (o.palmPin && o.palmPin.K === K) { const pp = o.palmPin; if (--pp.t <= 0) { palmPinEnd(o); continue; } // nyangkut di monster sawit: ditahan tali, kalau dipentalkan ditarik balik
         pp.cyc = (pp.cyc || 0) + 1; const ph = (pp.cyc - 12 + T.pinCycle * 99) % T.pinCycle, jl = Math.hypot(pp.x - pp.tr.x, pp.z - pp.tr.z) || 1, jx = (pp.x - pp.tr.x) / jl, jz = (pp.z - pp.tr.z) / jl; // dipentalkan monster, ditarik tali, siap dipentalkan lagi: satu putaran 0,4 detik
-        if (ph === 0) { pp.tr.smack = 12; applyHit(f, o, T.pinDmg, new THREE.Vector3(jx, 0, jz), 0, 0, { fixed: true }); /* 7 gebukan x 6 = 42 dalam 3 detik */ sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'DIGEBUK SAWIT!', '#7dff9b'); }
+        if (ph === 0) { pp.tr.smack = 12; const ko0 = o.ko; applyHit(f, o, T.pinDmg, new THREE.Vector3(jx, 0, jz), 0, 0, { fixed: true }); palmShout(pp.tr); palmKillCheck(pp.tr, o, ko0); /* 7 gebukan x 6 = 42 dalam 3 detik */ sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'DIGEBUK SAWIT!', '#7dff9b'); }
         const out = pp.cyc < 12 ? 0 : ph < 7 ? Math.sin(ph / 7 * Math.PI / 2) : ph < 20 ? 1 - (ph - 7) / 13 : 0;
         o.pos.x = pp.x + jx * out * 1.1; o.pos.z = pp.z + jz * out * 1.1; const pg = groundAt(o.pos.x, o.pos.z, o.pos.y + 1.5); if (pg > -Infinity) o.pos.y = pg + out * .35; o.vel.set(0, 0, 0); o.hitstun = Math.max(o.hitstun, 2); o.act = null; palmPinRope(o);
         continue; }
       if (o.ping) { if (o.ping.t-- > 0 && !o.palmPin) { o.pos.x += o.ping.x * DT; o.pos.z += o.ping.z * DT; o.vel.x = o.vel.z = 0; } else o.ping = null; } // pingpong: meluncur lurus antara Dr. Wo dan pagar sawit
-      const dx = o.pos.x - K.x, dz = o.pos.z - K.z, d = Math.hypot(dx, dz), inn = K.inside.has(o.slot); if (Math.abs(o.pos.y - K.y) > 4) continue;
+      const dx = o.pos.x - K.x, dz = o.pos.z - K.z, d = Math.hypot(dx, dz); let inn = K.inside.has(o.slot); if (Math.abs(o.pos.y - K.y) > 4 && !(inn && o.fairyT > 0)) continue;
+      if (inn && kebunEscaper(o)) { if (d > K.R + .3) { K.inside.delete(o.slot); inn = false; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'LOLOS DARI DOMAIN!', '#9fe8ff'); } continue; } // jurus yang bisa lolos dari Domain Sawit
       if (inn ? d > K.R - .9 : d < K.R + .7 && d > K.R - 1.5) { // terkurung di dalam: digebuk masuk lagi; dari luar: ditolak keluar
         const dir = new THREE.Vector3(inn ? -dx : dx, 0, inn ? -dz : dz).normalize(); if (inn && d > K.R + .3) { o.pos.x = K.x + dx / d * (K.R - .5); o.pos.z = K.z + dz / d * (K.R - .5); }
         const pingOn = inn && f.jogetT > 0 && Math.hypot(f.pos.x - K.x, f.pos.z - K.z) < K.R, ping = pingOn; // selama Ok Gas, pagar sawit memantulkan balik lebih sering // pingpong dengan Ok Gas: makin dekat Dr. Wo ke pagar, makin sering
         if ((K.hitAt.get(o) ?? -999) > G.t - (ping ? T.pingEvery : T.every)) continue; K.hitAt.set(o, G.t);
         let best = null, bd = 1e9; for (const tr of K.trees) { const q = Math.hypot(tr.x - o.pos.x, tr.z - o.pos.z); if (q < bd) { bd = q; best = tr; } } if (best) best.smack = 12;
-        applyHit(f, o, T.dmg, dir, T.kb, T.kbV); if (o.jogetT > 0 || o.stoneT > 0) { o.vel.x = dir.x * T.kb; o.vel.z = dir.z * T.kb; } if (pingOn && o.ping) { o.ping = { x: dir.x * T.pingSpeed, z: dir.z * T.pingSpeed, t: 60 }; o.vel.set(0, 0, 0); } /* yang sedang meluncur dipantulkan balik lurus ke Dr. Wo */ sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, inn ? 'DIGEBUK SAWIT!' : 'DITOLAK SAWIT!', '#7dff9b'); } }
-    if (K.t <= 0) { for (const o of G.fighters) { if (o.palmPin && o.palmPin.K === K) palmPinEnd(o); o.ping = null; } for (const tr of K.trees) fxGroup.remove(tr.m); fxGroup.remove(K.soil); K.dead = true; } }
+        const ko0 = o.ko; applyHit(f, o, T.dmg, dir, T.kb, T.kbV); if (best) { palmShout(best); palmKillCheck(best, o, ko0); } if (o.jogetT > 0 || o.stoneT > 0) { o.vel.x = dir.x * T.kb; o.vel.z = dir.z * T.kb; } if (pingOn && o.ping) { o.ping = { x: dir.x * T.pingSpeed, z: dir.z * T.pingSpeed, t: 60 }; o.vel.set(0, 0, 0); } /* yang sedang meluncur dipantulkan balik lurus ke Dr. Wo */ sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, inn ? 'DIGEBUK SAWIT!' : 'DITOLAK SAWIT!', '#7dff9b'); } }
+    if (K.t <= 0) { for (const o of G.fighters) { if (o.palmPin && o.palmPin.K === K) palmPinEnd(o); o.ping = null; } for (const tr of K.trees) { if (tr.kill && !tr.dead && f && !f.out) palmBonusAdd(tr, f, K); else { fxGroup.remove(tr.m); if (tr.burnFx) fxGroup.remove(tr.burnFx); } } fxGroup.remove(K.soil); K.dead = true; } }
   G.kebuns = G.kebuns.filter(K => !K.dead);
 }
 function endDomain() { if (G) G.domain = null; if (domainGroup) { scene.remove(domainGroup); domainGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); domainGroup = null; } }
@@ -4288,7 +4325,7 @@ function ringOut(f) {
 /* ---- barang ---- */
 const ITEMS = ['esteh', 'bintang', 'kristal', 'sepatu', 'petasan', 'kristal', 'pedang', 'tameng', 'mata', 'roket', 'tenis', 'bolaair', 'jampasir', 'meteor', 'obat', 'palu', 'petir', 'love', 'ghost', 'kail', 'kristales', 'krl', 'perahu'];
 const itemPool = () => STAGE.moba || (G && G.kill) ? ITEMS.filter(k => k !== 'love') : ITEMS; // di Perang Menara tidak ada nyawa, jadi tidak ada item love
-const ITEM_T = { pedang: 600, pedangDmg: 1.4, pedangKb: 1.8, tameng: 360, mata: 1200, mataHeal: 25, roket: 3, roketDmg: 9, roketSpd: 13, roketLife: 300, bomR: 3.4, bomDmg: 12, bomKb: 13, bomKbV: 6, metN: 2, metR: 6, metDmg: 9, metStun: 60, metHitR: 1.7, treeDrop: .2, palu: 600, paluChance: .15, paluStun: 60, petirSlow: 120, ghost: 300, kailRange: 17, esR: 5 }; // kristal es: bekukan semua lawan dalam 5 m seperti jurus beku Ruciken // ghost: menghilang 5 detik; rante kail: tarik seperti kait Ruciken dengan jangkauan 17 m (kait Ruciken 11 m) // palu 10 detik: pukulan 15% bikin pusing 1 detik; petir: semua lawan lambat 75% selama 2 detik // treeDrop: peluang pohon rusak menjatuhkan item
+const ITEM_T = { pedang: 600, pedangDmg: 1.4, pedangKb: 1.8, tameng: 360, mata: 1200, mataHeal: 25, roket: 3, roketDmg: 9, roketSpd: 13, roketLife: 300, bomR: 3.4, bomDmg: 12, bomKb: 13, bomKbV: 6, metN: 3, metR: 6, metFire: 300, metFireR: 1.6, metDmg: 9, metStun: 60, metHitR: 1.7, treeDrop: .2, palu: 600, paluChance: .15, paluStun: 60, petirSlow: 120, ghost: 300, kailRange: 17, esR: 5 }; // kristal es: bekukan semua lawan dalam 5 m seperti jurus beku Ruciken // ghost: menghilang 5 detik; rante kail: tarik seperti kait Ruciken dengan jangkauan 17 m (kait Ruciken 11 m) // palu 10 detik: pukulan 15% bikin pusing 1 detik; petir: semua lawan lambat 75% selama 2 detik // treeDrop: peluang pohon rusak menjatuhkan item
 function itemMesh(k) {
   const g = new THREE.Group();
   if (k === 'esteh') { const c = new THREE.Mesh(geo('iCup', () => new THREE.CylinderGeometry(.22, .17, .5, 14)), pm('iTea', () => toon('#c97a2b'))); const s = new THREE.Mesh(geo('iStraw', () => new THREE.CylinderGeometry(.03, .03, .4, 6)), pm('iStrawM', () => toon('#ff5a5a'))); s.position.set(.06, .35, 0); g.add(c, s); }
@@ -4758,7 +4795,7 @@ function doveEscape(o) { // serangan ke-3: Sadara pindah acak, badan lama jadi b
   for (let k = 0; k < 50 && !spot; k++) { const an = rnd(0, 6.28), r = rnd(T.minR, T.radius), x = ox + Math.cos(an) * r, z = oz + Math.sin(an) * r; if (x < bb.x1 + 1 || x > bb.x2 - 1 || z < bb.z1 + 1 || z > bb.z2 - 1) continue;
     const gy = groundAt(x, z, oy + 12); if (gy < -2) continue; const probe = { pos: { x, y: gy, z }, onGround: true }; if (inWater(probe)) continue; spot = [x, gy, z]; }
   if (!spot) spot = [ox, oy, oz];
-  G.doves.push({ id: ++G.uid, x: ox, y: oy, z: oz, t: 0 }); o.pos.set(spot[0], spot[1] + .05, spot[2]); o.vel.set(0, 0, 0); o.hitstun = 0; o.act = null; o.doveT = 0; o.doveHits = 0; o.inv = Math.max(o.inv, 30); { const di = o.d.jurus.findIndex(j => j.jenis === 'dara'); if (di >= 0) o.cd[di] = Math.max(o.cd[di] || 0, 300); } // sesudah pindah (flicker), tameng baru bisa dipasang lagi 5 detik kemudian
+  G.doves.push({ id: ++G.uid, x: ox, y: oy, z: oz, t: 0 }); o.flickAt = G.t; o.pos.set(spot[0], spot[1] + .05, spot[2]); o.vel.set(0, 0, 0); o.hitstun = 0; o.act = null; o.doveT = 0; o.doveHits = 0; o.inv = Math.max(o.inv, 30); { const di = o.d.jurus.findIndex(j => j.jenis === 'dara'); if (di >= 0) o.cd[di] = Math.max(o.cd[di] || 0, 300); } // sesudah pindah (flicker), tameng baru bisa dipasang lagi 5 detik kemudian
   pop(spot[0], spot[1] + 2.5, spot[2], 'PINDAH!', '#ffffff'); sfx('energi');
 }
 function syncBolts() { // petir hijau suram Ada Kadabra
@@ -4955,7 +4992,7 @@ function step() {
   for (const f of G.fighters) if (!f.out) updateFighter(f);
   if (G.rusuh) { for (const f of G.fighters) { f.pos.z = 0; f.vel.z = 0; } rusuhStep(); }
   if (G.puddles) { for (const p of G.puddles) p.life--; G.puddles = G.puddles.filter(p => p.life > 0); }
-  separate(); updateAuras(); updateRails(); updateOils(); updateKebuns(); updateProj(); updateYoyos(); updateLintang(); updateBara(); FLAME_T.value = G.t / 60; updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); mobaStep(); updateFx();
+  separate(); updateAuras(); updateRails(); updateOils(); updateKebuns(); updatePalms(); updateProj(); updateYoyos(); updateLintang(); updateBara(); FLAME_T.value = G.t / 60; updateSnakes(); updateShades(); updateGates(); updateItems(); updateDomain(); envStep(); mobaStep(); updateFx();
   if (G.shake > 0) G.shake *= .88;
   if (G.timer > 0 && !G.over) G.timer--;
   if (!G.over) {
@@ -6176,7 +6213,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 153; // naikkan setiap update, sama dengan version.json
+const BUILD = 154; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -6211,5 +6248,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__AG = { applyHit, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
+window.__AG = { applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();
