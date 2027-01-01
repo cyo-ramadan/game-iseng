@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramalan Jodoh</title>
+<meta name="claude:search" content="Overlay interaktif bertema cinta untuk siaran langsung TikTok. Penonton yang mengetik jodoh di komentar mendapat kartu ramalan jodoh lucu, komentar lain jadi hati yang melayang, dan like serta gift mengisi hati besar sampai meledak jadi hujan bunga. Ada mode demo dengan tombol simulasi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#22081f;--ink:#fff0f6;--mute:#e3b5cc;--panel:#3a0f33;--line:#5c1d50;--pink:#ff4f9a;--rose:#ff2d55;--gold:#ffd36b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+body.live{background:transparent;overflow:hidden}
+body.live.hijau{background:#00ff00}
+#wrap{max-width:1240px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){#wrap{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start}}
+body.live #wrap{max-width:none;padding:0;height:100%;display:block}
+#stage{position:relative;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#1a0617;box-shadow:0 10px 40px #0008}
+body.live #stage{aspect-ratio:auto;height:100%;border-radius:0;background:transparent;box-shadow:none}
+canvas{display:block;width:100%;height:100%}
+#conn{position:absolute;left:8px;bottom:8px;font:600 12px Rubik,sans-serif;padding:3px 8px;border-radius:99px;background:#000a;color:#fff;display:none}
+body.live #conn{display:block}
+#side h1{font:38px/1.15 Pacifico,Rubik,sans-serif;margin:4px 0 6px;color:var(--pink)}
+#side p{margin:0 0 12px;color:var(--mute)}
+body.live #side{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.card h2{font:600 17px Rubik,sans-serif;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Rubik,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:#4a1442;color:var(--ink);cursor:pointer}
+button:hover{background:#5c1a52}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.gift{background:#5a0f2a;border-color:#8a1d45}
+button.on,button.main{background:var(--pink);border-color:var(--pink);color:#fff}
+input{font:16px Rubik,sans-serif;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#1a0617;color:var(--ink);flex:1 1 160px}
+ol{margin:0;padding-left:20px}ol li{margin:0 0 8px}
+code{background:#1a0617;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere;font-size:14px}
+.small{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage"><canvas id="cv" aria-label="Arena Ramalan Jodoh"></canvas><div id="conn">Menyambung ke TikFinity…</div></div>
+  <div id="side">
+    <h1>Ramalan Jodoh</h1>
+    <p>Penonton yang mengetik "jodoh" di komentar dapat kartu ramalan jodoh. Komentar lain jadi hati yang melayang, like dan gift mengisi Hati Penonton sampai meledak jadi hujan bunga. Ini mode demo: semua penonton cuma simulasi.</p>
+    <div class="card">
+      <h2>Coba jadi penonton</h2>
+      <div class="row" style="margin-bottom:10px"><input id="nama" aria-label="Nama penonton" placeholder="Nama penonton"><button id="acak">Acak nama</button></div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="main" data-a="jodoh">💘 Ketik "jodoh"</button><button data-a="chat">💬 Komen biasa</button><button data-a="like">❤️ Like x15</button><button data-a="follow">➕ Follow</button><button data-a="share">↗ Share</button>
+      </div>
+      <div class="row">
+        <button class="gift" data-g="Rose">Rose · 1</button><button class="gift" data-g="Finger Heart">Finger Heart · 5</button><button class="gift" data-g="Doughnut">Doughnut · 30</button><button class="gift" data-g="Hand Hearts">Hand Hearts · 100</button><button class="gift" data-g="Galaxy">Galaxy · 1000</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Simulasi</h2>
+      <div class="row"><button id="auto" class="on">Penonton otomatis: nyala</button><button id="suara">Suara pengumuman: mati</button><button id="reset">Ulang dari awal</button></div>
+      <p class="small" style="margin:10px 0 0">Ramalannya cuma buat hiburan. Nama yang sama di hari yang sama selalu dapat ramalan yang sama, jadi penonton bisa pamer atau protes.</p>
+    </div>
+    <div class="card">
+      <h2>Pakai di live beneran</h2>
+      <ol>
+        <li>Jalankan TikFinity Desktop di Mac dan sambungkan ke username TikTok kamu.</li>
+        <li>Di TikTok LIVE Studio, tambahkan <b>Link Source</b> dengan alamat overlay ini ditambah <code>?live=1</code>.</li>
+        <li>Atur ukurannya (rasio 3:4), taruh di atas kamera. Latarnya transparan.</li>
+      </ol>
+      <p class="small" style="margin:8px 0 0">Pilihan tambahan: <code>&amp;suara=1</code> untuk pengumuman bersuara, <code>&amp;latar=1</code> untuk latar penuh, <code>&amp;latar=hijau</code> untuk green screen.</p>
+    </div>
+  </div>
+</div>
+<script>
+{
+// ===== CORE (tanpa DOM, bisa diuji) =====
+const GIFTS={'rose':1,'tiktok':1,'gg':1,'ice cream cone':1,'finger heart':5,'rosa':10,'perfume':20,'doughnut':30,'hand hearts':100,'confetti':100,'corgi':299,'money gun':500,'galaxy':1000,'whale diving':2150,'interstellar':10000,'lion':29999,'universe':44999};
+function normalize(msg){
+  if(!msg||typeof msg!=='object')return null;
+  let ev=String(msg.event||msg.type||'').toLowerCase();const d=msg.data||{};const u=d.user||d;
+  const id=String(u.uniqueId||u.userId||d.uniqueId||'anon');
+  const base={id,nick:String(u.nickname||id),pic:typeof(u.profilePictureUrl||u.profilePicture?.url?.[0])==='string'?(u.profilePictureUrl||u.profilePicture.url[0]):''};
+  if(ev==='social'){const a=String(d.displayType||d.label||d.action||'').toLowerCase();ev=a.includes('share')?'share':a.includes('follow')?'follow':'';}
+  if(ev==='chat')return{...base,t:'chat',text:String(d.comment||'')};
+  if(ev==='like')return{...base,t:'like',n:Math.max(1,+d.likeCount||1)};
+  if(ev==='follow')return{...base,t:'follow'};
+  if(ev==='share')return{...base,t:'share'};
+  if(ev==='subscribe')return{...base,t:'gift',gift:'Langganan',diamonds:200,count:1,giftId:'sub',streak:false,end:true};
+  if(ev==='gift'){
+    const name=String(d.giftName||d.giftDetails?.giftName||d.extendedGiftInfo?.name||'Gift');
+    let dia=+(d.diamondCount??d.giftDetails?.diamondCount??d.extendedGiftInfo?.diamond_count??0);
+    if(!dia)dia=GIFTS[name.toLowerCase()]||1;
+    const type=d.giftType??d.giftDetails?.giftType;
+    return{...base,t:'gift',gift:name,diamonds:dia,count:Math.max(1,+d.repeatCount||1),giftId:String(d.giftId??name),streak:type===1,end:!!d.repeatEnd};
+  }
+  return null;
+}
+// Gift beruntun (combo) dikirim berkali-kali dengan repeatCount naik. Ambil selisihnya saja supaya tidak dobel.
+function makeStreaks(){
+  const s=new Map();
+  return e=>{
+    if(!e.streak)return e.count;
+    const k=e.id+'|'+e.giftId,prev=s.get(k)||0,delta=e.count-prev;
+    if(e.end)s.delete(k);else s.set(k,Math.max(prev,e.count));
+    return delta>0?delta:0;
+  };
+}
+function hash(str){let h=2166136261;for(const c of str){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SIFAT=['suka bikin kopi pagi-pagi','hobi tidur siang','jago masak mie instan','suka telat tapi selalu minta maaf','pecinta kucing garis keras','suka nyanyi di kamar mandi','suka jalan sore','kalau ketawa paling kenceng','pinter ngatur uang jajan','suka hujan-hujanan','begadang main game','suka motret senja','rajin bales chat','suka nonton drama sampai nangis','hafal semua menu warteg'];
+const TEMPAT=['antrian seblak','parkiran minimarket','grup WA alumni','kondangan teman','live TikTok ini','stasiun kereta','warung kopi','toko buku','lomba 17-an','kelas online','acara car free day','konser musik'];
+const KAPAN=['bulan depan','pas hujan pertama tahun ini','minggu ini','tahun ini','waktu kamu berhenti nyari','habis gajian','hari Jumat sore','pas kamu lagi jelek-jeleknya'];
+const TANDA=['sering bilang "wkwk"','suka kirim stiker kucing','pakai baju warna biru','selalu pesan es teh','selalu bawa payung','suka bilang "aman"','punya gantungan kunci lucu','kalau jalan sambil dengerin musik'];
+const INI='ABCDEFGHIJKLMNPRSTWY';
+function ramal(id,day){
+  const r=rng(hash(id.toLowerCase()+'|'+day));const p=a=>a[r()*a.length|0];
+  return{ini:INI[r()*INI.length|0],sifat:p(SIFAT),tempat:p(TEMPAT),kapan:p(KAPAN),tanda:p(TANDA),cocok:60+(r()*40|0)};
+}
+function isJodoh(t){return /jodo+h|jdh\b|ramal/i.test(t||'')}
+if(typeof module!=='undefined'){module.exports={normalize,makeStreaks,ramal,isJodoh};}
+// ===== END CORE =====
+
+if(typeof document!=='undefined'){
+const Q=new URLSearchParams(location.search);
+const LIVE=Q.has('live');
+const SCENE=!LIVE||Q.get('latar')==='1';
+if(LIVE){document.body.classList.add('live');if(Q.get('latar')==='hijau')document.body.classList.add('hijau')}
+let tts=LIVE&&Q.get('suara')==='1';
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=720,H=960;let S=1,OX=0,OY=0;
+function fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;S=Math.min(cv.width/W,cv.height/H);OX=(cv.width-W*S)/2;OY=(cv.height-H*S)/2}
+const ro=new ResizeObserver(fit);ro.observe(cv);fit();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const COLS=['#ff4f9a','#ff2d55','#ff8fc4','#ffb3d1','#ff6f91','#f9a8ff'];
+const G={};
+function reset(){Object.assign(G,{lv:1,fill:0,need:60,hearts:[],letters:[],parts:[],petals:[],cards:[],card:null,seen:new Map(),fans:new Map(),feed:[],shake:0,t:0,bloom:0})}
+reset();
+const streak=makeStreaks();
+const short=s=>s.length>12?s.slice(0,11)+'…':s;
+function say(s){if(!tts||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(s);u.lang='id-ID';u.rate=1.05;speechSynthesis.speak(u)}catch(_){}}
+function feed(s){G.feed.unshift({s,t:G.t});G.feed.length=Math.min(G.feed.length,4)}
+function fan(e,pts){const f=G.fans.get(e.id)||{nick:e.nick,pts:0};f.nick=e.nick;f.pts+=pts;G.fans.set(e.id,f)}
+function add(pts){
+  G.fill+=pts;
+  while(G.fill>=G.need){G.fill-=G.need;G.lv++;G.need=Math.round(G.need*1.5);G.bloom=3.5;G.shake=.4;
+    for(let i=0;i<120;i++)G.petals.push({x:Math.random()*W,y:-20-Math.random()*400,vx:(Math.random()-.5)*40,vy:60+Math.random()*90,r:Math.random()*6,s:5+Math.random()*7,c:COLS[Math.random()*COLS.length|0]});
+    burst(360,430,'#ffd36b',60);feed(`Hati penuh! Level cinta ${G.lv}`);say(`Hati penonton penuh! Level cinta ${G.lv}`)}
+}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=80+Math.random()*260;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:0,life:.6+Math.random()*.7,c,s:3+Math.random()*5})}}
+function heartUp(e,big){G.hearts.push({x:80+Math.random()*560,y:880,vx:(Math.random()-.5)*20,t:0,nick:e.nick,c:COLS[hash(e.id)%COLS.length],s:big?26:16,life:4+Math.random()})}
+function handle(raw){
+  const e=raw&&raw.t?raw:normalize(raw);if(!e)return;
+  if(e.t==='chat'){
+    heartUp(e);add(1);fan(e,1);
+    if(isJodoh(e.text)){
+      const last=G.seen.get(e.id)||-999;
+      if(G.t-last>45&&!G.cards.some(c=>c.id===e.id)){G.seen.set(e.id,G.t);if(G.cards.length<6)G.cards.push({id:e.id,nick:e.nick,r:ramal(e.id,today()),t:0,dur:5,kind:'jodoh'})}
+    }
+  }else if(e.t==='like'){add(e.n*.25);fan(e,e.n*.05);if(Math.random()<.5)heartUp(e)}
+  else if(e.t==='follow'){add(5);fan(e,5);burst(360,430,'#ff8fc4',20);feed(`${short(e.nick)} follow, makasih sayang`);say(`Makasih follow, ${e.nick}`)}
+  else if(e.t==='share'){add(5);fan(e,5);feed(`${short(e.nick)} menyebarkan cinta (share)`)}
+  else if(e.t==='gift'){
+    const n=streak(e);if(!n)return;const d=e.diamonds*n;
+    fan(e,d*3);
+    const k=Math.min(8,1+Math.floor(Math.log2(d+1)));
+    for(let i=0;i<k;i++)G.letters.push({sx:i%2?700:20,sy:880-Math.random()*200,t:-i*.12,d:1.1,pts:d*2/k,nick:e.nick,big:d>=100});
+    if(d>=30){G.cards.unshift({id:e.id,nick:e.nick,gift:e.gift,n,d,t:0,dur:3.2,kind:'gift'});say(`${e.nick} kirim ${e.gift}! Hujan cinta!`)}
+    else feed(`💌 ${short(e.nick)} kirim ${e.gift}${n>1?' x'+n:''}`);
+    if(d>=100)for(let i=0;i<Math.min(160,d/5);i++)G.petals.push({x:Math.random()*W,y:-20-Math.random()*300,vx:(Math.random()-.5)*40,vy:70+Math.random()*90,r:Math.random()*6,s:5+Math.random()*7,c:COLS[Math.random()*COLS.length|0]});
+  }
+}
+// ===== GAMBAR =====
+function heartPath(x,y,s){ctx.beginPath();ctx.moveTo(x,y+s*.35);ctx.bezierCurveTo(x,y,x-s*.5,y-s*.1,x-s*.5,y+s*.25);ctx.bezierCurveTo(x-s*.5,y+s*.6,x,y+s*.8,x,y+s);ctx.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.6,x+s*.5,y+s*.25);ctx.bezierCurveTo(x+s*.5,y-s*.1,x,y,x,y+s*.35);ctx.closePath()}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function txt(s,x,y,size,col,align='center',font='Rubik',weight=800,max){ctx.font=`${weight} ${size}px ${font},Rubik,sans-serif`;ctx.textAlign=align;ctx.lineWidth=Math.max(3,size/5);ctx.strokeStyle='#0009';ctx.lineJoin='round';ctx.strokeText(s,x,y,max);ctx.fillStyle=col;ctx.fillText(s,x,y,max)}
+function scene(){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a0a35');g.addColorStop(.6,'#5a1248');g.addColorStop(1,'#2a0720');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<40;i++){const x=(i*137)%W,y=(i*89)%520,a=.3+.3*Math.sin(G.t*2+i);ctx.fillStyle=`rgba(255,220,240,${a})`;ctx.fillRect(x,y,2,2)}
+  for(let i=0;i<7;i++){const x=(i*211+G.t*8)%(W+100)-50,y=600+Math.sin(G.t*.5+i)*30+i*40;ctx.fillStyle='#ff8fc40f';ctx.beginPath();ctx.arc(x,y,40+i*6,0,7);ctx.fill()}
+}
+function bigHeart(){
+  const x=360,y=250,s=340+Math.sin(G.t*3)*6+(G.bloom>3?20:0);
+  ctx.save();ctx.shadowColor='#ff4f9a';ctx.shadowBlur=40;heartPath(x,y,s);ctx.fillStyle='#3a0a2ecc';ctx.fill();ctx.restore();
+  ctx.save();heartPath(x,y,s);ctx.clip();
+  const p=G.fill/G.need,top=y+s-(s+10)*p;
+  const lg=ctx.createLinearGradient(0,top,0,y+s);lg.addColorStop(0,'#ff7ab6');lg.addColorStop(1,'#ff2d55');ctx.fillStyle=lg;
+  ctx.beginPath();ctx.moveTo(x-s,y+s+10);for(let i=0;i<=40;i++){const xx=x-s*.6+i*(s*1.2/40);ctx.lineTo(xx,top+Math.sin(i*.6+G.t*4)*6)}ctx.lineTo(x+s,y+s+10);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.save();heartPath(x,y,s);ctx.lineWidth=6;ctx.strokeStyle='#ffd1e5';ctx.stroke();ctx.restore();
+  txt(Math.floor(p*100)+'%',x,y+s*.55,64,'#fff','center','Rubik',800);
+  txt('Hati Penonton · Level '+G.lv,x,y+s*.55+38,20,'#ffd36b','center','Rubik',800);
+}
+function hud(){
+  ctx.fillStyle='#000a';rr(20,16,680,74,18);ctx.fill();
+  txt('Ramalan Jodoh',40,64,36,'#ff8fc4','left','Pacifico',400);
+  txt('Ketik "jodoh" di komentar',680,52,18,'#fff','right','Rubik',800);
+  txt('Like & gift = isi hati',680,76,15,'#ffd1e5','right','Rubik',600);
+  const top=[...G.fans.values()].sort((a,b)=>b.pts-a.pts).slice(0,5);
+  if(top.length){ctx.fillStyle='#000a';rr(500,102,200,34+top.length*24,14);ctx.fill();txt('Pengirim cinta',600,124,14,'#ffd36b');
+    top.forEach((f,i)=>{ctx.font='700 13px Rubik,sans-serif';ctx.textAlign='left';ctx.fillStyle='#ffd1e5';ctx.fillText(`${i+1}. ${short(f.nick)}`,512,148+i*24,130);ctx.textAlign='right';ctx.fillStyle='#fff';ctx.fillText('♥ '+Math.round(f.pts).toLocaleString('id-ID'),690,148+i*24)})}
+  G.feed.forEach((f,i)=>{const a=Math.max(0,1-(G.t-f.t)/7);if(!a)return;ctx.globalAlpha=a;ctx.font='600 13px Rubik,sans-serif';const w=Math.min(300,ctx.measureText(f.s).width+16);ctx.fillStyle='#000a';rr(20,102+i*26,w,22,11);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(f.s,28,117+i*26,w-16);ctx.globalAlpha=1});
+  ctx.fillStyle='#000a';rr(20,900,680,44,16);ctx.fill();
+  txt('Ramalan cuma hiburan ya 😄  Nama sama, hari sama, ramalan sama',360,928,15,'#ffd1e5','center','Rubik',600);
+}
+function drawCard(c){
+  const k=Math.min(1,c.t/.3),out=Math.max(0,(c.t-(c.dur-.3))/.3),a=k*(1-out);
+  ctx.save();ctx.globalAlpha=a;ctx.translate(360,470);ctx.scale(.85+.15*k,.85+.15*k);ctx.rotate((1-k)*-.08);
+  ctx.fillStyle='#fff4f8';ctx.strokeStyle='#ff4f9a';ctx.lineWidth=6;rr(-260,-190,520,380,28);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ff4f9a';rr(-260,-190,520,64,[28,28,0,0]);ctx.fill();
+  if(c.kind==='gift'){
+    txt('💌 Hujan Cinta!',0,-145,30,'#fff','center','Pacifico',400);
+    ctx.fillStyle='#ff4f9a';heartPath(0,-90,150);ctx.fill();
+    ctx.textAlign='center';ctx.font='800 34px Rubik,sans-serif';ctx.fillStyle='#5a0f2a';ctx.fillText(short(c.nick),0,110,460);
+    ctx.font='600 20px Rubik,sans-serif';ctx.fillStyle='#8a1d45';ctx.fillText(`kirim ${c.gift}${c.n>1?' x'+c.n:''} untuk semua penonton`,0,146,460);
+  }else{
+    const r=c.r;
+    txt('Ramalan jodoh',0,-145,30,'#fff','center','Pacifico',400);
+    ctx.textAlign='center';ctx.font='800 28px Rubik,sans-serif';ctx.fillStyle='#5a0f2a';ctx.fillText('untuk '+short(c.nick),0,-82,460);
+    ctx.fillStyle='#ff4f9a';heartPath(-185,-55,90);ctx.fill();
+    txt(r.ini,-185,8,46,'#fff','center','Rubik',800);
+    ctx.font='600 13px Rubik,sans-serif';ctx.fillStyle='#8a1d45';ctx.fillText('inisial',-185,52);
+    const L=[['Orangnya',r.sifat],['Ketemu di',r.tempat],['Kapan',r.kapan],['Tandanya',r.tanda]];
+    L.forEach(([a,b],i)=>{ctx.textAlign='left';ctx.font='600 15px Rubik,sans-serif';ctx.fillStyle='#b0577f';ctx.fillText(a,-115,-40+i*34);ctx.font='800 17px Rubik,sans-serif';ctx.fillStyle='#4a0b24';ctx.fillText(b,-20,-40+i*34,265)});
+    const p=Math.min(1,c.t/1.4)*r.cocok/100;
+    ctx.fillStyle='#ffd1e5';rr(-220,110,440,30,15);ctx.fill();
+    const bg=ctx.createLinearGradient(-220,0,220,0);bg.addColorStop(0,'#ff8fc4');bg.addColorStop(1,'#ff2d55');ctx.fillStyle=bg;rr(-220,110,Math.max(30,440*p),30,15);ctx.fill();
+    ctx.textAlign='center';ctx.font='800 17px Rubik,sans-serif';ctx.fillStyle='#4a0b24';ctx.fillText(`Kecocokan ${Math.round(p*100)}%`,0,131);
+    ctx.font='600 13px Rubik,sans-serif';ctx.fillStyle='#b0577f';ctx.fillText('cuma hiburan',0,168);
+  }
+  ctx.restore();
+}
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;G.t+=dt;G.shake=Math.max(0,G.shake-dt);G.bloom=Math.max(0,G.bloom-dt);
+  G.hearts=G.hearts.filter(h=>{h.t+=dt;h.y-=70*dt;h.x+=Math.sin(h.t*2+h.s)*20*dt+h.vx*dt;return h.t<h.life});
+  if(G.hearts.length>40)G.hearts.splice(0,G.hearts.length-40);
+  G.letters=G.letters.filter(l=>{l.t+=dt;if(l.t<0)return true;const p=Math.min(1,l.t/l.d);l.x=l.sx+(360-l.sx)*p;l.y=l.sy+(330-l.sy)*p-Math.sin(p*3.14)*120;if(p>=1){add(l.pts);burst(360,330,'#ff8fc4',l.big?18:6);return false}return true});
+  G.parts=G.parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;return p.t<p.life});
+  G.petals=G.petals.filter(p=>{p.y+=p.vy*dt;p.x+=p.vx*dt+Math.sin(G.t*2+p.r)*30*dt;p.r+=dt*2;return p.y<H+20});
+  if(G.petals.length>400)G.petals.splice(0,G.petals.length-400);
+  if(!G.card&&G.cards.length)G.card=G.cards.shift();
+  if(G.card){G.card.t+=dt;if(G.card.t>G.card.dur)G.card=null}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  const sh=G.shake>0?(Math.random()-.5)*12*G.shake:0;ctx.setTransform(S,0,0,S,OX+sh*S,OY+sh*S);
+  if(SCENE)scene();
+  bigHeart();
+  for(const h of G.hearts){const a=Math.min(1,(h.life-h.t)/.8);ctx.globalAlpha=a;ctx.fillStyle=h.c;heartPath(h.x,h.y-h.s,h.s*2);ctx.fill();ctx.font='700 12px Rubik,sans-serif';const w=ctx.measureText(short(h.nick)).width+10;ctx.fillStyle='#0008';rr(h.x-w/2,h.y+h.s+4,w,16,8);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(short(h.nick),h.x,h.y+h.s+16);ctx.globalAlpha=1}
+  for(const l of G.letters){if(l.t<0)continue;ctx.save();ctx.translate(l.x,l.y);ctx.rotate(Math.sin(l.t*8)*.2);const z=l.big?1.5:1;ctx.scale(z,z);ctx.fillStyle='#fff';rr(-18,-12,36,24,3);ctx.fill();ctx.strokeStyle='#ff4f9a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-18,-12);ctx.lineTo(0,3);ctx.lineTo(18,-12);ctx.stroke();ctx.fillStyle='#ff2d55';heartPath(0,-2,10);ctx.fill();ctx.restore()}
+  for(const p of G.parts){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.c;heartPath(p.x,p.y,p.s*2);ctx.fill()}ctx.globalAlpha=1;
+  for(const p of G.petals){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.55,0,0,7);ctx.fill();ctx.restore()}
+  hud();
+  if(G.bloom>0&&!G.card)txt('Hati penuh! 💞',360,520,48,'#ffd36b','center','Pacifico',400);
+  if(!G.fans.size)txt('Ketik "jodoh" buat diramal!',360,760,24,'#fff');
+  if(G.card)drawCard(G.card);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+cv.addEventListener('pointerdown',()=>{if(!LIVE)handle({t:'like',id:pick().id,nick:pick().nick,n:15})});
+const conn=document.getElementById('conn');
+if(LIVE){
+  const url=Q.get('ws')||'ws://localhost:21213/';let wait=1000;
+  const go=()=>{let ws;try{ws=new WebSocket(url)}catch(_){setTimeout(go,wait);return}
+    ws.onopen=()=>{wait=1000;conn.textContent='Tersambung ke TikFinity';conn.style.background='#0a7a3acc';setTimeout(()=>conn.style.display='none',4000)};
+    ws.onmessage=m=>{try{handle(JSON.parse(m.data))}catch(_){}};
+    ws.onclose=()=>{conn.style.display='block';conn.style.background='#000a';conn.textContent='TikFinity belum tersambung, mencoba lagi…';setTimeout(go,wait);wait=Math.min(10000,wait*1.6)};
+  };go();
+}
+const NAMES=['bayu_77','sitinurr','rizky.gaming','dinda.cantik','fajar_ojol','mbak.rina','kevinjr','putri.jkt','adit_malang','nana.sweet','raka99','ayu.lestari','gilang.rx','tiara_w','budi.santuy','salsa.dm'];
+const me=NAMES[Math.random()*NAMES.length|0];const nama=document.getElementById('nama');
+function pick(){const n=nama&&nama.value.trim()||me;return{id:n,nick:n}}
+if(!LIVE){
+  nama.value=me;
+  document.getElementById('acak').onclick=()=>{nama.value=NAMES[Math.random()*NAMES.length|0]+(Math.random()*90+10|0)};
+  const CH=['halo kak','cantik banget','mampir kak','wkwk','semangat live nya','salam dari malang','gas terus'];
+  const JD=['jodoh','jodohku siapa','ramal jodoh dong','jodoh!!'];
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const p=pick(),a=b.dataset.a;handle(a==='jodoh'?{...p,t:'chat',text:'jodoh'}:a==='chat'?{...p,t:'chat',text:CH[0]}:a==='like'?{...p,t:'like',n:15}:{...p,t:a})});
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const p=pick(),g=b.dataset.g;handle({event:'gift',data:{uniqueId:p.id,nickname:p.nick,giftName:g,giftId:g,repeatCount:1,repeatEnd:true,giftType:2}})});
+  let auto=true;const ab=document.getElementById('auto');
+  ab.onclick=()=>{auto=!auto;ab.classList.toggle('on',auto);ab.textContent='Penonton otomatis: '+(auto?'nyala':'mati')};
+  const sb=document.getElementById('suara');
+  sb.onclick=()=>{tts=!tts;sb.classList.toggle('on',tts);sb.textContent='Suara pengumuman: '+(tts?'nyala':'mati');if(tts)say('Suara nyala')};
+  document.getElementById('reset').onclick=()=>reset();
+  setInterval(()=>{
+    if(!auto||document.hidden)return;
+    const u=NAMES[Math.random()*NAMES.length|0],r=Math.random();
+    if(r<.42)handle({event:'chat',data:{uniqueId:u,nickname:u,comment:CH[Math.random()*CH.length|0]}});
+    else if(r<.58)handle({event:'chat',data:{uniqueId:u,nickname:u,comment:JD[Math.random()*JD.length|0]}});
+    else if(r<.86)handle({event:'like',data:{uniqueId:u,nickname:u,likeCount:5+Math.random()*15|0}});
+    else if(r<.97){const g=Math.random()<.7?['Rose',1]:Math.random()<.7?['Finger Heart',5]:['Doughnut',30];handle({event:'gift',data:{uniqueId:u,nickname:u,giftName:g[0],giftId:g[0],diamondCount:g[1],repeatCount:1,repeatEnd:true,giftType:2}})}
+    else if(r<.985)handle({event:'follow',data:{uniqueId:u,nickname:u}});
+    else handle({event:'share',data:{uniqueId:u,nickname:u}});
+  },800);
+}
+}
+}
+</script>
+</body>
+</html>
