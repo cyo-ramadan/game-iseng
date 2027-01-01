@@ -35,8 +35,8 @@ const TPL = {
   domba:     { cd: 720, range: 6, frames: 300, dot: .45, max: 2 },             // paling banyak 2 lawan di depan jadi domba 5 detik: masih bisa jalan, cuma bisa menanduk
   ular:      { cd: 180, sp: 12, dmg: 6, speed: 16, life: 55, amp: 1.1, freq: .38, r: .7 }, // sinar ular zigzag yang menembus lawan
   dara:      { cd: 30, frames: 1e9, hits: 3, radius: 13, minR: 5 },          // tameng merpati: tetap aktif sampai serangan ke-3 membuat Sadara pindah acak, lalu bisa langsung dipasang lagi
-  perisai:   { cd: 180, frames: 90, dmg: 9, kb: 0, kbV: 11, kbH: 1.5, radius: 2.4, arc: 1.2, dash: 8, dashSp: 14, jumpV: 6, bashAt: 11, after: 30, flop: 75 }, /* flop: lama jatuh terlentang/tengkurap sesudah kena hantaman */ // tameng depan 1,5 detik (jeda 3 detik) lalu hentakan cahaya ke depan
-  tusuk:     { cd: 600, dmg: 10, kb: .3, kbH: .3, kbV: 11, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
+  perisai:   { cd: 180, frames: 90, dmg: 9, kb: 0, kbV: 14, kbH: 1.5, radius: 2.4, arc: 1.2, dash: 8, dashSp: 14, jumpV: 6, bashAt: 11, after: 30, flop: 60 }, /* flop: lama jatuh terlentang/tengkurap sesudah kena hantaman */ // tameng depan 1,5 detik (jeda 3 detik) lalu hentakan cahaya ke depan
+  tusuk:     { cd: 480, dmg: 10, kb: .3, kbH: .3, kbV: 11, flop: 60, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
   sinarsuci: { cd: 1, length: 22.5, every: 8, dmg: 1.5, heal: 1.5, width: .55, aiMax: 150 }, // sinar tahan-tombol: tembus, heal teman, damage lawan, tanpa efek pukul
   klon:      { cd: 600, cast: 26, life: 900, hpPct: .3, atkPct: .3, reach: 1.3, punchEvery: 40, orbEvery: 150, jumpV: 9.5 }, // klon bayangan Cyo: ikut bertarung 15 detik
   hantam:    { cd: 300, dmg: 12, kb: 8, radius: 3.2 },
@@ -4130,7 +4130,7 @@ function actUpdate(f) {
         const sp = tp.speed; f.vel.x = F.x * sp; f.vel.z = F.z * sp; f.vel.y = Math.max(f.vel.y, 0); a.dist += sp * DT; f.phaseT = 3;
         const sc = scaleOf(f), hx = f.pos.x + F.x * 1.2, hy = f.pos.y + 1.05 * sc, hz = f.pos.z + F.z * 1.2;
         hitProps(f, hx, hy, hz, .9 * sc, a, 1); hitShades(f, hx, hy, hz, .9 * sc, a, 1, tp.dmg);
-        for (const o of enemiesOf(f)) { if (a.hits.has(o) || !hitsCyl(o, hx, hy, hz, .9 * sc)) continue; a.hits.add(o); if (applyHit(f, o, tp.dmg, F.clone(), tp.kb, tp.kbV)) { if (!o.jogetT && !o.kdRitual && !(o.superT > 0)) o.act = null; if (o.stoneT > 0 || o.jogetT > 0) continue; o.vel.x = F.x * tp.kbH; o.vel.z = F.z * tp.kbH; o.vel.y = Math.max(o.vel.y, tp.kbV / (o.weight || 1)); o.onGround = false; } } /* korban terlempar lurus ke atas, hampir tanpa gerak maju/mundur */
+        for (const o of enemiesOf(f)) { if (a.hits.has(o) || !hitsCyl(o, hx, hy, hz, .9 * sc)) continue; a.hits.add(o); const oF = fwd(o), faceUp = oF.x * F.x + oF.z * F.z < 0; if (applyHit(f, o, tp.dmg, F.clone(), tp.kb, tp.kbV)) { if (!o.jogetT && !o.kdRitual && !(o.superT > 0)) o.act = null; if (o.stoneT > 0 || o.jogetT > 0) continue; o.vel.x = F.x * tp.kbH; o.vel.z = F.z * tp.kbH; o.vel.y = Math.max(o.vel.y, tp.kbV / (o.weight || 1)); o.onGround = false; o.flopT = tp.flop; o.flopDir = faceUp ? -1 : 1; o.phaseT = Math.max(o.phaseT || 0, 30); o.tusukAt = G.t; } } /* korban terlempar lurus ke atas lalu jatuh terlentang/tengkurap */
       } else { if (!a.end) { a.end = a.t; a.dur = a.t + 10; } f.vel.x *= .6; f.vel.z *= .6; }
     }
     else if (j.jenis === 'sinarsuci') {
@@ -4377,7 +4377,7 @@ function updateFighter(f) {
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
   if (f.cdForm) for (const k in f.cdForm) if (k !== (f.form || 'asli')) { const C = f.cdForm[k]; for (let i = 0; i < 4; i++) if (C[i] > 0) C[i]--; } // jeda wujud lain tetap berjalan
-  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.flopT > 0) f.flopT--; if (f.terrorT > 0) f.terrorT--; if (f.sheepT > 0) f.sheepT--; if (f.stoneT > 0) f.stoneT--; if (f.doveT > 0) f.doveT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
+  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.flopT > 0) { if (f.onGround || f.flopT > 45) f.flopT--; f.hitstun = Math.max(f.hitstun, f.flopT); } // selama di udara tertahan, lalu berbaring 0,75 detik sesudah mendarat if (f.terrorT > 0) f.terrorT--; if (f.sheepT > 0) f.sheepT--; if (f.stoneT > 0) f.stoneT--; if (f.doveT > 0) f.doveT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
   if (f.layupT > 0 && !(f.act && f.act.j && f.act.j.jenis === 'layup')) f.layupT = 0; else if (f.layupT > 0) f.layupT--;
   if (f.missT > 0) f.missT--; if (f.pushT > 0) f.pushT--;
   if (f.shSlowT > 0) f.shSlowT--; if (f.blindT > 0) f.blindT--;
@@ -6377,7 +6377,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 168; // naikkan setiap update, sama dengan version.json
+const BUILD = 169; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

@@ -371,3 +371,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - **Gaya jalan kesatria pedang-tameng (Langit):** tameng di depan dada, pedang rendah di samping, lutut sedikit menekuk, langkah pendek dan mantap.
 - **Perlengkapan tampil di layar pemilihan:** helm, tameng, dan pedang Langit serta kunci pas Fatih sekarang dipasang saat model dibuat, jadi tampil di kartu jagoan. Cyo selalu memegang kunainya, dan cambuk Bara tampil tergulung di tangannya di layar pemilihan.
 - **Cover pembuka baru:** 13 jagoan bawaan dengan pose ekspresif dan senjatanya masing-masing. Cover digambar beberapa kali saat menu dibuka lalu diam, jadi tidak membebani HP.
+
+## v169
+- **Tusukan Langit:** jeda 8 detik (Perang Menara: 8; 7,5; 7; 6,6; 6,1 detik untuk level jurus 1 sampai 5). Lawan yang ditusuk terlempar sekitar 3,5 m lalu jatuh terlentang (kalau menghadap Langit) atau tengkurap (kalau membelakangi), berbaring sekitar 0,6 detik sesudah mendarat.
+- **Hantaman tameng:** lawan terlempar lebih tinggi, sekitar 4,9 m (sebelumnya 3 m). Pose jatuh sekarang bertahan selama di udara, lalu berbaring sekitar 0,6 detik sesudah mendarat.
