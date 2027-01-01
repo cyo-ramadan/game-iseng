@@ -342,3 +342,8 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v152
 - Ok Gas dibenarkan: sebelumnya gebukan joget pertama langsung mental. Sekarang tiap Ok Gas dimulai, hitungan per lawan dari nol: gebukan ke-1 dan ke-2 cuma damage (lawan tertahan di dekat Dr. Wo), gebukan ke-3 mental, lalu ulang (ke-6, ke-9, dst). Berlaku di semua tempat.
 - Di Domain Sawit, gebukan ke-3 membuat lawan meluncur lurus ke pagar sawit, lalu pagar memantulkannya balik ke Dr. Wo untuk putaran berikutnya.
+
+## v162
+- **Gebukan monster sawit:** 15 damage, paling sering sekali per detik untuk tiap lawan. Aturan ini berlaku untuk gebukan di pinggir Domain Sawit, lawan yang nyangkut, dan monster sawit permanen. Lawan yang nyangkut 3 detik kena 45 damage.
+- **Tameng Cahaya (Langit):** sambil menameng Langit tetap bisa jalan dengan kecepatan 50%, tapi arah tamengnya terkunci ke arah awal, jadi ia jalan menyamping atau mundur. Tamengnya lebih besar dan didorong tegak di depan dada, dengan lutut menekuk.
+- **Lempar Sawit kena tameng:** sawit yang kena Tameng Cahaya dari depan (atau Tameng Kardus) berbalik ke arah datangnya dan bisa mengikat pelemparnya sendiri.

@@ -127,7 +127,7 @@
         "jenis": "kebun",
         "warna": "#2f8a3a",
         "hujan": "",
-        "ket": "Arena 14 m dikelilingi 28 monster sawit hidup selama 10 detik. Lawan di pinggir digebuk 6 damage dan terpental masuk, lawan luar ditolak. Lawan yang diseret sawit ke monster nyangkut 3 detik dan digebuk."
+        "ket": "Arena 14 m dikelilingi 28 monster sawit hidup 10 detik. Gebukan monster 15 damage, paling sering sekali per detik. Lawan di pinggir terpental masuk, lawan luar ditolak. Yang diseret sawit ke monster nyangkut 3 detik."
       },
       "kataMenang": "Topeng ini belum pernah kalah."
     },
@@ -238,7 +238,7 @@
           "jenis": "perisai",
           "warna": "#ffe58a",
           "ikon": "🛡️",
-          "ket": "Mengangkat tameng 1 detik: tembakan dan jurus yang kena tameng dari depan memantul, pukulan dari depan tertahan. Sesudah 1 detik tameng menghentak cahaya ke depan, mengenai lawan di depannya."
+          "ket": "Tameng 1 detik dengan arah terkunci, bisa jalan 50% lebih lambat. Serangan dari depan memantul atau tertahan. Lalu tameng menghentak cahaya ke depan."
         },
         {
           "nama": "Tusukan Langit",
