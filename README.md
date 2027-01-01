@@ -35,3 +35,8 @@
 
 ## v160
 - Jagoan yang naik kereta (lokomotif Fatih dan item KRL) sekarang ada di dalam kereta, badannya tidak kelihatan di atas kereta. Siapa yang di dalam ditunjukkan gambar kepala di atas kereta, tanpa tulisan nama yang bertumpuk. Mengemudikan, kena serangan, dan turun (tombol lompat) tetap seperti sebelumnya. Perahu Layar tetap dinaiki di atasnya.
+
+## v161
+- Multiplayer lebih halus di HP pemain: jagoanmu sendiri langsung bergerak saat tombol arah ditekan lalu pelan-pelan disamakan dengan HP tuan rumah; jagoan lain, bola, dan jurus digerakkan halus di antara kiriman data (ditebak dari kecepatannya, paling jauh 0,2 detik ke depan).
+- Jagoan lebih ringan digambar: di tiap sendi, potongan diam yang bahannya sama digabung jadi satu. Dengan 10 jagoan, gambar per frame turun dari sekitar 1.000 jadi sekitar 600. Tampilan dan gerakan sendi tetap sama.
+- Kualitas gambar otomatis: kalau game di bawah sekitar 42 FPS selama 2 detik, ketajaman layar diturunkan bertahap (1,75 sampai 1); kalau lancar lagi (di atas 57 FPS), dinaikkan pelan-pelan. Muncul pesan sekali saat pertama diturunkan.

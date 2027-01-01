@@ -625,8 +625,30 @@ function buildModel(d, opt = {}) {
     const chin = new THREE.Mesh(geo('drwoChin', () => new THREE.BoxGeometry(.12, .02, .02)), dark); chin.position.set(0, -.14, .372); parts.head.add(chin);
   }
   jointify(parts, t.lengan === 'panjang' ? shirtSide : skinM, t.celana === 'rok' || t.celana === 'pendek' ? skinM : pantsM);
+  if (!opt.noMerge) mergeModel(parts);
   return parts;
 }
+function mergeGeoParts(list) { // gabung beberapa geometri (dengan matriks masing-masing) jadi satu; bawa uv kalau semua punya
+  const uv = list.every(([g]) => g.attributes.uv); let nv = 0, ni = 0;
+  const gs = list.map(([g0, m]) => { const g = g0.clone(); g.applyMatrix4(m); if (!g.attributes.normal) g.computeVertexNormals(); nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; return g; });
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), tex = uv ? new Float32Array(nv * 2) : null, idx = new Uint32Array(ni); let o = 0, k = 0;
+  for (const g of gs) { const c = g.attributes.position.count; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); if (tex) tex.set(g.attributes.uv.array, o * 2);
+    if (g.index) { const I = g.index.array; for (let i = 0; i < I.length; i++) idx[k++] = I[i] + o; } else for (let i = 0; i < c; i++) idx[k++] = i + o; o += c; g.dispose(); }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (tex) out.setAttribute('uv', new THREE.BufferAttribute(tex, 2)); out.setIndex(new THREE.BufferAttribute(idx, 1)); out.computeBoundingSphere(); return out; }
+function mergeModel(P) { // jagoan lebih ringan: di tiap sendi, potongan diam yang bahannya sama digabung jadi satu (tampilan sama, gambar per frame jauh lebih sedikit)
+  const keep = new Set(), add = v => { if (v && v.isObject3D) keep.add(v); };
+  for (const k in P) { const v = P[k]; if (!v) continue; if (v.isObject3D) keep.add(v); else if (Array.isArray(v)) v.forEach(add); else if (typeof v === 'object' && !v.isMaterial && !v.isTexture) for (const k2 in v) { const w = v[k2]; if (w && w.isObject3D) keep.add(w); else if (Array.isArray(w)) w.forEach(add); } }
+  const nodes = []; P.root.traverse(o => { if (!o.isMesh) nodes.push(o); }); let saved = 0;
+  for (const N of nodes) { const groups = new Map();
+    for (const C of N.children) { if (!C.isMesh || C.isSkinnedMesh || keep.has(C) || !C.visible || Array.isArray(C.material) || C.material === OUTLINE || !C.geometry || C.geometry.morphAttributes && Object.keys(C.geometry.morphAttributes).length) continue;
+      if (C.children.some(q => !q.isMesh || q.material !== OUTLINE || q.children.length || keep.has(q))) continue;
+      if (!groups.has(C.material)) groups.set(C.material, []); groups.get(C.material).push(C); }
+    for (const [mat, list] of groups) { if (list.length < 2) continue; if (mat.map && !list.every(C => C.geometry.attributes.uv)) continue;
+      const main = [], outl = []; for (const C of list) { C.updateMatrix(); main.push([C.geometry, C.matrix]); for (const q of C.children) { q.updateMatrix(); outl.push([q.geometry, C.matrix.clone().multiply(q.matrix)]); } }
+      const mg = mergeGeoParts(main), mm = new THREE.Mesh(mg, mat); P.own.push(mg); N.add(mm);
+      if (outl.length) { const og = mergeGeoParts(outl), om = new THREE.Mesh(og, OUTLINE); P.own.push(og); N.add(om); }
+      for (const C of list) N.remove(C); saved += list.length * 2 - 2; } }
+  P.merged = saved; }
 const ELB = .32, KNEE = .37;
 function jointify(parts, elbM, kneeM) { // sikut dan lutut: bagian bawah tangan dan kaki dipindah ke sendi yang bisa ditekuk
   for (const s of ['R', 'L']) {
@@ -6149,7 +6171,7 @@ function clientStep() {
         const f = G.fighters[i]; if (!f) return;
         if (typeof a[28] === 'string') f.slots = a[28].split(',').map(k => k || null);
         if (a[25] != null) { const want = a[25] >= 0 ? 'copy' : 'asli'; if (want !== (f.form || 'asli') || (want === 'copy' && f.copyOf !== G.fighters[a[25]])) { if (want === 'copy') f.copyOf = G.fighters[a[25]]; applyForm(f, want); } f.copyT = a[26] || 0; f.morphT = a[27] ? 5 : 0; }
-        f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3];
+        f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3]; (f.tgtVel || (f.tgtVel = new THREE.Vector3())).set(a[4], 0, a[5]); f.tgtAt = performance.now(); // posisi dari tuan rumah + kecepatannya, buat gerak halus di antara kiriman
         if (!f.seen || f.tgt.distanceTo(f.pos) > 4) { f.pos.copy(f.tgt); f.yaw = a[3]; f.seen = true; }
         f.vel.set(a[4], 0, a[5]); const fl = a[6];
         f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.terrorT = fl & 4194304 ? 5 : 0; f.holyT = fl & 8388608 ? 5 : 0; f.sheepT = fl & 16777216 ? 5 : 0; f.stoneT = fl & 67108864 ? 5 : 0; f.auraOn = !!(fl & 134217728); f.doveT = fl & 33554432 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0; f.glowT = fl & 256 ? 5 : 0; f.hasteT = fl & 512 ? 5 : 0;
@@ -6161,7 +6183,7 @@ function clientStep() {
       syncClientMeshes(s);
       for (const e of s.e || []) playEvent(e);
     }
-    for (const f of G.fighters) if (f.tgt) { f.pos.lerp(f.tgt, .35); let d = f.tgtYaw - f.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); f.yaw += d * .4; f.anim++; }
+    clientSmooth(h);
   }
   if (G.cutin) { G.cutin.t--; if (G.cutin.t <= 0) G.cutin = null; }
   if (G.banner && G.banner.t > 0) G.banner.t--;
@@ -6170,13 +6192,23 @@ function clientStep() {
   // mic: tandai siapa yang nyalakan mic
   if (NET.lobby) for (const f of G.fighters) { const p = NET.lobby.players.find(x => x.id === f.pid); f.mic = !!(p && p.mic); }
 }
+const _pv = new THREE.Vector3();
+function clientSmooth(h) { // HP pemain: gerak halus di antara kiriman tuan rumah; jagoan sendiri langsung bergerak saat ditekan lalu pelan-pelan disamakan dengan tuan rumah
+  const now = performance.now();
+  for (const f of G.fighters) { if (!f.tgt) continue; const e = Math.min(.2, (now - (f.tgtAt || now)) / 1000); _pv.copy(f.tgt); if (f.tgtVel && !f.ko) _pv.addScaledVector(f.tgtVel, e);
+    const mine = f.slot === G.me && !f.act && !(f.hitstun > 0) && !f.ride && !f.sucked && !f.ko && !f.out && !(f.stoneT > 0) && !(f.frozenT > 0) && !(f.sheepT > 0) && h && Math.hypot(h.mx, h.mz) > .15;
+    if (mine) { const l = Math.hypot(h.mx, h.mz), k = Math.min(1, l); f.pos.x += h.mx / l * k * f.run * DT; if (!STAGE.side) f.pos.z += h.mz / l * k * f.run * DT; f.pos.x += (_pv.x - f.pos.x) * .08; f.pos.z += (_pv.z - f.pos.z) * .08; f.pos.y += (_pv.y - f.pos.y) * .35; f.yaw = Math.atan2(h.mx, h.mz); }
+    else { f.pos.lerp(_pv, f.slot === G.me ? .25 : .3); let d = f.tgtYaw - f.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); f.yaw += d * .4; }
+    f.anim++; }
+  if (G.pmap) for (const m of G.pmap.values()) { const u = m.userData; if (!u.sp || !u.v) continue; const e = Math.min(.2, (now - u.st) / 1000); _pv.set(u.sp[0] + u.v[0] * e, u.sp[1] + u.v[1] * e, u.sp[2] + u.v[2] * e); m.position.lerp(_pv, .5); } // bola dan jurus melaju halus
+}
 function syncClientMeshes(s) {
   const seen = new Set();
   G.pmap = G.pmap || new Map();
   for (const a of s.p) {
     seen.add(a[0]); let m = G.pmap.get(a[0]);
     if (!m) { m = projMesh(a[4], a[5], a[6]); G.pmap.set(a[0], m); m.userData.shape = a[4]; }
-    m.position.set(a[1], a[2], a[3]); if (!['misil', 'loko', 'sinkHead', 'sinkCar', 'krlHead', 'krlCar', 'magnet', 'fajar'].includes(a[4])) m.rotation.y += .25; else if (a[4] === 'magnet') m.rotation.y += .1;
+    { const u = m.userData, now = performance.now(); if (u.sp && u.st) { const dt = Math.max(.02, (now - u.st) / 1000); u.v = [(a[1] - u.sp[0]) / dt, (a[2] - u.sp[1]) / dt, (a[3] - u.sp[2]) / dt]; if (Math.abs(u.v[0]) + Math.abs(u.v[2]) > 60) u.v = null; } u.sp = [a[1], a[2], a[3]]; u.st = now; if (!u.v) m.position.set(a[1], a[2], a[3]); } if (!['misil', 'loko', 'sinkHead', 'sinkCar', 'krlHead', 'krlCar', 'magnet', 'fajar'].includes(a[4])) m.rotation.y += .25; else if (a[4] === 'magnet') m.rotation.y += .1;
     if (a[4] === 'fajar') { flapBird(m, G.t); if (G.t % 2) G.parts.push(mkPart(a[1] + rnd(-a[6], a[6]), a[2], a[3] + rnd(-a[6], a[6]), G.t % 4 ? '#bff5e0' : '#ffffff', 0, rnd(-.3, .6), 0, 16, .12 + a[6] * .06)); }
     if (['loko', 'sinkHead', 'sinkCar', 'krlHead', 'krlCar', 'fajar'].includes(a[4])) { const lp = m.userData.lp; if (lp && (Math.abs(a[1] - lp[0]) + Math.abs(a[3] - lp[2]) > .01)) m.rotation.y = Math.atan2(a[1] - lp[0], a[3] - lp[2]); m.userData.lp = [a[1], a[2], a[3]]; }
     if (a[4] === 'misil') { const lp = m.userData.lp; if (lp) m.lookAt(a[1] + (a[1] - lp[0]) * 5, a[2] + (a[2] - lp[1]) * 5, a[3] + (a[3] - lp[2]) * 5); m.userData.lp = [a[1], a[2], a[3]]; if (G.t % 2) G.parts.push(mkPart(a[1], a[2], a[3], '#cfcfcf', rnd(-.3, .3), rnd(0, .5), rnd(-.3, .3), 18, .1)); }
@@ -6298,7 +6330,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 160; // naikkan setiap update, sama dengan version.json
+const BUILD = 161; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -6310,6 +6342,12 @@ async function checkUpdate() { // kalau browser masih memakai halaman lama, muat
 function registerSW() { // simpan file game di HP; file selalu dicoba ambil terbaru dulu, simpanan hanya dipakai kalau tidak ada sinyal
   try { if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { }
 }
+const AQ = { max: Math.min(devicePixelRatio || 1, 1.75), min: 1, cur: Math.min(devicePixelRatio || 1, 1.75), t: 0, sum: 0, n: 0, good: 0, told: false };
+function autoQuality(dt) { // kualitas gambar otomatis: kalau patah-patah, ketajaman layar diturunkan sedikit; kalau lancar lagi, dinaikkan pelan-pelan
+  if (!G || G.over || !(dt > 0) || dt > 500) return; AQ.sum += dt; AQ.n++; AQ.t += dt; if (AQ.t < 2000) return;
+  const fps = 1000 / (AQ.sum / AQ.n); AQ.t = AQ.sum = AQ.n = 0;
+  if (fps < 42 && AQ.cur > AQ.min) { AQ.cur = Math.max(AQ.min, +(AQ.cur - .25).toFixed(2)); renderer.setPixelRatio(AQ.cur); resize(); AQ.good = 0; if (!AQ.told) { AQ.told = true; toast('Gambar dibuat sedikit lebih ringan supaya lancar'); } }
+  else if (fps > 57) { if (++AQ.good >= 3 && AQ.cur < AQ.max) { AQ.cur = Math.min(AQ.max, +(AQ.cur + .25).toFixed(2)); renderer.setPixelRatio(AQ.cur); resize(); AQ.good = 0; } } else AQ.good = 0; }
 async function boot() {
   checkUpdate(); registerSW();
   initPGeoOnce(); buildSky(); setStage('gudang'); setupTouch(); setupOnlineUI(); loadCustom(); setMuteLabel(); setKeysLabel(); resize();
@@ -6324,7 +6362,7 @@ async function boot() {
   $('#loading').style.display = 'none';
   let acc = 0, last = performance.now();
   const loop = now => {
-    acc += Math.min(100, now - last); last = now;
+    autoQuality(now - last); acc += Math.min(100, now - last); last = now;
     while (acc >= 1000 / 60) { if (G && G.net === 'client') clientStep(); else { step(); netTickHost(); } acc -= 1000 / 60; }
     renderWorld(); drawHUD(); drawSkillBar(); updateTouchState();
     if ($('#sMenu').classList.contains('on')) drawMenuHero();
@@ -6333,5 +6371,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__AG = { get renderer() { return renderer; }, foeUnitsSeen, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
+window.__AG = { get renderer() { return renderer; }, AQ, buildModel, foeUnitsSeen, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();
