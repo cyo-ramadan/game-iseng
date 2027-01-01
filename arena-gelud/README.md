@@ -329,3 +329,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v148
 - Ok Gas: pingpong di Domain Sawit baru jalan setelah lawan kena 3 pukulan beruntun dari Dr. Wo (jeda antar pukulan paling lama 1,5 detik), tanpa batas jumlah pingpong.
 - Selama Ok Gas, Dr. Wo kena damage 120%. Tetap kebal efek magic, tidak tersentak, dan tidak licin.
+
+## v149
+- Pingpong Ok Gas di Domain Sawit sekarang berulang: tiap 3 pukulan beruntun dari Dr. Wo, lawan dipentalkan sekali, lalu hitungan balik ke nol (pentalan di pukulan ke-3, ke-6, ke-9, dan seterusnya). Jeda antar pukulan paling lama 1,5 detik.

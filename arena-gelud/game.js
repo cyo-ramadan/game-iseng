@@ -2997,7 +2997,7 @@ function updateKebuns() {
         const pingOn = inn && f.jogetT > 0 && Math.hypot(f.pos.x - K.x, f.pos.z - K.z) < K.R, ping = pingOn && pingReady(f, o); // pingpong dengan Ok Gas: makin dekat Dr. Wo ke pagar, makin sering
         if ((K.hitAt.get(o) ?? -999) > G.t - (ping ? T.pingEvery : T.every)) continue; K.hitAt.set(o, G.t);
         let best = null, bd = 1e9; for (const tr of K.trees) { const q = Math.hypot(tr.x - o.pos.x, tr.z - o.pos.z); if (q < bd) { bd = q; best = tr; } } if (best) best.smack = 12;
-        applyHit(f, o, T.dmg, dir, T.kb, T.kbV); if (o.jogetT > 0 || o.stoneT > 0) { o.vel.x = dir.x * T.kb; o.vel.z = dir.z * T.kb; } if (pingOn && pingReady(f, o)) { o.ping = { x: dir.x * T.pingSpeed, z: dir.z * T.pingSpeed, t: 60 }; o.vel.set(0, 0, 0); } sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, inn ? 'DIGEBUK SAWIT!' : 'DITOLAK SAWIT!', '#7dff9b'); } }
+        applyHit(f, o, T.dmg, dir, T.kb, T.kbV); if (o.jogetT > 0 || o.stoneT > 0) { o.vel.x = dir.x * T.kb; o.vel.z = dir.z * T.kb; } if (pingOn && pingReady(f, o)) { pingUse(f, o); o.ping = { x: dir.x * T.pingSpeed, z: dir.z * T.pingSpeed, t: 60 }; o.vel.set(0, 0, 0); } sfx('hit'); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, inn ? 'DIGEBUK SAWIT!' : 'DITOLAK SAWIT!', '#7dff9b'); } }
     if (K.t <= 0) { for (const o of G.fighters) { if (o.palmPin && o.palmPin.K === K) palmPinEnd(o); o.ping = null; } for (const tr of K.trees) fxGroup.remove(tr.m); fxGroup.remove(K.soil); K.dead = true; } }
   G.kebuns = G.kebuns.filter(K => !K.dead);
 }
@@ -3453,6 +3453,7 @@ function jogetVibes(f) { // selama Ok Gas: tulisan "ok gas!!" dan not musik mela
   if (n % 14 === 0) jogetNote(n / 14 | 0);
 }
 function pingReady(f, o) { const s = o.wStreak && o.wStreak.get(f); return !!s && s.n >= OKGAS_T.streak && G.t - s.t <= OKGAS_T.window; }
+function pingUse(f, o) { const s = o.wStreak && o.wStreak.get(f); if (s) s.n = 0; } // tiap pentalan menghabiskan hitungan: butuh 3 pukulan beruntun lagi
 function jogetTick(f) { // joget berputar: lawan yang tersenggol terpental-pental
   const tp = TPL.joget; if (f.ko || f.out) { f.jogetT = 0; return; } f.jogetT--; jogetVibes(f);
   for (const k of RES_T) if (f[k] > 0) f[k] = 0; if (f.hitstun > 0) f.hitstun = 0; if (f.tiedBy) { const p = f.tiedBy; p.caught = p.caught.filter(o => o !== f); f.tiedBy = null; } if (f.tieMesh) { fxGroup.remove(f.tieMesh); f.tieMesh = null; } f.tiedT = 0; // kebal efek magic selama joget
@@ -3460,7 +3461,7 @@ function jogetTick(f) { // joget berputar: lawan yang tersenggol terpental-penta
   for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > R || Math.abs(o.pos.y - f.pos.y) > 1.8) continue;
     const inK = G.kebuns && G.kebuns.some(K => K.owner === f && K.t > 0 && Math.hypot(o.pos.x - K.x, o.pos.z - K.z) < K.R + .5); // di dalam Domain Sawit: pingpong dengan pagar sawit
     if ((f.jogetHit.get(o) ?? -999) > G.t - (inK && pingReady(f, o) ? ULT_TPL.kebun.pingEvery : tp.every)) continue; f.jogetHit.set(o, G.t);
-    const d = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z); if (d.lengthSq() < .01) d.set(1, 0, 0); d.normalize(); applyHit(f, o, tp.dmg, d, tp.kb, tp.kbV); if (inK && pingReady(f, o)) { o.ping = { x: d.x * ULT_TPL.kebun.pingSpeed, z: d.z * ULT_TPL.kebun.pingSpeed, t: 60 }; o.vel.set(0, 0, 0); } /* pingpong lurus ke pagar sawit */ }
+    const d = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z); if (d.lengthSq() < .01) d.set(1, 0, 0); d.normalize(); applyHit(f, o, tp.dmg, d, tp.kb, tp.kbV); if (inK && pingReady(f, o)) { pingUse(f, o); o.ping = { x: d.x * ULT_TPL.kebun.pingSpeed, z: d.z * ULT_TPL.kebun.pingSpeed, t: 60 }; o.vel.set(0, 0, 0); } /* pingpong lurus ke pagar sawit */ }
   if (G.t % 6 === 0) hitShades(f, f.pos.x, f.pos.y + 1, f.pos.z, R, null, 1, tp.dmg);
   if (G.units && G.t % tp.every === 0) for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - f.pos.x, u.z - f.pos.z) < R + u.r) yoyoHit(f, u, tp.dmg);
   if (G.t % 8 === 0) G.parts.push(mkPart(f.pos.x + rnd(-1, 1), f.pos.y + rnd(.3, 2), f.pos.z + rnd(-1, 1), pick(['#ffcc33', '#ff5a7a', '#5ad1ff', '#7dff9b']), rnd(-1, 1), rnd(1, 2.5), rnd(-1, 1), 26, .08)); // konfeti joget
@@ -6139,7 +6140,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 148; // naikkan setiap update, sama dengan version.json
+const BUILD = 149; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -6174,5 +6175,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__AG = { applyHit, pingReady, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
+window.__AG = { applyHit, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();
