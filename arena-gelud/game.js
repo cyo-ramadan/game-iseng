@@ -2936,30 +2936,39 @@ function startDomain(f) {
     { x1: D.x1, x2: D.x2, z1: D.z1 - W, z2: D.z1, top, bottom: bot }, { x1: D.x1, x2: D.x2, z1: D.z2, z2: D.z2 + W, top, bottom: bot } ];
   G.domain = D; buildDomainMesh(D, f.d.pamungkas.warna); sfx('boom'); G.shake = .4;
 }
-function palmMonsterMesh() { // monster pohon sawit garang: batang gelap berduri, mata merah menyala, alis tajam, mulut bertaring, tangan pelepah bercakar
+function palmMerge(parts) { // gabung banyak potongan jadi satu geometri berindeks (posisi + normal) supaya hemat draw call
+  let nv = 0, ni = 0; const gs = parts.map(([g0, m]) => { const g = g0.clone(); g.applyMatrix4(m); if (!g.attributes.normal) g.computeVertexNormals(); nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; return g; });
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), idx = new Uint32Array(ni); let o = 0, k = 0;
+  for (const g of gs) { const c = g.attributes.position.count; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
+    if (g.index) { const I = g.index.array; for (let i = 0; i < I.length; i++) idx[k++] = I[i] + o; } else for (let i = 0; i < c; i++) idx[k++] = i + o; o += c; g.dispose(); }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.setIndex(new THREE.BufferAttribute(idx, 1)); out.computeBoundingSphere(); return out; }
+function palmM(x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx, order) { const o = new THREE.Object3D(); if (order) o.rotation.order = order; o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); o.updateMatrix(); return o.matrix.clone(); }
+function palmGeos() { // potongan monster sawit yang diam digabung per bahan; dibuat sekali, dipakai semua monster
+  if (palmGeos.c) return palmGeos.c;
+  const ringG = new THREE.TorusGeometry(.3, .035, 4, 10).rotateX(Math.PI / 2), thornG = new THREE.ConeGeometry(.045, .22, 5).rotateZ(-Math.PI / 2).translate(.11, 0, 0), toothG = new THREE.ConeGeometry(.026, .075, 4), clawG = new THREE.ConeGeometry(.035, .22, 5);
+  const leafG = (() => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(.18, .3); sh.lineTo(.1, .42); sh.lineTo(.26, .75); sh.lineTo(.14, .88); sh.lineTo(.22, 1.2); sh.lineTo(.08, 1.75); sh.lineTo(-.06, 1.2); sh.lineTo(0, .9); sh.lineTo(-.14, .62); sh.lineTo(-.05, .4); sh.lineTo(-.16, .22); sh.lineTo(0, 0); return new THREE.ShapeGeometry(sh); })(); // pelepah bergerigi
+  const browG = new THREE.BoxGeometry(.24, .06, .07), socketG = new THREE.CircleGeometry(.11, 10), eyeG = new THREE.SphereGeometry(.07, 8, 6), glowG = new THREE.SphereGeometry(.13, 8, 6), slitG = new THREE.BoxGeometry(.018, .085, .02), fruitG = new THREE.SphereGeometry(.09, 6, 4);
+  const ring = [], bone = [], leafA = [], leafB = [], fruit = [], black = [], eye = [], glow = [], claws = [];
+  for (let i = 0; i < 6; i++) ring.push([ringG, palmM(0, .4 + i * .45, 0, 0, 0, 0, 1 - i * .04)]);
+  for (const sx of [-1, 1]) ring.push([browG, palmM(sx * .12, 2.35, .31, 0, sx * .3, sx * -.62, 1.06)]); // alis tebal
+  for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4 + lv * .6, y = .55 + lv * .6; bone.push([thornG, palmM(Math.sin(a) * (.34 - y * .03), y, Math.cos(a) * (.34 - y * .03), 0, a - Math.PI / 2, .35)]); } // duri batang
+  for (let k = 0; k < 5; k++) bone.push([toothG, palmM(-.12 + k * .06, 2.065, .33, 0, 0, Math.PI)]);
+  for (let k = 0; k < 4; k++) bone.push([toothG, palmM(-.09 + k * .06, 1.975, .33)]);
+  for (let i = 0; i < 9; i++) { const o = new THREE.Object3D(), lf = new THREE.Object3D(); o.position.y = 3; o.rotation.y = i / 9 * Math.PI * 2; lf.rotation.x = -1.05 - (i % 3) * .14; o.add(lf); o.updateMatrixWorld(true); (i % 2 ? leafA : leafB).push([leafG, lf.matrixWorld.clone()]); }
+  for (let i = 0; i < 5; i++) fruit.push([fruitG, palmM(Math.cos(i * 1.3) * .2, 2.85, Math.sin(i * 1.3) * .2)]);
+  for (const sx of [-1, 1]) { black.push([socketG, palmM(sx * .125, 2.26, .292, -.1, sx * .35, sx * -.35, 1.15, .8, 1)]); black.push([slitG, palmM(sx * .125, 2.255, .34)]);
+    eye.push([eyeG, palmM(sx * .125, 2.255, .3, 0, 0, sx * -.35, 1.2, .62, .55)]); glow.push([glowG, palmM(sx * .125, 2.255, .3, 0, 0, 0, 1.3, .8, .5)]); }
+  for (let k = 0; k < 3; k++) claws.push([clawG, palmM(.08 + (k - 1) * .09, 1.78, 0, 0, 0, (k - 1) * -.45)]);
+  palmGeos.c = { ring: palmMerge(ring), bone: palmMerge(bone), leafA: palmMerge(leafA), leafB: palmMerge(leafB), fruit: palmMerge(fruit), black: palmMerge(black), eye: palmMerge(eye), glow: palmMerge(glow), claws: palmMerge(claws), leaf: leafG };
+  return palmGeos.c; }
+function palmMonsterMesh() { // monster pohon sawit garang: batang gelap berduri, mata merah menyala, alis tajam, mulut bertaring, tangan pelepah bercakar (potongan digabung: ~15 draw call per monster)
   const g = new THREE.Group(), trunkM = pm('pmTrunk2', () => toon('#4a3220')), ringM = pm('pmRing2', () => toon('#2a1a0e')), leafM = pm('pmLeaf2', () => toon('#236b2c', { side: THREE.DoubleSide })), leafD = pm('pmLeafD2', () => toon('#174f20', { side: THREE.DoubleSide })), fruitM = pm('sawitFr', () => toon('#a8321a', { emissive: '#2a0804' }));
   const blackM = pm('pmBlack', () => new THREE.MeshBasicMaterial({ color: '#0a0503' })), eyeM = pm('pmEyeRed', () => new THREE.MeshBasicMaterial({ color: '#ff3318' })), glowM = pm('pmEyeGlow', () => new THREE.MeshBasicMaterial({ color: '#ff5a2a', transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending })), boneM = pm('pmBone', () => toon('#e8dcc0')), mouthM = pm('pmMouth2', () => new THREE.MeshBasicMaterial({ color: '#3a0606' }));
-  const body = new THREE.Group(); g.add(body); g.userData.body = body;
+  const P = palmGeos(), body = new THREE.Group(); g.add(body); g.userData.body = body;
   const trunk = withOutline(new THREE.Mesh(geo('pmTrunkG', () => new THREE.CylinderGeometry(.26, .36, 3, 10)), trunkM), 1.04); trunk.position.y = 1.5; body.add(trunk);
-  for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(geo('pmRingG', () => new THREE.TorusGeometry(.3, .035, 5, 12).rotateX(Math.PI / 2)), ringM); r.position.y = .4 + i * .45; r.scale.setScalar(1 - i * .04); body.add(r); }
-  const thornG = geo('pmThorn', () => new THREE.ConeGeometry(.045, .22, 5).rotateZ(-Math.PI / 2).translate(.11, 0, 0)); // duri batang mencuat keluar
-  for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4 + lv * .6, th = new THREE.Mesh(thornG, boneM), y = .55 + lv * .6; th.position.set(Math.sin(a) * (.34 - y * .03), y, Math.cos(a) * (.34 - y * .03)); th.rotation.y = a - Math.PI / 2; th.rotation.z = .35; body.add(th); }
-  const leafG = geo('pmLeafG2', () => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(.18, .3); sh.lineTo(.1, .42); sh.lineTo(.26, .75); sh.lineTo(.14, .88); sh.lineTo(.22, 1.2); sh.lineTo(.08, 1.75); sh.lineTo(-.06, 1.2); sh.lineTo(0, .9); sh.lineTo(-.14, .62); sh.lineTo(-.05, .4); sh.lineTo(-.16, .22); sh.lineTo(0, 0); return new THREE.ShapeGeometry(sh); }); // pelepah bergerigi
-  for (let i = 0; i < 9; i++) { const lf = new THREE.Mesh(leafG, i % 2 ? leafM : leafD), piv = new THREE.Group(); piv.position.y = 3; piv.rotation.y = i / 9 * Math.PI * 2; lf.rotation.x = -1.05 - (i % 3) * .14; piv.add(lf); body.add(piv); }
-  for (let i = 0; i < 5; i++) { const fr = new THREE.Mesh(geo('pmFruit', () => new THREE.SphereGeometry(.09, 7, 6)), fruitM); fr.position.set(Math.cos(i * 1.3) * .2, 2.85, Math.sin(i * 1.3) * .2); body.add(fr); }
-  for (const sx of [-1, 1]) { // rongga mata gelap, mata merah menyala dengan pupil sipit, alis tebal menukik
-    const so = new THREE.Mesh(geo('pmSocket', () => new THREE.CircleGeometry(.11, 14)), blackM); so.position.set(sx * .125, 2.26, .292); so.scale.set(1.15, .8, 1); so.rotation.set(-.1, sx * .35, sx * -.35); body.add(so);
-    const ey = new THREE.Mesh(geo('pmEyeR', () => new THREE.SphereGeometry(.07, 10, 8)), eyeM); ey.position.set(sx * .125, 2.255, .3); ey.scale.set(1.2, .62, .55); ey.rotation.z = sx * -.35; body.add(ey);
-    const gl = new THREE.Mesh(geo('pmEyeGl', () => new THREE.SphereGeometry(.13, 10, 8)), glowM); gl.position.set(sx * .125, 2.255, .3); gl.scale.set(1.3, .8, .5); body.add(gl);
-    const pu = new THREE.Mesh(geo('pmSlit', () => new THREE.BoxGeometry(.018, .085, .02)), blackM); pu.position.set(sx * .125, 2.255, .34); body.add(pu);
-    const br = withOutline(new THREE.Mesh(geo('pmBrow2', () => new THREE.BoxGeometry(.24, .06, .07)), ringM), 1.06); br.position.set(sx * .12, 2.35, .31); br.rotation.set(0, sx * .3, sx * -.62); body.add(br); }
+  for (const [gg, mm] of [[P.ring, ringM], [P.bone, boneM], [P.leafA, leafM], [P.leafB, leafD], [P.fruit, fruitM], [P.black, blackM], [P.eye, eyeM], [P.glow, glowM]]) body.add(new THREE.Mesh(gg, mm));
   const mouth = new THREE.Mesh(geo('pmMouthG', () => new THREE.BoxGeometry(.3, .15, .04)), mouthM); mouth.position.set(0, 2.02, .305); body.add(mouth); // mulut terbuka bertaring
-  const toothG = geo('pmTooth', () => new THREE.ConeGeometry(.026, .075, 4));
-  for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(toothG, boneM); t.position.set(-.12 + k * .06, 2.065, .33); t.rotation.z = Math.PI; body.add(t); }
-  for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(toothG, boneM); t.position.set(-.09 + k * .06, 1.975, .33); body.add(t); }
-  const clawG = geo('pmClaw', () => new THREE.ConeGeometry(.035, .22, 5));
-  g.userData.arms = []; for (const sx of [-1, 1]) { const arm = new THREE.Group(); arm.position.set(sx * .3, 1.9, 0); const lf = new THREE.Mesh(leafG, leafM); lf.scale.setScalar(.9); lf.rotation.z = sx * -2.2; arm.add(lf);
-    for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(clawG, boneM); c.position.set(.08 + (k - 1) * .09, 1.78, 0); c.rotation.z = (k - 1) * -.45; lf.add(c); } // cakar di ujung pelepah
+  g.userData.arms = []; for (const sx of [-1, 1]) { const arm = new THREE.Group(); arm.position.set(sx * .3, 1.9, 0); const lf = new THREE.Mesh(P.leaf, leafM); lf.scale.setScalar(.9); lf.rotation.z = sx * -2.2; lf.add(new THREE.Mesh(P.claws, boneM)); arm.add(lf); // cakar di ujung pelepah
     body.add(arm); g.userData.arms.push(arm); }
   return g; }
 function openKebun(f) { // pamungkas Dr. Wo: arena dikelilingi monster pohon sawit; lawan di pinggir digebuk masuk lagi
@@ -2977,7 +2986,7 @@ function kebunBounce(p) { // bola dan proyektil memantul kalau kena batang monst
     for (const tr of K.trees) { const nx = p.pos.x - tr.x, nz = p.pos.z - tr.z, q = Math.hypot(nx, nz); if (q >= cr) continue;
       const ux = q > .001 ? nx / q : (K.x - tr.x) / K.R, uz = q > .001 ? nz / q : (K.z - tr.z) / K.R, vn = p.vel.x * ux + p.vel.z * uz;
       if (vn < 0) { p.vel.x -= 2 * vn * ux; p.vel.z -= 2 * vn * uz; }
-      p.pos.x = tr.x + ux * (cr + .02); p.pos.z = tr.z + uz * (cr + .02); if (p.hitAt) p.hitAt.clear(); tr.smack = 12; spark(p.pos.x, p.pos.y, p.pos.z, '#7dff9b', 4); sfx('block');
+      p.pos.x = tr.x + ux * (cr + .02); p.pos.z = tr.z + uz * (cr + .02); if (p.hitAt) p.hitAt.clear(); tr.smack = 12; spark(p.pos.x, p.pos.y, p.pos.z, '#7dff9b', 2); if ((K.sfxAt ?? -99) < G.t - 6) { K.sfxAt = G.t; sfx('block'); } // suara pantul dibatasi supaya tidak menumpuk
       if (p.mesh && p.vel.lengthSq() > .01) p.mesh.rotation.y = Math.atan2(p.vel.x, p.vel.z); return true; } }
   return false; }
 function rusuhStep() { // bahaya Arena Rusuh, bergantian tiap 30 detik: lantai panas, angin kencang, hujan batu
@@ -3019,7 +3028,7 @@ function updatePalms() { // semua monster sawit (di domain dan yang tinggal): bi
     if (tr.burnFx) for (const sp of tr.burnFx.children) { const u = sp.userData, fl = .8 + .3 * Math.sin(G.t * .35 + u.ph); sp.position.set(u.x, u.y + u.h * fl / 2, u.z); sp.scale.set(u.h * .6, u.h * fl, 1); }
     if (tr.charT !== undefined) { if (host && ++tr.charT >= PALM_BONUS.gone) { pop(tr.x, tr.y + 3, tr.z, 'monster sawit habis terbakar', '#9a7a6a'); palmRemove(tr); } continue; }
     if (!host) continue;
-    if (G.fires && G.fires.some(F => !F.dead && Math.abs(F.y - tr.y) < 1.5 && Math.hypot(F.x - tr.x, F.z - tr.z) < F.r + .7) && (tr.fireT = (tr.fireT || 0) + 1) >= PALM_BONUS.burn) { palmChar(tr); continue; }
+    if ((G.t + (tr.ph * 10 | 0)) % 10 === 0 && G.fires && G.fires.length && G.fires.some(F => !F.dead && Math.abs(F.y - tr.y) < 1.5 && Math.hypot(F.x - tr.x, F.z - tr.z) < F.r + .7) && (tr.fireT = (tr.fireT || 0) + 10) >= PALM_BONUS.burn) { palmChar(tr); continue; } // cek api tiap 10 frame saja
     let gone = false; for (const g of G.gates) { if (g.pre > 0 || g.dead || !g.owner || g.owner.team === tr.team) continue; const dx = g.x - tr.x, dz = g.z - tr.z, d = Math.hypot(dx, dz); if (d > GT.R) continue;
       const st = Math.min(d, GT.strong * .8 * (1 - d / GT.R * .4) * DT); tr.x += dx / (d || 1) * st; tr.z += dz / (d || 1) * st; tr.m.position.x = tr.x; tr.m.position.z = tr.z; tr.m.rotation.z = Math.sin(G.t * .4) * .15; // dicabut dan tersedot gerbang
       if (d < GT.capR + .4) { pop(g.x, g.y + 2, g.z, 'TERHISAP!', '#ffe58a'); palmRemove(tr); gone = true; break; } }
@@ -6259,7 +6268,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 155; // naikkan setiap update, sama dengan version.json
+const BUILD = 156; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -6294,5 +6303,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__AG = { applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
+window.__AG = { get renderer() { return renderer; }, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();

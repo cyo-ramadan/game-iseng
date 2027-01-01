@@ -16,3 +16,7 @@
 - Ritual tidak bisa dibatalkan. Damage tetap masuk tanpa terpental, sedangkan stun, domba, beku, dan efek lain ditahan lalu baru terasa penuh setelah ritual selesai. Jeda Kopdes baru jalan saat Kopdes muncul. Kopdes tidak bisa dipanggil selama Ok Gas.
 - Kopdes sekarang bangunan: padat, bisa dinaiki kawan maupun lawan, menghalangi pandangan, dan bisa jadi tempat nyangkut Lempar Sawit. Darah Kopdes 23.
 - Bola Kunang Lintang: pindah ke tempat bola bisa lolos dari Domain Sawit.
+
+## v156
+- Domain Sawit Expansion lebih ringan: potongan diam tiap monster sawit (cincin, duri, gigi, pelepah, buah, mata) digabung jadi satu bentuk per bahan. Saat domain aktif, gambar yang dikirim ke layar turun dari sekitar 1.850 jadi sekitar 650 per frame, segitiga dari sekitar 78 ribu jadi 65 ribu. Tampang garangnya tetap.
+- Suara pantulan bola di batang monster dibatasi sekali tiap 0,1 detik per domain dan percikannya dikurangi. Cek api untuk monster sawit jalan tiap 10 frame, hitungan 6 detiknya tetap sama.
