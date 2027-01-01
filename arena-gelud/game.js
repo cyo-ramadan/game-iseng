@@ -1869,8 +1869,9 @@ function updateLintang() {
   for (const f of G.fighters) { if (f.jogetT > 0) jogetTick(f); if (f.tiedT > 0 && --f.tiedT <= 0) { if (f.tieMesh) { fxGroup.remove(f.tieMesh); f.tieMesh = null; } if (!f.palmPin) pinVisEnd(f); } if (f.pinVis) { if (f.ko || f.out || (!(f.tiedT > 0) && !f.palmPin)) pinVisEnd(f); else pinVisUpdate(f); } if (f.tieMesh) { f.tieMesh.position.set(f.pos.x, f.pos.y, f.pos.z); f.tieMesh.visible = !f.ko && !f.out && (f.tiedBy || f.tiedT > 0); } if (f.silT > 0) f.silT--; if (f.bayangT > 0) f.bayangT--; if (f.dribSlowT > 0) f.dribSlowT--; if (f.slowAtkT > 0) f.slowAtkT--;
     if (f.dribT > 0) { f.dribT--; if (f.ko || f.out) f.dribT = 0; const T = TPL.dribel; // Eurostep: lawan yang dilewati kena damage kecil, tidak terpental atau terjeda, tapi jadi lambat
       if (!f.dribDD) f.dribDD = {}; hitShades(f, f.pos.x, f.pos.y + 1, f.pos.z, T.r, f.dribDD, 1, T.dmg); // dribel menabrak Panglima Bara
-      for (const o of enemiesOf(f)) { if (f.dribHits.has(o) || o.ko || o.out || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > T.r || Math.abs(o.pos.y - f.pos.y) > 1.5) continue; f.dribHits.add(o);
-        if (applyHit(f, o, T.dmg, new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize(), 0, 0, { soft: true })) { o.dribSlowT = T.slowFrames; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'LAMBAT!', '#e8742a'); spark(o.pos.x, o.pos.y + 1, o.pos.z, '#e8742a', 8); } }
+      for (const o of enemiesOf(f)) { if (f.dribHits.has(o) || o.ko || o.out || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > T.r || Math.abs(o.pos.y - f.pos.y) > 1.5) continue; f.dribHits.add(o); (f.dribPend || (f.dribPend = [])).push(o); spark(o.pos.x, o.pos.y + 1, o.pos.z, '#ffd28a', 4); } // lawan yang dilewati dicatat dulu
+      if (f.dribT === 0 && f.dribPend) { const L = f.dribPend; f.dribPend = null; if (!f.ko && !f.out) for (const o of L) { if (o.ko || o.out) continue; // zigzag selesai: damage dan lambat jatuh sekarang; tameng dicek dari posisi Kazuki saat berhenti (aturan umum)
+        if (applyHit(f, o, T.dmg, new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z).normalize(), 0, 0, { soft: true })) { o.dribSlowT = T.slowFrames; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'LAMBAT!', '#e8742a'); spark(o.pos.x, o.pos.y + 1, o.pos.z, '#e8742a', 8); } } }
       for (const u of enemyUnitsOf(f)) { if (f.dribHits.has(u) || !(u.kind === 'creep' || u.kind === 'neutral') || Math.hypot(u.x - f.pos.x, u.z - f.pos.z) > T.r + u.r) continue; f.dribHits.add(u); yoyoHit(f, u, T.dmg); }
       if (G.t % 4 === 0) G.parts.push(mkPart(f.pos.x, f.pos.y + .15, f.pos.z, '#ffd28a', rnd(-1, 1), .8, rnd(-1, 1), 14, .1)); }
   }
@@ -2751,7 +2752,7 @@ function useSkill(f, i) {
     case 'kunang': a.dur = 14; spawnKunang(f, j); break;
     case 'jejakapi': a.dur = 10; f.trailOn = true; f.trailT = TPL.jejakapi.dur; f.trailPt = null; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'JEJAK BARA NYALA', j.warna); sfx('energi'); break;
     case 'meteor': a.dur = 24; spawnMeteors(f, j); break;
-    case 'dribel': a.dur = tp.frames + 6; f.dribT = tp.frames; f.phaseT = Math.max(f.phaseT || 0, tp.frames); f.dribHits = new Set(); f.dribDD = {}; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'EUROSTEP!', j.warna); sfx('dash'); break;
+    case 'dribel': a.dur = tp.frames + 6; f.dribT = tp.frames; f.phaseT = Math.max(f.phaseT || 0, tp.frames); f.dribHits = new Set(); f.dribPend = null; f.dribDD = {}; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'EUROSTEP!', j.warna); sfx('dash'); break;
     case 'sunyi': a.dur = 18; gemaSunyi(f, j); break;
     case 'bayang': a.dur = 6; geserBayang(f, j); break;
     case 'pantul': a.dur = 80; startPantul(f, a); f.pantulT = recast ? 0 : tp.recast; break;
@@ -6377,7 +6378,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 170; // naikkan setiap update, sama dengan version.json
+const BUILD = 171; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

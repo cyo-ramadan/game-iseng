@@ -378,3 +378,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v170
 - **Tinggi lemparan:** korban Tusukan Langit sekitar 4 m, korban hantaman tameng sekitar 3,5 m.
+
+## v171
+- **Zigzag Kazuki (Eurostep):** damage dan efek lambat tidak lagi jatuh saat menabrak, tapi saat zigzag selesai, ke semua lawan yang tadi dilewati. Tameng memakai aturan umum (posisi penyerang saat kena): kalau Kazuki berhenti di depan tameng, serangannya tertahan; kalau dia tembus dan berhenti di belakang, lawan kena penuh. Lawan tanpa tameng kena seperti biasa, hanya sedikit telat. Minion dan monster hutan tetap langsung kena saat dilewati.
