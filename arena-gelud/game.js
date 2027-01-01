@@ -1805,7 +1805,7 @@ function startNet(f) { // pamungkas Jaring Kunang: lawan di dalam lingkaran teri
   G.nets.push(net); sfx('ult'); ring(f.pos.x, y + .1, f.pos.z, net.R, col);
 }
 function updateLintang() {
-  for (const f of G.fighters) { if (f.jogetT > 0) jogetTick(f); if (f.tiedT > 0 && --f.tiedT <= 0 && f.tieMesh) { fxGroup.remove(f.tieMesh); f.tieMesh = null; } if (f.tieMesh) { f.tieMesh.position.set(f.pos.x, f.pos.y, f.pos.z); f.tieMesh.visible = !f.ko && !f.out && (f.tiedBy || f.tiedT > 0); } if (f.silT > 0) f.silT--; if (f.bayangT > 0) f.bayangT--; if (f.dribSlowT > 0) f.dribSlowT--; if (f.slowAtkT > 0) f.slowAtkT--;
+  for (const f of G.fighters) { if (f.jogetT > 0) jogetTick(f); if (f.tiedT > 0 && --f.tiedT <= 0) { if (f.tieMesh) { fxGroup.remove(f.tieMesh); f.tieMesh = null; } if (!f.palmPin) pinVisEnd(f); } if (f.pinVis) { if (f.ko || f.out || (!(f.tiedT > 0) && !f.palmPin)) pinVisEnd(f); else pinVisUpdate(f); } if (f.tieMesh) { f.tieMesh.position.set(f.pos.x, f.pos.y, f.pos.z); f.tieMesh.visible = !f.ko && !f.out && (f.tiedBy || f.tiedT > 0); } if (f.silT > 0) f.silT--; if (f.bayangT > 0) f.bayangT--; if (f.dribSlowT > 0) f.dribSlowT--; if (f.slowAtkT > 0) f.slowAtkT--;
     if (f.dribT > 0) { f.dribT--; if (f.ko || f.out) f.dribT = 0; const T = TPL.dribel; // Eurostep: lawan yang dilewati kena damage kecil, tidak terpental atau terjeda, tapi jadi lambat
       if (!f.dribDD) f.dribDD = {}; hitShades(f, f.pos.x, f.pos.y + 1, f.pos.z, T.r, f.dribDD, 1, T.dmg); // dribel menabrak Panglima Bara
       for (const o of enemiesOf(f)) { if (f.dribHits.has(o) || o.ko || o.out || Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) > T.r || Math.abs(o.pos.y - f.pos.y) > 1.5) continue; f.dribHits.add(o);
@@ -3477,7 +3477,7 @@ function jogetTick(f) { // joget berputar: lawan yang tersenggol terpental-penta
     const d = new THREE.Vector3(o.pos.x - f.pos.x, 0, o.pos.z - f.pos.z); if (d.lengthSq() < .01) d.set(1, 0, 0); d.normalize();
     const jc = f.jogetCnt || (f.jogetCnt = new Map()), n = (jc.get(o) || 0) + 1; // gebukan ke-1 dan ke-2 cuma damage, ke-3 mental, lalu hitung ulang dari nol
     if (n >= OKGAS_T.streak) { jc.set(o, 0); applyHit(f, o, tp.dmg, d, tp.kb, tp.kbV); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'MENTAL!', '#ffcc33'); if (inK) { o.ping = { x: d.x * ULT_TPL.kebun.pingSpeed, z: d.z * ULT_TPL.kebun.pingSpeed, t: 60 }; o.vel.set(0, 0, 0); } } /* di Domain Sawit: meluncur lurus ke pagar sawit */
-    else { jc.set(o, n); applyHit(f, o, tp.dmg, d, 0, 0); o.vel.x = o.vel.z = 0; o.ping = null; } } /* gebukan biasa menahan lawan di dekat Dr. Wo */
+    else { jc.set(o, n); applyHit(f, o, tp.dmg, d, 0, 0, { soft: true }); o.ping = null; } } /* gebukan ke-1 dan ke-2: cuma damage, lawan tidak tertahan, tidak tersentak, tetap bebas bergerak */
   if (G.t % 6 === 0) hitShades(f, f.pos.x, f.pos.y + 1, f.pos.z, R, null, 1, tp.dmg);
   if (G.units && G.t % tp.every === 0) for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && Math.hypot(u.x - f.pos.x, u.z - f.pos.z) < R + u.r) yoyoHit(f, u, tp.dmg);
   if (G.t % 8 === 0) G.parts.push(mkPart(f.pos.x + rnd(-1, 1), f.pos.y + rnd(.3, 2), f.pos.z + rnd(-1, 1), pick(['#ffcc33', '#ff5a7a', '#5ad1ff', '#7dff9b']), rnd(-1, 1), rnd(1, 2.5), rnd(-1, 1), 26, .08)); // konfeti joget
@@ -3519,6 +3519,24 @@ function sawitMesh() { // dua tandan sawit dihubungkan tali (bukan tombak)
     b.position.x = sx * .55; b.rotation.z = sx * -.4; g.add(b); }
   const r = new THREE.Mesh(geo('sawitRopeG', () => new THREE.CylinderGeometry(.018, .018, .8, 6).rotateZ(Math.PI / 2)), rope); r.position.y = .12; g.add(r);
   return g; }
+function sawitBunch() { // satu tandan sawit (buat yang nancap di tembok atau batang)
+  const b = new THREE.Group(), fr = pm('sawitFr', () => toon('#a8321a', { emissive: '#2a0804' })), frD = pm('sawitFrD', () => toon('#2a120a')), stalk = pm('sawitSt', () => toon('#6a5a2a'));
+  const core = new THREE.Mesh(geo('sawitCore', () => new THREE.SphereGeometry(.2, 12, 10)), frD); core.scale.set(1, 1.2, 1); b.add(core);
+  for (let i = 0; i < 22; i++) { const a = i * 2.39996, y = 1 - (i + .5) / 22 * 2, rr = Math.sqrt(1 - y * y); const f2 = new THREE.Mesh(geo('sawitFruit', () => new THREE.SphereGeometry(.06, 7, 6)), i % 3 ? fr : frD); f2.position.set(Math.cos(a) * rr * .21, y * .25, Math.sin(a) * rr * .21); b.add(f2); }
+  const st = new THREE.Mesh(geo('sawitStalk', () => new THREE.CylinderGeometry(.03, .045, .16, 6)), stalk); st.position.y = .3; b.add(st);
+  return b; }
+const PIN_UP = new THREE.Vector3(0, 1, 0);
+function pinVisStart(o, ax, ay, az, nx, nz, trunk) { // nyangkut: tandan kanan atas dan kiri bawah nancap di tembok atau batang, tali menyilang mengikat badan
+  pinVisEnd(o); const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl; const rx = nz, rz = -nx, g = new THREE.Group(), rope = pm('pinRopeM', () => toon('#b08a4a')), ropeG = geo('pinRope', () => new THREE.CylinderGeometry(.035, .035, 1, 6).translate(0, .5, 0));
+  const V = { g, anchors: [], ropes: [], rx, rz, nx, nz };
+  for (const [sr, su] of [[1, .62], [-1, -.55]]) { const b = sawitBunch(), px = ax + rx * sr * .62 - nx * .04, py = ay + su, pz = az + rz * sr * .62 - nz * .04; b.position.set(px, py, pz); b.quaternion.setFromUnitVectors(PIN_UP, new THREE.Vector3(-nx, .25 * -su, -nz).normalize()); g.add(b);
+    const r = new THREE.Mesh(ropeG, rope); g.add(r); V.anchors.push(new THREE.Vector3(px, py, pz)); V.ropes.push({ m: r, sr, su }); }
+  if (trunk) { const ring = new THREE.Mesh(geo('pinTrunkRing', () => new THREE.TorusGeometry(.37, .045, 6, 18).rotateX(Math.PI / 2)), rope); ring.position.set(trunk.x, ay, trunk.z); g.add(ring); const ring2 = ring.clone(); ring2.position.y = ay - .35; g.add(ring2); } // tali melilit batang
+  fxGroup.add(g); o.pinVis = V; o.yaw = Math.atan2(nx, nz); pinVisUpdate(o); }
+function pinVisUpdate(o) { const V = o.pinVis; if (!V) return; V.g.visible = !o.ko && !o.out; o.yaw = Math.atan2(V.nx, V.nz); // punggung menempel tembok, menghadap ke depan
+  for (let i = 0; i < V.ropes.length; i++) { const R = V.ropes[i], a = V.anchors[i], b = new THREE.Vector3(o.pos.x - V.rx * R.sr * .18, o.pos.y + 1.05 - R.su * .35, o.pos.z - V.rz * R.sr * .18), d = b.clone().sub(a), L = d.length() || .01; // tali menyilang ke sisi badan yang berlawanan
+    R.m.position.copy(a); R.m.scale.set(1, L, 1); R.m.quaternion.setFromUnitVectors(PIN_UP, d.divideScalar(L)); } }
+function pinVisEnd(o) { if (o.pinVis) { fxGroup.remove(o.pinVis.g); o.pinVis = null; } }
 function tieMesh() { // tali yang melilit lawan yang kena sawit
   const g = new THREE.Group(), rope = pm('sawitRope', () => toon('#c9a66b'));
   for (const y of [.75, 1.05]) { const t = new THREE.Mesh(geo('tieRing', () => new THREE.TorusGeometry(.42, .035, 6, 20).rotateX(Math.PI / 2)), rope); t.position.y = y; g.add(t); }
@@ -3531,11 +3549,11 @@ function spawnSawit(f, j) {
 function palmPinStart(o, K, tr) { // nyangkut di monster sawit 3 detik: diikat tali ke batang, kalau dipentalkan ditarik balik
   palmPinEnd(o); const tp = TPL.sawit; o.palmPin = { K, tr, t: tp.stun, x: o.pos.x, z: o.pos.z, ox: 0, oz: 0, oy: 0 }; o.hitstun = Math.max(o.hitstun, tp.stun); o.hsMagic = true; o.tiedT = tp.stun;
   if (!o.tieMesh) { o.tieMesh = tieMesh(); fxGroup.add(o.tieMesh); }
-  const rope = new THREE.Mesh(geo('pinRope', () => new THREE.CylinderGeometry(.035, .035, 1, 6).translate(0, .5, 0)), pm('pinRopeM', () => toon('#b08a4a'))); fxGroup.add(rope); o.palmPin.rope = rope; palmPinRope(o);
+  const nx = o.pos.x - tr.x, nz = o.pos.z - tr.z, nl = Math.hypot(nx, nz) || 1; pinVisStart(o, tr.x + nx / nl * .3, tr.y + 1.2, tr.z + nz / nl * .3, nx, nz, { x: tr.x, z: tr.z }); // tandan nancap di batang monster, tali melilit batang
 }
-function palmPinRope(o) { const pp = o.palmPin; if (!pp || !pp.rope) return; const a = new THREE.Vector3(pp.tr.x, pp.tr.y + 1.3, pp.tr.z), b = new THREE.Vector3(o.pos.x, o.pos.y + 1.1, o.pos.z), d = b.clone().sub(a), L = d.length() || .01;
+function palmPinRope(o) { pinVisUpdate(o); const pp = o.palmPin; if (!pp || !pp.rope) return; const a = new THREE.Vector3(pp.tr.x, pp.tr.y + 1.3, pp.tr.z), b = new THREE.Vector3(o.pos.x, o.pos.y + 1.1, o.pos.z), d = b.clone().sub(a), L = d.length() || .01;
   pp.rope.position.copy(a); pp.rope.scale.set(1, L, 1); pp.rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.divideScalar(L)); }
-function palmPinEnd(o) { const pp = o.palmPin; if (!pp) return; if (pp.rope) fxGroup.remove(pp.rope); o.palmPin = null; }
+function palmPinEnd(o) { const pp = o.palmPin; if (!pp) return; if (pp.rope) fxGroup.remove(pp.rope); o.palmPin = null; pinVisEnd(o); }
 function sawitRelease(p, pinned) { // sawit berhenti: lawan yang terseret lepas, kalau nancap di pohon atau bangunan pusing 3 detik
   const tp = TPL.sawit;
   for (const o of p.caught) { o.tiedBy = null; if (o.tieMesh) { fxGroup.remove(o.tieMesh); o.tieMesh = null; } if (o.ko || o.out) continue;
@@ -3548,7 +3566,9 @@ function updateSawit(p) {
   if (!f || f.out) { sawitRelease(p, false); return; }
   const nx = p.pos.x + p.dir.x * step, nz = p.pos.z + p.dir.z * step;
   const wall = SOLIDS.find(b => !b.off && b !== SOLIDS[0] && nx > b.x1 && nx < b.x2 && nz > b.z1 && nz < b.z2 && p.pos.y < b.top && p.pos.y > (b.bottom ?? -99));
-  if (wall) { for (const o of p.caught) { o.pos.x = p.pos.x - p.dir.x * .45; o.pos.z = p.pos.z - p.dir.z * .45; } sawitRelease(p, true); return; } // nancap di pohon, peti, tembok, atau menara
+  if (wall) { const caught = p.caught.slice(); for (const o of caught) { o.pos.x = p.pos.x - p.dir.x * .45; o.pos.z = p.pos.z - p.dir.z * .45; } sawitRelease(p, true); // nancap di pohon, peti, tembok, atau menara
+    for (const o of caught) { if (o.ko || o.out) continue; if (!o.tieMesh) { o.tieMesh = tieMesh(); fxGroup.add(o.tieMesh); } const tree = wall.tree || wall.kind === 'pohon' ? { x: (wall.x1 + wall.x2) / 2, z: (wall.z1 + wall.z2) / 2 } : null; pinVisStart(o, p.pos.x + p.dir.x * .12, o.pos.y + 1.15, p.pos.z + p.dir.z * .12, -p.dir.x, -p.dir.z, tree); }
+    return; }
   if (G.kebuns) for (const K of G.kebuns) { if (K.t <= 20 || ULT_TPL.kebun.frames - K.t < 20) continue; // nancap di monster sawit: tetap nyangkut dan dipukuli
     const hitT = K.trees.find(t => Math.hypot(t.x - nx, t.z - nz) < .6), dk = Math.hypot(nx - K.x, nz - K.z);
     if (p.sx === undefined) { p.sx = p.pos.x; p.sz = p.pos.z; } const din = Math.hypot(p.sx - K.x, p.sz - K.z) < K.R; // dari dalam: lewat pinggir arena; dari luar: masuk pinggir arena
@@ -6156,7 +6176,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 152; // naikkan setiap update, sama dengan version.json
+const BUILD = 153; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
