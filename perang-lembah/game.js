@@ -6460,4 +6460,3 @@ async function boot() {
 }
 window.__AG = { get renderer() { return renderer; }, foeUnitsSeen, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();
-if (/[?&]uji=1/.test(location.search)) window.__PL = { get G() { return G; }, MOBA, ULT_TPL, useUlt, spawnCamp, addXp, upSkill }; // alat uji otomatis (hanya dengan ?uji=1)
