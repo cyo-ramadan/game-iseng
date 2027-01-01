@@ -358,3 +358,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v165
 - **Tameng Cahaya (Langit):** hentakan cahaya sesudah menameng diganti. Langit melesat pendek (sekitar 2,8 m), lompat setengah, lalu menghantamkan tamengnya ke atas. Dari kamera atas tamengnya terlihat utuh. Lawan yang kena terlempar sekitar 3 m ke udara. Tanpa tombol arah lurus ke atas; dengan tombol arah bergeser sedikit (sekitar 0,8 m) ke arah itu.
 - **Tusukan Langit:** jeda 10 detik (Perang Menara: 10; 9,4; 8,8; 8,2; 7,6 detik untuk level jurus 1 sampai 5).
+
+## v166
+- **Kena hantaman tameng Langit:** lawan yang saat kena menghadap Langit jatuh terlentang, yang membelakangi jatuh tengkurap. Lawan berbaring sekitar 1,25 detik lalu bangun. Pose ini juga terlihat di HP pemain lain saat main bareng.

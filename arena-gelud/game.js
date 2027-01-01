@@ -35,7 +35,7 @@ const TPL = {
   domba:     { cd: 720, range: 6, frames: 300, dot: .45, max: 2 },             // paling banyak 2 lawan di depan jadi domba 5 detik: masih bisa jalan, cuma bisa menanduk
   ular:      { cd: 180, sp: 12, dmg: 6, speed: 16, life: 55, amp: 1.1, freq: .38, r: .7 }, // sinar ular zigzag yang menembus lawan
   dara:      { cd: 30, frames: 1e9, hits: 3, radius: 13, minR: 5 },          // tameng merpati: tetap aktif sampai serangan ke-3 membuat Sadara pindah acak, lalu bisa langsung dipasang lagi
-  perisai:   { cd: 180, frames: 90, dmg: 9, kb: 0, kbV: 11, kbH: 1.5, radius: 2.4, arc: 1.2, dash: 8, dashSp: 14, jumpV: 6, bashAt: 11, after: 30 }, // tameng depan 1,5 detik (jeda 3 detik) lalu hentakan cahaya ke depan
+  perisai:   { cd: 180, frames: 90, dmg: 9, kb: 0, kbV: 11, kbH: 1.5, radius: 2.4, arc: 1.2, dash: 8, dashSp: 14, jumpV: 6, bashAt: 11, after: 30, flop: 75 }, /* flop: lama jatuh terlentang/tengkurap sesudah kena hantaman */ // tameng depan 1,5 detik (jeda 3 detik) lalu hentakan cahaya ke depan
   tusuk:     { cd: 600, dmg: 10, kb: .3, kbH: .3, kbV: 11, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
   sinarsuci: { cd: 1, length: 22.5, every: 8, dmg: 1.5, heal: 1.5, width: .55, aiMax: 150 }, // sinar tahan-tombol: tembus, heal teman, damage lawan, tanpa efek pukul
   klon:      { cd: 600, cast: 26, life: 900, hpPct: .3, atkPct: .3, reach: 1.3, punchEvery: 40, orbEvery: 150, jumpV: 9.5 }, // klon bayangan Cyo: ikut bertarung 15 detik
@@ -4084,7 +4084,8 @@ function actUpdate(f) {
           for (let k = 0; k < 14; k++) { const an = rnd(0, Math.PI * 2), sp = rnd(1.5, 4); G.parts.push(mkPart(cx + Math.sin(an) * .5, f.pos.y + 2 * sc, cz + Math.cos(an) * .5, k % 2 ? '#ffffff' : j.warna, Math.sin(an) * sp, rnd(5, 9), Math.cos(an) * sp, 20, .16)); }
           hitProps(f, cx, f.pos.y + 1.5, cz, 1.6, null, 2);
           for (const o of enemiesOf(f)) { const dx = o.pos.x - cx, dz = o.pos.z - cz, d = Math.hypot(dx, dz); if ((d > tp.radius * sc && !(a.near && a.near.has(o) && d < tp.radius * sc + 2.5)) || o.pos.y - f.pos.y > 3 || f.pos.y - o.pos.y > 2.5) continue;
-            if (applyHit(f, o, tp.dmg, new THREE.Vector3(hx, 0, hz), 0, 0)) { if (!o.jogetT && !o.kdRitual && !(o.superT > 0)) o.act = null; if (o.stoneT > 0 || o.jogetT > 0) continue; o.vel.x = hx * tp.kbH; o.vel.z = hz * tp.kbH; o.vel.y = Math.max(o.vel.y, tp.kbV / (o.weight || 1)); o.onGround = false; o.phaseT = Math.max(o.phaseT || 0, 40); o.bashAt = G.t; o.bashXZ = [o.pos.x, o.pos.z]; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'TERLEMPAR!', j.warna); } } } }
+            const oF = fwd(o), faceUp = oF.x * F.x + oF.z * F.z < 0; // saling berhadapan = kena dari depan: jatuh terlentang; membelakangi: tengkurap
+            if (applyHit(f, o, tp.dmg, new THREE.Vector3(hx, 0, hz), 0, 0)) { if (!o.jogetT && !o.kdRitual && !(o.superT > 0)) o.act = null; if (o.stoneT > 0 || o.jogetT > 0) continue; o.vel.x = hx * tp.kbH; o.vel.z = hz * tp.kbH; o.vel.y = Math.max(o.vel.y, tp.kbV / (o.weight || 1)); o.onGround = false; o.phaseT = Math.max(o.phaseT || 0, 40); o.flopT = tp.flop; o.flopDir = faceUp ? -1 : 1; o.hitstun = Math.max(o.hitstun, tp.flop); o.bashAt = G.t; o.bashXZ = [o.pos.x, o.pos.z]; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'TERLEMPAR!', j.warna); } } } }
     }
     else if (j.jenis === 'tusuk') { // tusukan melesat: tahan tombol terus maju sampai 65% jarak Kurir Kilat, semua lawan yang ditabrak terpental
       const c = f.ctrl || {}, ai = !f.human && !f.remote, range = TPL.lesat.range * tp.rangeMul;
@@ -4340,7 +4341,7 @@ function updateFighter(f) {
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
   if (f.cdForm) for (const k in f.cdForm) if (k !== (f.form || 'asli')) { const C = f.cdForm[k]; for (let i = 0; i < 4; i++) if (C[i] > 0) C[i]--; } // jeda wujud lain tetap berjalan
-  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.terrorT > 0) f.terrorT--; if (f.sheepT > 0) f.sheepT--; if (f.stoneT > 0) f.stoneT--; if (f.doveT > 0) f.doveT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
+  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.flopT > 0) f.flopT--; if (f.terrorT > 0) f.terrorT--; if (f.sheepT > 0) f.sheepT--; if (f.stoneT > 0) f.stoneT--; if (f.doveT > 0) f.doveT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
   if (f.layupT > 0 && !(f.act && f.act.j && f.act.j.jenis === 'layup')) f.layupT = 0; else if (f.layupT > 0) f.layupT--;
   if (f.missT > 0) f.missT--; if (f.pushT > 0) f.pushT--;
   if (f.shSlowT > 0) f.shSlowT--; if (f.blindT > 0) f.blindT--;
@@ -5006,6 +5007,8 @@ function poseFor(f) {
   const T = f.anim, a = f.act;
   const p = { t: T, armF: Math.PI / 2 - .15, armB: Math.PI / 2 - .15, legF: 0, legB: 0, tilt: 0, face: 'normal', squash: 1, bob: 0 };
   if (f.ko) { p.face = 'ko'; p.tilt = -1.3; p.armF = -1; p.armB = -2; p.legF = .8; p.legB = -.6; return p; }
+  { const on = f.flopT > 0 && !f.ko; f.flopK = (f.flopK || 0) + ((on ? 1 : 0) - (f.flopK || 0)) * (on ? .18 : .25); // kena hantaman tameng: terlentang (kena dari depan) atau tengkurap (kena dari belakang)
+    if (f.flopK > .05 && !f.ko) { const k = f.flopK, d = f.flopDir || -1; p.face = 'sakit'; p.tilt = d * 1.5 * k; p.bob = .12 * k; p.armF = d < 0 ? -2.6 : .2; p.armB = d < 0 ? -2.4 : .3; p.spreadF = p.spreadB = .6; p.elbF = p.elbB = .4; p.legF = d < 0 ? .15 : -.15; p.legB = d < 0 ? -.1 : .1; p.kneeF = p.kneeB = .25; return p; } }
   if (f.win) { p.face = 'senang'; p.armF = -Math.PI / 2 - .1 + Math.sin(T * .25) * .2; p.armB = -2.6; p.bob = Math.abs(Math.sin(T * .15)) * .25; return p; }
   if (f.hitstun > 0) { const hs = Math.min(1, f.hitstun / 12); p.face = 'sakit'; p.tilt = -.25 - hs * .3; p.armF = -1.6 - hs * .4; p.armB = -1.9 - hs * .4; p.elbF = p.elbB = .5; p.spreadF = p.spreadB = .25 + .25 * hs; p.legF = .3 + hs * .2; p.legB = -.2; p.kneeF = .3; p.kneeB = .5; return p; } // kena pukul: badan tersentak ke belakang lalu pulih pelan, tanpa getaran
   if (f.ritualT > 0) { p.face = 'serang'; p.armF = -2.95; p.armB = -2.7; p.spreadF = -.1; p.spreadB = .15; p.tilt = -.08; p.bob = Math.sin(T * .3) * .04; return p; } // pedang diangkat ke langit
@@ -6112,7 +6115,7 @@ const R2 = v => Math.round(v * 100) / 100;
 const ACTK = ['', 'pukul', 'udara', 'jurus', 'ledakanBesar', 'tongkat'];
 function makeSnap() {
   const f = G.fighters.map(o => {
-    const a = o.act, fl = (o.auraOn ? 134217728 : 0) | (o.stoneT > 0 ? 67108864 : 0) | (o.sheepT > 0 ? 16777216 : 0) | (o.doveT > 0 ? 33554432 : 0) | (o.holyT > 0 ? 8388608 : 0) | (o.terrorT > 0 ? 4194304 : 0) | (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (o.glowT > 0 ? 256 : 0) | (o.hasteT > 0 ? 512 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
+    const a = o.act, fl = (o.flopT > 0 ? 268435456 : 0) | (o.flopDir > 0 ? 536870912 : 0) | (o.auraOn ? 134217728 : 0) | (o.stoneT > 0 ? 67108864 : 0) | (o.sheepT > 0 ? 16777216 : 0) | (o.doveT > 0 ? 33554432 : 0) | (o.holyT > 0 ? 8388608 : 0) | (o.terrorT > 0 ? 4194304 : 0) | (o.ritualT > 0 ? 2097152 : 0) | (o.frontT > 0 ? 524288 : 0) | (o.sucked ? 1048576 : 0) | (o.blindT > 0 ? 262144 : 0) | (o.railT > 0 ? 131072 : 0) | (o.swordT > 0 ? 32768 : 0) | (o.eyeT > 0 ? 65536 : 0) | (o.invisT > 0 ? 4096 : 0) | (o.frozenT > 0 ? 8192 : 0) | (o.fairyT > 0 ? 16384 : 0) | (o.onGround ? 1 : 0) | (o.ko ? 2 : 0) | (o.out ? 4 : 0) | (o.win ? 8 : 0) | (o.guarding ? 16 : 0) | (o.hitstun > 0 ? 32 : 0) | (o.shieldT > 0 ? 64 : 0) | (o.superT > 0 ? 128 : 0) | (o.glowT > 0 ? 256 : 0) | (o.hasteT > 0 ? 512 : 0) | (a && a.slam ? 1024 : 0) | (a && a.beam ? 2048 : 0);
     return [R2(o.pos.x), R2(o.pos.y), R2(o.pos.z), R2(o.yaw), R2(o.vel.x), R2(o.vel.z), fl, Math.round(o.hp * 10) / 10, Math.round(o.energy), a ? ACTK.indexOf(a.kind) : 0, a ? a.t : 0, a ? a.step || 0 : 0, a && a.j ? o.d.jurus.indexOf(a.j) : -1, o.cd[0], o.cd[1], o.cd[2], o.cd[3], o.anim, Math.round(o.guardSt), Math.round(o.dmgShowT > 0 ? o.dmgShow : 0), o.inv, o.flash, o.lives, Math.round(o.ultCd || 0), o.casters && o.casters.length ? o.casters.map(C => [C.id, R2(C.x), R2(C.y), R2(C.z), R2(C.yaw), C.t, o.d.jurus.indexOf(C.j)]) : 0, o.form === 'copy' && o.copyOf ? o.copyOf.slot : -1, o.copyT || 0, o.morphT > 0 ? 1 : 0, (o.slots || []).map(k => k || '').join(',')];
   });
   const D = G.domain;
@@ -6188,7 +6191,7 @@ function clientStep() {
         f.tgt = f.tgt || new THREE.Vector3(); f.tgt.set(a[0], a[1], a[2]); f.tgtYaw = a[3]; (f.tgtVel || (f.tgtVel = new THREE.Vector3())).set(a[4], 0, a[5]); f.tgtAt = performance.now(); // posisi dari tuan rumah + kecepatannya, buat gerak halus di antara kiriman
         if (!f.seen || f.tgt.distanceTo(f.pos) > 4) { f.pos.copy(f.tgt); f.yaw = a[3]; f.seen = true; }
         f.vel.set(a[4], 0, a[5]); const fl = a[6];
-        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.terrorT = fl & 4194304 ? 5 : 0; f.holyT = fl & 8388608 ? 5 : 0; f.sheepT = fl & 16777216 ? 5 : 0; f.stoneT = fl & 67108864 ? 5 : 0; f.auraOn = !!(fl & 134217728); f.doveT = fl & 33554432 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0; f.glowT = fl & 256 ? 5 : 0; f.hasteT = fl & 512 ? 5 : 0;
+        f.onGround = !!(fl & 1); f.ko = !!(fl & 2); f.out = !!(fl & 4); f.win = !!(fl & 8); f.guarding = !!(fl & 16); f.hitstun = fl & 32 ? 5 : 0; f.shieldT = fl & 64 ? 5 : 0; f.superT = fl & 128 ? 5 : 0; f.invisT = fl & 4096 ? 5 : 0; f.railT = fl & 131072 ? 5 : 0; f.frontT = fl & 524288 ? 5 : 0; f.ritualT = fl & 2097152 ? 5 : 0; f.terrorT = fl & 4194304 ? 5 : 0; f.holyT = fl & 8388608 ? 5 : 0; f.sheepT = fl & 16777216 ? 5 : 0; f.stoneT = fl & 67108864 ? 5 : 0; f.auraOn = !!(fl & 134217728); f.flopT = fl & 268435456 ? 5 : 0; f.flopDir = fl & 536870912 ? 1 : -1; f.doveT = fl & 33554432 ? 5 : 0; f.sucked = fl & 1048576 ? (f.sucked || {}) : null; f.blindT = fl & 262144 ? 5 : 0; f.swordT = fl & 32768 ? 5 : 0; f.eyeT = fl & 65536 ? 5 : 0; f.frozenT = fl & 8192 ? 5 : 0; f.fairyT = fl & 16384 ? 5 : 0; f.glowT = fl & 256 ? 5 : 0; f.hasteT = fl & 512 ? 5 : 0;
         f.hp = a[7]; f.energy = a[8];
         const aj = a[12] >= 0 ? f.d.jurus[a[12]] : null;
         f.act = a[9] && !(ACTK[a[9]] === 'jurus' && !aj) ? { kind: ACTK[a[9]], t: a[10], step: a[11], j: aj, slam: !!(fl & 1024), beam: !!(fl & 2048), hits: new Set() } : null;
@@ -6344,7 +6347,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 165; // naikkan setiap update, sama dengan version.json
+const BUILD = 166; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
