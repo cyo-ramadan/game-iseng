@@ -365,3 +365,9 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v167
 - **Darah skala 1.000:** semua angka darah, damage, dan pulih yang tampil di layar dikali 10 (Dr. Wo 1.200 darah, gebukan monster sawit 150, Kopdes 230). Hitungan di dalam game tetap sama, jadi perbandingan antarjagoan tidak berubah. Perang Menara tetap memakai pengali darah 2,5.
 - **Armor pakai poin:** pengurangan damage = poin ÷ (poin + 120). Tameng menurut Tahan (Tahan 4: 50 poin = 29,4%, Tahan 3: 35 = 22,6%, Tahan 2: 20 = 14,3%), Pedang 20 poin (14,3%), Buku 10 poin (7,7%). Berlaku di semua mode. Poinnya bisa diatur di satu tempat (`ARMOR` di game.js), termasuk per jagoan.
+
+## v168
+- **Tameng Langit selalu besar:** ukurannya sama saat jalan biasa, menameng, dan menghantam. Saat jalan tameng dibawa di depan-kiri badan.
+- **Gaya jalan kesatria pedang-tameng (Langit):** tameng di depan dada, pedang rendah di samping, lutut sedikit menekuk, langkah pendek dan mantap.
+- **Perlengkapan tampil di layar pemilihan:** helm, tameng, dan pedang Langit serta kunci pas Fatih sekarang dipasang saat model dibuat, jadi tampil di kartu jagoan. Cyo selalu memegang kunainya, dan cambuk Bara tampil tergulung di tangannya di layar pemilihan.
+- **Cover pembuka baru:** 13 jagoan bawaan dengan pose ekspresif dan senjatanya masing-masing. Cover digambar beberapa kali saat menu dibuka lalu diam, jadi tidak membebani HP.

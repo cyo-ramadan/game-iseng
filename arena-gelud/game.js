@@ -626,6 +626,7 @@ function buildModel(d, opt = {}) {
   }
   jointify(parts, t.lengan === 'panjang' ? shirtSide : skinM, t.celana === 'rok' || t.celana === 'pendek' ? skinM : pantsM);
   if (!opt.noMerge) mergeModel(parts);
+  addGear(parts, d);
   return parts;
 }
 function mergeGeoParts(list) { // gabung beberapa geometri (dengan matriks masing-masing) jadi satu; bawa uv kalau semua punya
@@ -635,6 +636,36 @@ function mergeGeoParts(list) { // gabung beberapa geometri (dengan matriks masin
   for (const g of gs) { const c = g.attributes.position.count; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); if (tex) tex.set(g.attributes.uv.array, o * 2);
     if (g.index) { const I = g.index.array; for (let i = 0; i < I.length; i++) idx[k++] = I[i] + o; } else for (let i = 0; i < c; i++) idx[k++] = i + o; o += c; g.dispose(); }
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (tex) out.setAttribute('uv', new THREE.BufferAttribute(tex, 2)); out.setIndex(new THREE.BufferAttribute(idx, 1)); out.computeBoundingSphere(); return out; }
+function addGear(P, d) { // perlengkapan tetap (kunci pas Fatih, tameng-pedang dan helm ksatria Langit): dipasang saat model dibuat, jadi juga tampil di layar pemilihan
+  if (!d || !d.tampilan) return;
+    if (!P.wrench && d.jurus && d.jurus.some(j => j.jenis === 'rel')) { const w = new THREE.Group(), wm = toon('#c9d1db', { emissive: '#2a3038' }); P.wrM = wm; // kunci pas selalu dibawa Fatih
+      const hd = new THREE.Mesh(geo('wrHandle', () => roundBox(.09, .8, .05, .02)), wm); hd.position.y = -.4; w.add(hd);
+      for (const sx of [-1, 1]) { const jaw = new THREE.Mesh(geo('wrJaw', () => new THREE.BoxGeometry(.07, .2, .05)), wm); jaw.position.set(sx * .09, -.88, 0); jaw.rotation.z = sx * -.25; w.add(jaw); }
+      const ring = new THREE.Mesh(geo('wrRing', () => new THREE.TorusGeometry(.08, .03, 6, 12)), wm); ring.position.y = .02; w.add(ring);
+      if (THREE.Sprite) { const gl = glowSprite('#ffd76a', .9); gl.position.y = -.6; gl.visible = false; w.add(gl); P.wrGlow = gl; }
+      w.position.set(0, -.66, .08); w.rotation.x = -Math.PI / 2; handAdd(P, w); P.wrench = w; }
+    if (!P.kit && d.tampilan.senjata === 'tameng-pedang') { // tameng dan pedang tusuk selalu dipegang
+      const gold = pm('kitGold', () => toon('#f2c94c', { emissive: '#3a2a00' })), steel = pm('kitSteel', () => toon('#e9eef5', { emissive: '#22303c' })), wood = pm('kitBlue', () => toon('#3b6fd8'));
+      const sw = new THREE.Group(); const blade = new THREE.Mesh(geo('rapierB', () => new THREE.ConeGeometry(.035, 1.15, 6)), steel); blade.position.y = -.62; blade.rotation.x = Math.PI; sw.add(blade);
+      const guard = new THREE.Mesh(geo('rapierG', () => new THREE.TorusGeometry(.09, .025, 6, 12)), gold); guard.rotation.y = Math.PI / 2; guard.position.y = -.05; sw.add(guard);
+      const grip = new THREE.Mesh(geo('rapierH', () => new THREE.CylinderGeometry(.03, .03, .2, 6)), gold); grip.position.y = .07; sw.add(grip);
+      sw.position.set(0, -.66, .05); sw.rotation.x = -Math.PI / 2; handAdd(P, sw);
+      const sh = new THREE.Group(); const face = withOutline(new THREE.Mesh(geo('kitShield', () => new THREE.CylinderGeometry(.38, .38, .07, 6)), wood), 1.06); face.rotation.x = Math.PI / 2; sh.add(face);
+      const boss = new THREE.Mesh(geo('kitBoss', () => new THREE.SphereGeometry(.11, 10, 8)), gold); boss.position.z = .05; sh.add(boss);
+      const rim = new THREE.Mesh(geo('kitRim', () => new THREE.TorusGeometry(.38, .03, 6, 6)), gold); rim.rotation.z = Math.PI / 6; rim.position.z = .02; sh.add(rim);
+      sh.position.set(-.08, -.5, .14); sh.rotation.y = -.3; handAdd(P, sh, 'L'); sh.scale.setScalar(1.9); P.kit = { sw, sh, fr: 0, up: 0 }; // tameng selalu besar
+    }
+    if (!P.helm && d.tampilan.helm === 'ksatria' && P.head) { // helm ksatria
+      const steel = pm('helmSteel', () => toon('#cdd6e0', { emissive: '#1e2833' })), gold = pm('kitGold', () => toon('#f2c94c', { emissive: '#3a2a00' })), dark = pm('helmDark', () => new THREE.MeshBasicMaterial({ color: '#1a1f26' })), red = pm('helmPlume', () => toon('#d8433b'));
+      const h = new THREE.Group(); const dome = withOutline(new THREE.Mesh(geo('helmDome', () => new THREE.SphereGeometry(.4, 18, 12, 0, Math.PI * 2, 0, Math.PI * .5)), steel), 1.04); dome.position.y = .1; h.add(dome);
+      const brim = new THREE.Mesh(geo('helmBrim', () => new THREE.TorusGeometry(.38, .035, 6, 20)), gold); brim.rotation.x = Math.PI / 2; brim.position.y = .1; h.add(brim);
+      const ridge = new THREE.Mesh(geo('helmRidge', () => new THREE.BoxGeometry(.05, .08, .8)), gold); ridge.position.y = .47; h.add(ridge);
+      const plume = new THREE.Mesh(geo('helmPlume', () => new THREE.BoxGeometry(.07, .26, .6)), red); plume.position.set(0, .6, -.08); h.add(plume);
+      for (const sx of [-1, 1]) { const cheek = new THREE.Mesh(geo('helmCheek', () => new THREE.BoxGeometry(.06, .34, .22)), steel); cheek.position.set(sx * .35, -.12, .08); h.add(cheek); }
+      const slit = new THREE.Mesh(geo('helmSlit', () => new THREE.BoxGeometry(.4, .04, .02)), dark); slit.position.set(0, .2, .37); slit.visible = false; h.add(slit);
+      P.head.add(h); P.helm = h;
+    }
+}
 function mergeModel(P) { // jagoan lebih ringan: di tiap sendi, potongan diam yang bahannya sama digabung jadi satu (tampilan sama, gambar per frame jauh lebih sedikit)
   const keep = new Set(), add = v => { if (v && v.isObject3D) keep.add(v); };
   for (const k in P) { const v = P[k]; if (!v) continue; if (v.isObject3D) keep.add(v); else if (Array.isArray(v)) v.forEach(add); else if (typeof v === 'object' && !v.isMaterial && !v.isTexture) for (const k2 in v) { const w = v[k2]; if (w && w.isObject3D) keep.add(w); else if (Array.isArray(w)) w.forEach(add); } }
@@ -657,12 +688,11 @@ function jointify(parts, elbM, kneeM) { // sikut dan lutut: bagian bawah tangan 
     if (l) { const k = new THREE.Group(); k.position.y = -KNEE; for (const o of [...l.children]) if (o.position.y < -.38) { l.remove(o); o.position.y += KNEE; k.add(o); } const b = withOutline(new THREE.Mesh(geo('kneeBall', () => new THREE.SphereGeometry(.108, 10, 8)), kneeM)); k.add(b); l.add(k); parts['knee' + s] = k; }
   }
 }
-const shV = new THREE.Vector3(), shQ = new THREE.Quaternion(), shQ2 = new THREE.Quaternion(), shQ3 = new THREE.Quaternion(), AX_X = new THREE.Vector3(1, 0, 0);
-function shieldFront(P, k, up = 0) { // tameng dipegang tegak di depan dada, menghadap arah hadap jagoan
-  const sh = P.kit.sh, par = sh.parent, SH_REST = P.kit.rest; if (!par || !SH_REST) return; k = Math.max(0, Math.min(1, k));
-  if (k < .01) { sh.position.copy(SH_REST.p); sh.quaternion.copy(SH_REST.q); return; }
-  P.root.updateWorldMatrix(true, true); shV.set(-.06 * (1 - up), 1.08 + up * 1.35, .95 - up * .35); P.root.localToWorld(shV); par.worldToLocal(shV);
-  sh.position.copy(SH_REST.p).lerp(shV, k); par.getWorldQuaternion(shQ).invert(); P.root.getWorldQuaternion(shQ2); if (up > 0) shQ2.multiply(shQ3.setFromAxisAngle(AX_X, -Math.PI / 2 * up)); shQ.multiply(shQ2); sh.quaternion.copy(SH_REST.q).slerp(shQ, k); }
+const shV = new THREE.Vector3(), shQ = new THREE.Quaternion(), shQ2 = new THREE.Quaternion(), shQ3 = new THREE.Quaternion(), AX_X = new THREE.Vector3(1, 0, 0), AX_Y = new THREE.Vector3(0, 1, 0);
+function shieldFront(P, fr = 0, up = 0) { // tameng besar selalu di depan-kiri badan (bawaan), didorong tegak ke depan saat menameng (fr), atau diangkat mendatar ke atas saat menghantam (up)
+  const sh = P.kit.sh, par = sh.parent; if (!par) return; fr = Math.max(0, Math.min(1, fr)); up = Math.max(0, Math.min(1, up));
+  P.root.updateWorldMatrix(true, true); const x = -.48 + .42 * fr, y = 1.0 + .08 * fr, z = .32 + .63 * fr; shV.set(x + (-.06 - x) * up, y + (2.43 - y) * up, z + (.6 - z) * up); P.root.localToWorld(shV); par.worldToLocal(shV); sh.position.copy(shV);
+  par.getWorldQuaternion(shQ).invert(); P.root.getWorldQuaternion(shQ2); shQ2.multiply(shQ3.setFromAxisAngle(AX_Y, -.75 * (1 - fr) * (1 - up))); if (up > 0) shQ2.multiply(shQ3.setFromAxisAngle(AX_X, -Math.PI / 2 * up)); sh.quaternion.copy(shQ.multiply(shQ2)); }
 function handAdd(P, o, s = 'R') { const e = P['elb' + s]; if (e) { o.position.y += ELB; e.add(o); } else P['arm' + s].add(o); } // benda yang dipegang ikut lengan bawah
 function buildWaterBody(P) { // Aqua: badan air bening biru dengan arus air yang terus berputar mengelilinginya
   for (const m of P.mats) { m.transparent = true; m.opacity = m === P.faceMat ? .95 : .72; }
@@ -811,7 +841,7 @@ function applyPose(P, p) {
   P.legR.rotation.x = -p.legF; P.legL.rotation.x = -p.legB; P.legR.rotation.z = p.legSpread || 0; P.legL.rotation.z = -(p.legSpread || 0); // kaki terbuka ke samping
   if (P.elbR) { P.elbR.rotation.x = -(p.elbF ?? .12); P.elbL.rotation.x = -(p.elbB ?? .12); } // sikut hanya menekuk bila pose memintanya; selain itu hampir lurus
   if (P.kneeR) { P.kneeR.rotation.x = p.kneeF ?? .06 + Math.max(0, -(p.legF || 0)) * 1.15; P.kneeL.rotation.x = p.kneeB ?? .06 + Math.max(0, -(p.legB || 0)) * 1.15; } // lutut menekuk saat kaki terayun ke belakang
-  if (P.kunai) P.kunai.visible = !!p.kunai;
+  if (P.kunai) P.kunai.visible = p.kunai !== false; // kunai Cyo selalu dipegang
   if (P.godam) { P.godam.visible = !!p.godam; if (p.godam) P.godam.scale.setScalar(Math.max(.05, p.godam)); }
   if (P.wings) for (const w of P.wings) w.rotation.y = w.userData.base + w.userData.side * Math.sin((p.t || 0) * .1) * .22; // sayap mengepak pelan
   P.body.rotation.x = p.tilt || 0; P.body.rotation.y = p.twist || 0; P.body.position.y = p.bob || 0; P.body.scale.y = p.squash || 1;
@@ -832,6 +862,7 @@ function applyPose(P, p) {
     Mo.g.position.y = Math.abs(sw) * .05 + lift * .2; Mo.head.rotation.x = .12 + sw * .1; Mo.tail.rotation.z = Math.sin((p.t || 0) * .07) * .25;
     if (P.seat) { P.seat.position.y = SEAT_Y + Math.abs(sw) * .05 + lift * .35; P.seat.rotation.x = -.2 * lift; } // penunggang ikut terangkat bersama onta
   }
+  if (P.kit) shieldFront(P, P.kit.fr, P.kit.up); // tameng besar mengikuti lengan dan arah badan
 }
 function setGhost(P, on) { // setengah tembus pandang untuk diri sendiri dan teman setim saat menghilang
   if (!!P.ghost === on) return; P.ghost = on;
@@ -1582,11 +1613,12 @@ function buildWhip(P) { // gagang di tangan kanan; talinya digerakkan tiap frame
   const rm = toon('#6a1608', { emissive: '#ff4a10', emissiveIntensity: .55 }); P.mats.push(rm);
   const g = new THREE.Group(), segs = []; for (let i = 0; i < WHIP.n; i++) { const m = new THREE.Mesh(geo('whipSeg', () => { const q = new THREE.CylinderGeometry(1, 1, 1, 6); q.translate(0, .5, 0); return q; }), rm); m.userData.r = .028 - i / WHIP.n * .018; g.add(m); segs.push(m); }
   const fl = flameSprite('#ffd0a0'); fl.scale.set(.22, .34, 1); g.add(fl); g.visible = false; P.root.add(g); // tali baru tampil setelah digerakkan updateWhip (di gambar kartu jagoan cukup gagangnya)
-  P.whip = { tip, g, segs, fl, pts: null, prev: null };
+  const coil = new THREE.Group(); for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(geo('whipCoil', () => new THREE.TorusGeometry(.15, .022, 6, 18)), rm); c.position.set(0, -.36 - k * .035, 0); c.rotation.set(Math.PI / 2 + k * .25, k * .5, 0); coil.add(c); } h.add(coil); // di layar pemilihan: cambuk tergulung di tangan
+  P.whip = { tip, g, segs, fl, pts: null, prev: null, coil };
 }
 const _wv = new THREE.Vector3(), _wv2 = new THREE.Vector3(), _wv3 = new THREE.Vector3(), _wInv = new THREE.Matrix4(), _wUp = new THREE.Vector3(0, 1, 0), _wq = new THREE.Quaternion();
 function updateWhip(f, P) {
-  const W = P.whip, n = WHIP.n, sc = scaleOf(f), seg = WHIP.seg * sc; W.g.visible = true; P.root.updateMatrixWorld(true); const A = W.tip.getWorldPosition(_wv);
+  const W = P.whip, n = WHIP.n, sc = scaleOf(f), seg = WHIP.seg * sc; W.g.visible = true; if (W.coil) W.coil.visible = false; P.root.updateMatrixWorld(true); const A = W.tip.getWorldPosition(_wv);
   if (!W.pts) { W.pts = []; W.prev = []; for (let i = 0; i <= n; i++) { W.pts.push(new THREE.Vector3(A.x, A.y - i * seg * .5, A.z + i * .01)); W.prev.push(W.pts[i].clone()); } }
   const pts = W.pts, prev = W.prev; pts[0].copy(A); prev[0].copy(A);
   for (let i = 1; i <= n; i++) { const p = pts[i], q = prev[i]; _wv2.subVectors(p, q).multiplyScalar(.93); q.copy(p); p.add(_wv2); p.y -= .0045 * sc; }
@@ -5033,6 +5065,10 @@ function poseFor(f) {
   if (f.d.tampilan.tunggangan === 'onta' && f.onGround && !f.fairyT) { // di atas onta: tangan memegang tali dan tongkat, tidak berayun seperti lari
     if (sp > .8) { const s = Math.sin(T * .3); p.armF = .55 + s * .06; p.armB = .45 - s * .06; p.tilt = .06; p.bob = Math.abs(s) * .02; } else { p.armB = Math.PI / 2 - .5; }
   }
+  if (f.d.tampilan.senjata === 'tameng-pedang' && f.onGround && !a && !(f.fairyT > 0) && f.d.tampilan.tunggangan !== 'onta') { // jalan kesatria pedang-tameng: tameng di depan dada, pedang rendah di samping, lutut sedikit ditekuk, langkah pendek dan mantap
+    const mv = sp > .8 ? 1 : 0, s = mv ? Math.sin(T * .26) : 0;
+    p.armB = .8; p.spreadB = -.22; p.elbB = 1.0; p.armF = 1.15 + s * .1; p.spreadF = .14; p.elbF = .5; p.twist = s * .08;
+    p.legF = mv ? s * .6 : .2; p.legB = mv ? -s * .6 : -.2; p.kneeF = .25 + Math.max(0, s) * .35; p.kneeB = .25 + Math.max(0, -s) * .35; p.tilt = .04 + .08 * mv; p.bob = -.05 + Math.abs(s) * .04; }
   const ball = f.d.tampilan.aksesori.includes('basket');
   if (ball && f.onGround && !a) { // jalan atau diam sambil dribel
     const ph = (T * (sp > .8 || a ? .055 : .035)) % 1, h = Math.abs(Math.sin(ph * Math.PI));
@@ -5227,35 +5263,8 @@ function syncVisuals() {
     if (P.sword) P.sword.visible = f.swordT > 0;
     if (!P.hammer && f.hammerT > 0) { const hm = new THREE.Group(); const hd = new THREE.Mesh(geo('hHamHead', () => new THREE.BoxGeometry(.32, .16, .16)), pm('iHamHeadM', () => new THREE.MeshStandardMaterial({ color: '#8a929c', roughness: .4, metalness: .6 }))); hd.position.y = -.5; const hn = new THREE.Mesh(geo('hHamHandle', () => new THREE.CylinderGeometry(.03, .035, .55, 8)), pm('iHamHandleM', () => toon('#8a5a2b'))); hn.position.y = -.24; hm.add(hd, hn); hm.position.set(0, -.68, .1); hm.rotation.x = -Math.PI / 2; handAdd(P, hm); P.hammer = hm; }
     if (P.hammer) P.hammer.visible = f.hammerT > 0 && !(f.swordT > 0); // palu di tangan selama item Palu aktif
-    if (!P.wrench && (f.railT > 0 || f.d.jurus.some(j => j.jenis === 'rel'))) { const w = new THREE.Group(), wm = toon('#c9d1db', { emissive: '#2a3038' }); P.wrM = wm; // kunci pas selalu dibawa Fatih
-      const hd = new THREE.Mesh(geo('wrHandle', () => roundBox(.09, .8, .05, .02)), wm); hd.position.y = -.4; w.add(hd);
-      for (const sx of [-1, 1]) { const jaw = new THREE.Mesh(geo('wrJaw', () => new THREE.BoxGeometry(.07, .2, .05)), wm); jaw.position.set(sx * .09, -.88, 0); jaw.rotation.z = sx * -.25; w.add(jaw); }
-      const ring = new THREE.Mesh(geo('wrRing', () => new THREE.TorusGeometry(.08, .03, 6, 12)), wm); ring.position.y = .02; w.add(ring);
-      if (THREE.Sprite) { const gl = glowSprite('#ffd76a', .9); gl.position.y = -.6; gl.visible = false; w.add(gl); P.wrGlow = gl; }
-      w.position.set(0, -.66, .08); w.rotation.x = -Math.PI / 2; handAdd(P, w); P.wrench = w; }
     if (P.wrench) { const on = f.railT > 0; P.wrench.visible = !(f.swordT > 0 || f.hammerT > 0) && (on || f.d.jurus.some(j => j.jenis === 'rel')); P.wrM.emissive.set(on ? (G.t % 20 < 10 ? '#ffc23a' : '#ffaa22') : '#2a3038'); P.wrM.color.set(on ? '#fff2c2' : '#c9d1db'); if (P.wrGlow) P.wrGlow.visible = on; } // menyala saat jurus Rel
-    if (!P.kit && f.d.tampilan.senjata === 'tameng-pedang') { // tameng dan pedang tusuk selalu dipegang
-      const gold = pm('kitGold', () => toon('#f2c94c', { emissive: '#3a2a00' })), steel = pm('kitSteel', () => toon('#e9eef5', { emissive: '#22303c' })), wood = pm('kitBlue', () => toon('#3b6fd8'));
-      const sw = new THREE.Group(); const blade = new THREE.Mesh(geo('rapierB', () => new THREE.ConeGeometry(.035, 1.15, 6)), steel); blade.position.y = -.62; blade.rotation.x = Math.PI; sw.add(blade);
-      const guard = new THREE.Mesh(geo('rapierG', () => new THREE.TorusGeometry(.09, .025, 6, 12)), gold); guard.rotation.y = Math.PI / 2; guard.position.y = -.05; sw.add(guard);
-      const grip = new THREE.Mesh(geo('rapierH', () => new THREE.CylinderGeometry(.03, .03, .2, 6)), gold); grip.position.y = .07; sw.add(grip);
-      sw.position.set(0, -.66, .05); sw.rotation.x = -Math.PI / 2; handAdd(P, sw);
-      const sh = new THREE.Group(); const face = withOutline(new THREE.Mesh(geo('kitShield', () => new THREE.CylinderGeometry(.38, .38, .07, 6)), wood), 1.06); face.rotation.x = Math.PI / 2; sh.add(face);
-      const boss = new THREE.Mesh(geo('kitBoss', () => new THREE.SphereGeometry(.11, 10, 8)), gold); boss.position.z = .05; sh.add(boss);
-      const rim = new THREE.Mesh(geo('kitRim', () => new THREE.TorusGeometry(.38, .03, 6, 6)), gold); rim.rotation.z = Math.PI / 6; rim.position.z = .02; sh.add(rim);
-      sh.position.set(-.08, -.5, .14); sh.rotation.y = -.3; handAdd(P, sh, 'L'); P.kit = { sw, sh, rest: { p: sh.position.clone(), q: sh.quaternion.clone() } };
-    }
-    if (P.kit) { P.kit.sw.visible = !(f.swordT > 0 || f.hammerT > 0); const shAct = f.act && f.act.kind === 'jurus' && f.act.j && f.act.j.jenis === 'perisai', big = shAct, upT = shAct && f.act.t >= TPL.perisai.frames ? Math.min(1, Math.max(0, (f.act.t - TPL.perisai.frames - TPL.perisai.dash + 3) / 6)) : 0, k0 = P.kit.sh.scale.x, k1 = big ? 1.9 : 1; P.kit.sh.scale.setScalar(k0 + (k1 - k0) * .3); shieldFront(P, (P.kit.sh.scale.x - 1) / .9, upT); } // Tameng Cahaya: tameng membesar dan didorong tegak ke depan
-    if (!P.helm && f.d.tampilan.helm === 'ksatria' && P.head) { // helm ksatria
-      const steel = pm('helmSteel', () => toon('#cdd6e0', { emissive: '#1e2833' })), gold = pm('kitGold', () => toon('#f2c94c', { emissive: '#3a2a00' })), dark = pm('helmDark', () => new THREE.MeshBasicMaterial({ color: '#1a1f26' })), red = pm('helmPlume', () => toon('#d8433b'));
-      const h = new THREE.Group(); const dome = withOutline(new THREE.Mesh(geo('helmDome', () => new THREE.SphereGeometry(.4, 18, 12, 0, Math.PI * 2, 0, Math.PI * .5)), steel), 1.04); dome.position.y = .1; h.add(dome);
-      const brim = new THREE.Mesh(geo('helmBrim', () => new THREE.TorusGeometry(.38, .035, 6, 20)), gold); brim.rotation.x = Math.PI / 2; brim.position.y = .1; h.add(brim);
-      const ridge = new THREE.Mesh(geo('helmRidge', () => new THREE.BoxGeometry(.05, .08, .8)), gold); ridge.position.y = .47; h.add(ridge);
-      const plume = new THREE.Mesh(geo('helmPlume', () => new THREE.BoxGeometry(.07, .26, .6)), red); plume.position.set(0, .6, -.08); h.add(plume);
-      for (const sx of [-1, 1]) { const cheek = new THREE.Mesh(geo('helmCheek', () => new THREE.BoxGeometry(.06, .34, .22)), steel); cheek.position.set(sx * .35, -.12, .08); h.add(cheek); }
-      const slit = new THREE.Mesh(geo('helmSlit', () => new THREE.BoxGeometry(.4, .04, .02)), dark); slit.position.set(0, .2, .37); slit.visible = false; h.add(slit);
-      P.head.add(h); P.helm = h;
-    }
+    if (P.kit) { P.kit.sw.visible = !(f.swordT > 0 || f.hammerT > 0); const shAct = f.act && f.act.kind === 'jurus' && f.act.j && f.act.j.jenis === 'perisai', T = TPL.perisai, frT = shAct && f.act.t < T.frames ? 1 : 0; P.kit.up = shAct && f.act.t >= T.frames ? Math.min(1, Math.max(0, (f.act.t - T.frames - T.dash + 3) / 6)) : 0; P.kit.fr += (frT - P.kit.fr) * .3; } // posisi tameng diatur di applyPose
     if (f.frontT > 0 && !f.out && !hidden) { if (!f.frontMesh) { f.frontMesh = new THREE.Mesh(geo('frontWall', () => new THREE.SphereGeometry(1.25, 18, 10, -Math.PI / 2, Math.PI, 0, Math.PI)), new THREE.MeshBasicMaterial({ color: '#ffe58a', transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(f.frontMesh); }
       const sc2 = scaleOf(f); f.frontMesh.visible = true; f.frontMesh.position.set(f.pos.x + Math.sin(f.yaw) * .35, f.pos.y + 1.05 * sc2, f.pos.z + Math.cos(f.yaw) * .35); f.frontMesh.rotation.y = f.yaw; f.frontMesh.scale.setScalar(sc2 * (1 + Math.sin(G.t * .5) * .04)); }
     else if (f.frontMesh) f.frontMesh.visible = false;
@@ -5684,12 +5693,28 @@ function setKeysLabel() {
   $('#helpKeys').innerHTML = [...KEY_HELP[keyMode], '<b>F</b>: nyalakan atau matikan mic (main online)', '<b>Esc</b>: jeda', '<small>Ganti susunan tombol lewat tombol ⌨️ di menu awal.</small>'].map(s => '<li>' + s + '</li>').join('');
 }
 $('#bKeys').onclick = () => { keyMode = keyMode === 'wasd' ? 'qwer' : 'wasd'; KEYMAP = KEYMAPS[keyMode]; keys.clear(); localStorage.setItem('ag_keys', keyMode); setKeysLabel(); toast(keyMode === 'wasd' ? 'Jalan pakai W A S D, jurus K L I O' : 'Jalan pakai panah, jurus Q W E R'); };
+const COVER = [ // cover pembuka: semua jagoan bawaan dengan pose ekspresif (digambar beberapa kali saat menu dibuka, lalu diam supaya ringan)
+  ['ruciken', -4.6, -1.3, { armF: -1.0, elbF: .6, armB: 1.4, face: 'senang', legF: .15, legB: -.15 }],
+  ['sadara', -3.0, -1.3, { armF: -1.5, armB: -1.5, spreadF: .4, spreadB: .4, face: 'serang', legF: .2, legB: -.2 }],
+  ['fatih', -1.35, -1.3, { armF: -1.2, elbF: 1.9, armB: 1.3, spreadB: .2, face: 'senang', legF: .2, legB: -.2 }],
+  ['drwo', 0, -1.3, { armF: .85, armB: .85, elbF: 1.55, elbB: 1.05, spreadF: 1.12, spreadB: .88, face: 'senang', kneeF: .45, kneeB: .45, legF: .12, legB: -.12, bob: -.04, tilt: .05 }],
+  ['robo-kardus', 1.35, -1.3, { armF: 0, armB: 0, spreadF: -.2, spreadB: -.2, face: 'serang', legF: .3, legB: -.3 }],
+  ['kinan', 2.9, -1.3, { armF: .2, spreadF: 1.0, armB: 1.5, face: 'senang', legF: .25, legB: -.25 }],
+  ['atahiro', 4.3, -1.6, { armF: -1.0, armB: 1.3, face: 'serang' }],
+  ['kazuki', -3.35, .3, { armF: -1.55, armB: -1.35, spreadF: .25, spreadB: .25, legF: -.5, legB: .35, kneeF: .6, kneeB: .3, bob: .45, face: 'senang' }],
+  ['lintang', -2.15, .3, { armF: .1, elbF: .1, armB: 1.6, face: 'serang', twist: -.25, legF: .4, legB: -.35, kneeF: .3 }],
+  ['cyo', -.9, .5, { armF: -.15, elbF: .2, armB: 1.9, spreadB: -.3, legF: .5, legB: -.45, kneeF: .4, kneeB: .2, tilt: .2, twist: .3, face: 'serang' }],
+  ['zynx-id', .9, .5, { armF: -1.45, elbF: .3, spreadF: .1, armB: .8, elbB: 1.0, spreadB: -.22, legF: .4, legB: -.4, kneeF: .3, kneeB: .3, face: 'serang', tilt: .06 }],
+  ['bara', 2.15, .3, { armF: -1.4, elbF: .5, armB: 1.2, spreadB: .5, legF: .3, legB: -.3, face: 'serang', tilt: .1 }],
+  ['aqua', 3.35, .3, { armF: -1.0, armB: -1.0, spreadF: .9, spreadB: .9, legF: .2, legB: -.2, face: 'senang' }]];
+let coverN = 0, coverKey = '';
 function drawMenuHero() {
-  const list = allChars(); const a = list.find(x => x.id === 'cyo') || list[0], b = list.find(x => x.id === 'robo-kardus') || list[1] || list[0];
-  setLive([{ d: a, x: -1.1, yaw: .7 }, { d: b, x: 1.1, yaw: -.7 }]);
-  renderLive($('#menuHero'), 512, 244, [0, 1.5, 7.4], [0, 1.1, 0], (t, i) => i === 0
-    ? { t, armF: -.05 + Math.sin(t * .1) * .15, armB: .2, spreadB: -.4, legF: .35, legB: -.35, face: 'serang', tilt: .1, bob: Math.sin(t * .1) * .03 }
-    : { t, armF: .1, armB: Math.PI / 2, legF: .25, legB: -.25, face: 'serang', tilt: .08, bob: Math.sin(t * .1 + 1) * .03 });
+  const list = allChars(), pick = COVER.map(([id, x, z, pose]) => ({ d: list.find(c => c.id === id), x, z, pose })).filter(c => c.d), key = pick.map(c => c.d.id).join();
+  if (key !== coverKey) { coverKey = key; coverN = 0; liveKey = ''; }
+  if (coverN > 90 || (coverN > 3 && coverN % 30)) { coverN++; return; } coverN++; // digambar ulang sebentar saat terbuka (tekstur dan model termuat), lalu diam
+  setLive(pick.map(c => ({ d: c.d, x: c.x, yaw: -c.x * .07 })));
+  liveModels.forEach((m, i) => { m.P.root.position.z = pick[i].z; m.P.root.position.y = pick[i].z < 0 ? .45 : 0; }); // barisan belakang berdiri lebih tinggi
+  renderLive($('#menuHero'), 840, 400, [0, 2.2, 10.4], [0, 1.45, 0], (t, i) => ({ t: 0, face: 'normal', ...pick[i].pose }));
 }
 
 /* ================= PILIH JAGOAN ================= */
@@ -6352,7 +6377,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 167; // naikkan setiap update, sama dengan version.json
+const BUILD = 168; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
