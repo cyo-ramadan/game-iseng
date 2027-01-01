@@ -119,7 +119,7 @@
           "jenis": "kopdes",
           "warna": "#7dff9b",
           "ikon": "🏪",
-          "ket": "Munculkan Kopdes (darah 15) selama 15 detik. Tim bisa sembunyi di dalam dengan tombol pukul, jeda jurus tetap berjalan. Dalam 5 m teman pulih 6 darah/detik."
+          "ket": "Munculkan Kopdes (darah 230) selama 15 detik. Tim bisa sembunyi di dalam dengan tombol pukul, jeda jurus tetap berjalan. Dalam 5 m teman pulih 60 darah/detik."
         }
       ],
       "pamungkas": {
@@ -127,7 +127,7 @@
         "jenis": "kebun",
         "warna": "#2f8a3a",
         "hujan": "",
-        "ket": "Arena 14 m dikelilingi 28 monster sawit hidup 10 detik. Gebukan monster 15 damage, paling sering sekali per detik. Lawan di pinggir terpental masuk, lawan luar ditolak. Yang diseret sawit ke monster nyangkut 3 detik."
+        "ket": "Arena 14 m dikelilingi 28 monster sawit hidup 10 detik. Gebukan monster 150 damage, paling sering sekali per detik. Lawan di pinggir terpental masuk, lawan luar ditolak. Yang diseret sawit ke monster nyangkut 3 detik."
       },
       "kataMenang": "Topeng ini belum pernah kalah."
     },
@@ -303,7 +303,7 @@
           "jenis": "sinarfajar",
           "warna": "#9ff0d8",
           "ikon": "🌪️",
-          "ket": "Tahan sampai 5 detik, tiap detik +8 damage, arah dikunci. Lepas: sabit angin sangat lebar berpusaran menembus lawan. Teman yang kena sembuh setengah dari damage-nya."
+          "ket": "Tahan sampai 5 detik, tiap detik +80 damage, arah dikunci. Lepas: sabit angin sangat lebar berpusaran menembus lawan. Teman yang kena sembuh setengah dari damage-nya."
         },
         {
           "nama": "Air Bomb",
@@ -459,7 +459,7 @@
           "lengkung": false,
           "warna": "#ff8fb8",
           "ikon": "🪝",
-          "ket": "Lempar kait lurus ke depan. Kalau kena lawan, lawan ditarik ke depan Ruciken. Kalau kena bangunan atau pohon, Ruciken yang ketarik ke sana. Kait yang kena lawan memberi 30 damage."
+          "ket": "Lempar kait lurus ke depan. Kalau kena lawan, lawan ditarik ke depan Ruciken. Kalau kena bangunan atau pohon, Ruciken yang ketarik ke sana. Kait yang kena lawan memberi 300 damage."
         },
         {
           "nama": "Napas Salju",
@@ -482,7 +482,7 @@
         "jenis": "aura_pulih",
         "nama": "Aura Penyembuh",
         "warna": "#7dffb0",
-        "ket": "Bagian dari Wujud Peri: terkunci di awal, lalu aktif terus setelah Wujud Peri pertama. Lingkaran hijau (sekitar 7,5 m) menyembuhkan Ruciken dan teman 1,25 darah tiap detik."
+        "ket": "Bagian dari Wujud Peri: terkunci di awal, lalu aktif terus setelah Wujud Peri pertama. Lingkaran hijau (sekitar 7,5 m) menyembuhkan Ruciken dan teman 12,5 darah tiap detik."
       },
       "serang": "jarak",
       "warnaSerang": "#ff9bd8",
@@ -531,7 +531,7 @@
           "lengkung": false,
           "warna": "#c7ced8",
           "ikon": "🛤️",
-          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan kunci pas yang selalu dia bawa jadi menyala: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Pukulan kunci pas memercik dan juga kena lawan lain di dekat sasaran dengan 50% damage. Lawan yang dia tabrak kena 4 damage."
+          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan kunci pas yang selalu dia bawa jadi menyala: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Pukulan kunci pas memercik dan juga kena lawan lain di dekat sasaran dengan 50% damage. Lawan yang dia tabrak kena 40 damage."
         },
         {
           "nama": "Lempar Lokomotif",
@@ -616,7 +616,7 @@
           "jenis": "ular",
           "warna": "#5dff8a",
           "ikon": "🐍",
-          "ket": "Menembakkan ular cahaya hijau yang meliuk zigzag sejauh sekitar 14 m dan menembus semua lawan yang dilewati, masing-masing kena 6 damage. Setiap lawan yang kena mengisi bar pamungkas cukup banyak. Cooldown 3 detik."
+          "ket": "Menembakkan ular cahaya hijau yang meliuk zigzag sejauh sekitar 14 m dan menembus semua lawan yang dilewati, masing-masing kena 60 damage. Setiap lawan yang kena mengisi bar pamungkas cukup banyak. Cooldown 3 detik."
         },
         {
           "nama": "Tameng Merpati",
@@ -631,7 +631,7 @@
         "jenis": "kadabra",
         "warna": "#5dff8a",
         "hujan": "",
-        "ket": "Petir hijau yang suram menyambar satu lawan di depan Sadara, atau yang terdekat kalau di depan kosong, dalam jarak 13 m. Kena 45 damage, dan kalau lawan belum kalah dia jadi batu 3 detik (tidak bisa bergerak, memukul, atau pakai jurus). Tidak bisa dipakai kalau tidak ada lawan dalam jangkauan. Cooldown 20 detik."
+        "ket": "Petir hijau yang suram menyambar satu lawan di depan Sadara, atau yang terdekat kalau di depan kosong, dalam jarak 13 m. Kena 455 damage, dan kalau lawan belum kalah dia jadi batu 3 detik (tidak bisa bergerak, memukul, atau pakai jurus). Tidak bisa dipakai kalau tidak ada lawan dalam jangkauan. Cooldown 20 detik."
       },
       "serang": "jarak",
       "warnaSerang": "#b77dff",
@@ -880,7 +880,7 @@
           "jenis": "jejakapi",
           "warna": "#ff6a10",
           "ikon": "🔥",
-          "ket": "Nyala 6 detik, jeda 10 detik. Selama nyala, jalan Bara meninggalkan api selebar 3,4 m selama 4 detik. Lawan di api kena 1 damage per detik tanpa terjeda."
+          "ket": "Nyala 6 detik, jeda 10 detik. Selama nyala, jalan Bara meninggalkan api selebar 3,4 m selama 4 detik. Lawan di api kena 10 damage per detik tanpa terjeda."
         },
         {
           "nama": "Hujan Meteor",
@@ -894,14 +894,14 @@
         "jenis": "bara",
         "nama": "Darah Bara",
         "warna": "#ff6a10",
-        "ket": "Di dalam api Bara pulih 2 darah per detik dan lari 20% lebih cepat. Di air Bara kena 1 damage per detik, tanpa terjeda. Api padam kena air, es mencair kena api, pohon yang kena api 2 detik hangus lalu hilang."
+        "ket": "Di dalam api Bara pulih 20 darah per detik dan lari 20% lebih cepat. Di air Bara kena 10 damage per detik, tanpa terjeda. Api padam kena air, es mencair kena api, pohon yang kena api 2 detik hangus lalu hilang."
       },
       "pamungkas": {
         "nama": "Kutukan Bara",
         "jenis": "kutuk",
         "warna": "#ff3a1a",
         "hujan": "",
-        "ket": "Kutuk satu lawan di depan (13 m) selama 10 detik: tidak bisa pakai jurus, pamungkas, dan item, dan kena 3 damage per detik. Kalau dia kalah saat terkutuk, Panglima Bara bangkit membantu Bara."
+        "ket": "Kutuk satu lawan di depan (13 m) selama 10 detik: tidak bisa pakai jurus, pamungkas, dan item, dan kena 30 damage per detik. Kalau dia kalah saat terkutuk, Panglima Bara bangkit membantu Bara."
       },
       "tipe": "tameng"
     }

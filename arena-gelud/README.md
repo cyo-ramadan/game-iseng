@@ -361,3 +361,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v166
 - **Kena hantaman tameng Langit:** lawan yang saat kena menghadap Langit jatuh terlentang, yang membelakangi jatuh tengkurap. Lawan berbaring sekitar 1,25 detik lalu bangun. Pose ini juga terlihat di HP pemain lain saat main bareng.
+
+## v167
+- **Darah skala 1.000:** semua angka darah, damage, dan pulih yang tampil di layar dikali 10 (Dr. Wo 1.200 darah, gebukan monster sawit 150, Kopdes 230). Hitungan di dalam game tetap sama, jadi perbandingan antarjagoan tidak berubah. Perang Menara tetap memakai pengali darah 2,5.
+- **Armor pakai poin:** pengurangan damage = poin ÷ (poin + 120). Tameng menurut Tahan (Tahan 4: 50 poin = 29,4%, Tahan 3: 35 = 22,6%, Tahan 2: 20 = 14,3%), Pedang 20 poin (14,3%), Buku 10 poin (7,7%). Berlaku di semua mode. Poinnya bisa diatur di satu tempat (`ARMOR` di game.js), termasuk per jagoan.

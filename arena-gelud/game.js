@@ -2132,7 +2132,7 @@ function mobaSetup() {
     u.maxHp = u.hp; u.mesh = towerMesh(t, core); u.mesh.position.set(x, u.y, z); fxGroup.add(u.mesh); G.units.push(u); }
   for (const t of [0, 1]) { const [x, z] = FOUNT[t]; G.units.push({ id: ++G.uid, kind: 'fountain', team: t, x, z, y: 2, hp: 1, maxHp: 1, r: 2.4, h: 2, cd: 0, vision: 14 }); }
   for (const s of [1, -1]) for (const [x, z, k] of CAMPS0) { const c = { x: x * s, z: z * s, k, t: 0 }; G.camps.push(c); spawnCamp(c); }
-  for (const f of G.fighters) { f.lv = 1; f.xp = 0; f.lvMul = 1; f.baseMaxHp = Math.round(f.maxHp * MOBA.hpMul); f.maxHp = f.hp = f.baseMaxHp; f.armorPct = Math.min(MOBA.armorMax, MOBA.armor0 + MOBA.armorPer * ((f.d.status && f.d.status.tahan) || 0));
+  for (const f of G.fighters) { f.lv = 1; f.xp = 0; f.lvMul = 1; f.baseMaxHp = Math.round(f.maxHp * MOBA.hpMul); f.maxHp = f.hp = f.baseMaxHp; f.armorPct = statsOf(f.d).armorPct; // armor poin sama dengan mode lain
     f.sk = f.d.jurus.map(() => 0); f.ultLv = 0; f.sp = 1; f.maxMana = f.mana = MOBA.mana.base; f.energy = 100; if (!f.human) autoSkill(f); }
 }
 function canUpSkill(f, i) { // i = 0..3 jurus, 4 = pamungkas
@@ -2479,7 +2479,7 @@ function makeFighter(data, opt) {
   return {
     d: data, P, blob, team: opt.team ?? opt.slot, human: !!opt.human, ai: opt.ai || null, diff: opt.diff ?? 1, dummy: !!opt.dummy, alt: opt.alt || null, slot: opt.slot,
     pos: new THREE.Vector3(opt.x, opt.y, opt.z), vel: new THREE.Vector3(), yaw: opt.yaw || 0, onGround: false, jumps: 0, dropT: 0,
-    run: 4.0 + .55 * s.cepat, jumpV: 8.4 + .55 * s.lompat, dmgMul: .8 + .1 * s.kuat, weight: .8 + .1 * s.tahan, armorPct: statsOf(data).armor,
+    run: 4.0 + .55 * s.cepat, jumpV: 8.4 + .55 * s.lompat, dmgMul: .8 + .1 * s.kuat, weight: .8 + .1 * s.tahan, armorPct: statsOf(data).armorPct,
     maxHp: statsOf(data).hp, hp: statsOf(data).hp, energy: 0, guardSt: 100, guarding: false, guardBreak: 0,
     act: null, cd: [0, 0, 0, 0], ultCd: 0, ritualT: 0, comboStep: 0, comboT: 0, hitstun: 0, inv: 60, shieldT: 0,
     superT: 0, rainT: 0, rainShape: 'kardus', speedT: 0, ko: false, out: false, koT: 0, win: false, lives: opt.dummy ? 1 : 3,
@@ -2571,8 +2571,12 @@ function radialHit(f, cx, cy, cz, radius, dyMax, dmg, kbH, kbV) {
   }
 }
 /* angka jagoan yang ditampilkan ke pemain, diambil dari rumus yang dipakai saat bertarung */
-function statsOf(d) { const s = d.status, far = d.serang === 'jarak', T = TPL.tembak_tongkat, hp0 = 80 + 10 * s.tahan; return { hp: far ? Math.round(hp0 * T.hpMul) : hp0, armor: 3 * s.tahan, speed: 4.0 + .55 * s.cepat, atk: far ? Math.round(T.dmg * (.8 + .1 * s.kuat) * 10) / 10 : Math.round((4 + 4 + 7) * (.8 + .1 * s.kuat)), far, range: far ? T.range : 0 }; }
-function statsText(d) { const t = statsOf(d), n = x => String(x).replace('.', ','); return `❤️ HP ${t.hp}   🛡️ Armor ${t.armor}   👟 Kecepatan ${n(t.speed.toFixed(1))}   ` + (t.far ? `🪄 Tembakan ${n(t.atk)} per detik, jarak ${n(t.range)} m` : `👊 Serangan ${t.atk}`); }
+const HPX = 10; // angka darah dan damage yang tampil di layar dikali 10 (skala 1.000); hitungan di dalam tetap, jadi keseimbangan tidak berubah
+const ARMOR = { tameng: [10, 10, 20, 35, 50], pedang: 20, buku: 10, k: 120, hero: {} }; // armor dalam poin (atur di sini): Tameng menurut Tahan (0-4), Pedang dan Buku tetap, atau per jagoan lewat hero: { id: poin }; pengurangan damage = poin / (poin + 120)
+function armorPts(d) { const b = d || {}, h = ARMOR.hero[b.id]; if (typeof h === 'number') return h; const tp = tipeOf(b); return tp === 'tameng' ? ARMOR.tameng[Math.max(0, Math.min(4, (b.status && b.status.tahan) | 0))] : ARMOR[tp] || 0; }
+function armorPctOf(pts) { return Math.round(pts / (pts + ARMOR.k) * 1000) / 10; }
+function statsOf(d) { const s = d.status, far = d.serang === 'jarak', T = TPL.tembak_tongkat, hp0 = 80 + 10 * s.tahan, pts = armorPts(d), hp = far ? Math.round(hp0 * T.hpMul) : hp0, atk = far ? Math.round(T.dmg * (.8 + .1 * s.kuat) * 10) / 10 : Math.round((4 + 4 + 7) * (.8 + .1 * s.kuat)); return { hp, hpShow: Math.round(hp * HPX), armor: pts, armorPct: armorPctOf(pts), speed: 4.0 + .55 * s.cepat, atk, atkShow: Math.round(atk * HPX), far, range: far ? T.range : 0 }; }
+function statsText(d) { const t = statsOf(d), n = x => String(x).replace('.', ','); return `❤️ HP ${t.hpShow}   🛡️ Armor ${t.armor} (${n(t.armorPct)}%)   👟 Kecepatan ${n(t.speed.toFixed(1))}   ` + (t.far ? `🪄 Tembakan ${t.atkShow} per detik, jarak ${n(t.range)} m` : `👊 Serangan ${t.atkShow}`); }
 function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (att && att !== o && att.blindT > 0 && !opt.shade && Math.random() < TPL.proyektil.blindMiss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'MISS (GELAP)', '#b48cff'); o.missT = 12; } return false; }
   if (o.glowT > 0 && att && att !== o && Math.random() < ULT_TPL.cahaya.miss) { if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3 + mountY(o), o.pos.z, 'MISS', '#fff6c8'); o.missT = 12; } return false; }
@@ -2762,7 +2766,7 @@ function applyForm(f, form) { // ganti wujud Aqua: 'asli' atau 'copy' (jagoan ya
   const base = f.baseD || (f.baseD = f.d); let d = base;
   if (form === 'copy' && f.copyOf) { const src = f.copyOf.baseD || f.copyOf.d; d = Object.assign({}, src, { pamungkas: base.pamungkas, id: base.id }); }
   f.cdForm = f.cdForm || {}; f.cdForm[f.form || 'asli'] = f.cd.slice(); f.form = form; f.cd = (f.cdForm[form] || [0, 0, 0, 0]).slice();
-  const st = d.status; f.d = d; f.run = 4 + .55 * st.cepat; f.jumpV = 8.4 + .55 * st.lompat; f.dmgMul = .8 + .1 * st.kuat; f.weight = .8 + .1 * st.tahan; f.armorPct = statsOf(d).armor;
+  const st = d.status; f.d = d; f.run = 4 + .55 * st.cepat; f.jumpV = 8.4 + .55 * st.lompat; f.dmgMul = .8 + .1 * st.kuat; f.weight = .8 + .1 * st.tahan; f.armorPct = statsOf(d).armorPct;
   f.act = null; f.casters = []; f.doveT = 0; f.railT = 0;
   for (const k of ['casterGhosts']) if (f[k]) { for (const P2 of f[k].values()) { scene.remove(P2.root); fxGroup.remove(P2.orb); } f[k] = null; }
   for (const k of ['auraRing', 'doveBuddies']) if (f[k]) { scene.remove(f[k]); f[k] = null; }
@@ -3947,7 +3951,7 @@ function fireFajarFrom(f, j, t, x0, y0, z0, yaw) {
   const p = { pos: new THREE.Vector3(x0 + F.x * 1.6, y0 + 1.3 * sc, z0 + F.z * 1.6), vel: new THREE.Vector3(F.x * tp.speed, 0, F.z * tp.speed), g: 0, r: P.r * sc, dmg: P.dmg, fixedDmg: true, kb: tp.kb + (tp.kbMax - tp.kb) * P.q, shape: 'fajar', col: j.warna, owner: f, life: Math.round(tp.range / tp.speed * 60), spin: 0, pierce: new Set() };
   p.id = ++G.uid; p.mesh = projMesh('fajar', j.warna, p.r); p.mesh.position.copy(p.pos); G.proj.push(p);
   sfx(P.q > .45 ? 'boom' : 'energi'); G.shake = Math.max(G.shake, .1 + .3 * P.q);
-  pop(x0, y0 + 2.9 + mountY(f), z0, P.dmg + ' DAMAGE', j.warna);
+  pop(x0, y0 + 2.9 + mountY(f), z0, Math.round(P.dmg * HPX) + ' DAMAGE', j.warna);
 }
 function startCaster(f, j, i) { // Wujud Cahaya: bayangan cahaya tinggal di tempat dan mengisi Sinar Fajar sendiri sampai penuh, Atahiro bebas bergerak
   const C = { id: ++G.uid, x: f.pos.x, y: f.pos.y, z: f.pos.z, yaw: f.yaw, t: 0, i, j };
@@ -4424,7 +4428,7 @@ function reviveFighter(f) { // nyawa berkurang satu, bangkit lagi di salah satu 
 }
 function ringOut(f) {
   if (f.dummy) { const rp = STAGE.respawn; f.pos.set(rp[0], rp[1], rp[2]); f.vel.set(0, 0, 0); return; }
-  f.hp -= 20; pop(0, 5, 0, f.d.nama + ' JATUH! -20', '#ff8a8a'); G.shake = .4; sfx('big');
+  f.hp -= 20; pop(0, 5, 0, f.d.nama + ' JATUH! -' + 20 * HPX, '#ff8a8a'); G.shake = .4; sfx('big');
   if (f.lastHitBy && !f.lastHitBy.ko) f.lastHitBy.energy = Math.min(100, f.lastHitBy.energy + 25 * chargeOf(f.lastHitBy));
   if (f.hp <= 0) { f.hp = 0; creditKill(f); G.banner = { text: 'KO!', t: 70 }; sfx('ko'); if (f.lives > 1) { reviveFighter(f); return; } f.lives = 0; f.ko = true; f.out = true; return; }
   const rp = STAGE.respawn; f.pos.set(rp[0] + rnd(-2, 2), rp[1], rp[2] + rnd(-1, 1)); f.vel.set(0, 0, 0); f.inv = 120; f.act = null; f.hitstun = 0;
@@ -4668,7 +4672,8 @@ function ring(x, y, z, r, col, sphere) {
   m.position.set(x, y, z); m.scale.setScalar(.2); fxGroup.add(m);
   G.rings.push({ m, r, life: 22, sphere });
 }
-function pop(x, y, z, text, col) { emit(['po', R2(x), R2(y), R2(z), String(text), col]); G.pops.push({ p: new THREE.Vector3(x, y, z), text: String(text), col, life: 50 }); }
+function popScale(text) { if (typeof text === 'number') return String(Math.round(text * HPX)); const m = /^([+-]?)(\d+(?:\.\d+)?)( darah)?$/.exec(String(text)); return m ? m[1] + Math.round(parseFloat(m[2]) * HPX) + (m[3] || '') : String(text); } // angka damage dan pulih di layar memakai skala 1.000
+function pop(x, y, z, text, col) { text = popScale(text); emit(['po', R2(x), R2(y), R2(z), String(text), col]); G.pops.push({ p: new THREE.Vector3(x, y, z), text: String(text), col, life: 50 }); }
 function layupWind() {
   for (const f of G.fighters) {
     const a = f.act; if (!a || a.kind !== 'jurus' || !a.j || a.j.jenis !== 'layup' || a.t >= TPL.layup.frames || f.out) continue;
@@ -4759,7 +4764,7 @@ function updateGates() {
   const T = ULT_TPL.gerbang;
   for (const g of G.gates) {
     if (g.pre > 0) { // ritual dan gerbang membuka: belum menghisap, lawan masih bisa kabur
-      g.pre--; if (g.pre % 60 === 0 && g.pre > 0) pop(g.x, g.gy + 1.5, g.z, String(g.pre / 60), '#ffcc33');
+      g.pre--; if (g.pre % 60 === 0 && g.pre > 0) pop(g.x, g.gy + 1.5, g.z, (g.pre / 60) + ' ', '#ffcc33'); /* hitung mundur detik: bukan angka damage */
       if (g.pre === T.pre - T.ritual) { G.shake = Math.max(G.shake, .3); sfx('boom'); }
       if (g.pre === 0) { gateSuckTrees(g); G.shake = Math.max(G.shake, .4); sfx('ult'); pop(g.x, g.y + 3.6, g.z, 'GERBANG TERBUKA!', '#ffe58a'); }
       continue;
@@ -5417,7 +5422,7 @@ function drawHUD() {
     hc.fillStyle = '#3b1020'; rr2(hc, x + 56, y + 23, hw, 11, 5); hc.fill();
     hc.fillStyle = hpR > .5 ? '#57d98a' : hpR > .25 ? '#ffcc33' : '#ff5a5a'; if (hpR > 0) { rr2(hc, x + 56, y + 23, Math.max(8, hw * hpR), 11, 5); hc.fill(); }
     if (!f.dummy) { hc.textAlign = 'right'; hc.font = '13px system-ui'; let hs = ''; if (f.lv) hs = 'Lv ' + f.lv; else if (G.kill) hs = '⚔️ ' + (f.kills || 0) + ' kill'; else for (let k = 0; k < Math.max(3, f.lives); k++) hs += k < f.lives ? '❤️' : '🖤'; hc.fillText(hs, x + w - 6, y + 18); hc.textAlign = 'left'; }
-    if (f.dummy) { if (f.dmgShowT > 0) { hc.fillStyle = '#ffcc33'; hc.font = '800 12px "Baloo 2"'; hc.fillText('kombo ' + Math.round(f.dmgShow), x + 56, y + 49); } }
+    if (f.dummy) { if (f.dmgShowT > 0) { hc.fillStyle = '#ffcc33'; hc.font = '800 12px "Baloo 2"'; hc.fillText('kombo ' + Math.round(f.dmgShow * HPX), x + 56, y + 49); } }
     else { hc.fillStyle = '#2a1840'; rr2(hc, x + 56, y + 38, hw, 8, 4); hc.fill(); hc.fillStyle = f.maxMana ? '#4aa8ff' : f.energy >= 100 && !(f.ultCd > 0) ? (G.t >> 3) % 2 ? '#fff3b0' : '#ffcc33' : f.energy >= 100 ? '#9a8a5a' : '#d9a520'; if (f.energy > 0) { rr2(hc, x + 56, y + 38, Math.max(6, hw * f.energy / 100), 8, 4); hc.fill(); } }
   });
   hc.globalAlpha = 1;
@@ -5724,7 +5729,7 @@ function buildSelect() {
   { const hc = $('#heroC'); if (hc && hc.getContext) { const x = hc.getContext('2d'); x.clearRect(0, 0, 256, 256); x.drawImage(cardImg(d, false), 0, 0, 256, 256); }
     $('#heroName').textContent = TIPE[tipeOf(d)].ikon + ' ' + d.nama; $('#heroName').title = 'Tipe ' + TIPE[tipeOf(d)].nama; $('#heroSub').textContent = d.julukan || (d.pembuat ? 'buatan ' + d.pembuat : '');
     { const T = TIPE[tipeOf(d)]; $('#heroSub').textContent = T.ikon + ' Tipe ' + T.nama + (d.julukan ? ' · ' + d.julukan : ''); }
-    const t = statsOf(d), sg = $('#heroStats'); sg.textContent = ''; for (const [ik, nm, v] of [['❤️', 'HP', t.hp], ['🛡️', 'Armor', t.armor], ['👟', 'Cepat', String(t.speed.toFixed(1)).replace('.', ',')], t.far ? ['🪄', 'Tembak', String(t.atk).replace('.', ',') + '/dtk · ' + String(t.range).replace('.', ',') + ' m'] : ['👊', 'Serang', t.atk]]) { const sp = document.createElement('span'); sp.textContent = `${ik} ${nm} ${v}`; sg.append(sp); } }
+    const t = statsOf(d), sg = $('#heroStats'); sg.textContent = ''; for (const [ik, nm, v] of [['❤️', 'HP', t.hpShow], ['🛡️', 'Armor', t.armor + ' (' + String(t.armorPct).replace('.', ',') + '%)'], ['👟', 'Cepat', String(t.speed.toFixed(1)).replace('.', ',')], t.far ? ['🪄', 'Tembak', t.atkShow + '/dtk · ' + String(t.range).replace('.', ',') + ' m'] : ['👊', 'Serang', t.atkShow]]) { const sp = document.createElement('span'); sp.textContent = `${ik} ${nm} ${v}`; sg.append(sp); } }
   updateOptSum(list);
   if (d.cerita) { const p = document.createElement('p'); p.textContent = d.cerita; box.append(p); }
   const ul = document.createElement('ul');
@@ -5734,7 +5739,7 @@ function buildSelect() {
   d.jurus.forEach((j, i) => li(j.ikon || (j.jenis === 'proyektil' ? BENTUK_IKON[j.bentuk] : JENIS_IKON[j.jenis]), j.nama + ' (' + skillKeys()[i] + ')', (j.ket || JENIS_LABEL[j.jenis]) + ' Jeda ' + String(Math.round(cdOf(j) / 6) / 10).replace('.', ',') + ' detik.'));
   if (d.pasif) li('💚', d.pasif.nama + ' (pasif)', d.pasif.ket || 'Kemampuan pasif yang selalu aktif.');
   li('🌟', d.pamungkas.nama + ' (T)', d.pamungkas.ket || 'Jurus pamungkas, bisa dipakai kalau bar bintang penuh.');
-  const how = document.createElement('p'); how.className = 'statHow'; const t0 = statsOf(d); how.textContent = `Armor ${t0.armor} mengurangi ${t0.armor}% damage pukulan dan jurus. Kecepatan dalam meter per detik. Serangan adalah damage satu kombo 3 pukulan.`;
+  const how = document.createElement('p'); how.className = 'statHow'; const t0 = statsOf(d); how.textContent = `Armor ${t0.armor} poin mengurangi ${String(t0.armorPct).replace('.', ',')}% damage pukulan dan jurus (poin ÷ (poin + 120)). Darah dan damage memakai skala 1.000. Kecepatan dalam meter per detik. Serangan adalah damage satu kombo 3 pukulan.`;
   box.append(ul, how);
   { const sel = $('#gMine .card.sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
@@ -6248,7 +6253,7 @@ function playEvent(e) {
   else if (e[0] === 'wb') windBomb(e[1], e[2], e[3], e[4]);
   else if (e[0] === 'cm') coldMist(e[1], e[2], e[3], e[4], e[5]);
   else if (e[0] === 'ip') { const c = []; for (let n = 0; n + 1 < e[2].length; n += 2) c.push([e[2][n], e[2][n + 1]]); addIcePatch(e[1], c, e[3]); }
-  else if (e[0] === 'po') pop(e[1], e[2], e[3], e[4], e[5]);
+  else if (e[0] === 'po') G.pops.push({ p: new THREE.Vector3(e[1], e[2], e[3]), text: String(e[4]), col: e[5], life: 50 }); // angkanya sudah diskala tuan rumah
   else if (e[0] === 'sf') sfx(e[1]);
   else if (e[0] === 'sh') G.shake = Math.max(G.shake, e[1]);
 }
@@ -6347,7 +6352,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 166; // naikkan setiap update, sama dengan version.json
+const BUILD = 167; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -6388,5 +6393,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__AG = { get renderer() { return renderer; }, AQ, startAttack, buildModel, foeUnitsSeen, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
+window.__AG = { get renderer() { return renderer; }, AQ, startAttack, statsOf, buildModel, foeUnitsSeen, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();
