@@ -332,3 +332,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v149
 - Pingpong Ok Gas di Domain Sawit sekarang berulang: tiap 3 pukulan beruntun dari Dr. Wo, lawan dipentalkan sekali, lalu hitungan balik ke nol (pentalan di pukulan ke-3, ke-6, ke-9, dan seterusnya). Jeda antar pukulan paling lama 1,5 detik.
+
+## v150
+- Pingpong Ok Gas: syarat jeda 1,5 detik dihapus. Tiap 3 kali lawan kena pukulan Dr. Wo (berapa pun jedanya), lawan dipentalkan sekali, lalu hitungan balik ke nol.

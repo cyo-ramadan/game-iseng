@@ -72,7 +72,7 @@ const BENTUK_IKON = { energi: '🔵', kardus: '📦', bola: '⚪', basket: '🏀
 const ULT_CD = { kebun: 40, kutuk: 40, jaring: 35, benang: 35, tiru: 30, cahaya: 40, kadabra: 20, padang_domba: 40, gerbang: 45, teror: 35, sinkansen: 30, peri: 40, arena: 35, mode_super: 40, hujan: 25, ledakan_besar: 25 }; // detik, dihitung sejak pamungkas dipakai
 const ultCdOf = f => (ULT_CD[f.d.pamungkas.jenis] || 30) * 60;
 const ULT_TPL = { kebun: { frames: 600, R: 7, n: 28, pinCycle: 24, pinDmg: 6, dmg: 6, kb: 7, kbV: 3, every: 24, pingEvery: 12, pingSpeed: 10 }, kutuk: { range: 13, dot: .5, frames: 600, dmg: 3, every: 60 }, jaring: { radius: 4.5, snap: 1.2, frames: 240, dmg: 6, snapDmg: 14, stun: 90 }, benang: { range: 10, frames: 240, len: 3, pull: .06, every: 60, dmg: 4, endDmg: 10, slowMul: .7 }, tiru: { frames: 1200, morph: 30 }, cahaya: { frames: 720, speedMul: 1.3, cdMul: .45, miss: .2 }, kadabra: { range: 13, dot: .5, dmg: 45.5, stoneT: 180, bolt: 34 }, padang_domba: { radius: 9, frames: 150 }, gerbang: { frames: 240, pre: 240, ritual: 90, holeAt: 150, R: 14, weak: 3.8, strong: 10, lift: 6, capR: 1.8, dist: 7, charge: .5 }, teror: { life: 360, ownerSpeed: 1.5, hpPct: .4, atkPct: .4, baseAtk: 5, speedMul: 1.1, every: 45, blindT: 90, reach: 1.4, kb: 3 }, sinkansen: { speed: 20, life: 130, cars: 8, dmg: 5, kb: 8, maxLife: 600 }, peri: { frames: 900, miss: .25, speedMul: 1.4, charge: .5, shotDmg: 2, holdT: 90, rootT: 24 }, arena: { frames: 600, w: 15, d: 10, ballMul: 2, ownerSpeed: 1.3, ownerMiss: .1 }, mode_super: { frames: 600, dmgMul: 1.5, speedMul: 1.3, scale: 1.3 }, hujan: { frames: 200 }, ledakan_besar: { dmg: 26, kb: 14, radius: 7 } };
-const OKGAS_T = { streak: 3, window: 90, taken: 1.2 }; // pingpong baru jalan setelah 3 pukulan beruntun (jeda maks 1,5 detik); selama Ok Gas Dr. Wo kena damage 120%
+const OKGAS_T = { streak: 3, taken: 1.2 }; // tiap 3 kali kena pukulan Dr. Wo = 1 pentalan pingpong; selama Ok Gas Dr. Wo kena damage 120%
 const RAMBUT = ['pendek', 'mangkuk', 'gondrong', 'jabrik', 'poni', 'panjang', 'kuncir', 'keriting', 'hijab', 'botak'];
 const TIPE = { // tipe jagoan: pukulan, ketahanan, dan jarak pandang
   pedang: { nama: 'Pedang', ikon: '⚔️', vision: 23, magic: 1, flinch: 1, ket: 'Pukulan bisa kombo 3 kali, lalu jeda sebelum kombo berikutnya. Jarak pandang 23 m.' },
@@ -2574,7 +2574,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
     o.hp -= dmg * .15; checkKO(o, att); return true;
   }
   if (G.units && att && att !== o && att.team !== o.team) { att.mobaAggroT = G.t + 120; att.mobaAggroAt = [o.pos.x, o.pos.z]; } // Perang Menara: menara membela jagoan timnya
-  if (att && att !== o) { o.wStreak = o.wStreak || new Map(); const s = o.wStreak.get(att); o.wStreak.set(att, { n: s && G.t - s.t <= OKGAS_T.window ? s.n + 1 : 1, t: G.t }); } // hitungan pukulan beruntun (buat pingpong Ok Gas)
+  if (att && att !== o) { o.wStreak = o.wStreak || new Map(); const s = o.wStreak.get(att); o.wStreak.set(att, { n: s ? s.n + 1 : 1, t: G.t }); } // hitungan pukulan (buat pingpong Ok Gas, tanpa batas waktu)
   o.hp -= dmg; if (!opt.beam) o.flash = 6;
   if (att) { if (!opt.shade) att.energy = Math.min(100, att.energy + dmg * 1.3 * chargeOf(att)); o.lastHitBy = att; }
   o.energy = Math.min(100, o.energy + dmg * .7 * chargeOf(o));
@@ -3452,7 +3452,7 @@ function jogetVibes(f) { // selama Ok Gas: tulisan "ok gas!!" dan not musik mela
   if (n % 9 === 0) { const a = Math.random() * 6.28, r = .7 + Math.random() * .5; pop(f.pos.x + Math.sin(a) * r, f.pos.y + 1.6 + Math.random() * .9, f.pos.z + Math.cos(a) * r, Math.random() < .5 ? '♪' : '♫', ['#7dff9b', '#9be7ff', '#ff9bd6', '#fff27d'][(n / 9 | 0) % 4]); }
   if (n % 14 === 0) jogetNote(n / 14 | 0);
 }
-function pingReady(f, o) { const s = o.wStreak && o.wStreak.get(f); return !!s && s.n >= OKGAS_T.streak && G.t - s.t <= OKGAS_T.window; }
+function pingReady(f, o) { const s = o.wStreak && o.wStreak.get(f); return !!s && s.n >= OKGAS_T.streak; }
 function pingUse(f, o) { const s = o.wStreak && o.wStreak.get(f); if (s) s.n = 0; } // tiap pentalan menghabiskan hitungan: butuh 3 pukulan beruntun lagi
 function jogetTick(f) { // joget berputar: lawan yang tersenggol terpental-pental
   const tp = TPL.joget; if (f.ko || f.out) { f.jogetT = 0; return; } f.jogetT--; jogetVibes(f);
@@ -6140,7 +6140,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 149; // naikkan setiap update, sama dengan version.json
+const BUILD = 150; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
