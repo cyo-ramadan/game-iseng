@@ -2323,6 +2323,7 @@ function mobaAttackCtrl(f, c) {
   const look = 7; let tg = null, bd = look; // sasaran: jagoan lawan dulu, lalu pasukan dan creep netral, lalu bangunan
   for (const o of enemiesOf(f)) { if (o.sucked || (o.invisT > 0 && !(f.eyeT > 0)) || !teamSees(f.team, o)) continue; const d = Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z); if (d < bd) { bd = d; tg = o; } }
   if (!tg) for (const u of G.units) { if (u.dead || u.team === f.team || u.kind === 'fountain' || (isBld(u) && unitGuarded(u)) || ((u.kind === 'creep' || u.kind === 'neutral') && !unitSeen(f.team, u))) continue; const d = Math.hypot(u.x - f.pos.x, u.z - f.pos.z) - u.r; if (d < bd) { bd = d; tg = u; } }
+  if (!tg) for (const q of foeUnitsSeen(f, look)) { const d = Math.hypot(q.x - f.pos.x, q.z - f.pos.z) - q.r; if (d < bd) { bd = d; tg = { x: q.x, y: q.ty - 1.5, z: q.z, r: q.r, h: 3 }; } } // Kopdes dan monster sawit lawan
   if (!tg) return;
   const [tx, , tz] = unitPos(tg), dd = Math.hypot(tx - f.pos.x, tz - f.pos.z) || .01, d = dd - (tg.pos ? .4 : tg.r);
   if (d > reach) { if (!moving) { c.mx = (tx - f.pos.x) / dd; c.mz = (tz - f.pos.z) / dd; } return; } // dekati sasaran
@@ -2412,6 +2413,7 @@ function aiMoba(f) {
   if (f.hp < f.maxHp * .3) P.back = true; if (P.back && f.hp > f.maxHp * .92) P.back = false;
   const foes = enemiesOf(f).filter(o => (!(o.invisT > 0) || f.eyeT > 0) && teamSees(f.team, o)), near = foes.length ? foes.reduce((a, b) => b.pos.distanceTo(f.pos) < a.pos.distanceTo(f.pos) ? b : a) : null, nd = near ? near.pos.distanceTo(f.pos) : 99;
   const enemyTowerAt = (x, z, pad) => G.units.find(u => !u.dead && isBld(u) && u.team !== f.team && Math.hypot(u.x - x, u.z - z) < MOBA.tower.range + pad);
+  if (!P.back && nd > 9) { const us = foeUnitsSeen(f, 9); if (us.length) { aiHitUnit(f, c, us[0], [{ aggr: .45, skill: .015 }, { aggr: .7, skill: .03 }, { aggr: .9, skill: .055 }][f.diff]); return; } } // Perang Menara: Kopdes atau monster sawit lawan di dekat jalur ikut diserang
   if (P.back) { if (near && nd < 2.5) { aiThink(f); return; } if (!goAlong(f, c, 0) || true) { const pr = projPath(botPath(f), f.pos.x, f.pos.z); if (pr.s < 3) mobaGo(f, c, FOUNT[f.team][0], FOUNT[f.team][1]); } return; }
   if (near && nd < 9) { const tw = enemyTowerAt(near.pos.x, near.pos.z, 1); if (!tw || near.hp < near.maxHp * .3 || (f.diff === 2 && f.hp > f.maxHp * .7)) { aiThink(f); return; } }
   const attack = u => { const dx = u.x - f.pos.x, dz = u.z - f.pos.z, d = Math.hypot(dx, dz) - u.r;
@@ -2805,8 +2807,15 @@ function sheepShade(sh) { // bayangan yang kena sihir domba langsung hilang
   for (let k = 0; k < 14; k++) G.parts.push(mkPart(sh.x + rnd(-.5, .5), sh.y + rnd(.3, 1.9), sh.z + rnd(-.5, .5), k % 2 ? '#ffffff' : '#c77dff', rnd(-2, 2), rnd(1, 3), rnd(-2, 2), 26, .14));
 }
 function enemyShades(f) { return G.shades.filter(sh => !sh.dead && sh.team !== f.team); }
+function hitPalms(att, x, y, z, r, dd, w, dmg) { let hit = false;
+  for (const tr of G.palmBonus) { if (tr.dead || tr.team === att.team || y > tr.y + 3.6 || y < tr.y - .6 || Math.hypot(x - tr.x, z - tr.z) > r + .5) continue;
+    if (dd) { const m = dd.palmAt || (dd.palmAt = new Set()); if (m.has(tr)) continue; m.add(tr); }
+    const d2 = dmg || (dd && dd.dmg) || 4 * (w || 1); tr.hp = (tr.hp ?? PALM_BONUS.hp) - d2; hit = true; tr.smack = 8; pop(tr.x, tr.y + 3.4, tr.z, Math.round(d2), '#ffffff'); spark(tr.x, tr.y + 1.5, tr.z, '#c8a070', 6);
+    if (tr.hp <= 0) { pop(tr.x, tr.y + 4, tr.z, 'MONSTER SAWIT TUMBANG', '#c8a070'); palmRemove(tr); } }
+  return hit; }
 function hitShades(att, x, y, z, r, dd, w, dmg) { // bayangan bisa dipukul lawan pemiliknya
   const uh = G && G.units ? hitUnits(att, x, y, z, r, dd, w, dmg) : false; // Perang Menara: pasukan dan bangunan lawan
+  if (G && att && G.net !== 'client' && G.palmBonus && G.palmBonus.length && hitPalms(att, x, y, z, r, dd, w, dmg)) return true; // monster sawit permanen bisa dirobohkan lawan
   if (!G || !att || G.net === 'client' || !G.shades.length) return uh; let hit = uh;
   for (const sh of G.shades) {
     if (sh.dead || sh.team === att.team || y > sh.y + 2.6 || y < sh.y - .6 || Math.hypot(x - sh.x, z - sh.z) > r + .5) continue;
@@ -3005,11 +3014,11 @@ function rusuhStep() { // bahaya Arena Rusuh, bergantian tiap 30 detik: lantai p
   if (--H.t <= 0) { H.kind = null; H.next = T.hzEvery - T.hzDur; H.zones = []; }
 }
 const PALM_SHOUT = ['Heeeeyy!!!!', 'Antek-Antek', 'Antek Asing!']; // teriakan monster sawit waktu menggebuk (dari cyo)
-const PALM_BONUS = { max: 4, R: 1.9, every: 60, dmg: 6, kb: 5, kbV: 3, burn: 360, gone: 120 }; // monster sawit yang dapat kill: tinggal di map; api 6 detik = gosong
+const PALM_BONUS = { hp: 30, max: 4, R: 1.9, every: 60, dmg: 6, kb: 5, kbV: 3, burn: 360, gone: 120 }; // monster sawit yang dapat kill: tinggal di map; api 6 detik = gosong
 function palmShout(tr) { if ((tr.shoutAt ?? -999) > G.t - 18) return; tr.shoutAt = G.t; pop(tr.x + rnd(-.3, .3), tr.y + 3.9, tr.z, pick(PALM_SHOUT), pick(['#ffdd55', '#ff7a5a', '#9dff7a'])); }
 function palmKillCheck(tr, o, ko0) { if (!ko0 && o.ko && !tr.kill) { tr.kill = true; pop(tr.x, tr.y + 4.6, tr.z, 'MONSTER SAWIT DAPAT KILL!', '#ff5a5a'); } }
 function palmBonusAdd(tr, f, K) { // domain lepas: monster yang dapat kill jadi unit bonus permanen tim Dr. Wo
-  tr.owner = f; tr.team = f.team; tr.hitAt = new Map(); tr.K = null; tr.m.position.y = tr.y; (G.palmBonus || (G.palmBonus = [])).push(tr);
+  tr.owner = f; tr.team = f.team; tr.hp = PALM_BONUS.hp; tr.hitAt = new Map(); tr.K = null; tr.m.position.y = tr.y; (G.palmBonus || (G.palmBonus = [])).push(tr);
   pop(tr.x, tr.y + 4.2, tr.z, 'MONSTER SAWIT TINGGAL!', '#7dff9b'); spark(tr.x, tr.y + 1.5, tr.z, '#7dff9b', 10);
   const mine = G.palmBonus.filter(q => q.owner === f && !q.dead); while (mine.length > PALM_BONUS.max) palmRemove(mine.shift()); }
 function palmRemove(tr) { if (tr.dead) return; tr.dead = true; fxGroup.remove(tr.m); if (tr.burnFx) { fxGroup.remove(tr.burnFx); tr.burnFx = null; } spark(tr.x, tr.y + 1.5, tr.z, '#6a5a3a', 10);
@@ -4200,11 +4209,21 @@ function aiRoam(f, c) { // tidak ada lawan yang kelihatan: kejar tempat terakhir
   const under = groundAt(f.pos.x + dx / d * .9, f.pos.z + dz / d * .9, f.pos.y + .1); if (under === -Infinity) { P.roamT = 0; return; } // jangan jalan ke luar arena
   c.mx = dx / d; c.mz = dz / d; if (Math.hypot(f.vel.x, f.vel.z) < .4 && G.t % 40 === 0 && f.onGround) c.jump = 1;
 }
+function foeUnitsSeen(f, maxD) { // unit lawan (Kopdes, monster sawit permanen) yang kelihatan tim f
+  const L = [];
+  for (const sh of G.shades || []) if (sh.kopdes && !sh.dead && !(sh.riseT > 0) && sh.team !== f.team && sh.solid) L.push({ u: sh, x: sh.x, z: sh.z, ty: sh.solid.top, r: 1.2 });
+  for (const tr of G.palmBonus || []) if (!tr.dead && tr.team !== f.team) L.push({ u: tr, x: tr.x, z: tr.z, ty: tr.y + 1.8, r: .45 });
+  return L.filter(q => Math.hypot(q.x - f.pos.x, q.z - f.pos.z) < maxD && (!fogOn() || visSources(f.team).some(s => s.eye || canSeeAt(s, q.x, q.ty + .3, q.z, q.ty, () => true)))); }
+function aiHitUnit(f, c, q, D) { // serang unit lawan: dekati, hadapkan, pukul (atau tembak kalau jagoan jarak jauh)
+  const dx = q.x - f.pos.x, dz = q.z - f.pos.z, d = Math.hypot(dx, dz) || .001, gap = d - q.r, far = f.d.serang === 'jarak' && !(f.fairyT > 0) && !(f.sheepT > 0), reach = far ? TPL.tembak_tongkat.range * .8 : .9;
+  if (gap > reach) { c.mx = dx / d; c.mz = dz / d; if (Math.hypot(f.vel.x, f.vel.z) < .4 && G.t % 40 === 0 && f.onGround) c.jump = 1; return; }
+  f.yaw = Math.atan2(dx, dz); if (Math.random() < D.aggr && !(f.atkCd > 0)) c.atk = 1;
+  f.d.jurus.forEach((j, i) => { if (f.cd[i] <= 0 && Math.random() < D.skill * 3 && (j.jenis === 'proyektil' || j.jenis === 'sinar' || j.jenis === 'meteor') && gap > 1.5) c.s[i] = 1; }); }
 function aiThink(f) {
   const c = f.ctrl; Object.assign(c, blankCtrl()); if (f.ai === 'diam') return;
   const D = [{ react: .3, aggr: .45, skill: .015, guard: .08 }, { react: .6, aggr: .7, skill: .03, guard: .22 }, { react: .9, aggr: .9, skill: .055, guard: .45 }][f.diff];
   const foes = enemiesOf(f).filter(o => (!(o.invisT > 0) || f.eyeT > 0) && teamSees(f.team, o)); // komputer juga hanya tahu lawan yang kelihatan timnya
-  if (!foes.length) { aiItems(f, c, null); aiRoam(f, c); return; }
+  if (!foes.length) { aiItems(f, c, null); const us = foeUnitsSeen(f, 30); if (us.length) { const D0 = [{ aggr: .45, skill: .015 }, { aggr: .7, skill: .03 }, { aggr: .9, skill: .055 }][f.diff]; aiHitUnit(f, c, us.reduce((a, b) => Math.hypot(b.x - f.pos.x, b.z - f.pos.z) < Math.hypot(a.x - f.pos.x, a.z - f.pos.z) ? b : a), D0); return; } aiRoam(f, c); return; } // tidak ada jagoan lawan yang kelihatan: serang unit lawan yang kelihatan (Kopdes, monster sawit)
   let tg = f.aiPlan.tg;
   if (!tg || tg.ko || tg.out || (tg.invisT > 0 && !(f.eyeT > 0)) || !foes.includes(tg) || Math.random() < .01) { tg = foes.reduce((a, b) => b.pos.distanceTo(f.pos) < a.pos.distanceTo(f.pos) ? b : a); f.aiPlan.tg = tg; }
   const dx = tg.pos.x - f.pos.x, dz = tg.pos.z - f.pos.z, dy = tg.pos.y - f.pos.y, dist = Math.hypot(dx, dz) || .001;
@@ -5307,6 +5326,16 @@ const TEAM_COL = ['#ff5a5a', '#4aa8ff'], TEAM_NAMA = ['Merah', 'Biru'];
 const colOf = f => G && G.teams ? TEAM_COL[f.team] || '#fff' : SLOT_COL[f.slot];
 function rr2(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 const _v = new THREE.Vector3();
+function insideBadges(hc) { // penanda siapa yang ada di dalam Kopdes atau di kereta/kendaraan; kelihatan kedua tim selama kendaraannya kelihatan
+  const vw = G.fighters[G.me], groups = new Map();
+  for (const f of G.fighters) { if (f.out || f.ko) continue; const V = f.sucked && f.sucked.kopdes ? f.sucked : f.ride; if (!V || V.dead) continue; if (!groups.has(V)) groups.set(V, []); groups.get(V).push(f); }
+  for (const [V, L] of groups) { const isK = !!V.kopdes, x = isK ? V.x : V.pos.x, z = isK ? V.z : V.pos.z, top = isK ? (V.solid ? V.solid.top : V.y + 2.45) : V.pos.y + 1.6, y = top + (isK ? 1.1 : 1.6);
+    const friendly = vw && L.some(o => o.team === vw.team); if (!friendly && !viewerSeesPoint(x, top + .3, z)) continue;
+    const s = toScreen(x, y, z); if (!s.ok) continue; const R = 12, gap = 4, w = L.length * (R * 2 + gap) - gap; let cx = s.x - w / 2 + R;
+    hc.fillStyle = 'rgba(20,12,40,.72)'; rr2(hc, s.x - w / 2 - 6, s.y - R - 6, w + 12, R * 2 + 12, 12); hc.fill();
+    hc.beginPath(); hc.moveTo(s.x - 6, s.y + R + 6); hc.lineTo(s.x + 6, s.y + R + 6); hc.lineTo(s.x, s.y + R + 13); hc.fill();
+    for (const o of L) { hc.fillStyle = colOf(o); hc.beginPath(); hc.arc(cx, s.y, R, 0, 7); hc.fill(); hc.lineWidth = 2; hc.strokeStyle = o.slot === G.me ? '#ffffff' : 'rgba(255,255,255,.6)'; hc.stroke();
+      hc.fillStyle = '#ffffff'; hc.font = '800 11px "Baloo 2",system-ui'; hc.textBaseline = 'middle'; hc.fillText((o.d.nama || '?').replace(/^(Dr\.?\s*)/, 'D').slice(0, 2).toUpperCase(), cx, s.y + 1); hc.textBaseline = 'alphabetic'; cx += R * 2 + gap; } } }
 function toScreen(x, y, z) { _v.set(x, y, z).project(camera); return { x: (_v.x + 1) / 2 * HW, y: (1 - _v.y) / 2 * HH, ok: _v.z < 1 }; }
 function drawHUD() {
   hc.setTransform(1, 0, 0, 1, 0, 0); hc.clearRect(0, 0, hud.width, hud.height);
@@ -5314,14 +5343,14 @@ function drawHUD() {
   const dpr = hud.width / VW; hc.setTransform(HS * dpr, 0, 0, HS * dpr, 0, 0);
   hc.textAlign = 'center';
   for (const f of G.fighters) {
-    const vw = G.fighters[G.me]; if (f.out || f.ko || (f.invisT > 0 && f.team !== vw.team && !(vw.eyeT > 0)) || !viewerSees(f)) continue;
+    const vw = G.fighters[G.me]; if (f.out || f.ko || (f.sucked && f.sucked.kopdes) || (f.invisT > 0 && f.team !== vw.team && !(vw.eyeT > 0)) || !viewerSees(f)) continue;
     const s = toScreen(f.pos.x, f.pos.y + (2.55 + mountY(f)) * scaleOf(f), f.pos.z); if (!s.ok) continue;
     if (vw.eyeT > 0 && f.team !== vw.team) { const bw = 46, fr = Math.max(0, f.hp) / f.maxHp; hc.fillStyle = 'rgba(20,10,40,.8)'; hc.fillRect(s.x - bw / 2, s.y - 24, bw, 7); hc.fillStyle = fr > .5 ? '#7dff9b' : fr > .25 ? '#ffd23f' : '#ff6b6b'; hc.fillRect(s.x - bw / 2 + 1, s.y - 23, (bw - 2) * fr, 5); if (f.invisT > 0) { hc.font = '800 12px "Baloo 2",system-ui'; hc.fillStyle = '#c9a8ff'; hc.fillText('👁 menghilang', s.x, s.y - 28); } }
     hc.fillStyle = colOf(f); hc.font = '800 14px "Baloo 2",system-ui';
     hc.fillText(f.slot === G.me ? 'KAMU' : f.dummy ? 'LATIHAN' : f.isPlayer ? (f.pname || f.d.nama).slice(0, 12) + (f.mic ? ' 🎤' : '') : 'KOM', s.x, s.y);
     hc.beginPath(); hc.moveTo(s.x - 5, s.y + 3); hc.lineTo(s.x + 5, s.y + 3); hc.lineTo(s.x, s.y + 9); hc.fill();
   }
-  mobaHud(hc);
+  insideBadges(hc); mobaHud(hc);
   for (const p of G.pops) { const s = toScreen(p.p.x, p.p.y, p.p.z); if (!s.ok) continue; hc.globalAlpha = Math.min(1, p.life / 15); hc.font = '800 22px "Baloo 2",system-ui'; hc.lineWidth = 4; hc.strokeStyle = '#000'; hc.strokeText(p.text, s.x, s.y); hc.fillStyle = p.col; hc.fillText(p.text, s.x, s.y); }
   hc.globalAlpha = 1;
   if (G.domain) { hc.textAlign = 'center'; hc.font = '800 20px "Baloo 2",system-ui'; hc.lineWidth = 4; hc.strokeStyle = '#000'; const tx = '🏀 ' + G.domain.owner.d.pamungkas.nama + ' ' + Math.ceil(G.domain.t / 60); const dy = G.fighters.length > 4 ? 150 : 128; hc.strokeText(tx, HW / 2, dy); hc.fillStyle = '#ffb36b'; hc.fillText(tx, HW / 2, dy); }
@@ -5365,7 +5394,8 @@ function drawHUD() {
     hc.fillStyle = ENV && ENV.lake && ENV.lake.state === 'air' ? 'rgba(40,120,220,.6)' : 'rgba(140,210,255,.45)'; for (const r of STAGE.ice) hc.fillRect(X(r.x1), Z(r.z1), X(r.x2) - X(r.x1), Z(r.z2) - Z(r.z1));
     if (G.fog2 && G.fogMesh && G.fogMesh.visible) { const F2 = G.fog2, B2 = STAGE.bounds; hc.fillStyle = 'rgba(5,8,22,.6)'; for (let r = 0; r < F2.rows; r++) for (let c = 0; c < F2.cols; c++) if (F2.cur[r * F2.cols + c] > .5) { const x = B2.x1 + c * F2.C, z = B2.z1 + r * F2.C; hc.fillRect(X(x), Z(z), X(x + F2.C) - X(x) + .5, Z(z + F2.C) - Z(z) + .5); } } // kabut di peta kecil
     mobaMinimap(hc, X, Z);
-    for (const f of G.fighters) { if (f.out || f.ko || (f.invisT > 0 && f.team !== G.fighters[G.me].team && !(G.fighters[G.me].eyeT > 0)) || !viewerSees(f)) continue; hc.fillStyle = colOf(f); hc.beginPath(); hc.arc(X(f.pos.x), Z(f.pos.z), f.slot === G.me ? 5 : 4, 0, 7); hc.fill(); if (f.slot === G.me) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.stroke(); } }
+    for (const f of G.fighters) { const inK = f.sucked && f.sucked.kopdes ? f.sucked : null, me0 = G.fighters[G.me]; // di dalam Kopdes: tetap muncul di peta kecil di posisi Kopdes, kelihatan selama Kopdes kelihatan
+      if (f.out || f.ko || (f.invisT > 0 && f.team !== me0.team && !(me0.eyeT > 0)) || (inK ? !(f.team === me0.team || viewerSeesPoint(inK.x, (inK.solid ? inK.solid.top : inK.y + 2.45) + .3, inK.z)) : !viewerSees(f))) continue; hc.fillStyle = colOf(f); hc.beginPath(); hc.arc(X(f.pos.x), Z(f.pos.z), f.slot === G.me ? 5 : 4, 0, 7); hc.fill(); if (f.slot === G.me) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.stroke(); } }
     hc.globalAlpha = 1;
   }
   if (G.cutin) {
@@ -6268,7 +6298,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 157; // naikkan setiap update, sama dengan version.json
+const BUILD = 158; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -6303,5 +6333,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__AG = { get renderer() { return renderer; }, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
+window.__AG = { get renderer() { return renderer; }, foeUnitsSeen, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();

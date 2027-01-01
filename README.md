@@ -23,3 +23,9 @@
 
 ## v157
 - Kopdes sekarang unit tim Dr. Wo: memberi penglihatan 14 m dari atapnya untuk tim sendiri, jadi daerah di balik Kopdes tetap kelihatan oleh tim Dr. Wo. Bagi lawan, Kopdes tetap menghalangi pandangan seperti bangunan dan tidak memberi penglihatan apa pun. Berlaku di Perang Menara dan mode lain yang pakai kabut.
+
+## v158
+- Kopdes bisa dihancurkan lawan dengan pukulan biasa maupun jurus (darah 23). Monster sawit permanen juga bisa dirobohkan, darahnya 30.
+- Lawan komputer menyerang unit: kalau tidak ada jagoan lawan yang kelihatan, dia mendatangi Kopdes atau monster sawit permanen terdekat yang kelihatan (sampai 30 m) lalu menyerangnya. Kalau ada jagoan yang kelihatan, jagoan tetap diutamakan. Di Perang Menara, bot juga menyerang unit itu kalau dalam 9 m dan tidak ada jagoan lawan di dekatnya.
+- Penanda di atas Kopdes dan kereta/kendaraan: lingkaran warna tim dengan dua huruf nama jagoan yang ada di dalam atau sedang naik. Kelihatan kedua tim selama kendaraannya kelihatan.
+- Jagoan di dalam Kopdes tetap muncul di peta kecil di posisi Kopdes, kelihatan lawan selama Kopdes kelihatan oleh mereka.
