@@ -375,3 +375,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v169
 - **Tusukan Langit:** jeda 8 detik (Perang Menara: 8; 7,5; 7; 6,6; 6,1 detik untuk level jurus 1 sampai 5). Lawan yang ditusuk terlempar sekitar 3,5 m lalu jatuh terlentang (kalau menghadap Langit) atau tengkurap (kalau membelakangi), berbaring sekitar 0,6 detik sesudah mendarat.
 - **Hantaman tameng:** lawan terlempar lebih tinggi, sekitar 4,9 m (sebelumnya 3 m). Pose jatuh sekarang bertahan selama di udara, lalu berbaring sekitar 0,6 detik sesudah mendarat.
+
+## v170
+- **Tinggi lemparan:** korban Tusukan Langit sekitar 4 m, korban hantaman tameng sekitar 3,5 m.
