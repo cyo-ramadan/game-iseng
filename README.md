@@ -10,3 +10,9 @@
 - Semua monster sawit (di domain maupun yang tinggal) hilang kalau tersedot Gerbang Langit lawan, atau gosong kalau kena api total 6 detik, terbakar 2 detik lalu hilang.
 - Yang bisa lolos dari Domain Sawit cuma Gelombang Air Aqua, flicker Tameng Merpati Sadara, dan Wujud Peri Ruciken. Jagoan lain tetap terkurung.
 - Item Meteor: 3 batu angkasa, tiap batu yang jatuh meninggalkan area api 5 detik (1 damage per detik, padam kena air).
+
+## v155
+- Kopdes dipanggil lewat ritual 1,67 detik: Dr. Wo jongkok menekan tanah dengan tangan kanan, retakan tanah dan segel (lingkaran dibagi 8 dengan garis kasar bergores dari luar ke dalam) muncul bersamaan, lalu Kopdes terangkat dari bawah tanah dengan Dr. Wo di atap: tangan kanan memegang atap, tangan kiri terangkat, kaki agak terbuka. Sesudah berpose, Dr. Wo lompat turun.
+- Ritual tidak bisa dibatalkan. Damage tetap masuk tanpa terpental, sedangkan stun, domba, beku, dan efek lain ditahan lalu baru terasa penuh setelah ritual selesai. Jeda Kopdes baru jalan saat Kopdes muncul. Kopdes tidak bisa dipanggil selama Ok Gas.
+- Kopdes sekarang bangunan: padat, bisa dinaiki kawan maupun lawan, menghalangi pandangan, dan bisa jadi tempat nyangkut Lempar Sawit. Darah Kopdes 23.
+- Bola Kunang Lintang: pindah ke tempat bola bisa lolos dari Domain Sawit.
