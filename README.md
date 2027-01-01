@@ -20,3 +20,6 @@
 ## v156
 - Domain Sawit Expansion lebih ringan: potongan diam tiap monster sawit (cincin, duri, gigi, pelepah, buah, mata) digabung jadi satu bentuk per bahan. Saat domain aktif, gambar yang dikirim ke layar turun dari sekitar 1.850 jadi sekitar 650 per frame, segitiga dari sekitar 78 ribu jadi 65 ribu. Tampang garangnya tetap.
 - Suara pantulan bola di batang monster dibatasi sekali tiap 0,1 detik per domain dan percikannya dikurangi. Cek api untuk monster sawit jalan tiap 10 frame, hitungan 6 detiknya tetap sama.
+
+## v157
+- Kopdes sekarang unit tim Dr. Wo: memberi penglihatan 14 m dari atapnya untuk tim sendiri, jadi daerah di balik Kopdes tetap kelihatan oleh tim Dr. Wo. Bagi lawan, Kopdes tetap menghalangi pandangan seperti bangunan dan tidak memberi penglihatan apa pun. Berlaku di Perang Menara dan mode lain yang pakai kabut.

@@ -49,7 +49,7 @@ const TPL = {
   gegas:     { cd: 720, frames: 180, radius: 4.5, mul: 1.5, stunR: 2.6, stun: 45 }, // Atahiro: lari +50% selama 3 detik untuk diri sendiri dan teman di dekatnya
   ombak:     { cd: 420, dmg: 9, kb: 5, kbV: 3, speed: 15, range: 12, minFrames: 5, hitR: 1.3, pud: 1.6, every: .8 }, // Aqua: tahan = melesat jadi ombak (maks 12 m), tembus lawan dan pohon, jejaknya jadi air
   sawit:     { cd: 600, speed: 18, range: 16, dmg: 8, r: .55, stun: 180, endStun: 30, oilEvery: 2.6, oilR: 1.15, oilLife: 480 }, // Dr. Wo: dua tandan sawit bertali, menyeret lawan sampai nancap, menumpahkan minyak licin
-  kopdes:    { cd: 1200, hp: 23, life: 900, R: 5, regen: 6, enterR: 2.4, cast: 40, rise: 30, hold: 30, roofY: 2.45 }, // Dr. Wo: Kopdes 15 detik, darah 15; tim bisa sembunyi di dalam; dalam 5 m teman pulih 6/detik
+  kopdes:    { cd: 1200, hp: 23, life: 900, R: 5, regen: 6, enterR: 2.4, cast: 40, rise: 30, hold: 30, roofY: 2.45, vision: 14 }, // Dr. Wo: Kopdes 15 detik, darah 15; tim bisa sembunyi di dalam; dalam 5 m teman pulih 6/detik
   joget:     { cd: 720, frames: 300, r: 1.8, dmg: 3, kb: 9, kbV: 6, every: 24 }, // Dr. Wo: joget sambil berputar 5 detik, lawan yang kena terpental-pental
   bolaair:   { cd: 240, dmg: 6, kb: 3, speed: 15, size: .38, pud: 2.6 }, // Aqua: bola air, pecah jadi genangan air
   arus:      { regenEvery: 60, regen: 1 }, // Aqua (pasif): di air tidak melambat dan darah +1 tiap detik
@@ -1295,7 +1295,7 @@ function levelOf(f) { const g = groundAt(f.pos.x, f.pos.z, f.pos.y + .1); return
 function visSources(team) { // sumber pandangan tim: jagoan dan teman, bayangan/klon Cyo, bayangan cahaya Atahiro
   const out = G.fighters.filter(a => a.team === team && !a.out && !a.ko && !a.sucked).map(a => ({ x: a.pos.x, y: a.pos.y + VISION.eye * scaleOf(a), z: a.pos.z, g: levelOf(a), eye: a.eyeT > 0, r: TIPE[tipeOf(a.d)].vision })); // jarak pandang menurut tipe jagoan
   const lv = (x, y, z) => { const g = groundAt(x, z, y + .1); return g > -Infinity ? g : y; };
-  for (const sh of G.shades || []) if (!sh.dead && sh.team === team && sh.x !== undefined) out.push({ x: sh.x, y: sh.y + VISION.eye, z: sh.z, g: lv(sh.x, sh.y, sh.z), eye: false });
+  for (const sh of G.shades || []) if (!sh.dead && sh.team === team && sh.x !== undefined) { if (sh.kopdes && sh.solid) { out.push({ x: sh.x, y: sh.solid.top + .4, z: sh.z, g: sh.solid.top, eye: false, r: TPL.kopdes.vision }); continue; } out.push({ x: sh.x, y: sh.y + VISION.eye, z: sh.z, g: lv(sh.x, sh.y, sh.z), eye: false }); } // Kopdes: unit tim, melihat dari atapnya (14 m)
   for (const f of G.fighters) if (f.team === team && !f.out && f.casters) for (const C of f.casters) out.push({ x: C.x, y: C.y + VISION.eye + mountY(f), z: C.z, g: lv(C.x, C.y, C.z), eye: false });
   if (G.units) for (const u of G.units) if (!u.dead && u.team === team) out.push({ x: u.x, y: (u.solid ? u.solid.top : u.y + 1) + .4, z: u.z, g: u.solid ? u.solid.top : u.y, eye: false, r: u.vision }); // Perang Menara: menara dan pasukan ikut memberi pandangan
   return out;
@@ -6268,7 +6268,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 156; // naikkan setiap update, sama dengan version.json
+const BUILD = 157; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
