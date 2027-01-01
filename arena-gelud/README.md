@@ -335,3 +335,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v150
 - Pingpong Ok Gas: syarat jeda 1,5 detik dihapus. Tiap 3 kali lawan kena pukulan Dr. Wo (berapa pun jedanya), lawan dipentalkan sekali, lalu hitungan balik ke nol.
+
+## v151
+- Monster sawit di Domain Sawit Expansion dibuat lebih garang: batang lebih gelap dan berduri, mata merah menyala dengan pupil sipit dan rongga gelap, alis tebal menukik, mulut terbuka bertaring, pelepah bergerigi, dan cakar di ujung tangan pelepah.

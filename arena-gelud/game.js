@@ -2933,18 +2933,31 @@ function startDomain(f) {
     { x1: D.x1, x2: D.x2, z1: D.z1 - W, z2: D.z1, top, bottom: bot }, { x1: D.x1, x2: D.x2, z1: D.z2, z2: D.z2 + W, top, bottom: bot } ];
   G.domain = D; buildDomainMesh(D, f.d.pamungkas.warna); sfx('boom'); G.shake = .4;
 }
-function palmMonsterMesh() { // monster pohon sawit hidup: batang bersisik, mahkota pelepah, mata marah, dua pelepah jadi tangan
-  const g = new THREE.Group(), trunkM = pm('pmTrunk', () => toon('#6b4a2a')), ringM = pm('pmRing', () => toon('#4a3018')), leafM = pm('pmLeaf', () => toon('#2f8a3a', { side: THREE.DoubleSide })), leafD = pm('pmLeafD', () => toon('#1f6a2a', { side: THREE.DoubleSide })), eyeW = pm('pmEyeW', () => new THREE.MeshBasicMaterial({ color: '#fff6d0' })), eyeB = pm('pmEyeB', () => new THREE.MeshBasicMaterial({ color: '#1a0a00' })), fruitM = pm('sawitFr', () => toon('#a8321a', { emissive: '#2a0804' }));
+function palmMonsterMesh() { // monster pohon sawit garang: batang gelap berduri, mata merah menyala, alis tajam, mulut bertaring, tangan pelepah bercakar
+  const g = new THREE.Group(), trunkM = pm('pmTrunk2', () => toon('#4a3220')), ringM = pm('pmRing2', () => toon('#2a1a0e')), leafM = pm('pmLeaf2', () => toon('#236b2c', { side: THREE.DoubleSide })), leafD = pm('pmLeafD2', () => toon('#174f20', { side: THREE.DoubleSide })), fruitM = pm('sawitFr', () => toon('#a8321a', { emissive: '#2a0804' }));
+  const blackM = pm('pmBlack', () => new THREE.MeshBasicMaterial({ color: '#0a0503' })), eyeM = pm('pmEyeRed', () => new THREE.MeshBasicMaterial({ color: '#ff3318' })), glowM = pm('pmEyeGlow', () => new THREE.MeshBasicMaterial({ color: '#ff5a2a', transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending })), boneM = pm('pmBone', () => toon('#e8dcc0')), mouthM = pm('pmMouth2', () => new THREE.MeshBasicMaterial({ color: '#3a0606' }));
   const body = new THREE.Group(); g.add(body); g.userData.body = body;
   const trunk = withOutline(new THREE.Mesh(geo('pmTrunkG', () => new THREE.CylinderGeometry(.26, .36, 3, 10)), trunkM), 1.04); trunk.position.y = 1.5; body.add(trunk);
   for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(geo('pmRingG', () => new THREE.TorusGeometry(.3, .035, 5, 12).rotateX(Math.PI / 2)), ringM); r.position.y = .4 + i * .45; r.scale.setScalar(1 - i * .04); body.add(r); }
-  const leafG = geo('pmLeafG', () => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(.35, .6, .08, 1.7); sh.quadraticCurveTo(-.2, .6, 0, 0); return new THREE.ShapeGeometry(sh, 6); });
-  for (let i = 0; i < 9; i++) { const lf = new THREE.Mesh(leafG, i % 2 ? leafM : leafD), piv = new THREE.Group(); piv.position.y = 3; piv.rotation.y = i / 9 * Math.PI * 2; lf.rotation.x = -1.15 - (i % 3) * .12; piv.add(lf); body.add(piv); }
+  const thornG = geo('pmThorn', () => new THREE.ConeGeometry(.045, .22, 5).rotateZ(-Math.PI / 2).translate(.11, 0, 0)); // duri batang mencuat keluar
+  for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4 + lv * .6, th = new THREE.Mesh(thornG, boneM), y = .55 + lv * .6; th.position.set(Math.sin(a) * (.34 - y * .03), y, Math.cos(a) * (.34 - y * .03)); th.rotation.y = a - Math.PI / 2; th.rotation.z = .35; body.add(th); }
+  const leafG = geo('pmLeafG2', () => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(.18, .3); sh.lineTo(.1, .42); sh.lineTo(.26, .75); sh.lineTo(.14, .88); sh.lineTo(.22, 1.2); sh.lineTo(.08, 1.75); sh.lineTo(-.06, 1.2); sh.lineTo(0, .9); sh.lineTo(-.14, .62); sh.lineTo(-.05, .4); sh.lineTo(-.16, .22); sh.lineTo(0, 0); return new THREE.ShapeGeometry(sh); }); // pelepah bergerigi
+  for (let i = 0; i < 9; i++) { const lf = new THREE.Mesh(leafG, i % 2 ? leafM : leafD), piv = new THREE.Group(); piv.position.y = 3; piv.rotation.y = i / 9 * Math.PI * 2; lf.rotation.x = -1.05 - (i % 3) * .14; piv.add(lf); body.add(piv); }
   for (let i = 0; i < 5; i++) { const fr = new THREE.Mesh(geo('pmFruit', () => new THREE.SphereGeometry(.09, 7, 6)), fruitM); fr.position.set(Math.cos(i * 1.3) * .2, 2.85, Math.sin(i * 1.3) * .2); body.add(fr); }
-  for (const sx of [-1, 1]) { const ew = new THREE.Mesh(geo('pmEye', () => new THREE.SphereGeometry(.09, 10, 8)), eyeW); ew.position.set(sx * .12, 2.25, .27); body.add(ew); const eb = new THREE.Mesh(geo('pmPupil', () => new THREE.SphereGeometry(.045, 8, 6)), eyeB); eb.position.set(sx * .12, 2.25, .35); body.add(eb);
-    const br = new THREE.Mesh(geo('pmBrow', () => new THREE.BoxGeometry(.16, .035, .04)), ringM); br.position.set(sx * .12, 2.38, .32); br.rotation.z = sx * -.45; body.add(br); }
-  const mouth = new THREE.Mesh(geo('pmMouth', () => new THREE.BoxGeometry(.2, .05, .04)), eyeB); mouth.position.set(0, 2.05, .32); body.add(mouth);
-  g.userData.arms = []; for (const sx of [-1, 1]) { const arm = new THREE.Group(); arm.position.set(sx * .3, 1.9, 0); const lf = new THREE.Mesh(leafG, leafM); lf.scale.setScalar(.8); lf.rotation.z = sx * -2.2; arm.add(lf); body.add(arm); g.userData.arms.push(arm); }
+  for (const sx of [-1, 1]) { // rongga mata gelap, mata merah menyala dengan pupil sipit, alis tebal menukik
+    const so = new THREE.Mesh(geo('pmSocket', () => new THREE.CircleGeometry(.11, 14)), blackM); so.position.set(sx * .125, 2.26, .292); so.scale.set(1.15, .8, 1); so.rotation.set(-.1, sx * .35, sx * -.35); body.add(so);
+    const ey = new THREE.Mesh(geo('pmEyeR', () => new THREE.SphereGeometry(.07, 10, 8)), eyeM); ey.position.set(sx * .125, 2.255, .3); ey.scale.set(1.2, .62, .55); ey.rotation.z = sx * -.35; body.add(ey);
+    const gl = new THREE.Mesh(geo('pmEyeGl', () => new THREE.SphereGeometry(.13, 10, 8)), glowM); gl.position.set(sx * .125, 2.255, .3); gl.scale.set(1.3, .8, .5); body.add(gl);
+    const pu = new THREE.Mesh(geo('pmSlit', () => new THREE.BoxGeometry(.018, .085, .02)), blackM); pu.position.set(sx * .125, 2.255, .34); body.add(pu);
+    const br = withOutline(new THREE.Mesh(geo('pmBrow2', () => new THREE.BoxGeometry(.24, .06, .07)), ringM), 1.06); br.position.set(sx * .12, 2.35, .31); br.rotation.set(0, sx * .3, sx * -.62); body.add(br); }
+  const mouth = new THREE.Mesh(geo('pmMouthG', () => new THREE.BoxGeometry(.3, .15, .04)), mouthM); mouth.position.set(0, 2.02, .305); body.add(mouth); // mulut terbuka bertaring
+  const toothG = geo('pmTooth', () => new THREE.ConeGeometry(.026, .075, 4));
+  for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(toothG, boneM); t.position.set(-.12 + k * .06, 2.065, .33); t.rotation.z = Math.PI; body.add(t); }
+  for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(toothG, boneM); t.position.set(-.09 + k * .06, 1.975, .33); body.add(t); }
+  const clawG = geo('pmClaw', () => new THREE.ConeGeometry(.035, .22, 5));
+  g.userData.arms = []; for (const sx of [-1, 1]) { const arm = new THREE.Group(); arm.position.set(sx * .3, 1.9, 0); const lf = new THREE.Mesh(leafG, leafM); lf.scale.setScalar(.9); lf.rotation.z = sx * -2.2; arm.add(lf);
+    for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(clawG, boneM); c.position.set(.08 + (k - 1) * .09, 1.78, 0); c.rotation.z = (k - 1) * -.45; lf.add(c); } // cakar di ujung pelepah
+    body.add(arm); g.userData.arms.push(arm); }
   return g; }
 function openKebun(f) { // pamungkas Dr. Wo: arena dikelilingi monster pohon sawit; lawan di pinggir digebuk masuk lagi
   const T = ULT_TPL.kebun, x = f.pos.x, z = f.pos.z, gy0 = groundAt(x, z, f.pos.y + 2), y = gy0 > -Infinity ? gy0 : f.pos.y;
@@ -6140,7 +6153,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 150; // naikkan setiap update, sama dengan version.json
+const BUILD = 151; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
