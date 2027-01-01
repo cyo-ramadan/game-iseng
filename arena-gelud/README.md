@@ -350,3 +350,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v163
 - **Tameng Cahaya (Langit):** tameng bertahan 1,5 detik (sebelumnya 1 detik) dan jedanya 3 detik (sebelumnya 2 detik).
+
+## v164
+- **Tusukan Langit:** lawan yang ditusuk terlempar lurus ke atas (sekitar 3,5 m), hampir tanpa geser maju atau mundur (sekitar 0,15 m). Jeda tetap 5 detik (di Perang Menara makin pendek sampai 3,8 detik di level jurus 5).
+- **Adu serang:** selama melesat, pukulan atau jurus jarak dekat dari depan tidak kena Langit. Lawan yang sedang menyerang dari depan kena tusukan, serangannya terputus, dan terlempar ke atas.

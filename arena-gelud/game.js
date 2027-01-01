@@ -36,7 +36,7 @@ const TPL = {
   ular:      { cd: 180, sp: 12, dmg: 6, speed: 16, life: 55, amp: 1.1, freq: .38, r: .7 }, // sinar ular zigzag yang menembus lawan
   dara:      { cd: 30, frames: 1e9, hits: 3, radius: 13, minR: 5 },          // tameng merpati: tetap aktif sampai serangan ke-3 membuat Sadara pindah acak, lalu bisa langsung dipasang lagi
   perisai:   { cd: 180, frames: 90, dmg: 9, kb: 8, kbV: 5, radius: 3.6, arc: 1.2 }, // tameng depan 1,5 detik (jeda 3 detik) lalu hentakan cahaya ke depan
-  tusuk:     { cd: 300, dmg: 10, kb: 13, kbV: 9, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
+  tusuk:     { cd: 300, dmg: 10, kb: .3, kbH: .3, kbV: 11, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
   sinarsuci: { cd: 1, length: 22.5, every: 8, dmg: 1.5, heal: 1.5, width: .55, aiMax: 150 }, // sinar tahan-tombol: tembus, heal teman, damage lawan, tanpa efek pukul
   klon:      { cd: 600, cast: 26, life: 900, hpPct: .3, atkPct: .3, reach: 1.3, punchEvery: 40, orbEvery: 150, jumpV: 9.5 }, // klon bayangan Cyo: ikut bertarung 15 detik
   hantam:    { cd: 300, dmg: 12, kb: 8, radius: 3.2 },
@@ -2590,6 +2590,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (o.doveT > 0 && att && att !== o && !opt.beam) { o.doveHits = (o.doveHits || 0) + 1; if (o.doveHits >= TPL.dara.hits) { doveEscape(o); return false; } }
   if (o.shieldT > 0) { spark(o.pos.x, o.pos.y + 1.1, o.pos.z, '#9be7ff', 8); sfx('block'); return false; }
   if (o.frontT > 0 && att && att !== o && frontOf(o, att.pos)) { spark(o.pos.x + fwd(o).x * .8, o.pos.y + 1.1, o.pos.z + fwd(o).z * .8, '#ffe58a', 8); sfx('block'); if (!o.missT) { pop(o.pos.x, o.pos.y + 2.3, o.pos.z, 'TERTAHAN', '#ffe58a'); o.missT = 12; } return false; }
+  if (o.act && o.act.j && o.act.j.jenis === 'tusuk' && !o.act.end && att && att !== o && !opt.proj && !opt.beam && !opt.fixed && !opt.shade && frontOf(o, att.pos) && Math.hypot(att.pos.x - o.pos.x, att.pos.z - o.pos.z) < 3.2) { spark(o.pos.x + fwd(o).x * .9, o.pos.y + 1.1, o.pos.z + fwd(o).z * .9, '#fff6c8', 8); sfx('block'); return false; } // Tusukan Langit menang adu serang dari depan
   if (G.units && att && att !== o) dmg *= opt.normal ? MOBA.normMul : MOBA.skillMul * (att.skMulT > 0 ? att.skMulNow : 1); // Perang Menara: angka ala ML
   if (!opt.fixed) dmg *= att ? (att.lvMul || 1) * att.dmgMul * (att.superT > 0 ? ULT_TPL.mode_super.dmgMul : 1) * (att.swordT > 0 && !opt.proj ? ITEM_T.pedangDmg : 1) : 1;
   if (att && att !== o && !opt.normal && o.d) dmg *= TIPE[tipeOf(o.d)].magic; // tipe Tameng dan Buku tahan jurus (magic)
@@ -4094,7 +4095,7 @@ function actUpdate(f) {
         const sp = tp.speed; f.vel.x = F.x * sp; f.vel.z = F.z * sp; f.vel.y = Math.max(f.vel.y, 0); a.dist += sp * DT; f.phaseT = 3;
         const sc = scaleOf(f), hx = f.pos.x + F.x * 1.2, hy = f.pos.y + 1.05 * sc, hz = f.pos.z + F.z * 1.2;
         hitProps(f, hx, hy, hz, .9 * sc, a, 1); hitShades(f, hx, hy, hz, .9 * sc, a, 1, tp.dmg);
-        for (const o of enemiesOf(f)) { if (a.hits.has(o) || !hitsCyl(o, hx, hy, hz, .9 * sc)) continue; a.hits.add(o); applyHit(f, o, tp.dmg, F.clone(), tp.kb, tp.kbV); }
+        for (const o of enemiesOf(f)) { if (a.hits.has(o) || !hitsCyl(o, hx, hy, hz, .9 * sc)) continue; a.hits.add(o); if (applyHit(f, o, tp.dmg, F.clone(), tp.kb, tp.kbV)) { if (!o.jogetT && !o.kdRitual && !(o.superT > 0)) o.act = null; if (o.stoneT > 0 || o.jogetT > 0) continue; o.vel.x = F.x * tp.kbH; o.vel.z = F.z * tp.kbH; o.vel.y = Math.max(o.vel.y, tp.kbV / (o.weight || 1)); o.onGround = false; } } /* korban terlempar lurus ke atas, hampir tanpa gerak maju/mundur */
       } else { if (!a.end) { a.end = a.t; a.dur = a.t + 10; } f.vel.x *= .6; f.vel.z *= .6; }
     }
     else if (j.jenis === 'sinarsuci') {
@@ -6345,7 +6346,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 163; // naikkan setiap update, sama dengan version.json
+const BUILD = 164; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -6386,5 +6387,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__AG = { get renderer() { return renderer; }, AQ, buildModel, foeUnitsSeen, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
+window.__AG = { get renderer() { return renderer; }, AQ, startAttack, buildModel, foeUnitsSeen, applyHit, addFire, spawnStarRocks, pingReady, pingUse, poseFor, dropItem, checkKO, useSkill, teamSees, unitSeen, damageUnit, get G() { return G; }, get STAGE() { return STAGE; }, startMatch, allChars, sanitize, encodeChar, decodeChar, SEL, useUlt, pressed, keys, camera, NET, onSnap, makeSnap };
 boot();
