@@ -238,7 +238,7 @@
           "jenis": "perisai",
           "warna": "#ffe58a",
           "ikon": "🛡️",
-          "ket": "Tameng 1 detik dengan arah terkunci, bisa jalan 50% lebih lambat. Serangan dari depan memantul atau tertahan. Lalu tameng menghentak cahaya ke depan."
+          "ket": "Tameng 1,5 detik, arah terkunci, jalan 50% lebih lambat. Serangan dari depan memantul balik atau tertahan, lalu tameng menghentak cahaya. Jeda 3 detik."
         },
         {
           "nama": "Tusukan Langit",

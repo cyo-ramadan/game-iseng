@@ -347,3 +347,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - **Gebukan monster sawit:** 15 damage, paling sering sekali per detik untuk tiap lawan. Aturan ini berlaku untuk gebukan di pinggir Domain Sawit, lawan yang nyangkut, dan monster sawit permanen. Lawan yang nyangkut 3 detik kena 45 damage.
 - **Tameng Cahaya (Langit):** sambil menameng Langit tetap bisa jalan dengan kecepatan 50%, tapi arah tamengnya terkunci ke arah awal, jadi ia jalan menyamping atau mundur. Tamengnya lebih besar dan didorong tegak di depan dada, dengan lutut menekuk.
 - **Lempar Sawit kena tameng:** sawit yang kena Tameng Cahaya dari depan (atau Tameng Kardus) berbalik ke arah datangnya dan bisa mengikat pelemparnya sendiri.
+
+## v163
+- **Tameng Cahaya (Langit):** tameng bertahan 1,5 detik (sebelumnya 1 detik) dan jedanya 3 detik (sebelumnya 2 detik).
