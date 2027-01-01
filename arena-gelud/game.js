@@ -35,8 +35,8 @@ const TPL = {
   domba:     { cd: 720, range: 6, frames: 300, dot: .45, max: 2 },             // paling banyak 2 lawan di depan jadi domba 5 detik: masih bisa jalan, cuma bisa menanduk
   ular:      { cd: 180, sp: 12, dmg: 6, speed: 16, life: 55, amp: 1.1, freq: .38, r: .7 }, // sinar ular zigzag yang menembus lawan
   dara:      { cd: 30, frames: 1e9, hits: 3, radius: 13, minR: 5 },          // tameng merpati: tetap aktif sampai serangan ke-3 membuat Sadara pindah acak, lalu bisa langsung dipasang lagi
-  perisai:   { cd: 180, frames: 90, dmg: 9, kb: 8, kbV: 5, radius: 3.6, arc: 1.2 }, // tameng depan 1,5 detik (jeda 3 detik) lalu hentakan cahaya ke depan
-  tusuk:     { cd: 300, dmg: 10, kb: .3, kbH: .3, kbV: 11, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
+  perisai:   { cd: 180, frames: 90, dmg: 9, kb: 0, kbV: 11, kbH: 1.5, radius: 2.4, arc: 1.2, dash: 8, dashSp: 14, jumpV: 6, bashAt: 11, after: 30 }, // tameng depan 1,5 detik (jeda 3 detik) lalu hentakan cahaya ke depan
+  tusuk:     { cd: 600, dmg: 10, kb: .3, kbH: .3, kbV: 11, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
   sinarsuci: { cd: 1, length: 22.5, every: 8, dmg: 1.5, heal: 1.5, width: .55, aiMax: 150 }, // sinar tahan-tombol: tembus, heal teman, damage lawan, tanpa efek pukul
   klon:      { cd: 600, cast: 26, life: 900, hpPct: .3, atkPct: .3, reach: 1.3, punchEvery: 40, orbEvery: 150, jumpV: 9.5 }, // klon bayangan Cyo: ikut bertarung 15 detik
   hantam:    { cd: 300, dmg: 12, kb: 8, radius: 3.2 },
@@ -657,12 +657,12 @@ function jointify(parts, elbM, kneeM) { // sikut dan lutut: bagian bawah tangan 
     if (l) { const k = new THREE.Group(); k.position.y = -KNEE; for (const o of [...l.children]) if (o.position.y < -.38) { l.remove(o); o.position.y += KNEE; k.add(o); } const b = withOutline(new THREE.Mesh(geo('kneeBall', () => new THREE.SphereGeometry(.108, 10, 8)), kneeM)); k.add(b); l.add(k); parts['knee' + s] = k; }
   }
 }
-const shV = new THREE.Vector3(), shQ = new THREE.Quaternion(), shQ2 = new THREE.Quaternion();
-function shieldFront(P, k) { // tameng dipegang tegak di depan dada, menghadap arah hadap jagoan
+const shV = new THREE.Vector3(), shQ = new THREE.Quaternion(), shQ2 = new THREE.Quaternion(), shQ3 = new THREE.Quaternion(), AX_X = new THREE.Vector3(1, 0, 0);
+function shieldFront(P, k, up = 0) { // tameng dipegang tegak di depan dada, menghadap arah hadap jagoan
   const sh = P.kit.sh, par = sh.parent, SH_REST = P.kit.rest; if (!par || !SH_REST) return; k = Math.max(0, Math.min(1, k));
   if (k < .01) { sh.position.copy(SH_REST.p); sh.quaternion.copy(SH_REST.q); return; }
-  P.root.updateWorldMatrix(true, true); shV.set(-.06, 1.08, .95); P.root.localToWorld(shV); par.worldToLocal(shV);
-  sh.position.copy(SH_REST.p).lerp(shV, k); par.getWorldQuaternion(shQ).invert(); P.root.getWorldQuaternion(shQ2); shQ.multiply(shQ2); sh.quaternion.copy(SH_REST.q).slerp(shQ, k); }
+  P.root.updateWorldMatrix(true, true); shV.set(-.06 * (1 - up), 1.08 + up * 1.35, .95 - up * .35); P.root.localToWorld(shV); par.worldToLocal(shV);
+  sh.position.copy(SH_REST.p).lerp(shV, k); par.getWorldQuaternion(shQ).invert(); P.root.getWorldQuaternion(shQ2); if (up > 0) shQ2.multiply(shQ3.setFromAxisAngle(AX_X, -Math.PI / 2 * up)); shQ.multiply(shQ2); sh.quaternion.copy(SH_REST.q).slerp(shQ, k); }
 function handAdd(P, o, s = 'R') { const e = P['elb' + s]; if (e) { o.position.y += ELB; e.add(o); } else P['arm' + s].add(o); } // benda yang dipegang ikut lengan bawah
 function buildWaterBody(P) { // Aqua: badan air bening biru dengan arus air yang terus berputar mengelilinginya
   for (const m of P.mats) { m.transparent = true; m.opacity = m === P.faceMat ? .95 : .72; }
@@ -2700,7 +2700,7 @@ function useSkill(f, i) {
     case 'domba': a.dur = 22; sfx('energi'); break;
     case 'ular': a.dur = 16; break;
     case 'dara': a.dur = 14; if (f.doveT > 0) { pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG MASIH AKTIF', '#ffffff'); break; } f.doveT = tp.frames; f.doveHits = 0; sfx('energi'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG MERPATI', '#ffffff'); break;
-    case 'perisai': a.dur = tp.frames + 16; f.frontT = tp.frames; sfx('block'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG CAHAYA!', j.warna); break;
+    case 'perisai': a.dur = tp.frames + tp.after; f.frontT = tp.frames; sfx('block'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG CAHAYA!', j.warna); break;
     case 'tusuk': a.dur = 9999; a.i = i; a.dist = 0; sfx('dash'); break;
     case 'sinarsuci': a.dur = 9999; a.i = i; sfx('energi'); break;
     case 'sinarfajar': a.dur = 9999; a.i = i; a.aiHold = 50 + Math.random() * (60 + 60 * f.diff); sfx('energi'); break;
@@ -4076,17 +4076,15 @@ function actUpdate(f) {
       if (a.lockYaw == null) a.lockYaw = f.yaw; // arah tameng terkunci; tetap bisa jalan (menyamping/mundur) dengan kecepatan 50%
       if (a.t < tp.frames) { const c = f.ctrl || {}, froz = f.frozenT > 0 || f.rootT > 0 || f.stoneT > 0; let mx = froz ? 0 : c.mx || 0, mz = froz ? 0 : (STAGE.side ? 0 : c.mz || 0); const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
         const sp = f.run * .5 * (f.sheepT > 0 ? .5 : 1); if (ml > .1) { f.vel.x = mx * sp; f.vel.z = mz * sp; } else { f.vel.x *= .5; f.vel.z *= .5; } f.yaw = a.lockYaw; }
-      else { f.vel.x *= .5; f.vel.z *= .5; }
-      if (a.t === tp.frames) { // hentakan cahaya ke depan
-        f.frontT = 0; sfx('boom'); G.shake = Math.max(G.shake, .2);
-        for (let k = 0; k < 16; k++) { const an = f.yaw + rnd(-tp.arc, tp.arc), sp = rnd(5, 9); G.parts.push(mkPart(f.pos.x + Math.sin(an) * .8, f.pos.y + rnd(.5, 1.8), f.pos.z + Math.cos(an) * .8, k % 2 ? '#ffffff' : j.warna, Math.sin(an) * sp, rnd(0, 1.5), Math.cos(an) * sp, 18, .16)); }
-        hitProps(f, f.pos.x + F.x * 2, f.pos.y + 1, f.pos.z + F.z * 2, 2, null, 2);
-        for (const o of enemiesOf(f)) {
-          const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, d = Math.hypot(dx, dz); if (d > tp.radius * sc || Math.abs(o.pos.y - f.pos.y) > 2.2) continue;
-          if (d > .3 && (dx * F.x + dz * F.z) / d < Math.cos(tp.arc)) continue;
-          applyHit(f, o, tp.dmg, new THREE.Vector3(dx / (d || 1), 0, dz / (d || 1)), tp.kb, tp.kbV);
-        }
-      }
+      else { const u = a.t - tp.frames; f.yaw = a.lockYaw; if (u === 0) { f.frontT = 0; const c = f.ctrl || {}; a.aimX = c.mx || 0; a.aimZ = STAGE.side ? 0 : c.mz || 0; sfx('dash'); } // sesudah menameng: melesat pendek, lompat setengah, hantam tameng ke atas
+        if (u < tp.dash) { f.vel.x = F.x * tp.dashSp; f.vel.z = F.z * tp.dashSp; f.phaseT = 3; const nr = a.near || (a.near = new Set()); for (const o of enemiesOf(f)) if (Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z) < 1.4 && Math.abs(o.pos.y - f.pos.y) < 2) nr.add(o); } /* yang dilewati saat melesat ikut kena hantaman */ else { f.vel.x *= .8; f.vel.z *= .8; }
+        if (u === tp.dash - 2 && !(f.rootT > 0 || f.frozenT > 0)) { f.vel.y = Math.max(f.vel.y, tp.jumpV); f.onGround = false; }
+        if (u === tp.bashAt) { const c = f.ctrl || {}; let hx = (c.mx || 0) || a.aimX, hz = (STAGE.side ? 0 : c.mz || 0) || a.aimZ; const hl = Math.hypot(hx, hz); if (hl > .2) { hx /= hl; hz /= hl; } else { hx = 0; hz = 0; } // arah tombol saat menghantam: geser sedikit ke arah itu
+          sfx('boom'); G.shake = Math.max(G.shake, .2); const cx = f.pos.x + F.x * .9, cz = f.pos.z + F.z * .9;
+          for (let k = 0; k < 14; k++) { const an = rnd(0, Math.PI * 2), sp = rnd(1.5, 4); G.parts.push(mkPart(cx + Math.sin(an) * .5, f.pos.y + 2 * sc, cz + Math.cos(an) * .5, k % 2 ? '#ffffff' : j.warna, Math.sin(an) * sp, rnd(5, 9), Math.cos(an) * sp, 20, .16)); }
+          hitProps(f, cx, f.pos.y + 1.5, cz, 1.6, null, 2);
+          for (const o of enemiesOf(f)) { const dx = o.pos.x - cx, dz = o.pos.z - cz, d = Math.hypot(dx, dz); if ((d > tp.radius * sc && !(a.near && a.near.has(o) && d < tp.radius * sc + 2.5)) || o.pos.y - f.pos.y > 3 || f.pos.y - o.pos.y > 2.5) continue;
+            if (applyHit(f, o, tp.dmg, new THREE.Vector3(hx, 0, hz), 0, 0)) { if (!o.jogetT && !o.kdRitual && !(o.superT > 0)) o.act = null; if (o.stoneT > 0 || o.jogetT > 0) continue; o.vel.x = hx * tp.kbH; o.vel.z = hz * tp.kbH; o.vel.y = Math.max(o.vel.y, tp.kbV / (o.weight || 1)); o.onGround = false; o.phaseT = Math.max(o.phaseT || 0, 40); o.bashAt = G.t; o.bashXZ = [o.pos.x, o.pos.z]; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'TERLEMPAR!', j.warna); } } } }
     }
     else if (j.jenis === 'tusuk') { // tusukan melesat: tahan tombol terus maju sampai 65% jarak Kurir Kilat, semua lawan yang ditabrak terpental
       const c = f.ctrl || {}, ai = !f.human && !f.remote, range = TPL.lesat.range * tp.rangeMul;
@@ -5055,7 +5053,7 @@ function poseFor(f) {
     else if (k === 'jurus') {
       const je = a.j.jenis;
       if (je === 'proyektil') { if (a.j.bentuk === 'energi' || a.j.bentuk === 'gelap') { p.armF = tt < 8 ? -.6 : .05; p.armB = tt < 8 ? -.6 : .2; p.spreadB = -.5; p.tilt = tt < 8 ? -.1 : .2; p.legF = .4; p.legB = -.5; } else { p.armF = tt < 8 ? -2.6 : .1; p.tilt = tt < 8 ? -.12 : .15; } }
-      else if (je === 'perisai') { if (tt < TPL.perisai.frames) { const wk = Math.hypot(f.vel.x, f.vel.z) > .6 ? Math.sin(G.t * .3) * .25 : 0; p.armB = .15; p.spreadB = -.35; p.elbB = .55; p.armF = .1; p.spreadF = -.15; p.elbF = .6; p.tilt = .28; p.legF = .5 + wk; p.legB = -.45 - wk; p.kneeF = .6; p.kneeB = .75; p.bob = -.12; p.shieldBig = 1; } /* tangan memajukan tameng, lutut menekuk seperti mendorong */ else { p.armB = -.3; p.armF = -.2; p.spreadB = -.2; p.tilt = .35; p.legF = .8; p.legB = -.6; } }
+      else if (je === 'perisai') { if (tt < TPL.perisai.frames) { const wk = Math.hypot(f.vel.x, f.vel.z) > .6 ? Math.sin(G.t * .3) * .25 : 0; p.armB = .15; p.spreadB = -.35; p.elbB = .55; p.armF = .1; p.spreadF = -.15; p.elbF = .6; p.tilt = .28; p.legF = .5 + wk; p.legB = -.45 - wk; p.kneeF = .6; p.kneeB = .75; p.bob = -.12; p.shieldBig = 1; } /* tangan memajukan tameng, lutut menekuk seperti mendorong */ else { const u = tt - TPL.perisai.frames, T = TPL.perisai, up = Math.min(1, Math.max(0, (u - T.dash + 3) / 6)); p.armB = .4 - up * 3.2; p.spreadB = -.2 + up * .1; p.elbB = .6 - up * .5; p.armF = -.2 - up * .4; p.spreadF = .3; p.elbF = .8; p.tilt = .45 - up * .6; p.legF = u < T.dash ? .9 : .4 + up * .4; p.legB = u < T.dash ? -.7 : -.2 - up * .3; p.kneeF = .7 - up * .4; p.kneeB = .8 - up * .5; } } /* melesat merunduk, lalu lompat dan menghantamkan tameng ke atas */
       else if (je === 'tusuk') { const lunging = !a.end; p.armF = lunging ? -.05 : 1.0; p.spreadF = -.1; p.armB = .5; p.tilt = lunging ? .4 : .1; p.legF = tt >= 5 ? 1.0 : .3; p.legB = -.8; }
       else if (je === 'sinarsuci') { p.armF = -.15; p.armB = -.15; p.spreadF = -.25; p.spreadB = -.25; p.tilt = .05; p.legF = .4; p.legB = -.4; }
       else if (je === 'kopdes') { const T = TPL.kopdes; // memanggil Kopdes: jongkok, tangan kanan menekan tanah; di atap: tangan kanan memegang atap, tangan kiri terangkat, kaki agak terbuka
@@ -5239,7 +5237,7 @@ function syncVisuals() {
       const rim = new THREE.Mesh(geo('kitRim', () => new THREE.TorusGeometry(.38, .03, 6, 6)), gold); rim.rotation.z = Math.PI / 6; rim.position.z = .02; sh.add(rim);
       sh.position.set(-.08, -.5, .14); sh.rotation.y = -.3; handAdd(P, sh, 'L'); P.kit = { sw, sh, rest: { p: sh.position.clone(), q: sh.quaternion.clone() } };
     }
-    if (P.kit) { P.kit.sw.visible = !(f.swordT > 0 || f.hammerT > 0); const big = f.act && f.act.kind === 'jurus' && f.act.j && f.act.j.jenis === 'perisai' && f.act.t < TPL.perisai.frames, k0 = P.kit.sh.scale.x, k1 = big ? 1.9 : 1; P.kit.sh.scale.setScalar(k0 + (k1 - k0) * .3); shieldFront(P, (P.kit.sh.scale.x - 1) / .9); } // Tameng Cahaya: tameng membesar dan didorong tegak ke depan
+    if (P.kit) { P.kit.sw.visible = !(f.swordT > 0 || f.hammerT > 0); const shAct = f.act && f.act.kind === 'jurus' && f.act.j && f.act.j.jenis === 'perisai', big = shAct, upT = shAct && f.act.t >= TPL.perisai.frames ? Math.min(1, Math.max(0, (f.act.t - TPL.perisai.frames - TPL.perisai.dash + 3) / 6)) : 0, k0 = P.kit.sh.scale.x, k1 = big ? 1.9 : 1; P.kit.sh.scale.setScalar(k0 + (k1 - k0) * .3); shieldFront(P, (P.kit.sh.scale.x - 1) / .9, upT); } // Tameng Cahaya: tameng membesar dan didorong tegak ke depan
     if (!P.helm && f.d.tampilan.helm === 'ksatria' && P.head) { // helm ksatria
       const steel = pm('helmSteel', () => toon('#cdd6e0', { emissive: '#1e2833' })), gold = pm('kitGold', () => toon('#f2c94c', { emissive: '#3a2a00' })), dark = pm('helmDark', () => new THREE.MeshBasicMaterial({ color: '#1a1f26' })), red = pm('helmPlume', () => toon('#d8433b'));
       const h = new THREE.Group(); const dome = withOutline(new THREE.Mesh(geo('helmDome', () => new THREE.SphereGeometry(.4, 18, 12, 0, Math.PI * 2, 0, Math.PI * .5)), steel), 1.04); dome.position.y = .1; h.add(dome);
@@ -6346,7 +6344,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 164; // naikkan setiap update, sama dengan version.json
+const BUILD = 165; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

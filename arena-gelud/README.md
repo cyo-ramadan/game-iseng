@@ -354,3 +354,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v164
 - **Tusukan Langit:** lawan yang ditusuk terlempar lurus ke atas (sekitar 3,5 m), hampir tanpa geser maju atau mundur (sekitar 0,15 m). Jeda tetap 5 detik (di Perang Menara makin pendek sampai 3,8 detik di level jurus 5).
 - **Adu serang:** selama melesat, pukulan atau jurus jarak dekat dari depan tidak kena Langit. Lawan yang sedang menyerang dari depan kena tusukan, serangannya terputus, dan terlempar ke atas.
+
+## v165
+- **Tameng Cahaya (Langit):** hentakan cahaya sesudah menameng diganti. Langit melesat pendek (sekitar 2,8 m), lompat setengah, lalu menghantamkan tamengnya ke atas. Dari kamera atas tamengnya terlihat utuh. Lawan yang kena terlempar sekitar 3 m ke udara. Tanpa tombol arah lurus ke atas; dengan tombol arah bergeser sedikit (sekitar 0,8 m) ke arah itu.
+- **Tusukan Langit:** jeda 10 detik (Perang Menara: 10; 9,4; 8,8; 8,2; 7,6 detik untuk level jurus 1 sampai 5).
