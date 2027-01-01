@@ -338,3 +338,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v151
 - Monster sawit di Domain Sawit Expansion dibuat lebih garang: batang lebih gelap dan berduri, mata merah menyala dengan pupil sipit dan rongga gelap, alis tebal menukik, mulut terbuka bertaring, pelepah bergerigi, dan cakar di ujung tangan pelepah.
+
+## v152
+- Ok Gas dibenarkan: sebelumnya gebukan joget pertama langsung mental. Sekarang tiap Ok Gas dimulai, hitungan per lawan dari nol: gebukan ke-1 dan ke-2 cuma damage (lawan tertahan di dekat Dr. Wo), gebukan ke-3 mental, lalu ulang (ke-6, ke-9, dst). Berlaku di semua tempat.
+- Di Domain Sawit, gebukan ke-3 membuat lawan meluncur lurus ke pagar sawit, lalu pagar memantulkannya balik ke Dr. Wo untuk putaran berikutnya.
