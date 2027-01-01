@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Perang Lembah">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1d1238">
+<title>Perang Lembah 5v5</title>
+<meta name="description" content="Game gelut arena rame-rame di HP. Jagoannya bisa dibikin sendiri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1238;--card:#2c1d55;--card2:#3a2870;--hi:#ffcc33;--ok:#57d98a;--txt:#fff6e6;--mut:#c9b9f0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Baloo 2',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{position:fixed;inset:0} /* layar tidak bisa digeser, dicubit atau diperbesar */
+.scr,.scr *{touch-action:pan-x pan-y} /* menu boleh digulir, tapi tidak bisa dicubit atau diketuk dua kali untuk zoom */
+input,textarea,select{user-select:text;-webkit-user-select:text;touch-action:manipulation;font-size:16px}
+canvas#c{position:fixed;inset:0;display:block;touch-action:none;width:100vw;height:100vh}
+canvas#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#kflash{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 50%,rgba(150,255,170,.95),rgba(40,160,70,.5));opacity:0;mix-blend-mode:screen}
+#shine{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 20%,rgba(255,240,190,.9),rgba(255,214,120,.35));opacity:0;mix-blend-mode:screen}
+#dawn{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 40%,rgba(40,50,95,.55),rgba(12,14,38,.9));opacity:0;mix-blend-mode:multiply}
+#loading{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--hi)}
+#joy{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35)}
+#joyK{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:rgba(255,204,51,.75);box-shadow:0 3px 8px #0006}
+.scr{position:fixed;inset:0;display:none;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 18px max(14px,env(safe-area-inset-left));background:rgba(18,10,36,.86);z-index:20}
+.scr.on{display:block}
+.in{max-width:980px;margin:0 auto}
+h1{font-size:clamp(38px,8vw,72px);line-height:.95;margin:10px 0 2px;letter-spacing:1px;color:var(--hi);text-shadow:0 5px 0 #a3501f,0 9px 18px #000a;transform:rotate(-2deg)}
+h2{margin:6px 0 10px;font-size:26px;color:var(--hi)}
+h3{margin:14px 0 6px;font-size:19px}
+p{margin:6px 0;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:12px 20px;margin:5px 6px 5px 0;font:800 19px 'Baloo 2',system-ui;color:#2a1640;background:var(--hi);box-shadow:0 5px 0 #b17c10;cursor:pointer;min-height:50px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b17c10}
+.btn.b2{background:#8fd3ff;box-shadow:0 5px 0 #3d86b3}
+.btn.b3{background:#e8dcff;box-shadow:0 5px 0 #8e79c4}
+.btn.sm{font-size:15px;padding:7px 12px;min-height:38px;border-radius:12px}
+.menu-box{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:4vh}
+.menu-box .btn{min-width:260px}
+#menuHero{width:min(420px,90vw);height:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.card{background:var(--card);border:3px solid transparent;border-radius:16px;padding:6px;text-align:center;cursor:pointer;position:relative}
+.card.sel{border-color:var(--hi);background:var(--card2)}
+.card.taken{opacity:.45;cursor:not-allowed}.card .takenby{display:block;font-size:11px;font-weight:800;color:#ff8a8a}
+.card.foe.sel{border-color:#ff6b6b}
+.card canvas{width:100%;height:auto;aspect-ratio:1/1;display:block}
+.card b{display:block;font-size:16px;line-height:1.1}
+.card small{display:block;color:var(--mut);font-size:12px;line-height:1.1}
+.card .del{position:absolute;top:2px;right:4px;font-size:13px;background:#0006;border-radius:8px;padding:0 6px;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:2px solid #6a55b0;background:transparent;color:var(--txt);border-radius:999px;padding:6px 14px;font:700 15px 'Baloo 2',system-ui;cursor:pointer}
+.chip.on{background:var(--hi);color:#2a1640;border-color:var(--hi)}
+.info{background:var(--card);border-radius:16px;padding:10px 14px;margin:10px 0}
+.info ul{margin:4px 0;padding-left:0;list-style:none}
+.info li{margin:5px 0;line-height:1.25}
+.info li b{color:var(--hi)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sticky{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(transparent,rgba(18,10,36,.98) 35%)}
+label{display:block;font-weight:700;margin:6px 0 2px;font-size:15px}
+input[type=text],select,textarea{width:100%;font:600 16px 'Baloo 2',system-ui;border-radius:10px;border:2px solid #5a4697;background:#160d2c;color:var(--txt);padding:7px 10px}
+input[type=color]{width:54px;height:38px;border:0;background:none;padding:0}
+input[type=range]{width:100%}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.form .full{grid-column:1/-1}
+.creator{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.pv{position:sticky;top:0;align-self:start;background:var(--card);border-radius:16px;padding:8px;text-align:center}
+.pv canvas{width:100%;aspect-ratio:1/1}
+.jr{background:#24174a;border-radius:12px;padding:8px;margin:6px 0;display:grid;grid-template-columns:1.6fr 1.3fr 1fr auto;gap:6px;align-items:end}
+.jr label{margin:0;font-size:13px}
+.pts{font-weight:800;color:var(--hi)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:60;display:none;max-width:90vw;text-align:center}
+html.forceLand,html.forceLand body{overflow:hidden}
+html.forceLand body{position:fixed;top:0;left:0;transform-origin:0 0}
+.statNums{font-weight:700;margin:8px 0 2px;line-height:1.6;word-spacing:2px}
+.statHow{font-size:12px;opacity:.75;margin:0}
+#sSelect{overflow:hidden}
+.selIn{display:flex;flex-direction:column;height:100%;gap:8px}
+.selHead{justify-content:space-between;flex:none}.selHead h2{margin:0}
+.strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;flex:none;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.stripSep{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0 6px 0 10px;margin-left:4px;border-left:2px dashed rgba(255,255,255,.35)}.stripSep span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:700;color:#cbb8ff;white-space:nowrap}
+.strip .card{flex:0 0 84px;scroll-snap-align:start;padding:4px}.strip .card b{font-size:13px}.strip .card small{font-size:10px}
+.selMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,32%) 1fr;gap:10px}
+.selHero{background:var(--card);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
+.selHero canvas{width:100%;max-width:240px;min-height:0;flex:1 1 auto;object-fit:contain;aspect-ratio:1/1}
+.heroTxt{width:100%;text-align:center}.heroTxt b{display:block;font-size:19px;color:var(--hi)}.heroTxt small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px;font-weight:700}.statGrid span{background:var(--card2);border-radius:10px;padding:3px 6px;white-space:nowrap}
+#sSelect .info{margin:0;overflow-y:auto;min-height:0}
+#selOpts{flex:none;max-height:38%;overflow-y:auto;background:var(--card);border-radius:14px;padding:6px 12px}
+#selOpts summary{cursor:pointer;font-weight:800;padding:4px 0;list-style:none}#selOpts summary::-webkit-details-marker{display:none}
+#selOpts h3{margin:8px 0 4px;font-size:15px}
+.selGo{flex:none}
+@media (max-aspect-ratio:4/5){.selMain{grid-template-columns:1fr;grid-template-rows:auto 1fr}.selHero{flex-direction:row;gap:10px;align-items:center}.selHero canvas{width:120px;flex:0 0 120px}.heroTxt{text-align:left}}
+@media (max-height:430px){.selGo .btn{padding:8px}.selIn{gap:5px}.strip .card{flex-basis:64px}.strip .card small{display:none}.heroTxt small{display:none}.selHead h2{font-size:18px}}
+#rot{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;flex-direction:column}
+#rot .ph{font-size:70px;animation:rt 1.6s infinite}
+@keyframes rt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* tombol sentuh */
+#touch{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+#touch.on{display:block}
+.tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:#fff;font:800 13px 'Baloo 2',system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center;text-shadow:0 1px 3px #000}
+.tb .e{font-size:22px;line-height:1.05}
+.tb.dn{background:rgba(255,204,51,.45)}
+.tb.cd{opacity:.75;background:conic-gradient(rgba(0,0,0,.6) var(--cdp,0deg),rgba(255,255,255,.12) 0)}
+.tb.cd .e,.tb.cd span{opacity:.45}
+.tb[data-s]:not([data-s=""])::after{content:attr(data-s);position:absolute;font:800 22px 'Baloo 2',system-ui;color:#fff;text-shadow:0 2px 3px #000}
+.tbUp{position:absolute;display:none;width:32px;height:32px;border-radius:50%;background:#ffcc33;color:#3a2000;font:900 24px/31px 'Baloo 2',system-ui;text-align:center;pointer-events:auto;touch-action:none;box-shadow:0 0 12px #ffcc33,0 2px 4px #0008;z-index:7;animation:upPulse .9s ease-in-out infinite alternate}
+@keyframes upPulse{from{transform:scale(1)}to{transform:scale(1.15)}}
+.tb.locked{opacity:.5;filter:grayscale(.8)}
+.tb[data-lv]:not([data-lv=""])::before{content:attr(data-lv);position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);font-size:7px;letter-spacing:1px;color:#ffcc33;text-shadow:0 1px 2px #000;white-space:nowrap}
+.tb.pasif{border-style:dashed;background:rgba(255,255,255,.06);pointer-events:none}
+.tb.pasif.on{border-color:#9fe4ff;background:rgba(89,200,255,.38);box-shadow:0 0 12px rgba(89,200,255,.8)}
+.tb.pasif.lock .e,.tb.pasif.lock span{opacity:.4}
+.tb.pasif[data-s]:not([data-s=""])::after{font-size:18px;top:-4px;right:-4px}
+.tb.item{border-radius:14px;font-size:10px}
+.tb.item .e{font-size:18px}
+.tb.item.kosong{opacity:.45;border-style:dashed}
+.tb.rdy{background:rgba(255,204,51,.55);border-color:#ffcc33;animation:pul .8s infinite alternate}
+@keyframes pul{from{box-shadow:0 0 0 0 #ffcc3388}to{box-shadow:0 0 0 10px #ffcc3300}}
+#micBtn{position:fixed;top:max(6px,env(safe-area-inset-top));left:calc(50% + 62px);z-index:12;display:none;background:#0007;color:#fff;border:0;border-radius:12px;font:800 15px 'Baloo 2',sans-serif;padding:2px 10px;cursor:pointer}
+.pslot{display:flex;align-items:center;gap:10px;background:#ffffff14;border:3px solid transparent;border-radius:14px;padding:6px 10px;margin:6px 0;min-height:60px;position:relative}
+.pslot canvas{width:52px;height:52px}
+.pslot b{display:block;line-height:1.1}
+.pslot small{opacity:.75}
+.pslot.empty{opacity:.55;justify-content:center}
+.cpubtn{display:flex;gap:6px}.cpubtn button{border:0;border-radius:10px;background:#ffffff26;color:#fff;font-size:18px;padding:6px 9px;cursor:pointer}
+.tcount{display:inline-block;color:#fff;font-weight:800;border-radius:10px;padding:4px 10px;margin-right:6px}
+.pst{position:absolute;right:10px;top:8px}
+.code{font-size:42px;font-weight:800;letter-spacing:6px;color:#ffd84a;line-height:1}
+
+#pauseBtn{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;display:none;background:#0007;color:#fff;border:0;border-radius:12px;font:800 16px 'Baloo 2';padding:2px 14px;cursor:pointer}
+@media (max-width:720px){.creator{grid-template-columns:1fr}.pv{position:relative}.jr{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
+.slotnote{margin:6px 0 4px;font-weight:700;font-size:14px}.slotnote.warn{color:#ff8a8a}
+#mist{position:fixed;inset:-10%;pointer-events:none;opacity:0;z-index:2;background:radial-gradient(ellipse 45% 30% at 25% 60%,rgba(170,200,170,.55),transparent 70%),radial-gradient(ellipse 50% 35% at 75% 40%,rgba(150,185,155,.5),transparent 70%),radial-gradient(ellipse 60% 25% at 50% 85%,rgba(120,150,125,.45),transparent 70%);animation:mistDrift 14s ease-in-out infinite alternate}
+@keyframes mistDrift{from{transform:translate(-4%,1%) scale(1.05)}to{transform:translate(4%,-2%) scale(1.12)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="dawn"></div><div id="shine"></div><div id="kflash"></div><canvas id="hud"></canvas>
+<div id="loading">🥊 Menyiapkan arena 3D…<small style="font-size:14px;color:#c9b9f0;margin-top:6px">butuh internet untuk pertama kali</small></div>
+<button id="pauseBtn" aria-label="Jeda">⏸ Jeda</button>
+<button id="micBtn" aria-label="Mic">🔇 Mic mati</button>
+
+<div id="touch">
+  <div id="joy"><div id="joyK"></div></div>
+  <div class="tb" id="tU" data-k="jump"><span class="e">⤴️</span>lompat</div>
+  <div class="tb" id="tA" data-k="atk"><span class="e">👊</span>pukul</div>
+  <div class="tb" id="tS0" data-k="s0"></div>
+  <div class="tb" id="tS1" data-k="s1"></div>
+  <div class="tb" id="tS2" data-k="s2"></div>
+  <div class="tb" id="tS3" data-k="s3"></div>
+  <div class="tb" id="tG" data-k="guard"><span class="e">✋</span>tahan</div>
+  <div class="tb" id="tX" data-k="ult"><span class="e">🌟</span>PAMUNGKAS</div>
+  <div class="tbUp" id="tUp0" data-i="0">+</div><div class="tbUp" id="tUp1" data-i="1">+</div><div class="tbUp" id="tUp2" data-i="2">+</div><div class="tbUp" id="tUp3" data-i="3">+</div><div class="tbUp" id="tUp4" data-i="4">+</div>
+  <div class="tb item" id="tI0" data-k="i0"></div>
+  <div class="tb item" id="tI1" data-k="i1"></div>
+</div>
+
+<!-- MENU -->
+<section class="scr on" id="sMenu"><div class="in menu-box">
+  <canvas id="menuHero" width="840" height="400"></canvas>
+  <h1>PERANG LEMBAH</h1>
+  <p>Perang 5 lawan 5 di Lembah Tiga Jalur: runtuhkan menara, kalahkan Naga Bara dan Penjaga Purba di sungai, lalu hancurkan markas lawan. Jagoan baru: Sekar si siluman rubah!</p>
+  <div style="margin-top:12px;display:flex;flex-direction:column;align-items:center">
+    <button class="btn" id="bPlay">▶ Main</button>
+    <button class="btn" id="bOnline" style="background:#7dff9b;box-shadow:0 5px 0 #2f9b55">🌐 Main Online (sampai 10 HP)</button>
+    <button class="btn b2" id="bMake">✏️ Bikin Karakter</button>
+    <button class="btn b3" id="bHelp">❓ Cara Main</button>
+    <button class="btn b3 sm" id="bMute">🔊 Suara: nyala</button>
+    <button class="btn b3 sm" id="bKeys">⌨️ Tombol laptop: Panah + QWER</button>
+  </div>
+</div></section>
+
+<!-- PILIH -->
+<section class="scr" id="sSelect"><div class="in selIn">
+  <div class="row selHead"><h2>Pilih jagoanmu</h2><button class="btn b3 sm" data-go="sMenu">&larr; Kembali</button></div>
+  <div class="strip" id="gMine"></div>
+  <div class="selMain">
+    <div class="selHero"><canvas id="heroC" width="256" height="256"></canvas><div class="heroTxt"><b id="heroName"></b><small id="heroSub"></small><div class="statGrid" id="heroStats"></div></div></div>
+    <div class="info" id="skillInfo"></div>
+  </div>
+  <details id="selOpts"><summary id="optSum">&#9881;&#65039; Atur pertandingan</summary>
+  <h3>Mode</h3>
+  <div class="chips" id="cMode">
+    <button class="chip on" data-v="menara">&#127984; Perang 5 lawan 5</button>
+  </div>
+  <div id="killBox" style="display:none">
+    <h3>Lama pertandingan</h3>
+    <div class="chips" id="cKillT">
+      <button class="chip on" data-v="5">&#9201;&#65039; 5 menit</button>
+      <button class="chip" data-v="10">&#9201;&#65039; 10 menit</button>
+    </div>
+    <p>Semua lawan semua. Kalah langsung bangkit lagi, yang dihitung siapa paling banyak KO lawan sampai waktu habis.</p>
+  </div>
+  <p id="rusuhBox" style="display:none">Mode buatan sendiri: 4 jagoan saling gebuk di panggung tampak samping, gerak kiri-kanan dan lompat. Jurus tanpa cooldown (jeda pulih 0,6 detik). Pengukur pamungkas penuh = berubah jadi Wujud Super 10 detik. Bahaya arena bergantian tiap 30 detik, peti item jatuh acak. 3 menit, paling banyak KO menang.</p>
+  <p id="menaraBox">3 jalur, 2 menara per jalur, pasukan keluar tiap 30 detik. Di sungai ada Naga Bara (muncul menit 1:30, timnya dapat damage +20%) dan Penjaga Purba (muncul menit 4, darah tim pulih dan pasukan jadi raksasa). Hancurkan markas lawan untuk menang.</p>
+  <div id="stageBox">
+    <h3>Map</h3>
+    <div class="chips" id="cStage">
+      <button class="chip on" data-v="salju">&#10052;&#65039; Lembah Salju (luas)</button>
+      <button class="chip" data-v="gudang">&#127981; Atap Gudang (kecil)</button>
+      <button class="chip" data-v="hutan">&#127794; Hutan Air Terjun (4 lawan 4, 8 jagoan)</button>
+      <button class="chip" data-v="gurun">&#127964;&#65039; Padang Pasir (super luas, 10 jagoan)</button>
+    </div>
+  </div>
+  <div id="foeBox">
+    <h3>Lawan</h3>
+    <div class="strip" id="gFoe"></div>
+  </div>
+  <div id="diffBox">
+    <h3>Kesulitan komputer</h3>
+    <div class="chips" id="cDiff">
+      <button class="chip" data-v="0">&#128522; Gampang</button>
+      <button class="chip on" data-v="1">&#128528; Sedang</button>
+      <button class="chip" data-v="2">&#128520; Susah</button>
+    </div>
+  </div>
+  </details>
+  <div class="selGo"><button class="btn" id="bFight" style="width:100%">&#9876;&#65039; MULAI PERANG!</button></div>
+</div></section>
+
+<!-- BIKIN KARAKTER -->
+<section class="scr" id="sMake"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>Bikin karakter</h2><button class="btn b3 sm" data-go="sMenu">← Kembali</button></div>
+  <div class="creator">
+    <div>
+      <div class="form">
+        <div><label>Nama</label><input type="text" id="fNama" maxlength="16" placeholder="misal: Dinda"></div>
+        <div><label>Julukan</label><input type="text" id="fJul" maxlength="28" placeholder="misal: Si Kilat Pink"></div>
+        <div><label>Dibuat oleh</label><input type="text" id="fBy" maxlength="20" placeholder="nama pembuat"></div>
+        <div><label>Kata waktu menang</label><input type="text" id="fWin" maxlength="40" placeholder="misal: Hore, aku juara!"></div>
+      </div>
+      <h3>Tampilan</h3>
+      <div class="form">
+        <div><label>Bentuk kepala</label><select id="fKepala"><option value="bulat">Bulat</option><option value="kotak">Kotak (robot)</option></select></div>
+        <div><label>Rambut</label><select id="fRambut">
+          <option value="pendek">Pendek</option><option value="mangkuk">Mangkuk berponi tebal</option><option value="gondrong">Gondrong acak</option><option value="jabrik">Jabrik</option><option value="poni">Berponi</option><option value="panjang">Panjang</option><option value="kuncir">Dikuncir</option><option value="keriting">Keriting</option><option value="hijab">Kerudung</option><option value="botak">Botak</option></select></div>
+        <div><label>Tipe</label><select id="fTipe"><option value="pedang">⚔️ Pedang (kombo)</option><option value="tameng">🛡️ Tameng (tahan)</option><option value="buku">📖 Buku (jarak jauh)</option></select></div>
+        <div><label>Baju</label><select id="fBaju"><option value="kemeja">Kemeja</option><option value="flanel">Flanel terbuka + kaos</option><option value="kaos">Kaos</option><option value="jaket">Jaket</option><option value="blus">Blus berenda + pita</option><option value="telanjang">Tanpa baju (telanjang dada)</option></select></div>
+        <div><label>Sepatu</label><select id="fSepatu"><option value="sepatu">Sepatu</option><option value="bot">Sepatu bot</option><option value="sneaker">Sneakers bertali</option></select></div>
+        <div><label>Uban <span id="vUban"></span></label><input type="range" min="0" max="100" step="10" id="fUban"></div>
+        <div><label>Lengan</label><select id="fLengan"><option value="pendek">Pendek</option><option value="panjang">Panjang</option><option value="tanpa">Tanpa lengan</option></select></div>
+        <div><label>Celana</label><select id="fCelana"><option value="panjang">Panjang</option><option value="pendek">Pendek sampai lutut</option><option value="rok">Rok</option><option value="sobek">Panjang sobek-sobek</option></select></div>
+        <div><label>Bentuk badan</label><select id="fBadan"><option value="kotak">Kotak</option><option value="halus">Bulat halus</option><option value="cewek">Ramping (cewek)</option></select></div>
+        <div><label>Senyum</label><select id="fSenyum"><option value="biasa">Biasa</option><option value="lebar">Lebar kelihatan gigi</option><option value="manis">Bibir pink manis</option></select></div>
+        <div><label><input type="checkbox" id="fKaosKakiOn" style="width:auto"> Kaos kaki bergaris</label><input type="color" id="fKaosKaki" value="#b9d98a"></div>
+        <div><label>Motif baju</label><select id="fMotif"><option value="polos">Polos</option><option value="kotak">Kotak-kotak</option><option value="garis">Garis-garis</option><option value="tegak">Garis tegak</option><option value="jersey">Jersey basket</option><option value="bintik">Bintik-bintik</option><option value="bintang">Bintang</option><option value="kardus">Kardus</option></select></div>
+        <div class="full row" style="gap:14px">
+          <div><label>Kulit</label><input type="color" id="fKulit"></div>
+          <div><label>Rambut</label><input type="color" id="fWRambut"></div>
+          <div><label>Baju</label><input type="color" id="fWBaju"></div>
+          <div><label>Motif</label><input type="color" id="fWMotif"></div>
+          <div><label>Kaos dalam</label><input type="color" id="fWDalam"></div>
+          <div><label>Celana</label><input type="color" id="fWCelana"></div>
+          <div><label>Sepatu</label><input type="color" id="fWSepatu"></div>
+        </div>
+        <div class="full"><label>Aksesori</label><div class="chips" id="fAks">
+          <button class="chip" data-v="bando">🎀 Bando hati</button><button class="chip" data-v="kacamata">👓 Kacamata</button><button class="chip" data-v="topi">🧢 Topi</button><button class="chip" data-v="mahkota">👑 Mahkota</button><button class="chip" data-v="ikat">🎽 Ikat kepala</button><button class="chip" data-v="syal">🧣 Syal</button><button class="chip" data-v="jam">⌚ Jam tangan</button><button class="chip" data-v="antena">📡 Antena</button><button class="chip" data-v="pita">🎀 Pita</button><button class="chip" data-v="basket">🏀 Bola basket (dribel)</button>
+        </div></div>
+      </div>
+      <h3>Kekuatan <span class="pts" id="ptsLeft"></span></h3>
+      <div class="form">
+        <div><label>⚡ Cepat <span id="vCepat"></span></label><input type="range" min="1" max="5" id="fCepat"></div>
+        <div><label>💪 Kuat <span id="vKuat"></span></label><input type="range" min="1" max="5" id="fKuat"></div>
+        <div><label>🦘 Lompat <span id="vLompat"></span></label><input type="range" min="1" max="5" id="fLompat"></div>
+        <div><label>🛡️ Tahan <span id="vTahan"></span></label><input type="range" min="1" max="5" id="fTahan"></div>
+      </div>
+      <p id="fStatNum" class="statNums"></p>
+      <h3>Jurus</h3>
+      <label>Nama pukulan biasa</label><input type="text" id="fPukul" maxlength="22" placeholder="misal: Tinju Kilat">
+      <div id="fJurus"></div>
+      <h3>Jurus pamungkas (kalau bar bintang penuh)</h3>
+      <div class="jr" style="grid-template-columns:1.6fr 1.3fr 1fr auto">
+        <div><label>Nama</label><input type="text" id="fUNama" maxlength="22"></div>
+        <div><label>Jenis</label><select id="fUJenis"><option value="mode_super">Mode Super (berubah kuat)</option><option value="hujan">Hujan dari langit</option><option value="ledakan_besar">Ledakan raksasa</option><option value="arena">Arena kurungan (lapangan basket)</option><option value="peri">Jadi peri terbang</option><option value="sinkansen">Sinkansen 5 gerbong</option><option value="teror">Bayangan teror di dekat tiap lawan</option><option value="gerbang">Gerbang cahaya penghisap</option><option value="padang_domba">Semua lawan dekat jadi domba</option><option value="kadabra">Petir hijau satu lawan, sisa jadi batu</option></select></div>
+        <div><label>Hujan apa</label><select id="fUHujan"></select></div>
+        <div><label>Warna</label><input type="color" id="fUWarna"></div>
+      </div>
+      <h3>Kode karakter</h3>
+      <p>Kode ini bisa dikirim lewat WA. Yang buka link-nya langsung dapat karakter ini.</p>
+      <textarea id="fCode" rows="3" placeholder="Tempel kode atau link karakter di sini"></textarea>
+      <div class="row"><button class="btn b2 sm" id="bImport">📥 Pakai kode ini</button><button class="btn b2 sm" id="bShare">📤 Salin link buat WA</button></div>
+    </div>
+    <div class="pv">
+      <canvas id="pvC" width="300" height="300"></canvas>
+      <b id="pvName"></b>
+      <div class="row" style="justify-content:center;margin-top:6px"><button class="btn" id="bSave">💾 Simpan</button><button class="btn b2" id="bSavePlay">▶ Simpan & main</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- CARA MAIN -->
+<section class="scr" id="sHelp"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>Cara main</h2><button class="btn b3 sm" data-go="sMenu">← Kembali</button></div>
+  <div class="info">
+    <h3>Tujuan</h3>
+    <p>Habiskan darah lawan sampai KO, atau lempar mereka keluar arena (jatuh = darah berkurang 20). Kalau waktu habis, yang darahnya paling banyak menang. Kotak hadiah jatuh dari langit: 🧋 nambah darah, ⭐ ngisi bar pamungkas, 👟 lari kencang, 🧨 meledak kena lawan di dekatmu.</p>
+    <h3>Di HP</h3>
+    <p>Miringkan HP. Kiri: geser bulatan kuning untuk jalan ke segala arah. Kanan: ⤴️ lompat (tekan lagi di udara = lompat dua kali), 👊 pukul (tekan beruntun = kombo), empat tombol jurus, ✋ tahan, 🌟 pamungkas kalau bar bintang penuh. Pukulan dan jurus otomatis mengarah ke lawan terdekat di depanmu.</p>
+    <h3>Di laptop</h3>
+    <ul id="helpKeys">
+      <li><b>Tombol panah</b>: jalan ke segala arah</li>
+      <li><b>Spasi</b> atau <b>D</b>: lompat (tekan lagi di udara = lompat dua kali)</li>
+      <li><b>A</b>: pukul &nbsp; <b>S</b> (tahan tombolnya): menangkis</li>
+      <li><b>Q W E R</b>: jurus 1 sampai 4 &nbsp; <b>T</b>: pamungkas</li>
+      <li><b>F</b>: nyalakan atau matikan mic (main online)</li>
+      <li><b>Esc</b>: jeda</li>
+    </ul>
+    <h3>Map</h3>
+    <p><b>Lembah Salju</b> luas: kamera ikut jagoanmu, peta kecil di pojok menunjukkan posisi semua pemain. Danau es di tengah licin dan pecah jadi air (bikin lambat) kalau dipukul 6 kali, beku lagi 15 detik kemudian. Pohon cemara tumbang sesudah 3 pukulan dan menimpa yang ada di jalurnya (pusing 2 detik), lalu tumbuh lagi 10 detik kemudian. Boneka salju yang dipukul marah, 2 detik kemudian bangun dan mengejar siapa saja di dekatnya selama 8 detik. <b>Atap Gudang</b> lebih kecil dan cepat.</p>
+    <h3>Main online</h3>
+    <p>Menu 🌐 Main Online: satu orang bikin ruang, lalu kirim kode atau link ke WA. Sampai 10 orang bisa gabung dari HP masing-masing di Padang Pasir, 8 orang di Hutan Air Terjun (map lain maksimal 4), tuan rumah bisa menambah komputer satu per satu ke tim mana saja, jadi jumlah tim boleh beda. Pilih mode Bebas atau 2 tim (Merah lawan Biru).</p>
+    <h3>Ngobrol pakai mic</h3>
+    <p>Di ruang main atau tombol 🎤 di atas layar, nyalakan mic lalu izinkan di browser. Suara bisa didengar semua pemain, atau timmu saja di mode 2 tim. Pakai earphone supaya suara game tidak ikut masuk ke mic. Kalau jaringan tidak tembus langsung, game tetap jalan lewat server tapi suara tidak bisa dipakai.</p>
+    <h3>Tips</h3>
+    <p>Bar bintang terisi waktu kamu memukul atau dipukul. Menangkis terlalu lama bikin tangkisan pecah. Jurus "roket" ke atas bisa dipakai naik lagi kalau hampir jatuh dari atap. Naik ke tumpukan kardus dan papan gantung untuk menghindar.</p>
+  </div>
+</div></section>
+
+<!-- HASIL / JEDA -->
+<section class="scr" id="sResult"><div class="in menu-box">
+  <canvas id="winC" width="360" height="300" style="width:300px;height:250px"></canvas>
+  <h1 id="winT" style="font-size:44px"></h1>
+  <p id="winQ" style="font-size:20px"></p>
+  <p id="againWait" style="display:none">Menunggu tuan rumah memulai ronde baru…</p>
+  <div style="display:flex;flex-direction:column;align-items:center;margin-top:8px">
+    <button class="btn" id="bAgain">🔁 Main lagi</button>
+    <button class="btn b2" id="bReselect">👥 Ganti jagoan</button>
+    <button class="btn b3" data-go="sMenu">🏠 Menu</button>
+  </div>
+</div></section>
+
+<section class="scr" id="sOnline"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>Main online</h2><button class="btn b3 sm" data-go="sMenu">← Kembali</button></div>
+  <div class="info">
+    <p>Main bareng sampai 10 orang dari HP masing-masing di Padang Pasir, 8 orang di Hutan Air Terjun (map lain maksimal 4), bisa sambil ngobrol pakai mic. Satu orang bikin ruang, yang lain gabung pakai kode atau link.</p>
+    <label>Nama kamu (nama panggilan saja)</label>
+    <input type="text" id="onName" maxlength="16" placeholder="misal Cyo" autocomplete="nickname">
+    <div class="row" style="margin-top:12px"><button class="btn" id="onCreate">🏠 Bikin ruang baru</button></div>
+    <label style="margin-top:14px">Atau gabung pakai kode ruang</label>
+    <div class="row"><input type="text" id="onCode" maxlength="4" placeholder="ABCD" style="max-width:150px;text-transform:uppercase"><button class="btn b2" id="onJoin">Gabung</button></div>
+    <p id="netMsg" style="display:none;color:#ffb4b4"></p>
+  </div>
+</div></section>
+
+<section class="scr" id="sRoom"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>Ruang main</h2><button class="btn b3 sm" id="rLeave">Keluar</button></div>
+  <div class="info">
+    <div class="row" style="justify-content:space-between">
+      <div>Kode ruang<div class="code" id="rCode">----</div></div>
+      <div class="row"><button class="btn b2 sm" id="rCopy">📋 Salin link</button><button class="btn sm" id="rWA" style="background:#57d98a;box-shadow:0 5px 0 #2f9b55">Kirim ke WA</button></div>
+    </div>
+    <p id="rSlotNote" class="slotnote"></p>
+    <div id="rTeamCount" class="row"></div>
+    <div id="rPlayers"></div>
+    <button class="btn b3 sm" id="rTeam">🔁 Pindah tim</button>
+  </div>
+  <div class="info">
+    <h3 style="margin-top:2px">Suara</h3>
+    <div class="row">
+      <button class="btn b2 sm" id="rMic">🔇 Mic: mati</button>
+      <button class="btn b3 sm" id="rHear">🔈 Dengar suara: nyala</button>
+      <button class="btn b3 sm" id="rTeamOnly">📢 Suara: semua pemain</button>
+    </div>
+    <p>Mic nyala setelah kamu izinkan di browser. Pakai earphone supaya suara game tidak ikut masuk ke mic.</p>
+  </div>
+  <h3>Jagoanmu</h3>
+  <div class="grid" id="rChars"></div>
+  <div id="rHost">
+    <h3>Map</h3>
+    <div class="chips" id="rStage"><button class="chip" data-v="salju">❄️ Lembah Salju (luas, maks 4)</button><button class="chip" data-v="gudang">🏭 Atap Gudang (kecil, maks 4)</button><button class="chip" data-v="hutan">🌲 Hutan Air Terjun (sampai 8 pemain)</button><button class="chip" data-v="gurun">🏜️ Padang Pasir (sampai 10 pemain)</button></div>
+    <h3>Mode</h3>
+    <div class="chips" id="rMode"><button class="chip" data-v="bebas">👊 Bebas (semua lawan semua)</button><button class="chip" data-v="tim">👥 2 tim (Merah lawan Biru)</button></div>
+    <h3>Komputer</h3>
+    <p style="margin:2px 0 6px">Tambah komputer satu per satu. Jumlah tiap tim boleh beda, misalnya 2 lawan 4.</p>
+    <div class="row"><button class="btn b3 sm" id="rAddCpu">🤖 + Komputer</button><button class="btn sm" id="rAddCpu0" style="background:#ff5a5a;box-shadow:0 5px 0 #b33">🤖 + Komputer Merah</button><button class="btn sm" id="rAddCpu1" style="background:#4aa8ff;box-shadow:0 5px 0 #2a6fb0">🤖 + Komputer Biru</button></div>
+    <div class="chips" id="rDiff"><button class="chip" data-v="0">😊 Gampang</button><button class="chip" data-v="1">😐 Sedang</button><button class="chip" data-v="2">😈 Susah</button></div>
+    <div class="sticky"><button class="btn" id="rStart" style="width:100%">⚔️ Mulai</button></div>
+  </div>
+  <p id="rWait" class="info"></p>
+</div></section>
+
+<section class="scr" id="sPause"><div class="in menu-box" style="padding-top:12vh">
+  <h1 style="font-size:46px">JEDA</h1>
+  <div style="display:flex;flex-direction:column;align-items:center;margin-top:10px">
+    <button class="btn" id="bResume">▶ Lanjut</button>
+    <button class="btn b2" id="bRestart">🔁 Ulang</button>
+    <button class="btn b3" id="bQuit">🏠 Keluar</button>
+  </div>
+</div></section>
+
+<div id="rot"><div class="ph">📱</div><h2>Miringkan HP-nya ya</h2><p>Perang Lembah paling enak dimainkan menyamping.</p><button class="btn sm" id="bRotOk">Main tegak saja</button></div>
+<div id="toast"></div>
+<script>
+(function(){function show(m){var l=document.getElementById('loading');if(!l)return;l.style.display='flex';var e=document.getElementById('loadErr');if(!e){e=document.createElement('div');e.id='loadErr';e.style.cssText='margin-top:14px;font-size:13px;color:#ffb4b4;max-width:90vw;text-align:center;font-family:monospace';l.appendChild(e);}e.textContent='Gagal memuat: '+m;}
+window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||''));});
+window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason).slice(0,300));});
+setTimeout(function(){var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!document.getElementById('loadErr'))show('masih memuat setelah 20 detik, coba muat ulang halaman');},20000);})();
+</script>
+<script type="module" src="game.js?v=159"></script>
+</body>
+</html>

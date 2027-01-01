@@ -1,0 +1,985 @@
+{
+  "versi": 1,
+  "jagoan": [
+    {
+      "id": "sekar",
+      "nama": "Sekar",
+      "julukan": "Siluman Rubah",
+      "pembuat": "Perang Lembah",
+      "tipe": "buku",
+      "warnaSerang": "#ffb347",
+      "cerita": "Siluman rubah penjaga Lembah Tiga Jalur. Rambut dan ekornya jingga seperti bara senja, telinganya runcing, dan api rubahnya berpendar di ujung jari. Kalau lagi serius, ekornya jadi sembilan.",
+      "kataMenang": "Ekorku belum semuanya keluar, lho!",
+      "pukulan": "Kibas Api Rubah",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#f6d6bb",
+        "rambut": "panjang",
+        "warnaRambut": "#f07a2a",
+        "baju": "blus",
+        "lengan": "panjang",
+        "warnaDalam": "#ffffff",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#fff4e6",
+        "motif": "garis",
+        "warnaMotif": "#e2553a",
+        "warnaCelana": "#c2412b",
+        "warnaSepatu": "#5a2a1a",
+        "aksesori": [],
+        "celana": "rok",
+        "badan": "cewek",
+        "senyum": "manis",
+        "warnaMata": "#ffb347",
+        "rubah": true
+      },
+      "status": {
+        "cepat": 4,
+        "kuat": 3,
+        "lompat": 2,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Api Rubah",
+          "jenis": "proyektil",
+          "bentuk": "api",
+          "jumlah": 3,
+          "warna": "#ff9a3d",
+          "ikon": "🔥",
+          "cd": 5,
+          "ket": "Tiga bola api rubah melesat menyebar ke depan. Lawan yang dekat bisa kena ketiganya sekaligus."
+        },
+        {
+          "nama": "Lompat Rubah",
+          "jenis": "terjang",
+          "warna": "#ffb347",
+          "ikon": "🦊",
+          "cd": 7,
+          "ket": "Sekar melompat cepat ke depan seperti rubah menerkam, menabrak dan mementalkan lawan di jalurnya. Bisa untuk kabur juga."
+        },
+        {
+          "nama": "Pesona Rubah",
+          "jenis": "proyektil",
+          "bentuk": "hati",
+          "pesona": true,
+          "warna": "#ff7ac8",
+          "ikon": "💗",
+          "cd": 11,
+          "ket": "Kecupan berbentuk hati melayang lurus. Jagoan lawan yang kena terpesona 1,6 detik: berjalan pelan mendekati Sekar dan tidak bisa memukul atau pakai jurus."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Sembilan Ekor",
+        "jenis": "ekor",
+        "warna": "#ffb347",
+        "hujan": "",
+        "ket": "Sembilan ekor Sekar mekar menyala selama 7 detik. Lari 25% lebih cepat, dan tiap 0,6 detik tiga api rubah terbang mengejar lawan terdekat (10 m): jagoan dulu, lalu pasukan dan monster. Tiap api yang kena memulihkan sedikit darah Sekar."
+      }
+    },
+    {
+      "id": "cyo",
+      "nama": "Cyo",
+      "julukan": "Si Flanel Kotak Hijau",
+      "pembuat": "Bos Cyo",
+      "cerita": "Juragan gudang yang selalu pakai flanel kotak-kotak hijau dibuka, kaos hijau sage, sepatu bot army, dan rambut gondrong yang 40 persen sudah putih. Jurus andalannya bola energi biru.",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#c98c5f",
+        "rambut": "gondrong",
+        "warnaRambut": "#2b211b",
+        "baju": "flanel",
+        "warnaBaju": "#1f5a35",
+        "motif": "kotak",
+        "warnaMotif": "#0b2414",
+        "warnaCelana": "#2a2d36",
+        "warnaSepatu": "#4b5320",
+        "aksesori": [
+          "jam"
+        ],
+        "lengan": "panjang",
+        "uban": 40,
+        "warnaDalam": "#9caf88",
+        "sepatu": "bot",
+        "lari": "ninja"
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 3,
+        "lompat": 3,
+        "tahan": 1
+      },
+      "pukulan": "Sabet Kunai",
+      "jurus": [
+        {
+          "nama": "Bola Hitam Pekat",
+          "jenis": "proyektil",
+          "bentuk": "gelap",
+          "warna": "#9b5cff",
+          "ikon": "⚫",
+          "ket": "Mengumpulkan energi gelap di tangan lalu menembakkan bola hitam pekat berpinggiran ungu. Lawan yang kena diselimuti awan gelap di kepala, dan 30% serangannya meleset selama 4 detik.",
+          "dmg": 5
+        },
+        {
+          "nama": "Kurir Kilat",
+          "jenis": "lesat",
+          "warna": "#6b5bd6",
+          "ikon": "💨",
+          "ket": "Tahan tombolnya: Cyo melesat jauh meninggalkan jejak bayangan ungu dan menembus badan siapa pun, lepas tombol untuk berhenti. Semua lawan yang dilewati jadi lambat dan dikejar bayangan hitamnya sendiri."
+        },
+        {
+          "nama": "Klon Bayangan",
+          "jenis": "klon",
+          "warna": "#b48cff",
+          "ikon": "👥",
+          "ket": "Cyo menyilangkan jari di depan dada, lalu muncul bayangan hitam Cyo yang mengincar lawan acak: bisa lompat, memukul, dan menembakkan bola hitam. Darah dan serangannya 30% dari Cyo, bertahan 15 detik."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Dark Terror",
+        "jenis": "teror",
+        "warna": "#b048ff",
+        "ket": "Seluruh arena meredup seperti subuh selama pamungkas aktif, dan Cyo sendiri lari 50% lebih cepat dengan jejak bayangan ungu. Di dekat setiap lawan muncul bayangan hitam bermata merah menyala. Darah dan serangannya 40% dari lawan itu, larinya 10% lebih cepat, dan tiap pukulannya bikin lawan tersentak serta diselimuti awan gelap 1,5 detik (30% serangan meleset). Bayangan hilang sendiri sesudah 6 detik kalau tidak dikalahkan."
+      },
+      "kataMenang": "Paketnya sudah sampai!",
+      "tipe": "pedang"
+    },
+    {
+      "id": "drwo",
+      "nama": "Dr. Wo",
+      "julukan": "Dokter Topeng Perunggu",
+      "pembuat": "Arena Gelud",
+      "tipe": "tameng",
+      "serang": "dekat",
+      "cerita": "Dokter ahli sihir bertopeng besi. Bajunya setelan safari krem, jubahnya hijau, langkahnya pelan tapi sihirnya berat.",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#d9a27a",
+        "rambut": "botak",
+        "warnaRambut": "#2a2018",
+        "baju": "kemeja",
+        "lengan": "panjang",
+        "warnaBaju": "#d8c7a0",
+        "motif": "polos",
+        "warnaMotif": "#b9a67c",
+        "warnaCelana": "#cbb88f",
+        "sepatu": "bot",
+        "warnaSepatu": "#3a2a1e",
+        "badan": "gendut",
+        "aksesori": []
+      },
+      "status": {
+        "cepat": 2,
+        "kuat": 4,
+        "lompat": 1,
+        "tahan": 4
+      },
+      "pukulan": "Hantam Ompreng",
+      "jurus": [
+        {
+          "nama": "Lempar Sawit",
+          "jenis": "sawit",
+          "warna": "#c8901a",
+          "ikon": "🌴",
+          "ket": "Dua tandan sawit bertali dilempar lurus 16 m. Lawan yang kena terikat dan terseret sampai nancap di pohon atau bangunan, lalu pusing 3 detik. Jalurnya licin."
+        },
+        {
+          "nama": "Ok Gas",
+          "jenis": "joget",
+          "warna": "#ffcc33",
+          "ikon": "🕺",
+          "ket": "Joget 5 detik: gebukan ke-1 dan ke-2 cuma damage, ke-3 mental, lalu ulang. Kebal efek magic, tak tersentak, tak licin, tapi kena damage 120%."
+        },
+        {
+          "nama": "Kopdes",
+          "jenis": "kopdes",
+          "warna": "#7dff9b",
+          "ikon": "🏪",
+          "ket": "Munculkan Kopdes (darah 15) selama 15 detik. Tim bisa sembunyi di dalam dengan tombol pukul, jeda jurus tetap berjalan. Dalam 5 m teman pulih 6 darah/detik."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Domain Sawit Expansion",
+        "jenis": "kebun",
+        "warna": "#2f8a3a",
+        "hujan": "",
+        "ket": "Arena 14 m dikelilingi 28 monster sawit hidup selama 10 detik. Lawan di pinggir digebuk 6 damage dan terpental masuk, lawan luar ditolak. Lawan yang diseret sawit ke monster nyangkut 3 detik dan digebuk."
+      },
+      "kataMenang": "Topeng ini belum pernah kalah."
+    },
+    {
+      "id": "robo-kardus",
+      "nama": "Robo Kardus",
+      "julukan": "Teman Latihan",
+      "pembuat": "Arena Gelud",
+      "cerita": "Robot dari tumpukan kardus bekas di gudang. Dipakai buat latihan dan lawan komputer.",
+      "tampilan": {
+        "kepala": "kotak",
+        "kulit": "#c9965d",
+        "rambut": "botak",
+        "warnaRambut": "#000000",
+        "baju": "kaos",
+        "warnaBaju": "#b9844c",
+        "motif": "kardus",
+        "warnaMotif": "#7a5230",
+        "warnaCelana": "#8a6038",
+        "warnaSepatu": "#4a3420",
+        "aksesori": [
+          "antena"
+        ]
+      },
+      "status": {
+        "cepat": 2,
+        "kuat": 4,
+        "lompat": 2,
+        "tahan": 4
+      },
+      "pukulan": "Tonjok Kardus",
+      "jurus": [
+        {
+          "nama": "Lempar Baut",
+          "jenis": "proyektil",
+          "bentuk": "bola",
+          "warna": "#9aa3ad",
+          "ikon": "🔩",
+          "ket": "Menembak baut lurus ke depan."
+        },
+        {
+          "nama": "Tabrak Kardus",
+          "jenis": "terjang",
+          "warna": "#c8935a",
+          "ikon": "💨",
+          "ket": "Menyeruduk ke depan."
+        },
+        {
+          "nama": "Hantam Lakban",
+          "jenis": "hantam",
+          "warna": "#e8d9a8",
+          "ikon": "💥",
+          "ket": "Lompat lalu menghantam tanah, getarannya kena lawan di kiri dan kanan."
+        },
+        {
+          "nama": "Tameng Kardus",
+          "jenis": "tameng",
+          "warna": "#d9b27c",
+          "ikon": "🛡️",
+          "ket": "Tameng sebentar yang menolak semua serangan dan memantulkan lemparan."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Ledakan Selotip",
+        "jenis": "ledakan_besar",
+        "warna": "#ffe08a",
+        "ket": "Ledakan besar di sekeliling badan."
+      },
+      "kataMenang": "Bip bop. Kardus menang.",
+      "tipe": "tameng"
+    },
+    {
+      "id": "zynx-id",
+      "nama": "Langit",
+      "julukan": "",
+      "pembuat": "langit",
+      "cerita": "",
+      "kataMenang": "...",
+      "pukulan": "Pukulan",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#b9835a",
+        "rambut": "poni",
+        "warnaRambut": "#141414",
+        "baju": "kemeja",
+        "lengan": "pendek",
+        "warnaDalam": "#9caf88",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#a8d0ea",
+        "motif": "tegak",
+        "warnaMotif": "#a2652c",
+        "warnaCelana": "#4f78ad",
+        "warnaSepatu": "#1c1c1c",
+        "aksesori": [],
+        "senjata": "tameng-pedang",
+        "helm": "ksatria"
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 3,
+        "lompat": 3,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Tameng Cahaya",
+          "jenis": "perisai",
+          "warna": "#ffe58a",
+          "ikon": "🛡️",
+          "ket": "Mengangkat tameng 1 detik: tembakan dan jurus yang kena tameng dari depan memantul, pukulan dari depan tertahan. Sesudah 1 detik tameng menghentak cahaya ke depan, mengenai lawan di depannya."
+        },
+        {
+          "nama": "Tusukan Langit",
+          "jenis": "tusuk",
+          "warna": "#cfe8ff",
+          "ikon": "🗡️",
+          "ket": "Tahan tombolnya: Langit melesat sambil menusuk, diselimuti cahaya berputar, sampai sekitar 8 m. Lepas tombol untuk berhenti. Semua lawan yang ditabrak tusukannya terpental."
+        },
+        {
+          "nama": "Sinar Restu",
+          "jenis": "sinarsuci",
+          "warna": "#fff2b0",
+          "ikon": "✨",
+          "ket": "Tahan tombolnya untuk menembakkan sinar cahaya panjang (sekitar 22 m) tanpa jeda. Sinar menembus semua yang dilewati: teman dapat darah, lawan kehilangan darah, tanpa efek kena pukul. Selama menembak tidak bisa jalan, tapi bisa membidik. Bayangan lawan yang kena sinar, seperti bayangan dan klon Cyo, langsung lenyap."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Gerbang Langit",
+        "jenis": "gerbang",
+        "warna": "#ffe58a",
+        "hujan": "",
+        "ket": "Seluruh arena jadi cerah selama gerbang ada, dan Langit tumbuh sayap cahaya lebar serta lari 50% lebih cepat. Cerahnya mengalahkan Dark Terror: redup, lari cepat, dan jejak bayangan Cyo ikut batal. Langit mengangkat pedang dan menembakkan cahaya ke langit selama 1,5 detik (tidak bisa bergerak). Lubang cahaya terbuka di langit, gerbang turun lalu membuka, total 4 detik sejak ritual dimulai. Lingkaran oranye di tanah memperingatkan lawan untuk kabur. Sesudah itu gerbang menghisap 4 detik: lawan yang jalan biasa masih bisa melawan, yang melayang atau kena pukul tersedot kuat. Yang terhisap kalah serentak saat gerbang tertutup. Cooldown 45 detik."
+      },
+      "tipe": "tameng"
+    },
+    {
+      "id": "atahiro",
+      "nama": "Atahiro",
+      "julukan": "Pengembara Cahaya",
+      "pembuat": "Bos Cyo",
+      "cerita": "Pengembara padang pasir yang menunggang onta setia dan membawa tongkat kayu panjang berkristal. Cahaya fajar dikumpulkannya di ujung tongkat.",
+      "kataMenang": "Fajar selalu datang!",
+      "pukulan": "Pukulan Tongkat",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#b9835a",
+        "rambut": "poni",
+        "warnaRambut": "#141414",
+        "baju": "kemeja",
+        "lengan": "pendek",
+        "warnaDalam": "#9caf88",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#a8d0ea",
+        "motif": "tegak",
+        "warnaMotif": "#a2652c",
+        "warnaCelana": "#4f78ad",
+        "warnaSepatu": "#1c1c1c",
+        "aksesori": [],
+        "senjata": "tongkat-panjang",
+        "tunggangan": "onta"
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 3,
+        "lompat": 2,
+        "tahan": 4
+      },
+      "jurus": [
+        {
+          "nama": "Wind Shoot",
+          "jenis": "sinarfajar",
+          "warna": "#9ff0d8",
+          "ikon": "🌪️",
+          "ket": "Tahan sampai 5 detik, tiap detik +8 damage, arah dikunci. Lepas: sabit angin sangat lebar berpusaran menembus lawan. Teman yang kena sembuh setengah dari damage-nya."
+        },
+        {
+          "nama": "Air Bomb",
+          "jenis": "hentak",
+          "warna": "#bfe9ff",
+          "ikon": "💥",
+          "ket": "Bom angin tanpa damage dan stun: lawan dalam lingkaran 7 m terpental mundur dan lambat 25% 3 detik. Tekan = di depan, tahan = titik pusat bergeser sampai 11 m."
+        },
+        {
+          "nama": "Restu Gesit",
+          "jenis": "gegas",
+          "warna": "#9ff5d0",
+          "ikon": "💨",
+          "ket": "Onta menghentakkan kaki depan: lawan di depan kakinya pusing 0,75 detik, Atahiro dan teman di dekatnya (4,5 m) lari 50% lebih cepat selama 3 detik."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Wujud Cahaya",
+        "jenis": "cahaya",
+        "warna": "#fff1a8",
+        "hujan": "",
+        "ket": "12 detik jadi putih tembus pandang: lari 30% lebih cepat, jeda jurus jadi 45%, 20% serangan lawan meleset. Wind Shoot dipanggil jadi bayangan yang mengisi sendiri 5 detik ke arah bidikanmu."
+      },
+      "tipe": "buku",
+      "serang": "jarak"
+    },
+    {
+      "id": "kazuki",
+      "nama": "Kazuki",
+      "julukan": "Si Raja Basket",
+      "pembuat": "bos cyo",
+      "cerita": "Pemain basket cilik dengan rambut mangkuk berponi tebal dan senyum lebar. Pakai jersey putih tanpa lengan berkerah V biru, celana basket putih sampai lutut bergaris tiga, kaos kaki hijau bergaris, sneakers perak, dan selalu jalan sambil dribel bola.",
+      "kataMenang": "Masuk! Tiga angka!",
+      "pukulan": "Dorong Bola",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#b9825a",
+        "rambut": "mangkuk",
+        "warnaRambut": "#141414",
+        "baju": "kaos",
+        "lengan": "tanpa",
+        "warnaDalam": "#9caf88",
+        "uban": 0,
+        "sepatu": "sneaker",
+        "warnaBaju": "#f7f8fb",
+        "motif": "jersey",
+        "warnaMotif": "#2f5fc4",
+        "warnaCelana": "#f4f5f8",
+        "warnaSepatu": "#c9ced6",
+        "aksesori": [
+          "basket"
+        ],
+        "celana": "pendek",
+        "badan": "halus",
+        "senyum": "lebar",
+        "kaosKaki": "#b9d98a"
+      },
+      "status": {
+        "cepat": 4,
+        "kuat": 2,
+        "lompat": 4,
+        "tahan": 2
+      },
+      "jurus": [
+        {
+          "nama": "Bola Basket Mantul",
+          "jenis": "basket",
+          "bentuk": "basket",
+          "lengkung": false,
+          "warna": "#e8742a",
+          "ikon": "🏀",
+          "ket": "Lempar satu bola basket super cepat. Setiap nabrak bangunan bolanya mantul dan terus terbang, paling lama 10 detik. Kalau nggak nabrak bangunan lagi, bolanya hilang."
+        },
+        {
+          "nama": "Slam Dunk",
+          "jenis": "layup",
+          "bentuk": "basket",
+          "lengkung": false,
+          "warna": "#e8742a",
+          "ikon": "⛹️",
+          "ket": "Dribel silang 1,2 detik lalu slam dunk. Kebal sampai selesai, lawan sekitar pusing 2 detik. Di Lapangan Kazuki, bola basket ikut terlempar."
+        },
+        {
+          "nama": "Eurostep",
+          "jenis": "dribel",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#e8742a",
+          "ikon": "💨",
+          "ket": "Sabetan zig-zag kilat sekitar 3,5 m, menembus lawan. Lawan tidak terpental, tapi lari dan serangannya 75% lebih lambat 1,75 detik. Jeda 2,1 detik.",
+          "cd": 2.1
+        }
+      ],
+      "pamungkas": {
+        "nama": "Lapangan Kazuki",
+        "jenis": "arena",
+        "warna": "#ff8a2a",
+        "hujan": "basket",
+        "ket": "Lapangan basket muncul selama 10 detik. Lawan yang terkurung di dalamnya tidak bisa keluar, Bola Basket Mantul memantul di pinggir lapangan dengan kecepatan 2 kali lipat, dan selama Kazuki di dalam lapangan larinya 30% lebih cepat serta 10% pukulan lawan meleset."
+      },
+      "tipe": "pedang"
+    },
+    {
+      "id": "ruciken",
+      "nama": "Ruciken",
+      "julukan": "Peri Penyembuh",
+      "pembuat": "bos cyo",
+      "cerita": "Jagoan pendukung cewek berambut panjang cokelat muda, pakai blus putih berenda dengan pita merah di pinggang, rok putih, dan bando putih berhias hati pink. Tugasnya menjaga teman tetap segar, menarik lawan mendekat, lalu membekukannya.",
+      "kataMenang": "Semua sehat, semua senang!",
+      "pukulan": "Tepuk Lembut",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#f3d6c2",
+        "rambut": "panjang",
+        "warnaRambut": "#b9835a",
+        "baju": "blus",
+        "lengan": "panjang",
+        "warnaDalam": "#ffffff",
+        "uban": 0,
+        "sepatu": "biasa",
+        "warnaBaju": "#fbfbfd",
+        "motif": "polos",
+        "warnaMotif": "#d6283a",
+        "warnaCelana": "#f6f2f4",
+        "warnaSepatu": "#e9e2e6",
+        "aksesori": [
+          "bando"
+        ],
+        "celana": "rok",
+        "badan": "cewek",
+        "senyum": "manis"
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 1,
+        "lompat": 3,
+        "tahan": 4
+      },
+      "jurus": [
+        {
+          "nama": "Menghilang",
+          "jenis": "hilang",
+          "bentuk": "bintang",
+          "lengkung": false,
+          "warna": "#d9ccff",
+          "ikon": "👻",
+          "ket": "Tidak kelihatan lawan selama 3 detik. Kalau Ruciken menyerang, dia langsung kelihatan lagi."
+        },
+        {
+          "nama": "Kait Pita",
+          "jenis": "kait",
+          "bentuk": "bintang",
+          "lengkung": false,
+          "warna": "#ff8fb8",
+          "ikon": "🪝",
+          "ket": "Lempar kait lurus ke depan. Kalau kena lawan, lawan ditarik ke depan Ruciken. Kalau kena bangunan atau pohon, Ruciken yang ketarik ke sana. Kait yang kena lawan memberi 30 damage."
+        },
+        {
+          "nama": "Napas Salju",
+          "jenis": "beku",
+          "bentuk": "es",
+          "lengkung": false,
+          "warna": "#8fe3ff",
+          "ikon": "🧊",
+          "ket": "Hembusan hawa dingin setengah lingkaran di depan Ruciken sejauh sekitar 6,5 m. Lawan yang kena terbungkus es batu 3 detik: tidak bisa jalan dan memukul, tapi masih bisa pakai jurus."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Wujud Peri",
+        "jenis": "peri",
+        "warna": "#ffb6e6",
+        "hujan": "bintang",
+        "ket": "Jadi peri bersayap 15 detik: terbang, lari 40% lebih cepat, 25% serangan meleset, pukulan jadi tembakan bintang. Setelah pertama kali dipakai, Aura Penyembuh aktif terus."
+      },
+      "pasif": {
+        "jenis": "aura_pulih",
+        "nama": "Aura Penyembuh",
+        "warna": "#7dffb0",
+        "ket": "Bagian dari Wujud Peri: terkunci di awal, lalu aktif terus setelah Wujud Peri pertama. Lingkaran hijau (sekitar 7,5 m) menyembuhkan Ruciken dan teman 1,25 darah tiap detik."
+      },
+      "serang": "jarak",
+      "warnaSerang": "#ff9bd8",
+      "tipe": "buku"
+    },
+    {
+      "id": "fatih",
+      "nama": "Fatih",
+      "julukan": "Robot Truk Penguasa Rel",
+      "pembuat": "Bos Cyo",
+      "cerita": "Robot truk oranye berhelm abu-abu yang suka kereta. Dia memasang rel sambil berjalan, melempar lokomotif yang bisa dia naiki, dan memanggil sinkansen lima gerbong.",
+      "tampilan": {
+        "kepala": "kotak",
+        "kulit": "#c9ced6",
+        "rambut": "botak",
+        "warnaRambut": "#3a3f47",
+        "baju": "jaket",
+        "lengan": "panjang",
+        "warnaDalam": "#ffd23f",
+        "uban": 0,
+        "sepatu": "bot",
+        "warnaBaju": "#f07a1a",
+        "motif": "polos",
+        "warnaMotif": "#ffd23f",
+        "warnaCelana": "#3a3f47",
+        "warnaSepatu": "#22262c",
+        "aksesori": [
+          "antena"
+        ],
+        "celana": "panjang",
+        "badan": "kotak",
+        "senyum": "biasa"
+      },
+      "status": {
+        "cepat": 2,
+        "kuat": 4,
+        "lompat": 2,
+        "tahan": 4
+      },
+      "pukulan": "Tinju Baut",
+      "jurus": [
+        {
+          "nama": "Rel Jalan",
+          "jenis": "rel",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#c7ced8",
+          "ikon": "🛤️",
+          "ket": "Selama 8 detik setiap langkah Fatih jadi rel yang bertahan 30 detik. Fatih lari 15% lebih cepat dan kunci pas yang selalu dia bawa jadi menyala: jangkauan pukulannya 75% lebih jauh, dan tiap pukulan punya peluang 15% membuat lawan terpental. Pukulan kunci pas memercik dan juga kena lawan lain di dekat sasaran dengan 50% damage. Lawan yang dia tabrak kena 4 damage."
+        },
+        {
+          "nama": "Lempar Lokomotif",
+          "jenis": "lokomotif",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#2f7d4f",
+          "ikon": "🚂",
+          "ket": "Lokomotif uap meluncur lurus tidak jauh dan ikut jalur rel kalau menyentuhnya. Tekan lompat di dekatnya untuk naik (di Perang Menara cukup jalan menabraknya, turun dengan tahan). Selama naik di atas rel, Fatih bisa mengendalikannya maju, mundur, dan belok ke rel lain. Kalau naik sambil jurus Rel Jalan, kereta bisa ke mana saja dan rel muncul di belakangnya."
+        },
+        {
+          "nama": "Medan Magnet",
+          "jenis": "magnet",
+          "bentuk": "bola",
+          "lengkung": false,
+          "warna": "#ff5a6a",
+          "ikon": "🧲",
+          "ket": "Lempar magnet ke depan sementara Fatih terpental ke belakang. Lawan yang kena atau di sekitarnya tertarik dan menempel ke tengah selama 1,5 detik. Medannya bertahan 3 detik: Fatih lari 45% lebih cepat di dalamnya, lawan 15% lebih lambat, dan pinggirnya jadi rel melingkar 30 detik."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Sinkansen Kilat",
+        "jenis": "sinkansen",
+        "warna": "#2f6fd6",
+        "hujan": "bola",
+        "ket": "Sinkansen 8 gerbong meluncur lurus sangat jauh. Setiap gerbong bisa menabrak lawan. Kalau menyentuh rel, sinkansen ikut jalur rel."
+      },
+      "kataMenang": "Kereta Fatih tiba tepat waktu!",
+      "tipe": "tameng"
+    },
+    {
+      "id": "sadara",
+      "nama": "Sadara",
+      "julukan": "Penyihir Merpati",
+      "pembuat": "Bos Cyo",
+      "cerita": "Penyihir cewek mungil bergaya chibi: kepala besar, badan kecil pendek, mata besar berkilau, topi ungu lebar dan tongkat kristal. Suka mengubah lawan jadi domba, menembakkan ular cahaya, dan kabur jadi kawanan burung merpati.",
+      "kataMenang": "Mbeeek! Eh, maksudnya aku menang!",
+      "pukulan": "Ketuk Tongkat",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#f1cfb4",
+        "rambut": "pendek",
+        "warnaRambut": "#2a2533",
+        "baju": "blus",
+        "lengan": "panjang",
+        "warnaDalam": "#f2c94c",
+        "uban": 0,
+        "sepatu": "biasa",
+        "warnaBaju": "#6c47b8",
+        "motif": "bintang",
+        "warnaMotif": "#f2c94c",
+        "warnaCelana": "#4b2f8a",
+        "warnaSepatu": "#3a2350",
+        "aksesori": [
+          "topi_sihir"
+        ],
+        "celana": "rok",
+        "badan": "cewek",
+        "senyum": "lebar",
+        "senjata": "tongkat-sihir",
+        "gemuk": true,
+        "chibi": true,
+        "model": "penyihir",
+        "warnaMata": "#2fbf6b"
+      },
+      "status": {
+        "cepat": 2,
+        "kuat": 2,
+        "lompat": 2,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Sihir Domba",
+          "jenis": "domba",
+          "warna": "#c77dff",
+          "ikon": "🐑",
+          "ket": "Sampai 2 lawan di depan Sadara (6 m) jadi domba 5 detik: jalan 50% lebih lambat, tidak bisa pakai jurus, cuma bisa menyeruduk, dan kena 120% damage."
+        },
+        {
+          "nama": "Sinar Ular",
+          "jenis": "ular",
+          "warna": "#5dff8a",
+          "ikon": "🐍",
+          "ket": "Menembakkan ular cahaya hijau yang meliuk zigzag sejauh sekitar 14 m dan menembus semua lawan yang dilewati, masing-masing kena 6 damage. Setiap lawan yang kena mengisi bar pamungkas cukup banyak. Cooldown 3 detik."
+        },
+        {
+          "nama": "Tameng Merpati",
+          "jenis": "dara",
+          "warna": "#ffffff",
+          "ikon": "🕊️",
+          "ket": "Tameng aktif terus. Saat serangan ketiga datang, Sadara pindah acak 5 sampai 13 m dan badannya jadi merpati. Tameng bisa dipasang lagi 5 detik kemudian."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Ada Kadabra",
+        "jenis": "kadabra",
+        "warna": "#5dff8a",
+        "hujan": "",
+        "ket": "Petir hijau yang suram menyambar satu lawan di depan Sadara, atau yang terdekat kalau di depan kosong, dalam jarak 13 m. Kena 45 damage, dan kalau lawan belum kalah dia jadi batu 3 detik (tidak bisa bergerak, memukul, atau pakai jurus). Tidak bisa dipakai kalau tidak ada lawan dalam jangkauan. Cooldown 20 detik."
+      },
+      "serang": "jarak",
+      "warnaSerang": "#b77dff",
+      "tipe": "buku"
+    },
+    {
+      "id": "aqua",
+      "nama": "Aqua",
+      "julukan": "Arus Bening",
+      "pembuat": "Bos Cyo",
+      "cerita": "Jagoan dari air bening biru yang badannya terus mengalir. Bisa berubah jadi ombak, menembak bola air, dan meniru wujud jagoan terdekat.",
+      "kataMenang": "Byuur! Aku menang!",
+      "pukulan": "Tampar Air",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#6fd0ff",
+        "rambut": "jabrik",
+        "warnaRambut": "#c4f1ff",
+        "baju": "kaos",
+        "lengan": "pendek",
+        "warnaDalam": "#9fe0ff",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#2f9be0",
+        "motif": "garis",
+        "warnaMotif": "#bfefff",
+        "warnaCelana": "#1f74c2",
+        "warnaSepatu": "#1b5c9e",
+        "aksesori": [],
+        "celana": "panjang",
+        "badan": "halus",
+        "senyum": "lebar",
+        "air": true
+      },
+      "status": {
+        "cepat": 4,
+        "kuat": 3,
+        "lompat": 3,
+        "tahan": 2
+      },
+      "jurus": [
+        {
+          "nama": "Gelombang Air",
+          "jenis": "ombak",
+          "warna": "#4fb8ff",
+          "ikon": "🌊",
+          "ket": "Tahan tombolnya: Aqua berubah jadi ombak dan melesat sampai 12 m, tembus lawan dan pohon. Semua yang dilewati kena damage, jalurnya jadi air 8 detik."
+        },
+        {
+          "nama": "Bola Air",
+          "jenis": "bolaair",
+          "warna": "#7fd7ff",
+          "ikon": "💧",
+          "ket": "Tembak bola air, sakitnya seperti pukulan biasa. Pecah kalau kena lawan, bangunan, atau pohon, dan tempat pecahnya jadi genangan air 8 detik."
+        }
+      ],
+      "pasif": {
+        "jenis": "arus",
+        "nama": "Arus Bening",
+        "warna": "#59c8ff",
+        "ket": "Selalu aktif, hanya dalam wujud Aqua: di air Aqua tidak melambat dan darahnya bertambah 1 tiap detik."
+      },
+      "pamungkas": {
+        "nama": "Tiru Wujud",
+        "jenis": "tiru",
+        "warna": "#59c8ff",
+        "hujan": "",
+        "ket": "Berubah jadi jagoan terdekat selama 20 detik dan bisa pakai semua jurusnya kecuali pamungkas. Tekan lagi untuk ganti wujud (setengah detik). Jeda 30 detik mulai sesudah 20 detik habis."
+      },
+      "tipe": "tameng"
+    },
+    {
+      "id": "kinan",
+      "nama": "Kinan",
+      "julukan": "Juara Yoyo",
+      "pembuat": "Bos Cyo",
+      "cerita": "Juara lomba yoyo dari kampung sebelah. Yoyonya bisa menempel ke lawan, ia lincah meloncat dari satu lawan ke lawan lain, dan benang yoyonya bisa mengikat dua lawan sekaligus.",
+      "kataMenang": "Yoyo-ku juara!",
+      "pukulan": "Sabet Yoyo",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#e9b98a",
+        "rambut": "kuncir",
+        "warnaRambut": "#2b1a12",
+        "baju": "jaket",
+        "lengan": "pendek",
+        "warnaDalam": "#fff0fa",
+        "uban": 0,
+        "sepatu": "sepatu",
+        "warnaBaju": "#ff5aa8",
+        "motif": "bintang",
+        "warnaMotif": "#ffe14d",
+        "warnaCelana": "#3a3f8f",
+        "warnaSepatu": "#ffffff",
+        "aksesori": [
+          "pita"
+        ],
+        "celana": "panjang",
+        "badan": "halus",
+        "senyum": "lebar"
+      },
+      "status": {
+        "cepat": 4,
+        "kuat": 3,
+        "lompat": 3,
+        "tahan": 2
+      },
+      "jurus": [
+        {
+          "nama": "Yoyo Lekat",
+          "jenis": "yoyo",
+          "warna": "#ff5aa8",
+          "ikon": "🪀",
+          "ket": "Lempar yoyo ke lawan terdekat (9 m). Yoyo menempel 4 detik dan memukul tiap 0,5 detik, sementara Kinan tetap bisa jalan dan pakai jurus lain."
+        },
+        {
+          "nama": "Loncat Pantul",
+          "jenis": "pantul",
+          "warna": "#ffb347",
+          "ikon": "💫",
+          "ket": "Loncat ke lawan terdekat (8 m) dan menghentak saat mendarat. Dalam 3 detik tekan lagi untuk loncat ke lawan yang lain."
+        }
+      ],
+      "pasif": {
+        "jenis": "gayabebas",
+        "nama": "Gaya Bebas",
+        "warna": "#ff7ac8",
+        "ket": "Tiap serangan yoyo yang kena menambah kecepatan lari 6% selama 3 detik, menumpuk sampai 5 kali (paling cepat +30%)."
+      },
+      "pamungkas": {
+        "nama": "Benang Kembar",
+        "jenis": "benang",
+        "warna": "#ff7ac8",
+        "hujan": "",
+        "ket": "Ikat dua lawan terdekat (10 m) dengan benang yoyo selama 4 detik: keduanya saling tertarik, melambat, kena damage tiap detik, lalu benang putus dengan hentakan. Lawan sendirian diikat ke tanah."
+      },
+      "tipe": "buku",
+      "serang": "jarak"
+    },
+    {
+      "id": "lintang",
+      "nama": "Lintang",
+      "julukan": "Penjaga Kunang",
+      "pembuat": "Bos Cyo",
+      "cerita": "Anak penjaga hutan yang berteman dengan kunang-kunang. Bola kunangnya terbang pelan dan bisa jadi tempat dia berpindah, gemanya membungkam jurus lawan, dan jaring kunangnya mengikat siapa pun yang ada di dekatnya.",
+      "kataMenang": "Kunang-kunang menang lagi!",
+      "pukulan": "Kilau Kunang",
+      "warnaSerang": "#9ff5d6",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#f1c7a0",
+        "rambut": "jabrik",
+        "warnaRambut": "#e8eef8",
+        "baju": "kaos",
+        "lengan": "pendek",
+        "warnaDalam": "#ffffff",
+        "uban": 0,
+        "sepatu": "sneaker",
+        "warnaBaju": "#1fb89a",
+        "motif": "bintang",
+        "warnaMotif": "#ffe27a",
+        "warnaCelana": "#3b2a6b",
+        "warnaSepatu": "#7a5cff",
+        "aksesori": [
+          "ikat"
+        ],
+        "celana": "panjang",
+        "badan": "halus",
+        "senyum": "lebar"
+      },
+      "status": {
+        "cepat": 4,
+        "kuat": 2,
+        "lompat": 3,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Bola Kunang",
+          "jenis": "kunang",
+          "warna": "#9ff5d6",
+          "ikon": "🔮",
+          "ket": "Bola kunang terbang pelan lurus 14 m dan melukai lawan yang dilewati. Tekan lagi selagi bola terbang untuk pindah ke tempat bola."
+        },
+        {
+          "nama": "Gema Sunyi",
+          "jenis": "sunyi",
+          "warna": "#b48cff",
+          "ikon": "🔇",
+          "ket": "Ledakan cahaya di sekitar Lintang (3,6 m): lawan kena damage dan dibungkam 2 detik, tidak bisa pakai jurus atau pamungkas."
+        },
+        {
+          "nama": "Geser Bayang",
+          "jenis": "bayang",
+          "warna": "#7fd7ff",
+          "ikon": "👻",
+          "ket": "Lintang meringkuk jadi bayangan 1,25 detik: semua serangan lewat begitu saja, tapi dia diam di tempat. Bisa sambil pindah ke Bola Kunang."
+        }
+      ],
+      "pamungkas": {
+        "nama": "Jaring Kunang",
+        "jenis": "jaring",
+        "warna": "#9ff5d6",
+        "hujan": "",
+        "ket": "Lingkaran jaring kunang (4,5 m) selama 4 detik. Lawan di dalamnya kena damage dan terikat ke tengah. Yang lari keluar lingkaran kena hentakan besar dan terpaku 1,5 detik."
+      },
+      "tipe": "pedang"
+    },
+    {
+      "id": "bara",
+      "nama": "Bara",
+      "julukan": "Si Sayap Bara",
+      "pembuat": "Bos Cyo",
+      "cerita": "Penguasa api bersayap merah dari kawah gunung. Langkahnya meninggalkan api, ia bisa memanggil hujan meteor, dan kutukannya bisa membangkitkan Panglima Bara yang membawa pedang api.",
+      "kataMenang": "Semua jadi abu!",
+      "pukulan": "Lecut Cambuk",
+      "tampilan": {
+        "kepala": "bulat",
+        "kulit": "#d98a64",
+        "rambut": "jabrik",
+        "warnaRambut": "#ff4a12",
+        "baju": "telanjang",
+        "lengan": "tanpa",
+        "warnaDalam": "#ff7a1a",
+        "uban": 0,
+        "sepatu": "bot",
+        "warnaBaju": "#2a1214",
+        "motif": "garis",
+        "warnaMotif": "#ff5a10",
+        "warnaCelana": "#141011",
+        "warnaSepatu": "#4a1010",
+        "aksesori": [],
+        "celana": "sobek",
+        "badan": "halus",
+        "senyum": "biasa"
+      },
+      "status": {
+        "cepat": 3,
+        "kuat": 4,
+        "lompat": 2,
+        "tahan": 3
+      },
+      "jurus": [
+        {
+          "nama": "Jejak Bara",
+          "jenis": "jejakapi",
+          "warna": "#ff6a10",
+          "ikon": "🔥",
+          "ket": "Nyala 6 detik, jeda 10 detik. Selama nyala, jalan Bara meninggalkan api selebar 3,4 m selama 4 detik. Lawan di api kena 1 damage per detik tanpa terjeda."
+        },
+        {
+          "nama": "Hujan Meteor",
+          "jenis": "meteor",
+          "warna": "#ff4a12",
+          "ikon": "☄️",
+          "ket": "6 batu meteor jatuh acak di sekitar Bara. Yang kejatuhan kena damage dan pusing 1,5 detik, lalu tanahnya terbakar 8 detik."
+        }
+      ],
+      "pasif": {
+        "jenis": "bara",
+        "nama": "Darah Bara",
+        "warna": "#ff6a10",
+        "ket": "Di dalam api Bara pulih 2 darah per detik dan lari 20% lebih cepat. Di air Bara kena 1 damage per detik, tanpa terjeda. Api padam kena air, es mencair kena api, pohon yang kena api 2 detik hangus lalu hilang."
+      },
+      "pamungkas": {
+        "nama": "Kutukan Bara",
+        "jenis": "kutuk",
+        "warna": "#ff3a1a",
+        "hujan": "",
+        "ket": "Kutuk satu lawan di depan (13 m) selama 10 detik: tidak bisa pakai jurus, pamungkas, dan item, dan kena 3 damage per detik. Kalau dia kalah saat terkutuk, Panglima Bara bangkit membantu Bara."
+      },
+      "tipe": "tameng"
+    }
+  ]
+}
