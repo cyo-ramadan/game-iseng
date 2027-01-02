@@ -396,3 +396,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v176
 - Sinar Restu (laser Langit): tiap 0,25 detik lawan kena 7 damage dan teman dapat 7 darah, jadi 28 per detik (sebelumnya sekitar 112 per detik). Tipe Tameng dan Buku tetap menahan sebagian (Tameng sekitar 25 per detik, Buku sekitar 24). Di Perang Menara angkanya dikali 2,2 seperti jurus lain, jadi 15,4 tiap 0,25 detik, dan heal ikut dikali 2,2.
+
+## v177
+- Sinar Restu tidak lagi langsung melenyapkan unit panggilan lawan. Bayangan dan klon Cyo, Panglima Bara, dan Kopdes sekarang kena damage 5 kali lipat: 35 tiap 0,25 detik (Perang Menara 77).
+- Kopdes punya armor 30 (mengurangi damage sekitar 20%), dipakai untuk semua serangan ke Kopdes.

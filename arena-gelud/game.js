@@ -37,7 +37,7 @@ const TPL = {
   dara:      { cd: 30, frames: 1e9, hits: 3, radius: 13, minR: 5 },          // tameng merpati: tetap aktif sampai serangan ke-3 membuat Sadara pindah acak, lalu bisa langsung dipasang lagi
   perisai:   { cd: 180, frames: 90, dmg: 9, kb: 0, kbV: 13.4, kbH: 1.5, radius: 2.4, arc: 1.2, dash: 8, dashSp: 14, jumpV: 6, bashAt: 11, after: 30, flop: 60 }, /* flop: lama jatuh terlentang/tengkurap sesudah kena hantaman */ // tameng depan 1,5 detik (jeda 3 detik) lalu hentakan cahaya ke depan
   tusuk:     { cd: 480, dmg: 10, kb: .3, kbH: .3, kbV: 11.8, flop: 60, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
-  sinarsuci: { cd: 1, length: 22.5, every: 15, dmg: .7, heal: .7, /* tiap 0,25 detik (tampil 7) */ width: .55, aiMax: 150 }, // sinar tahan-tombol: tembus, heal teman, damage lawan, tanpa efek pukul
+  sinarsuci: { cd: 1, length: 22.5, every: 15, dmg: .7, heal: .7, unitMul: 5, /* tiap 0,25 detik (tampil 7) */ width: .55, aiMax: 150 }, // sinar tahan-tombol: tembus, heal teman, damage lawan, tanpa efek pukul
   klon:      { cd: 600, cast: 26, life: 900, hpPct: .3, atkPct: .3, reach: 1.3, punchEvery: 40, orbEvery: 150, jumpV: 9.5 }, // klon bayangan Cyo: ikut bertarung 15 detik
   hantam:    { cd: 300, dmg: 12, kb: 8, radius: 3.2 },
   tameng:    { cd: 540, frames: 100 },
@@ -2605,7 +2605,7 @@ function radialHit(f, cx, cy, cz, radius, dyMax, dmg, kbH, kbV) {
 }
 /* angka jagoan yang ditampilkan ke pemain, diambil dari rumus yang dipakai saat bertarung */
 const HPX = 10; // angka darah dan damage yang tampil di layar dikali 10 (skala 1.000); hitungan di dalam tetap, jadi keseimbangan tidak berubah
-const ARMOR = { tameng: [10, 10, 20, 35, 50], pedang: 20, buku: 10, k: 120, hero: {} }; // armor dalam poin (atur di sini): Tameng menurut Tahan (0-4), Pedang dan Buku tetap, atau per jagoan lewat hero: { id: poin }; pengurangan damage = poin / (poin + 120)
+const ARMOR = { tameng: [10, 10, 20, 35, 50], pedang: 20, buku: 10, k: 120, hero: {}, kopdes: 30 }; /* kopdes: armor bangunan Kopdes */ const shadeArmor = sh => sh && sh.kopdes ? 1 - ARMOR.kopdes / (ARMOR.kopdes + ARMOR.k) : 1; // armor dalam poin (atur di sini): Tameng menurut Tahan (0-4), Pedang dan Buku tetap, atau per jagoan lewat hero: { id: poin }; pengurangan damage = poin / (poin + 120)
 function armorPts(d) { const b = d || {}, h = ARMOR.hero[b.id]; if (typeof h === 'number') return h; const tp = tipeOf(b); return tp === 'tameng' ? ARMOR.tameng[Math.max(0, Math.min(4, (b.status && b.status.tahan) | 0))] : ARMOR[tp] || 0; }
 function armorPctOf(pts) { return Math.round(pts / (pts + ARMOR.k) * 1000) / 10; }
 function statsOf(d) { const s = d.status, far = d.serang === 'jarak', T = TPL.tembak_tongkat, hp0 = 80 + 10 * s.tahan, pts = armorPts(d), hp = far ? Math.round(hp0 * T.hpMul) : hp0, atk = far ? Math.round(T.dmg * (.8 + .1 * s.kuat) * 10) / 10 : Math.round((4 + 4 + 7) * (.8 + .1 * s.kuat)); return { hp, hpShow: Math.round(hp * HPX), armor: pts, armorPct: armorPctOf(pts), speed: 4.0 + .55 * s.cepat, atk, atkShow: Math.round(atk * HPX), far, range: far ? T.range : 0 }; }
@@ -2886,7 +2886,7 @@ function hitShades(att, x, y, z, r, dd, w, dmg) { // bayangan bisa dipukul lawan
   for (const sh of G.shades) {
     if (sh.dead || sh.team === att.team || y > sh.y + 2.6 || y < sh.y - .6 || Math.hypot(x - sh.x, z - sh.z) > r + .5) continue;
     if (dd) { const m = dd.shadeAt || (dd.shadeAt = new Set()); if (m.has(sh.id)) continue; m.add(sh.id); }
-    const dd2 = dmg || (dd && dd.dmg) || 4 * (w || 1); sh.hp -= dd2; hit = true;
+    const dd2 = (dmg || (dd && dd.dmg) || 4 * (w || 1)) * shadeArmor(sh); sh.hp -= dd2; hit = true;
     if (sh.kind === 'panglima') { const px = sh.x - (att.pos ? att.pos.x : x), pz = sh.z - (att.pos ? att.pos.z : z), pl = Math.hypot(px, pz) || 1; shadeFx(sh, { stun: TPL.panglima.hitstun, push: [px / pl, pz / pl], pushD: .35 }); sh.punchT = 0; } // Panglima Bara seperti jagoan: tertahan saat kena pukulan atau jurus
     if (dd && dd.pos && dd.vel) shadeFx(sh, { blind: dd.shape === 'gelap' ? TPL.proyektil.blindT || 240 : 0, root: dd.hold ? ULT_TPL.peri.rootT : 0, slow: dd.hold ? ULT_TPL.peri.holdT : 0, stun: dd.hold ? 0 : 10, push: [dd.vel.x, dd.vel.z], pushD: Math.min(1.2, (dd.kb || 2) * .25) }); pop(sh.x, sh.y + 2.3, sh.z, Math.round(dd2), '#cfc6e6'); spark(sh.x, sh.y + 1.2, sh.z, '#2a2238', 6); sfx('hit');
     if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, sh.kind === 'panglima' ? 'Panglima Bara kalah' : sh.kopdes ? 'KOPDES ROBOH' : 'bayangan hilang', sh.kind === 'panglima' ? '#ff7a2a' : '#b9a6ff'); }
@@ -4070,7 +4070,7 @@ function actUpdate(f) {
         sfx('block'); coldMist(f.pos.x, f.pos.y, f.pos.z, f.yaw, tp.radius); freezeWater(f, tp.radius);
         hitProps(f, f.pos.x + F.x * 2, f.pos.y + .5, f.pos.z + F.z * 2, 2.2, null, 2);
         for (const sh of enemyShades(f)) { const dx = sh.x - f.pos.x, dz = sh.z - f.pos.z; if (Math.hypot(dx, dz) > tp.radius || Math.abs(sh.y - f.pos.y) > 2 || (dx * F.x + dz * F.z) < -.2) continue;
-          sh.hp -= tp.dmg; pop(sh.x, sh.y + 2.3, sh.z, tp.dmg, '#cfc6e6'); shadeFx(sh, { frozen: tp.frames }); if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'bayangan hilang', '#b9a6ff'); } }
+          sh.hp -= tp.dmg * shadeArmor(sh); pop(sh.x, sh.y + 2.3, sh.z, tp.dmg * shadeArmor(sh), '#cfc6e6'); shadeFx(sh, { frozen: tp.frames }); if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'bayangan hilang', '#b9a6ff'); } }
         for (const o of enemiesOf(f)) {
           const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z, dd = Math.hypot(dx, dz);
           if (dd > tp.radius || Math.abs(o.pos.y - f.pos.y) > 2 || (dx * F.x + dz * F.z) < -.2) continue;
@@ -4150,9 +4150,10 @@ function actUpdate(f) {
       if (!a.end && (a.t <= 10 || hold)) {
         f.vel.x = 0; f.vel.z = 0; if (!f.onGround) f.vel.y = Math.max(f.vel.y, -1); a.beam = true;
         if (!ai && (Math.abs(c.mx) > .2 || Math.abs(c.mz) > .2)) { const want = Math.atan2(c.mx, c.mz); let dd = want - f.yaw; while (dd > Math.PI) dd -= Math.PI * 2; while (dd < -Math.PI) dd += Math.PI * 2; f.yaw += clamp(dd, -.06, .06); } // bisa membidik, tidak bisa jalan
-        if (G.net !== 'client') for (const sh of G.shades) { // sinar langsung menghapus bayangan lawan (counter Cyo)
+        if (G.net !== 'client') for (const sh of G.shades) { // sinar: unit panggilan lawan (bayangan, klon, Panglima Bara, Kopdes) kena damage 5 kali
           if (sh.dead || sh.team === f.team || !beamHits(f, { pos: { x: sh.x, y: sh.y, z: sh.z } }, tp)) continue;
-          sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'BAYANGAN LENYAP!', '#fff2b0'); for (let k = 0; k < 10; k++) G.parts.push(mkPart(sh.x, sh.y + rnd(.3, 2), sh.z, k % 2 ? '#fff2b0' : '#2a2238', rnd(-3, 3), rnd(1, 4), rnd(-3, 3), 22, .12)); sfx('energi');
+          if (a.t % tp.every) continue; const d5 = tp.dmg * tp.unitMul * (G.units ? MOBA.skillMul : 1) * shadeArmor(sh); sh.hp -= d5; pop(sh.x, sh.y + 2.3, sh.z, Math.round(d5 * 10) / 10, '#fff2b0'); /* sinar: damage 5 kali ke unit panggilan */
+          if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, sh.kind === 'panglima' ? 'Panglima Bara kalah' : sh.kopdes ? 'KOPDES ROBOH' : 'BAYANGAN LENYAP!', '#fff2b0'); for (let k = 0; k < 10; k++) G.parts.push(mkPart(sh.x, sh.y + rnd(.3, 2), sh.z, k % 2 ? '#fff2b0' : '#2a2238', rnd(-3, 3), rnd(1, 4), rnd(-3, 3), 22, .12)); sfx('energi'); }
         }
         if (a.t % tp.every === 0) for (const o of G.fighters) { // sinar tembus: damage atau heal, tanpa efek pukul
           if (o === f || o.ko || o.out || !beamHits(f, o, tp)) continue;
@@ -4558,7 +4559,7 @@ function useSlot(f, k) { // pakai item di slot k: efeknya sama seperti dulu saat
   else if (it === 'perahu') { spawnBoat(f); pop(...P, '⛵ PERAHU LAYAR!', '#7fd7ff'); }
   else if (it === 'krl') { autoAim(f, 16, 1.2); const L = spawnTrain(f, 'krl', '#d62828'); pop(...P, '🚆 KRL DATANG! naik bareng tim', '#ff8a8a'); if (L && !f.ride) { f.ride = L; f.rideIn = { x: 0, z: 0 }; f.act = null; f.pos.set(L.pos.x, L.pos.y + KRL_T.rideY, L.pos.z); } } // KRL: kamu langsung naik di kepala kereta, teman setim bisa ikut naik
   else if (it === 'kristales') { const tp = TPL.beku, R = ITEM_T.esR, x = f.pos.x, y = f.pos.y, z = f.pos.z; sfx('block'); coldMist(x, y, z, f.yaw, R); coldMist(x, y, z, f.yaw + Math.PI, R); { const yw = f.yaw; freezeWater(f, R); f.yaw = yw + Math.PI; freezeWater(f, R); f.yaw = yw; } ring(x, y + .06, z, R, '#8fe3ff'); pop(...P, '🧊 KRISTAL ES!', '#8fe3ff');
-    for (const sh of enemyShades(f)) { if (Math.hypot(sh.x - x, sh.z - z) > R || Math.abs(sh.y - y) > 2) continue; sh.hp -= tp.dmg; shadeFx(sh, { frozen: tp.frames }); if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'bayangan hilang', '#b9a6ff'); } }
+    for (const sh of enemyShades(f)) { if (Math.hypot(sh.x - x, sh.z - z) > R || Math.abs(sh.y - y) > 2) continue; sh.hp -= tp.dmg * shadeArmor(sh); shadeFx(sh, { frozen: tp.frames }); if (sh.hp <= 0) { sh.dead = true; pop(sh.x, sh.y + 2.6, sh.z, 'bayangan hilang', '#b9a6ff'); } }
     for (const o of enemiesOf(f)) { const dx = o.pos.x - x, dz = o.pos.z - z; if (o.ko || o.out || Math.hypot(dx, dz) > R || Math.abs(o.pos.y - y) > 2) continue; if (applyHit(f, o, tp.dmg, new THREE.Vector3(dx, 0, dz).normalize(), .5, 0)) { o.frozenT = tp.frames; o.hitstun = 0; o.vel.x = o.vel.z = 0; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'BEKU!', '#8fe3ff'); } } } // kristal es: lingkaran penuh 5 m
   else if (it === 'ghost') { f.invisT = ITEM_T.ghost; sfx('dash'); pop(...P, '👻 MENGHILANG 5 DETIK', '#e6dcff'); for (let i = 0; i < 14; i++) G.parts.push(mkPart(f.pos.x + rnd(-.5, .5), f.pos.y + rnd(.2, 2), f.pos.z + rnd(-.5, .5), '#e6dcff', rnd(-1, 1), rnd(.5, 2), rnd(-1, 1), 26, .1)); }
   else if (it === 'kail') { autoAim(f, ITEM_T.kailRange, 1.2); spawnHook(f, { warna: '#9aa2ac' }, ITEM_T.kailRange); pop(...P, 'RANTE KAIL!', '#c9d2dc'); }
@@ -6399,7 +6400,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 176; // naikkan setiap update, sama dengan version.json
+const BUILD = 177; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
