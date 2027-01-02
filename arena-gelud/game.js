@@ -2653,7 +2653,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   if (!armor) {
     o.vel.x = dir.x * kbH * low / o.weight; o.vel.z = dir.z * kbH * low / o.weight; o.vel.y = kbV * low / o.weight;
     if (kbV > 2) o.onGround = false;
-    { const hs = Math.round((10 + dmg * 1.6) * (opt.normal && o.d ? TIPE[tipeOf(o.d)].flinch : 1)); if (hs >= o.hitstun) { o.hitstun = hs; o.hsMagic = !opt.normal; } if (opt.normal && att && att.hammerT > 0 && Math.random() < ITEM_T.paluChance) { o.hitstun = Math.max(o.hitstun, ITEM_T.paluStun); o.hsMagic = true; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'PUSING KENA PALU!', '#c9d2dc'); } } o.act = null; o.guarding = false; // pusing yang masih berjalan tidak terpotong oleh pukulan baru // tipe Tameng: tersentak pukulan biasa setengahnya
+    { const hs = Math.round((10 + dmg * 1.6) * (opt.normal && o.d ? TIPE[tipeOf(o.d)].flinch : 1)); if (hs >= o.hitstun) { o.hitstun = hs; o.hsMagic = !opt.normal; } o.flinchHs = Math.max(o.flinchHs || 0, hs); /* terjeda biasa karena pukulan (bukan pusing) */ if (opt.normal && att && att.hammerT > 0 && Math.random() < ITEM_T.paluChance) { o.hitstun = Math.max(o.hitstun, ITEM_T.paluStun); o.hsMagic = true; pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'PUSING KENA PALU!', '#c9d2dc'); } } o.act = null; o.guarding = false; // pusing yang masih berjalan tidak terpotong oleh pukulan baru // tipe Tameng: tersentak pukulan biasa setengahnya
     o.yaw = Math.atan2(-dir.x, -dir.z);
   }
   o.dmgShow = (o.dmgShowT > 0 ? o.dmgShow : 0) + dmg; o.dmgShowT = 70;
@@ -2738,7 +2738,7 @@ function useSkill(f, i) {
     case 'ular': a.dur = 16; break;
     case 'dara': a.dur = 14; if (f.doveT > 0) { pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG MASIH AKTIF', '#ffffff'); break; } f.doveT = tp.frames; f.doveHits = 0; sfx('energi'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG MERPATI', '#ffffff'); break;
     case 'perisai': a.dur = tp.frames + tp.after; f.frontT = tp.frames; sfx('block'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG CAHAYA!', j.warna); break;
-    case 'tusuk': a.dur = 9999; a.i = i; a.dist = 0; f.lungeAct = a; sfx('dash'); break; // Tusukan Langit tidak bisa dibatalkan musuh (lihat kdRitualGuard)
+    case 'tusuk': a.dur = 9999; a.i = i; a.dist = 0; f.lungeAct = a; f.flinchHs = 0; sfx('dash'); break; // Tusukan Langit tidak bisa dibatalkan musuh (lihat kdRitualGuard)
     case 'sinarsuci': a.dur = 9999; a.i = i; sfx('energi'); break;
     case 'sinarfajar': a.dur = 9999; a.i = i; a.aiHold = 50 + Math.random() * (60 + 60 * f.diff); sfx('energi'); break;
     case 'hentak': a.dur = 9999; a.i = i; break;
@@ -3631,12 +3631,21 @@ function spawnKopdes(f, under) {
 }
 const KD_HOLD = ['hitstun', 'windSlowT', ...RES_T]; // efek yang ditahan selama ritual memanggil Kopdes
 function kdRitualGuard(f) { // ritual memanggil Kopdes tidak bisa dibatalkan: damage tetap masuk, efek (stun, domba, beku, dll) ditahan lalu terasa setelah ritual selesai
-  const a = f.kdRitual || f.lungeAct; if (!a) return; const lunge = !f.kdRitual; // juga Tusukan Langit: luncuran tidak bisa dibatalkan, damage tetap masuk, efek ditahan sampai luncuran selesai
-  if (f.ko || f.out || f.sucked) { f.kdRitual = null; f.lungeAct = null; f.kdHeld = null; return; }
+  if (!f.kdRitual && f.lungeAct) { lungeGuard(f); return; }
+  const a = f.kdRitual; if (!a) return;
+  if (f.ko || f.out || f.sucked) { f.kdRitual = null; f.kdHeld = null; return; }
   const H = f.kdHeld || (f.kdHeld = {});
-  if (lunge ? (a.end || a.t >= a.dur || (f.act !== a && f.act && f.act.kind !== 'jurus')) : a.t >= a.dur) { f.kdRitual = null; f.lungeAct = null; let any = false; for (const k in H) if (H[k] > 0) { f[k] = Math.max(f[k] || 0, H[k]); any = true; } if (H.hsMagic) f.hsMagic = true; f.kdHeld = null; if (any) { if (f.hitstun > 0 || f.sheepT > 0 || f.frozenT > 0 || f.stoneT > 0) f.act = null; pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'EFEK MASUK!', '#ff9a5a'); } return; }
+  if (a.t >= a.dur) { f.kdRitual = null; let any = false; for (const k in H) if (H[k] > 0) { f[k] = Math.max(f[k] || 0, H[k]); any = true; } if (H.hsMagic) f.hsMagic = true; f.kdHeld = null; if (any) { if (f.hitstun > 0 || f.sheepT > 0 || f.frozenT > 0 || f.stoneT > 0) f.act = null; pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'EFEK MASUK!', '#ff9a5a'); } return; }
   if (f.act !== a) f.act = a; if (f.pullT > 0) f.pullT = 0;
   for (const k of KD_HOLD) if (f[k] > 0) { if (k === 'hitstun' && f.hsMagic) H.hsMagic = true; H[k] = Math.max(H[k] || 0, f[k]); f[k] = 0; } }
+const LUNGE_BREAK = ['frozenT', 'sheepT', 'stoneT', 'rootT']; // efek yang benar-benar membatalkan jurus: beku, domba, batu, tertahan (bungkam, lambat, buta tidak)
+function lungeGuard(f) { // Tusukan Langit: dorongan, terjeda, dan tarikan tidak membatalkan luncuran; pusing, beku, domba, batu dan sejenisnya membatalkan
+  const a = f.lungeAct; if (f.ko || f.out || f.sucked || f.act && f.act !== a) { f.lungeAct = null; return; }
+  const stun = f.hitstun > (f.flinchHs || 0) + 1 || f.tiedT > 0 || f.palmPin; f.flinchHs = 0;
+  if (stun || LUNGE_BREAK.some(k => f[k] > 0)) { f.lungeAct = null; f.act = null; f.vel.x *= .2; f.vel.z *= .2; pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'LUNCURAN BATAL', '#ff8a8a'); return; }
+  if (a.end || a.t >= a.dur) { f.lungeAct = null; return; }
+  if (f.act !== a) f.act = a; if (f.pullT > 0) f.pullT = 0; if (f.hitstun > 0) f.hitstun = 0; // terjeda biasa diabaikan selama meluncur
+}
 function kopdesSealTex() { return canvasTex('kopdesSeal', 512, 512, (c, w, h) => { // retakan tanah dan segel: lingkaran dibagi 8, garis kasar dari luar ke dalam dengan bekas gores
   const cx = w / 2, cy = h / 2, R = w * .36, rng = seeded(4242), rr = () => rng() * 2 - 1; c.clearRect(0, 0, w, h); c.lineCap = 'round'; c.lineJoin = 'round';
   c.strokeStyle = 'rgba(30,18,10,.95)'; // retakan tanah bercabang
@@ -4293,6 +4302,18 @@ function aiHitUnit(f, c, q, D) { // serang unit lawan: dekati, hadapkan, pukul (
   if (gap > reach) { c.mx = dx / d; c.mz = dz / d; if (Math.hypot(f.vel.x, f.vel.z) < .4 && G.t % 40 === 0 && f.onGround) c.jump = 1; return; }
   f.yaw = Math.atan2(dx, dz); if (Math.random() < D.aggr && !(f.atkCd > 0)) c.atk = 1;
   f.d.jurus.forEach((j, i) => { if (f.cd[i] <= 0 && Math.random() < D.skill * 3 && (j.jenis === 'proyektil' || j.jenis === 'sinar' || j.jenis === 'meteor') && gap > 1.5) c.s[i] = 1; }); }
+const GATE_ESC = ['lesat', 'dribel', 'ombak', 'terjang', 'gegas', 'pantul', 'bayang']; // jurus gerak yang dipakai komputer untuk kabur dari Gerbang Langit
+function aiGateDodge(f) { // Gerbang Langit lawan terbuka: kabur dulu dari jangkauan hisapan (boleh pakai jurus gerak), jangan mengejar ke dalam; sudah aman baru bertarung dari luar
+  if (!G.gates || !G.gates.length || f.ai === 'diam' || f.sucked) return;
+  const T = ULT_TPL.gerbang, safe = T.R + 2.5; let g = null, gd = 1e9;
+  for (const q of G.gates) { if (q.dead || !q.owner || q.owner.team === f.team) continue; const d = Math.hypot(q.x - f.pos.x, q.z - f.pos.z); if (d < gd) { gd = d; g = q; } }
+  if (!g) return; const c = f.ctrl, B = STAGE.bounds, m = 1.6; let ax = (f.pos.x - g.x) / (gd || 1), az = (f.pos.z - g.z) / (gd || 1);
+  if (B) { if ((f.pos.x < B.x1 + m && ax < 0) || (f.pos.x > B.x2 - m && ax > 0)) ax = 0; if ((f.pos.z < B.z1 + m && az < 0) || (f.pos.z > B.z2 - m && az > 0)) az = 0; const l0 = Math.hypot(ax, az); if (l0 < .2) { ax = -(f.pos.z - g.z); az = f.pos.x - g.x; } const l1 = Math.hypot(ax, az) || 1; ax /= l1; az /= l1; } // jangan kabur sampai jatuh dari arena
+  if (gd < safe) { c.mx = STAGE.side ? (Math.sign(ax) || 1) : ax; c.mz = STAGE.side ? 0 : az; c.atk = 0; c.guard = 0; f.aiPlan.gateFlee = true;
+    if (!f.act && !(f.hitstun > 0)) { const idx = f.d.jurus.findIndex((j, i) => GATE_ESC.includes(j.jenis) && !(f.cd[i] > 0) && (!G.units || (f.sk && f.sk[i] > 0))); const ex = f.pos.x + ax * 4.5, ez = f.pos.z + az * 4.5; if (idx >= 0 && (!B || (ex > B.x1 + 1 && ex < B.x2 - 1 && ez > B.z1 + 1 && ez < B.z2 - 1))) { f.yaw = Math.atan2(ax, az); c.s = [0, 0, 0, 0]; c.s[idx] = 1; } } c.jump = 0; } // jangan lompat: yang melayang tersedot jauh lebih kuat
+  else { f.aiPlan.gateFlee = false; if (c.s && gd < safe + 6) for (let i = 0; i < 4; i++) if (c.s[i] && f.d.jurus[i] && [...GATE_ESC, 'tusuk', 'kunang', 'layup'].includes(f.d.jurus[i].jenis)) c.s[i] = 0; // jurus yang membawa masuk ke hisapan tidak dipakai
+    const l = Math.hypot(c.mx || 0, c.mz || 0); if (l > .1) { const nx = f.pos.x + c.mx / l * 1.5, nz = f.pos.z + c.mz / l * 1.5; if (Math.hypot(nx - g.x, nz - g.z) < safe) { const tx = -az, tz = ax, sg = Math.sign(c.mx * tx + c.mz * tz) || 1; c.mx = tx * sg * .6; c.mz = STAGE.side ? 0 : tz * sg * .6; } } } // jangan melangkah masuk: geser menyamping di luar jangkauan
+}
 function aiThink(f) {
   const c = f.ctrl; Object.assign(c, blankCtrl()); if (f.ai === 'diam') return;
   const D = [{ react: .3, aggr: .45, skill: .015, guard: .08 }, { react: .6, aggr: .7, skill: .03, guard: .22 }, { react: .9, aggr: .9, skill: .055, guard: .45 }][f.diff];
@@ -5142,7 +5163,7 @@ function step() {
   const me = G.fighters[G.me];
   me.ctrl = readHuman();
   for (const f of G.fighters) if (f.remote && !f.ko && !f.out) f.ctrl = remoteCtrl(f);
-  for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { if (G.units) aiMoba(f); else aiThink(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; c.it = [0, 0]; } }
+  for (const f of G.fighters) if (!f.human && !f.remote && !f.ko && !f.out) { if (--f.aiT <= 0) { if (G.units) aiMoba(f); else aiThink(f); aiGateDodge(f); f.aiT = [10, 6, 3][f.diff] + (Math.random() * 4 | 0); } else { const c = f.ctrl; c.jump = c.atk = c.ult = 0; c.s = [0, 0, 0, 0]; c.it = [0, 0]; } }
   if (G.rusuh) for (const f of G.fighters) { if (f.ctrl) f.ctrl.mz = 0; for (const k of RES_T) if (f[k] > 1) f[k]--; } // Arena Rusuh: gerak cuma kiri-kanan; efek magic setengah lama
   for (const f of G.fighters) if (!f.out) updateFighter(f);
   if (G.rusuh) { for (const f of G.fighters) { f.pos.z = 0; f.vel.z = 0; } rusuhStep(); }
@@ -6378,7 +6399,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 174; // naikkan setiap update, sama dengan version.json
+const BUILD = 175; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

@@ -389,3 +389,7 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 - **Perbaikan penting:** sejak v169 ada satu baris kode yang tertutup komentar, sehingga waktu domba, batu, Dark Terror, dan Tameng Merpati tidak pernah habis, dan Gerbang Langit tidak memberi sayap cahaya maupun lari 50% lebih cepat. Sekarang sudah normal lagi.
 - **Perisai cahaya Tameng Cahaya:** setengah lingkaran cahaya sekarang berada di depan Langit (sebelumnya di samping kiri).
 - **Tusukan Langit tidak bisa dibatalkan musuh:** selama meluncur, damage tetap masuk, tapi dorongan, terjeda, domba, beku, batu, lambat, dan efek lain ditahan lalu baru terasa setelah luncuran selesai. Tarikan kait, Lempar Sawit, dan Medan Magnet tidak menarik Langit selama meluncur (damage-nya tetap kena). Yang masih menghentikan luncuran: Langit kalah, tersedot Gerbang Langit lawan, atau melepas tombolnya sendiri.
+
+## v175
+- Tusukan Langit: luncuran tetap tidak batal kena pukulan, dorongan ke arah mana pun, terjeda, tarikan (Kait, Lempar Sawit, Medan Magnet), lambat, atau bungkam. Luncuran batal kalau kena pusing, domba, beku, batu, atau tertahan.
+- Musuh komputer menghindari Gerbang Langit: begitu gerbang dibuka, mereka lari keluar dari jangkauan hisapan (14 m + 2,5 m), memakai jurus lari kalau ada, tidak melompat (yang melayang tersedot lebih kuat), dan tidak mengejar masuk ke jangkauan. Di arena kecil mereka lari ke sudut terjauh tanpa jatuh dari arena.
