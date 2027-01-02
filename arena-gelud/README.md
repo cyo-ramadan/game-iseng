@@ -400,3 +400,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v177
 - Sinar Restu tidak lagi langsung melenyapkan unit panggilan lawan. Bayangan dan klon Cyo, Panglima Bara, dan Kopdes sekarang kena damage 5 kali lipat: 35 tiap 0,25 detik (Perang Menara 77).
 - Kopdes punya armor 30 (mengurangi damage sekitar 20%), dipakai untuk semua serangan ke Kopdes.
+
+## v178
+- Unit tipe bayangan (bayangan Kurir Kilat, bayangan Dark Terror, dan Klon Bayangan Cyo): setiap kena damage, sekecil apa pun, minimal masuk 40. Serangan yang lebih besar dari 40 tetap masuk penuh. Berlaku untuk semua serangan, termasuk Sinar Restu (35 tiap 0,25 detik jadi 40).
