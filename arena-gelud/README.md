@@ -384,3 +384,8 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 
 ## v172
 - **Hentakan tameng Langit:** lawan terlempar lebih tinggi, sekitar 4,5 m (sebelumnya 3,5 m).
+
+## v174
+- **Perbaikan penting:** sejak v169 ada satu baris kode yang tertutup komentar, sehingga waktu domba, batu, Dark Terror, dan Tameng Merpati tidak pernah habis, dan Gerbang Langit tidak memberi sayap cahaya maupun lari 50% lebih cepat. Sekarang sudah normal lagi.
+- **Perisai cahaya Tameng Cahaya:** setengah lingkaran cahaya sekarang berada di depan Langit (sebelumnya di samping kiri).
+- **Tusukan Langit tidak bisa dibatalkan musuh:** selama meluncur, damage tetap masuk, tapi dorongan, terjeda, domba, beku, batu, lambat, dan efek lain ditahan lalu baru terasa setelah luncuran selesai. Tarikan kait, Lempar Sawit, dan Medan Magnet tidak menarik Langit selama meluncur (damage-nya tetap kena). Yang masih menghentikan luncuran: Langit kalah, tersedot Gerbang Langit lawan, atau melepas tombolnya sendiri.

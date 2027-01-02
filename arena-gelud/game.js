@@ -2649,7 +2649,7 @@ function applyHit(att, o, dmg, dir, kbH, kbV, opt = {}) {
   o.energy = Math.min(100, o.energy + dmg * .7 * chargeOf(o));
   const low = 1 + .7 * (1 - Math.max(0, o.hp) / o.maxHp);
   const charging = opt.normal && o.act && o.act.j && o.act.j.jenis === 'sinarfajar' && o.act.beam && !o.act.end; // menahan Sinar Fajar: serangan biasa cuma damage, tidak terdorong dan isian tetap jalan
-  const armor = (o.superT > 0 && dmg < 14) || opt.soft || charging || (G.units && opt.normal) || o.jogetT > 0 || !!o.kdRitual; // ritual Kopdes: tidak terpental // joget: tidak tersentak dan tidak terpental // Perang Menara: pukulan biasa tidak menjeda
+  const armor = (o.superT > 0 && dmg < 14) || opt.soft || charging || (G.units && opt.normal) || o.jogetT > 0 || !!o.kdRitual || !!o.lungeAct; // ritual Kopdes: tidak terpental // joget: tidak tersentak dan tidak terpental // Perang Menara: pukulan biasa tidak menjeda
   if (!armor) {
     o.vel.x = dir.x * kbH * low / o.weight; o.vel.z = dir.z * kbH * low / o.weight; o.vel.y = kbV * low / o.weight;
     if (kbV > 2) o.onGround = false;
@@ -2738,7 +2738,7 @@ function useSkill(f, i) {
     case 'ular': a.dur = 16; break;
     case 'dara': a.dur = 14; if (f.doveT > 0) { pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG MASIH AKTIF', '#ffffff'); break; } f.doveT = tp.frames; f.doveHits = 0; sfx('energi'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG MERPATI', '#ffffff'); break;
     case 'perisai': a.dur = tp.frames + tp.after; f.frontT = tp.frames; sfx('block'); pop(f.pos.x, f.pos.y + 2.6, f.pos.z, 'TAMENG CAHAYA!', j.warna); break;
-    case 'tusuk': a.dur = 9999; a.i = i; a.dist = 0; sfx('dash'); break;
+    case 'tusuk': a.dur = 9999; a.i = i; a.dist = 0; f.lungeAct = a; sfx('dash'); break; // Tusukan Langit tidak bisa dibatalkan musuh (lihat kdRitualGuard)
     case 'sinarsuci': a.dur = 9999; a.i = i; sfx('energi'); break;
     case 'sinarfajar': a.dur = 9999; a.i = i; a.aiHold = 50 + Math.random() * (60 + 60 * f.diff); sfx('energi'); break;
     case 'hentak': a.dur = 9999; a.i = i; break;
@@ -3483,14 +3483,14 @@ function updateMagnet(p) {
   if (p.field === 'terbang') {
     p.life--; p.vel.y -= p.g * DT; p.pos.addScaledVector(p.vel, DT); const gy = groundAt(p.pos.x, p.pos.z, p.pos.y + .5);
     let caught = null; // kena lawan di udara: lawan langsung tertarik ke magnet
-    for (const o of G.fighters) { if (o === f || o.ko || o.out || (f && o.team === f.team)) continue; if (hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r + .2)) { caught = o; break; } }
+    for (const o of G.fighters) { if (o === f || o.ko || o.out || o.lungeAct || (f && o.team === f.team)) continue; if (hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r + .2)) { caught = o; break; } }
     if (caught) { const gy2 = groundAt(caught.pos.x, caught.pos.z, caught.pos.y + .5); p.pos.set(caught.pos.x, (gy2 > -Infinity ? gy2 : caught.pos.y) + .2, caught.pos.z); caught.vel.set(0, 0, 0); caught.rootT = Math.max(caught.rootT || 0, TPL.magnet.pullFrames); pop(caught.pos.x, caught.pos.y + 2.6, caught.pos.z, 'KETARIK MAGNET!', p.col); magnetOn(p, tp); }
     else if ((gy > -Infinity && p.pos.y <= gy + .2) || p.life < 340) { p.pos.y = (gy > -Infinity ? gy : p.pos.y) + .2; magnetOn(p, tp); }
   } else {
     p.life = 400; if (--p.t <= 0) { p.dead = true; return; }
     if (G.t % 10 === 0) ring(p.pos.x, p.pos.y + .1, p.pos.z, tp.radius * (.4 + .6 * ((G.t / 10) % 3) / 2), p.col);
     for (const o of G.fighters) {
-      if (o === f || o.ko || o.out || (f && o.team === f.team)) continue;
+      if (o === f || o.ko || o.out || o.lungeAct || (f && o.team === f.team)) continue;
       const dx = p.pos.x - o.pos.x, dz = p.pos.z - o.pos.z, d = Math.hypot(dx, dz);
       if (d > tp.radius || d < .5 || Math.abs(o.pos.y - p.pos.y) > 2.5 || p.t < tp.frames - tp.pullFrames) continue;
       o.vel.x = o.vel.x * .6 + dx / d * tp.pull * .4 * 2.5; o.vel.z = o.vel.z * .6 + dz / d * tp.pull * .4 * 2.5;
@@ -3631,10 +3631,10 @@ function spawnKopdes(f, under) {
 }
 const KD_HOLD = ['hitstun', 'windSlowT', ...RES_T]; // efek yang ditahan selama ritual memanggil Kopdes
 function kdRitualGuard(f) { // ritual memanggil Kopdes tidak bisa dibatalkan: damage tetap masuk, efek (stun, domba, beku, dll) ditahan lalu terasa setelah ritual selesai
-  const a = f.kdRitual; if (!a) return;
-  if (f.ko || f.out || f.sucked) { f.kdRitual = null; f.kdHeld = null; return; }
+  const a = f.kdRitual || f.lungeAct; if (!a) return; const lunge = !f.kdRitual; // juga Tusukan Langit: luncuran tidak bisa dibatalkan, damage tetap masuk, efek ditahan sampai luncuran selesai
+  if (f.ko || f.out || f.sucked) { f.kdRitual = null; f.lungeAct = null; f.kdHeld = null; return; }
   const H = f.kdHeld || (f.kdHeld = {});
-  if (a.t >= a.dur) { f.kdRitual = null; let any = false; for (const k in H) if (H[k] > 0) { f[k] = Math.max(f[k] || 0, H[k]); any = true; } if (H.hsMagic) f.hsMagic = true; f.kdHeld = null; if (any) { if (f.hitstun > 0 || f.sheepT > 0 || f.frozenT > 0 || f.stoneT > 0) f.act = null; pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'EFEK MASUK!', '#ff9a5a'); } return; }
+  if (lunge ? (a.end || a.t >= a.dur || (f.act !== a && f.act && f.act.kind !== 'jurus')) : a.t >= a.dur) { f.kdRitual = null; f.lungeAct = null; let any = false; for (const k in H) if (H[k] > 0) { f[k] = Math.max(f[k] || 0, H[k]); any = true; } if (H.hsMagic) f.hsMagic = true; f.kdHeld = null; if (any) { if (f.hitstun > 0 || f.sheepT > 0 || f.frozenT > 0 || f.stoneT > 0) f.act = null; pop(f.pos.x, f.pos.y + 2.8, f.pos.z, 'EFEK MASUK!', '#ff9a5a'); } return; }
   if (f.act !== a) f.act = a; if (f.pullT > 0) f.pullT = 0;
   for (const k of KD_HOLD) if (f[k] > 0) { if (k === 'hitstun' && f.hsMagic) H.hsMagic = true; H[k] = Math.max(H[k] || 0, f[k]); f[k] = 0; } }
 function kopdesSealTex() { return canvasTex('kopdesSeal', 512, 512, (c, w, h) => { // retakan tanah dan segel: lingkaran dibagi 8, garis kasar dari luar ke dalam dengan bekas gores
@@ -3744,8 +3744,8 @@ function updateSawit(p) {
   if (p.oilD >= tp.oilEvery) { p.oilD = 0; addOil(p.pos.x, p.pos.z, gy > -Infinity ? gy : p.pos.y - 1.1); } // tumpahan minyak di jalur
   if (!p.caught.length) for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || !(o.shieldT > 0 || (o.frontT > 0 && frontOf(o, p.pos))) || !(hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, tp.r + .45) || hitsCyl(o, p.pos.x, p.pos.y - 1.2, p.pos.z, tp.r + .45))) continue; // kena tameng dari depan: sawit memantul balik ke pelempar
     p.dir.x *= -1; p.dir.z *= -1; p.owner = o; p.dist = 0; p.life = Math.max(p.life, 90); p.sx = undefined; p.hitU = null; p.pos.x += p.dir.x * .5; p.pos.z += p.dir.z * .5; sfx('block'); spark(p.pos.x, p.pos.y, p.pos.z, o.frontT > 0 ? '#ffe58a' : '#9be7ff', 10); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'SAWIT MEMANTUL!', '#ffe58a'); return; }
-  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || o.tiedBy || o.palmPin || !(hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, tp.r) || hitsCyl(o, p.pos.x, p.pos.y - 1.2, p.pos.z, tp.r))) continue; // lawan yang sedang terpental rendah tetap kena
-    if (applyHit(f, o, tp.dmg, new THREE.Vector3(p.dir.x, 0, p.dir.z), 0, 0, {})) { o.tiedBy = p; p.caught.push(o); o.act = null; if (!o.tieMesh) { o.tieMesh = tieMesh(); fxGroup.add(o.tieMesh); } pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KEIKET SAWIT!', '#ffb347'); } }
+  for (const o of enemiesOf(f)) { if (o.ko || o.out || o.sucked || o.tiedBy || o.palmPin || (p.skip && p.skip.has(o)) || !(hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, tp.r) || hitsCyl(o, p.pos.x, p.pos.y - 1.2, p.pos.z, tp.r))) continue; // lawan yang sedang terpental rendah tetap kena
+    if (applyHit(f, o, tp.dmg, new THREE.Vector3(p.dir.x, 0, p.dir.z), 0, 0, {})) { if (o.lungeAct) { (p.skip || (p.skip = new Set())).add(o); continue; } o.tiedBy = p; p.caught.push(o); o.act = null; if (!o.tieMesh) { o.tieMesh = tieMesh(); fxGroup.add(o.tieMesh); } pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KEIKET SAWIT!', '#ffb347'); } }
   hitShades(f, p.pos.x, p.pos.y, p.pos.z, tp.r, p, 1, tp.dmg);
   if (G.units) for (const u of enemyUnitsOf(f)) if ((u.kind === 'creep' || u.kind === 'neutral') && !(p.hitU || (p.hitU = new Set())).has(u) && Math.hypot(u.x - p.pos.x, u.z - p.pos.z) < tp.r + u.r) { p.hitU.add(u); yoyoHit(f, u, tp.dmg); }
   for (const o of p.caught) { if (o.ko || o.out) continue; o.pos.x = p.pos.x - p.dir.x * .3; o.pos.z = p.pos.z - p.dir.z * .3; const og = groundAt(o.pos.x, o.pos.z, o.pos.y + 1); if (og > -Infinity) o.pos.y = og; o.vel.set(0, 0, 0); o.hitstun = Math.max(o.hitstun, 10); o.act = null; }
@@ -3774,7 +3774,7 @@ function updateHook(p) {
     hitShades(f, p.pos.x, p.pos.y, p.pos.z, p.r, p, 1, p.dmg); // kait juga kena Panglima Bara
     for (const o of enemiesOf(f)) {
       if (!hitsCyl(o, p.pos.x, p.pos.y, p.pos.z, p.r)) continue;
-      if (applyHit(f, o, p.dmg, p.vel.clone().normalize(), 0, 0, { fixed: true })) { p.hook = 'tarik'; p.tgt = o; p.t = 0; o.hitstun = Math.max(o.hitstun, 40); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KENA KAIT!', p.col); }
+      if (applyHit(f, o, p.dmg, p.vel.clone().normalize(), 0, 0, { fixed: true }) && !o.lungeAct) { p.hook = 'tarik'; p.tgt = o; p.t = 0; o.hitstun = Math.max(o.hitstun, 40); pop(o.pos.x, o.pos.y + 2.6, o.pos.z, 'KENA KAIT!', p.col); }
       else p.hook = 'balik';
       break;
     }
@@ -4378,7 +4378,7 @@ function updateFighter(f) {
   if (f.frontT > 0) f.frontT--;
   for (let i = 0; i < 4; i++) if (f.cd[i] > 0) f.cd[i]--;
   if (f.cdForm) for (const k in f.cdForm) if (k !== (f.form || 'asli')) { const C = f.cdForm[k]; for (let i = 0; i < 4; i++) if (C[i] > 0) C[i]--; } // jeda wujud lain tetap berjalan
-  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.flopT > 0) { if (f.onGround || f.flopT > 45) f.flopT--; f.hitstun = Math.max(f.hitstun, f.flopT); } // selama di udara tertahan, lalu berbaring 0,75 detik sesudah mendarat if (f.terrorT > 0) f.terrorT--; if (f.sheepT > 0) f.sheepT--; if (f.stoneT > 0) f.stoneT--; if (f.doveT > 0) f.doveT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
+  if (f.ultCd > 0) f.ultCd--; if (f.ultMsgT > 0) f.ultMsgT--; if (f.phaseT > 0) f.phaseT--; if (f.flopT > 0) { if (f.onGround || f.flopT > 45) f.flopT--; f.hitstun = Math.max(f.hitstun, f.flopT); } /* selama di udara tertahan, lalu berbaring sesudah mendarat */ if (f.terrorT > 0) f.terrorT--; if (f.sheepT > 0) f.sheepT--; if (f.stoneT > 0) f.stoneT--; if (f.doveT > 0) f.doveT--; f.holyT = G.gates.some(g => g.owner === f) ? 2 : 0;
   if (f.layupT > 0 && !(f.act && f.act.j && f.act.j.jenis === 'layup')) f.layupT = 0; else if (f.layupT > 0) f.layupT--;
   if (f.missT > 0) f.missT--; if (f.pushT > 0) f.pushT--;
   if (f.shSlowT > 0) f.shSlowT--; if (f.blindT > 0) f.blindT--;
@@ -5266,7 +5266,7 @@ function syncVisuals() {
     if (P.hammer) P.hammer.visible = f.hammerT > 0 && !(f.swordT > 0); // palu di tangan selama item Palu aktif
     if (P.wrench) { const on = f.railT > 0; P.wrench.visible = !(f.swordT > 0 || f.hammerT > 0) && (on || f.d.jurus.some(j => j.jenis === 'rel')); P.wrM.emissive.set(on ? (G.t % 20 < 10 ? '#ffc23a' : '#ffaa22') : '#2a3038'); P.wrM.color.set(on ? '#fff2c2' : '#c9d1db'); if (P.wrGlow) P.wrGlow.visible = on; } // menyala saat jurus Rel
     if (P.kit) { P.kit.sw.visible = !(f.swordT > 0 || f.hammerT > 0); const shAct = f.act && f.act.kind === 'jurus' && f.act.j && f.act.j.jenis === 'perisai', T = TPL.perisai, frT = shAct && f.act.t < T.frames ? 1 : 0; P.kit.up = shAct && f.act.t >= T.frames ? Math.min(1, Math.max(0, (f.act.t - T.frames - T.dash + 3) / 6)) : 0; P.kit.fr += (frT - P.kit.fr) * .3; } // posisi tameng diatur di applyPose
-    if (f.frontT > 0 && !f.out && !hidden) { if (!f.frontMesh) { f.frontMesh = new THREE.Mesh(geo('frontWall', () => new THREE.SphereGeometry(1.25, 18, 10, -Math.PI / 2, Math.PI, 0, Math.PI)), new THREE.MeshBasicMaterial({ color: '#ffe58a', transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(f.frontMesh); }
+    if (f.frontT > 0 && !f.out && !hidden) { if (!f.frontMesh) { f.frontMesh = new THREE.Mesh(geo('frontWall2', () => new THREE.SphereGeometry(1.25, 18, 10, 0, Math.PI, 0, Math.PI)), new THREE.MeshBasicMaterial({ color: '#ffe58a', transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(f.frontMesh); }
       const sc2 = scaleOf(f); f.frontMesh.visible = true; f.frontMesh.position.set(f.pos.x + Math.sin(f.yaw) * .35, f.pos.y + 1.05 * sc2, f.pos.z + Math.cos(f.yaw) * .35); f.frontMesh.rotation.y = f.yaw; f.frontMesh.scale.setScalar(sc2 * (1 + Math.sin(G.t * .5) * .04)); }
     else if (f.frontMesh) f.frontMesh.visible = false;
     if (f.ritualT > 0 && !f.out) { if (!f.pillar) { f.pillar = new THREE.Mesh(geo('pillar', () => new THREE.CylinderGeometry(1, 1, 1, 12, 1, true).translate(0, .5, 0)), new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); scene.add(f.pillar); }
@@ -6378,7 +6378,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 172; // naikkan setiap update, sama dengan version.json
+const BUILD = 174; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
