@@ -37,7 +37,7 @@ const TPL = {
   dara:      { cd: 30, frames: 1e9, hits: 3, radius: 13, minR: 5 },          // tameng merpati: tetap aktif sampai serangan ke-3 membuat Sadara pindah acak, lalu bisa langsung dipasang lagi
   perisai:   { cd: 180, frames: 90, dmg: 9, kb: 0, kbV: 13.4, kbH: 1.5, radius: 2.4, arc: 1.2, dash: 8, dashSp: 14, jumpV: 6, bashAt: 11, after: 30, flop: 60 }, /* flop: lama jatuh terlentang/tengkurap sesudah kena hantaman */ // tameng depan 1,5 detik (jeda 3 detik) lalu hentakan cahaya ke depan
   tusuk:     { cd: 480, dmg: 10, kb: .3, kbH: .3, kbV: 11.8, flop: 60, speed: 17, rangeMul: .65, minFrames: 5 }, // tahan tombol seperti Kurir Kilat, jarak maks 65%                     // tusukan pedang yang melempar lawan
-  sinarsuci: { cd: 1, length: 22.5, every: 8, dmg: 1.5, heal: 1.5, width: .55, aiMax: 150 }, // sinar tahan-tombol: tembus, heal teman, damage lawan, tanpa efek pukul
+  sinarsuci: { cd: 1, length: 22.5, every: 15, dmg: .7, heal: .7, /* tiap 0,25 detik (tampil 7) */ width: .55, aiMax: 150 }, // sinar tahan-tombol: tembus, heal teman, damage lawan, tanpa efek pukul
   klon:      { cd: 600, cast: 26, life: 900, hpPct: .3, atkPct: .3, reach: 1.3, punchEvery: 40, orbEvery: 150, jumpV: 9.5 }, // klon bayangan Cyo: ikut bertarung 15 detik
   hantam:    { cd: 300, dmg: 12, kb: 8, radius: 3.2 },
   tameng:    { cd: 540, frames: 100 },
@@ -4156,7 +4156,7 @@ function actUpdate(f) {
         }
         if (a.t % tp.every === 0) for (const o of G.fighters) { // sinar tembus: damage atau heal, tanpa efek pukul
           if (o === f || o.ko || o.out || !beamHits(f, o, tp)) continue;
-          if (o.team === f.team) { if (o.hp < o.maxHp) { o.hp = Math.min(o.maxHp, o.hp + tp.heal); if (a.t % (tp.every * 4) === 0) pop(o.pos.x, o.pos.y + 2.4, o.pos.z, '+' + tp.heal * 4, '#7dff9b'); } }
+          if (o.team === f.team) { if (o.hp < o.maxHp) { const hl = tp.heal * (G.units ? MOBA.skillMul : 1); o.hp = Math.min(o.maxHp, o.hp + hl); pop(o.pos.x, o.pos.y + 2.4, o.pos.z, '+' + Math.round(hl * 10) / 10, '#7dff9b'); } } /* Perang Menara: heal ikut pengali jurus */
           else applyHit(f, o, tp.dmg, F.clone(), 0, 0, { soft: true, fixed: true, shade: true, beam: true });
         }
       } else { a.beam = false; if (!a.end) { a.end = a.t; a.dur = a.t + 6; } }
@@ -6399,7 +6399,7 @@ function setupOnlineUI() {
 }
 
 /* ================= MULAI ================= */
-const BUILD = 175; // naikkan setiap update, sama dengan version.json
+const BUILD = 176; // naikkan setiap update, sama dengan version.json
 async function checkUpdate() { // kalau browser masih memakai halaman lama, muat ulang sekali ke versi terbaru
   try {
     const j = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

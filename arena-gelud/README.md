@@ -393,3 +393,6 @@ Setiap jagoan punya satu tipe (bisa dipilih di pembuat jagoan, ikonnya tampil di
 ## v175
 - Tusukan Langit: luncuran tetap tidak batal kena pukulan, dorongan ke arah mana pun, terjeda, tarikan (Kait, Lempar Sawit, Medan Magnet), lambat, atau bungkam. Luncuran batal kalau kena pusing, domba, beku, batu, atau tertahan.
 - Musuh komputer menghindari Gerbang Langit: begitu gerbang dibuka, mereka lari keluar dari jangkauan hisapan (14 m + 2,5 m), memakai jurus lari kalau ada, tidak melompat (yang melayang tersedot lebih kuat), dan tidak mengejar masuk ke jangkauan. Di arena kecil mereka lari ke sudut terjauh tanpa jatuh dari arena.
+
+## v176
+- Sinar Restu (laser Langit): tiap 0,25 detik lawan kena 7 damage dan teman dapat 7 darah, jadi 28 per detik (sebelumnya sekitar 112 per detik). Tipe Tameng dan Buku tetap menahan sebagian (Tameng sekitar 25 per detik, Buku sekitar 24). Di Perang Menara angkanya dikali 2,2 seperti jurus lain, jadi 15,4 tiap 0,25 detik, dan heal ikut dikali 2,2.

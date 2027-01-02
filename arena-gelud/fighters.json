@@ -252,7 +252,7 @@
           "jenis": "sinarsuci",
           "warna": "#fff2b0",
           "ikon": "✨",
-          "ket": "Tahan tombolnya untuk menembakkan sinar cahaya panjang (sekitar 22 m) tanpa jeda. Sinar menembus semua yang dilewati: teman dapat darah, lawan kehilangan darah, tanpa efek kena pukul. Selama menembak tidak bisa jalan, tapi bisa membidik. Bayangan lawan yang kena sinar, seperti bayangan dan klon Cyo, langsung lenyap."
+          "ket": "Tahan tombolnya untuk menembakkan sinar cahaya panjang (sekitar 22 m) tanpa jeda. Sinar menembus semua yang dilewati: tiap 0,25 detik teman dapat 7 darah dan lawan kehilangan 7 darah, tanpa efek kena pukul. Selama menembak tidak bisa jalan, tapi bisa membidik. Bayangan lawan yang kena sinar, seperti bayangan dan klon Cyo, langsung lenyap."
         }
       ],
       "pamungkas": {
